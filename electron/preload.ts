@@ -8,6 +8,7 @@ const api: Api = {
   pickFolder: () => ipcRenderer.invoke('folder:pick'),
   checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
   listCategories: (mainFolder) => ipcRenderer.invoke('folder:categories', mainFolder),
+  listCategoryFiles: (categoryPath) => ipcRenderer.invoke('folder:files', categoryPath),
   pathForDropped: (file) => webUtils.getPathForFile(file)
 }
 

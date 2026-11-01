@@ -4,11 +4,13 @@ import type { Category } from '../../shared/types'
 export function Home({
   mainFolder,
   onFolderMissing,
-  onChangeFolder
+  onChangeFolder,
+  onOpenCategory
 }: {
   mainFolder: string
   onFolderMissing: () => void
   onChangeFolder: () => void
+  onOpenCategory: (category: Category) => void
 }) {
   const [categories, setCategories] = useState<Category[] | null>(null)
 
@@ -57,15 +59,14 @@ export function Home({
     <>
       {folderBar}
       <div className="tile-grid">
-        {/* Tiles become clickable once the category screen exists (PLAN 1.4). */}
         {categories.map((c) => (
-          <section key={c.path} className="card tile">
+          <button key={c.path} className="card card-clickable tile" onClick={() => onOpenCategory(c)}>
             <h3 className="tile-name">{c.name}</h3>
             <div className="tile-count">
               <span className="tile-number">{c.fileCount}</span>
               <span className="pill-label">{c.fileCount === 1 ? 'file' : 'files'}</span>
             </div>
-          </section>
+          </button>
         ))}
       </div>
     </>

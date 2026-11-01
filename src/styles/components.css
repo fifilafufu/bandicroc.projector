@@ -284,3 +284,239 @@
 .folder-bar .helper {
   min-width: 0;
 }
+
+/* Tiles are buttons: reset button defaults */
+button.card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+/* Back button in the top bar */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  max-width: 100%;
+  color: var(--text-2);
+}
+.back-btn:hover {
+  color: var(--text);
+}
+.back-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Screen heading row (category name + view switch) */
+.screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.screen-heading {
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+/* Segmented control */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.segmented button {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.segmented button svg {
+  width: 15px;
+  height: 15px;
+}
+.segmented button.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* File sections */
+.file-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.section-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-top: 6px;
+}
+
+/* List view */
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.file-row {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px 7px 8px;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.file-row:hover {
+  border-color: var(--muted);
+}
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.file-size {
+  min-width: 56px;
+  text-align: right;
+}
+
+.file-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-2);
+}
+.file-badge.pdf {
+  color: var(--accent-text);
+}
+.file-badge.big {
+  width: auto;
+  height: auto;
+  background: transparent;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.file-badge.big svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* Grid view */
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.file-card {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-width: 0;
+}
+.file-card:hover {
+  border-color: var(--muted);
+}
+.file-thumb {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.file-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.file-card .file-name {
+  font-size: 12.5px;
+}
+
+/* Viewer stage */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111214;
+}
+@media (prefers-color-scheme: light) {
+  .stage {
+    background: #f2f0ef;
+  }
+}
+.stage-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.stage-pdf {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.stage-message {
+  color: var(--text-2);
+  padding: 16px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .file-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .file-row .file-meta:not(.file-size) {
+    display: none;
+  }
+}

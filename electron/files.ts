@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs'
-import { extname, join } from 'node:path'
-import type { Category, FolderCheck } from '../shared/types'
+import { extname, isAbsolute, join, relative, resolve } from 'node:path'
+import type { Category, FileEntry, FileSection, FolderCheck } from '../shared/types'
 
 const SUPPORTED = new Set(['.pdf', '.png'])
 
@@ -34,6 +34,47 @@ export async function countSupportedFiles(dir: string): Promise<number> {
     else if (entry.isFile() && isSupportedFile(entry.name)) count++
   }
   return count
+}
+
+/**
+ * Files of one category, grouped by the folder they are in. Files directly in the category come
+ * first, then one section per nested folder (any depth). Folders without PDF/PNG files are left out.
+ */
+export async function listCategoryFiles(categoryPath: string): Promise<FileSection[]> {
+  const sections = new Map<string, FileEntry[]>()
+
+  async function walk(dir: string, rel: string[]): Promise<void> {
+    const entries = await fs.readdir(dir, { withFileTypes: true })
+    for (const entry of entries) {
+      if (isHidden(entry.name)) continue
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) {
+        await walk(path, [...rel, entry.name])
+      } else if (entry.isFile() && isSupportedFile(entry.name)) {
+        const stat = await fs.stat(path)
+        const title = rel.join(' / ')
+        if (!sections.has(title)) sections.set(title, [])
+        sections.get(title)!.push({
+          name: entry.name,
+          path,
+          type: extname(entry.name).toLowerCase() === '.pdf' ? 'pdf' : 'png',
+          size: stat.size,
+          modified: stat.mtimeMs
+        })
+      }
+    }
+  }
+
+  await walk(categoryPath, [])
+  return [...sections.entries()]
+    .map(([title, files]) => ({ title, files: files.sort((a, b) => byName(a.name, b.name)) }))
+    .sort((a, b) => (a.title === '' ? -1 : b.title === '' ? 1 : byName(a.title, b.title)))
+}
+
+/** True if `path` is `folder` itself or somewhere inside it. */
+export function isInside(folder: string, path: string): boolean {
+  const rel = relative(resolve(folder), resolve(path))
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
 
 /** One category per subfolder of the main folder, sorted by name. */

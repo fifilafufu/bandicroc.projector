@@ -1,10 +1,28 @@
-import { GearIcon } from './icons'
+import { BackIcon, GearIcon } from './icons'
 
-export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function TopBar({
+  title = 'Class Materials',
+  back,
+  onOpenSettings
+}: {
+  title?: string
+  /** Shows a back button on the left, e.g. { label: 'Home', onClick }. */
+  back?: { label: string; onClick: () => void }
+  onOpenSettings: () => void
+}) {
   return (
     <header className="topbar">
-      <div />
-      <h1 className="app-title">Class Materials</h1>
+      <div className="topbar-left">
+        {back && (
+          <button className="btn btn-ghost back-btn" onClick={back.onClick} title="Back (Esc)">
+            <BackIcon />
+            <span className="back-label">{back.label}</span>
+          </button>
+        )}
+      </div>
+      <h1 className="app-title" title={title}>
+        {title}
+      </h1>
       <div className="topbar-right">
         <button className="icon-btn" aria-label="Settings" title="Settings" onClick={onOpenSettings}>
           <GearIcon />

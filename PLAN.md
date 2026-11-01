@@ -81,8 +81,9 @@ Data files in `%APPDATA%\ClassMaterials\`:
   One tile per subfolder (folder name = category name), with file count (including files in nested folders). Tiles refresh when you switch back to the app; they become clickable in 1.4.
   *Done when:* your 4 subfolders appear as 4 tiles with correct names and PDF/PNG counts; renaming a subfolder in Explorer updates its tile; if the main folder is moved or deleted, Home shows "Folder not found" with a button to pick it again (no crash).
 
-- [ ] **1.4 Category screen: file list/grid**
+- [x] **1.4 Category screen: file list/grid**
   Lists only `.pdf` and `.png` files, sorted by name, list/grid toggle. Folders inside a category are shown as sections (with a heading) listing their files; files directly in the category come first.
+  Clicking a file opens a simple stand-in viewer (PNG fitted to the window, PDF in Chromium's built-in viewer) so nothing is a dead end; 1.6 and 1.7 replace it. Files are served to the UI only through a read-only `cm-file://` link that refuses anything outside the main folder or not PDF/PNG.
   *Done when:* a `.docx` or `.jpg` in the folder doesn't appear; a folder inside a category shows as its own section with its files; folders with no PDF/PNG files are hidden; the toggle remembers list vs grid after restart; **from Home, any file is open in the viewer after exactly 2 clicks** (tile → file).
 
 - [ ] **1.5 Live folder updates**

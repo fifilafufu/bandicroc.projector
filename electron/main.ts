@@ -1,13 +1,31 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol } from 'electron'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
-import { checkFolder, listCategories } from './files'
+import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { loadSettings, updateSettings } from './store'
 
 const DARK_BG = '#18191c'
 const LIGHT_BG = '#f3f2ef'
 
 const themeBackground = (): string => (nativeTheme.shouldUseDarkColors ? DARK_BG : LIGHT_BG)
+
+// cm-file://local/<encoded path> serves PDF/PNG files from the main folder to the UI, read-only.
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'cm-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
+])
+
+function registerFileProtocol(): void {
+  protocol.handle('cm-file', async (request) => {
+    const path = decodeURIComponent(new URL(request.url).pathname.slice(1))
+    const { mainFolder } = await loadSettings()
+    if (!mainFolder || !isInside(mainFolder, path) || !isSupportedFile(path)) {
+      return new Response('Not allowed', { status: 403 })
+    }
+    if ((await checkFolder(path)) !== 'not-a-folder') return new Response('Not found', { status: 404 })
+    return net.fetch(pathToFileURL(path).toString())
+  })
+}
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -24,7 +42,9 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: false,
+      // Chromium's built-in PDF viewer, used until the pdf.js viewer (PLAN 1.7) replaces it.
+      plugins: true
     }
   })
 
@@ -47,6 +67,7 @@ function registerIpc(): void {
   ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => updateSettings(patch))
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
+  ipcMain.handle('folder:files', (_e, categoryPath: string) => listCategoryFiles(categoryPath))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     const options = { title: 'Choose your class materials folder', properties: ['openDirectory' as const] }
@@ -57,6 +78,7 @@ function registerIpc(): void {
 
 app.whenReady().then(() => {
   registerIpc()
+  registerFileProtocol()
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
