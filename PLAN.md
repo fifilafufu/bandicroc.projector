@@ -58,7 +58,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   Electron + Vite + React + TS project, `npm run dev` and `npm test` work.
   *Done when:* `npm run dev` opens a window with the app title in the top bar; `npm test` runs and passes one sample test.
 
-- [ ] **0.2 Base look: Classic dark/light tokens**
+- [x] **0.2 Base look: Classic dark/light tokens**
   Only the two Classic palettes, as CSS variables, following Windows light/dark. Base type (14px, tabular numbers), card and button styles. UI chrome not selectable.
   *Done when:* switching Windows *Settings → Colours → app mode* between Dark and Light changes the app colours while it is running; on start there's no white flash before the dark theme appears; dragging the mouse over the title doesn't select text.
 
@@ -68,7 +68,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   Read/write `settings.json` safely.
   *Done when:* `%APPDATA%\ClassMaterials\settings.json` exists after first start; deleting it and restarting brings back the first-run screen instead of crashing.
 
-- [ ] **1.2 First-run screen**
+- [x] **1.2 First-run screen**
   Folder picker button + dropzone for dragging a folder in.
   Built early (with a working Settings gear and a desktop shortcut, see 1.2b) so no button is a dead end.
   *Done when:* on a fresh start you can pick the folder either way; dropping a single file (not a folder) shows a clear message and doesn't continue; after picking, closing and reopening the app goes straight to Home without asking again.
