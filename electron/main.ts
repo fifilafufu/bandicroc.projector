@@ -4,6 +4,8 @@ import { join } from 'node:path'
 const DARK_BG = '#18191c'
 const LIGHT_BG = '#f3f2ef'
 
+const themeBackground = (): string => (nativeTheme.shouldUseDarkColors ? DARK_BG : LIGHT_BG)
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1200,
@@ -12,7 +14,7 @@ function createWindow(): void {
     minHeight: 480,
     title: 'Class Materials',
     // Match the theme background so the window never flashes white before first paint.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? DARK_BG : LIGHT_BG,
+    backgroundColor: themeBackground(),
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
@@ -24,6 +26,11 @@ function createWindow(): void {
   })
 
   win.once('ready-to-show', () => win.show())
+
+  // Keep the native background in step when Windows switches between light and dark.
+  const onThemeChange = (): void => win.setBackgroundColor(themeBackground())
+  nativeTheme.on('updated', onThemeChange)
+  win.on('closed', () => nativeTheme.off('updated', onThemeChange))
 
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(process.env.ELECTRON_RENDERER_URL)

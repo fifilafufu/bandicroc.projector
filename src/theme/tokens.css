@@ -1,0 +1,51 @@
+/* Classic theme tokens. Dark is the default; light follows prefers-color-scheme.
+   The theme engine (PLAN 4.3) will later write these variables from a saved theme. */
+:root {
+  color-scheme: dark;
+  --bg: #18191c;
+  --surface: #222327;
+  --surface-2: #2b2c31;
+  --border: #36373d;
+  --text: #ececee;
+  --text-2: #b4b5bb;
+  --muted: #8a8b92;
+  --accent: #e0a458;
+  --accent-ink: #1d1407;
+  --accent-text: #e0a458;
+  --danger: #e06c6c;
+  --heat-0: #2b2c31;
+  --heat-1: #5c4426;
+  --heat-2: #8a6330;
+  --heat-3: #b8823d;
+  --heat-4: #f0b465;
+
+  --radius: 10px;
+  --radius-xs: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-lg: calc(var(--radius) + 4px);
+
+  --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-body);
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f3f2ef;
+    --surface: #ffffff;
+    --surface-2: #f0efeb;
+    --border: #dcdad4;
+    --text: #1c1c1e;
+    --text-2: #45464b;
+    --muted: #74757b;
+    --accent: #b86e14;
+    --accent-ink: #ffffff;
+    --accent-text: #b86e14;
+    --heat-0: #ebe9e4;
+    --heat-1: #f3d7ae;
+    --heat-2: #e4ae67;
+    --heat-3: #c47f26;
+    --heat-4: #8a530e;
+  }
+}
