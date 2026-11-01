@@ -24,7 +24,7 @@ export function App() {
     setFolderMissing(false)
   }
 
-  async function changeFolderFromSettings() {
+  async function changeFolder() {
     const path = await window.api.pickFolder()
     if (path && (await window.api.checkFolder(path)) === 'ok') await chooseFolder(path)
   }
@@ -44,11 +44,11 @@ export function App() {
             notice={folderMissing ? `Folder not found: ${settings.mainFolder}. It may have been moved or renamed. Pick it again.` : undefined}
           />
         ) : (
-          <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} />
+          <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} />
         )}
       </main>
       {settingsOpen && (
-        <SettingsDialog mainFolder={settings.mainFolder} onChangeFolder={changeFolderFromSettings} onClose={closeSettings} />
+        <SettingsDialog mainFolder={settings.mainFolder} onChangeFolder={changeFolder} onClose={closeSettings} />
       )}
     </>
   )

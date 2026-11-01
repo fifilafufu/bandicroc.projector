@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Category } from '../../shared/types'
 
-export function Home({ mainFolder, onFolderMissing }: { mainFolder: string; onFolderMissing: () => void }) {
+export function Home({
+  mainFolder,
+  onFolderMissing,
+  onChangeFolder
+}: {
+  mainFolder: string
+  onFolderMissing: () => void
+  onChangeFolder: () => void
+}) {
   const [categories, setCategories] = useState<Category[] | null>(null)
 
   useEffect(() => {
@@ -22,29 +30,44 @@ export function Home({ mainFolder, onFolderMissing }: { mainFolder: string; onFo
 
   if (!categories) return null
 
+  const folderBar = (
+    <div className="folder-bar">
+      <span className="helper">
+        Folder: <code className="path">{mainFolder}</code>
+      </span>
+      <button className="btn btn-small" onClick={onChangeFolder}>
+        Change folder
+      </button>
+    </div>
+  )
+
   if (categories.length === 0) {
     return (
-      <section className="card">
-        <h2>No categories yet</h2>
-        <p className="helper">
-          <code className="path">{mainFolder}</code> has no subfolders. Add a folder for each subject or type of material, and it will show up here.
-        </p>
-      </section>
+      <>
+        {folderBar}
+        <section className="card">
+          <h2>No categories yet</h2>
+          <p className="helper">This folder has no subfolders. Add a folder for each subject or type of material, and it will show up here.</p>
+        </section>
+      </>
     )
   }
 
   return (
-    <div className="tile-grid">
-      {/* Tiles become clickable once the category screen exists (PLAN 1.4). */}
-      {categories.map((c) => (
-        <section key={c.path} className="card tile">
-          <h3 className="tile-name">{c.name}</h3>
-          <div className="tile-count">
-            <span className="tile-number">{c.fileCount}</span>
-            <span className="pill-label">{c.fileCount === 1 ? 'file' : 'files'}</span>
-          </div>
-        </section>
-      ))}
-    </div>
+    <>
+      {folderBar}
+      <div className="tile-grid">
+        {/* Tiles become clickable once the category screen exists (PLAN 1.4). */}
+        {categories.map((c) => (
+          <section key={c.path} className="card tile">
+            <h3 className="tile-name">{c.name}</h3>
+            <div className="tile-count">
+              <span className="tile-number">{c.fileCount}</span>
+              <span className="pill-label">{c.fileCount === 1 ? 'file' : 'files'}</span>
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
   )
 }

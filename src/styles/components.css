@@ -272,3 +272,15 @@
     gap: 10px;
   }
 }
+
+/* Current main folder + change button (Home) */
+.folder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.folder-bar .helper {
+  min-width: 0;
+}
