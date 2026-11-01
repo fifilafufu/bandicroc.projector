@@ -54,7 +54,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
 
 ## Phase 0 — Skeleton
 
-- [ ] **0.1 Project scaffold**
+- [x] **0.1 Project scaffold**
   Electron + Vite + React + TS project, `npm run dev` and `npm test` work.
   *Done when:* `npm run dev` opens a window with the app title in the top bar; `npm test` runs and passes one sample test.
 
