@@ -1,5 +1,8 @@
-import { app, BrowserWindow, nativeTheme } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron'
 import { join } from 'node:path'
+import type { Settings } from '../shared/types'
+import { checkFolder } from './files'
+import { loadSettings, updateSettings } from './store'
 
 const DARK_BG = '#18191c'
 const LIGHT_BG = '#f3f2ef'
@@ -39,7 +42,20 @@ function createWindow(): void {
   }
 }
 
+function registerIpc(): void {
+  ipcMain.handle('settings:get', () => loadSettings())
+  ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => updateSettings(patch))
+  ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
+  ipcMain.handle('folder:pick', async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    const options = { title: 'Choose your class materials folder', properties: ['openDirectory' as const] }
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+    return result.canceled ? null : result.filePaths[0]
+  })
+}
+
 app.whenReady().then(() => {
+  registerIpc()
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

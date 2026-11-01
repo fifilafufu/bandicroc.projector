@@ -1,6 +1,13 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
+import type { Api } from '../shared/api'
 
 // The only bridge between the UI and the system. Grows one function at a time as steps need them.
-contextBridge.exposeInMainWorld('api', {
-  platform: process.platform
-})
+const api: Api = {
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),
+  pickFolder: () => ipcRenderer.invoke('folder:pick'),
+  checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
+  pathForDropped: (file) => webUtils.getPathForFile(file)
+}
+
+contextBridge.exposeInMainWorld('api', api)

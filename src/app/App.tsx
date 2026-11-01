@@ -1,40 +1,54 @@
-function GearIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-    </svg>
-  )
-}
+import { useCallback, useEffect, useState } from 'react'
+import type { Settings } from '../../shared/types'
+import { TopBar } from '../components/TopBar'
+import { SettingsDialog } from '../dialogs/SettingsDialog'
+import { FirstRun } from '../screens/FirstRun'
+import { Home } from '../screens/Home'
 
 export function App() {
-  return (
-    <div className="shell">
-      <header className="topbar">
-        <div />
-        <h1 className="app-title">Class Materials</h1>
-        <div className="topbar-right">
-          <span className="pill">
-            <span className="pill-number">0</span>
-            <span className="pill-label">Lessons done</span>
-          </span>
-          {/* Opens the Settings dialog once PLAN 4.1 is built. */}
-          <button className="icon-btn" aria-label="Settings" title="Settings (not built yet)" disabled>
-            <GearIcon />
-          </button>
-        </div>
-      </header>
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [folderMissing, setFolderMissing] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const closeSettings = useCallback(() => setSettingsOpen(false), [])
 
-      {/* Placeholder until the first-run screen (PLAN 1.2) replaces it. */}
-      <section className="card">
-        <h2>Getting started</h2>
-        <p className="helper">Picking your class materials folder is the next build step (PLAN 1.2). Until then this button does nothing.</p>
-        <div>
-          <button className="btn btn-primary" disabled>
-            Choose folder
-          </button>
-        </div>
-      </section>
-    </div>
+  useEffect(() => {
+    window.api.getSettings().then(async (s) => {
+      if (s.mainFolder) setFolderMissing((await window.api.checkFolder(s.mainFolder)) !== 'ok')
+      setSettings(s)
+    })
+  }, [])
+
+  async function chooseFolder(path: string) {
+    setSettings(await window.api.updateSettings({ mainFolder: path }))
+    setFolderMissing(false)
+  }
+
+  async function changeFolderFromSettings() {
+    const path = await window.api.pickFolder()
+    if (path && (await window.api.checkFolder(path)) === 'ok') await chooseFolder(path)
+  }
+
+  // Background colour is already painted; render nothing until settings are read.
+  if (!settings) return null
+
+  const showFirstRun = !settings.mainFolder || folderMissing
+
+  return (
+    <>
+      <TopBar onOpenSettings={() => setSettingsOpen(true)} />
+      <main className="shell">
+        {showFirstRun ? (
+          <FirstRun
+            onChosen={chooseFolder}
+            notice={folderMissing ? `Folder not found: ${settings.mainFolder}. It may have been moved or renamed. Pick it again.` : undefined}
+          />
+        ) : (
+          <Home mainFolder={settings.mainFolder!} />
+        )}
+      </main>
+      {settingsOpen && (
+        <SettingsDialog mainFolder={settings.mainFolder} onChangeFolder={changeFolderFromSettings} onClose={closeSettings} />
+      )}
+    </>
   )
 }

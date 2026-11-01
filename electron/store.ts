@@ -1,0 +1,38 @@
+import { app } from 'electron'
+import { promises as fs } from 'node:fs'
+import { join } from 'node:path'
+import { DEFAULT_SETTINGS, type Settings } from '../shared/types'
+
+export const dataDir = (): string => join(app.getPath('appData'), 'ClassMaterials')
+
+async function readJson<T>(name: string, fallback: T): Promise<T> {
+  try {
+    return JSON.parse(await fs.readFile(join(dataDir(), name), 'utf8')) as T
+  } catch {
+    // Missing or corrupt file: start from defaults instead of crashing.
+    return fallback
+  }
+}
+
+// Write to a temp file and rename, so a crash mid-write never leaves a half-written file.
+async function writeJson(name: string, value: unknown): Promise<void> {
+  await fs.mkdir(dataDir(), { recursive: true })
+  const target = join(dataDir(), name)
+  const temp = `${target}.tmp`
+  await fs.writeFile(temp, JSON.stringify(value, null, 2), 'utf8')
+  await fs.rename(temp, target)
+}
+
+export async function loadSettings(): Promise<Settings> {
+  const saved = await readJson<Partial<Settings>>('settings.json', {})
+  const settings = { ...DEFAULT_SETTINGS, ...saved }
+  // Create the file on first start so it's there to inspect.
+  if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)
+  return settings
+}
+
+export async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
+  const next = { ...(await loadSettings()), ...patch }
+  await writeJson('settings.json', next)
+  return next
+}

@@ -64,13 +64,18 @@ Data files in `%APPDATA%\ClassMaterials\`:
 
 ## Phase 1 — Folder browser + viewer (first usable version)
 
-- [ ] **1.1 Settings storage**
+- [x] **1.1 Settings storage**
   Read/write `settings.json` safely.
   *Done when:* `%APPDATA%\ClassMaterials\settings.json` exists after first start; deleting it and restarting brings back the first-run screen instead of crashing.
 
 - [ ] **1.2 First-run screen**
   Folder picker button + dropzone for dragging a folder in.
+  Built early (with a working Settings gear and a desktop shortcut, see 1.2b) so no button is a dead end.
   *Done when:* on a fresh start you can pick the folder either way; dropping a single file (not a folder) shows a clear message and doesn't continue; after picking, closing and reopening the app goes straight to Home without asking again.
+
+- [x] **1.2b Desktop shortcut (added)**
+  `Class Materials` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 5.1.
+  *Done when:* double-clicking the desktop shortcut opens the app with no terminal window.
 
 - [ ] **1.3 Home: category tiles**
   One tile per subfolder (folder name = category name), with file count (including files in nested folders).
@@ -162,7 +167,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
 ## Phase 4 — Settings and appearance
 
 - [ ] **4.1 Settings dialog**
-  Rows of label + muted description + control. Interface size (UI scale 80–150%), change main folder.
+  Rows of label + muted description + control. Interface size (UI scale 80–150%), change main folder (the dialog and the main-folder row already exist since 1.2).
   *Done when:* UI scale 125% makes everything bigger and survives restart; changing the main folder shows the new categories immediately.
 
 - [ ] **4.2 Keyboard shortcuts editor**

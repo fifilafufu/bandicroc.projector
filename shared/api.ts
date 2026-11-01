@@ -1,5 +1,13 @@
+import type { FolderCheck, Settings } from './types'
+
 export interface Api {
-  platform: string
+  getSettings(): Promise<Settings>
+  updateSettings(patch: Partial<Settings>): Promise<Settings>
+  /** Opens the Windows folder picker. Resolves to null if cancelled. */
+  pickFolder(): Promise<string | null>
+  checkFolder(path: string): Promise<FolderCheck>
+  /** Full path of a file or folder dropped onto the window. */
+  pathForDropped(file: File): string
 }
 
 declare global {
