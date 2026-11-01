@@ -77,8 +77,8 @@ Data files in `%APPDATA%\ClassMaterials\`:
   `Class Materials` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 5.1.
   *Done when:* double-clicking the desktop shortcut opens the app with no terminal window.
 
-- [ ] **1.3 Home: category tiles**
-  One tile per subfolder (folder name = category name), with file count (including files in nested folders).
+- [x] **1.3 Home: category tiles**
+  One tile per subfolder (folder name = category name), with file count (including files in nested folders). Tiles refresh when you switch back to the app; they become clickable in 1.4.
   *Done when:* your 4 subfolders appear as 4 tiles with correct names and PDF/PNG counts; renaming a subfolder in Explorer updates its tile; if the main folder is moved or deleted, Home shows "Folder not found" with a button to pick it again (no crash).
 
 - [ ] **1.4 Category screen: file list/grid**

@@ -7,6 +7,7 @@ const api: Api = {
   updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),
   pickFolder: () => ipcRenderer.invoke('folder:pick'),
   checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
+  listCategories: (mainFolder) => ipcRenderer.invoke('folder:categories', mainFolder),
   pathForDropped: (file) => webUtils.getPathForFile(file)
 }
 

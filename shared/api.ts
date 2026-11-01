@@ -1,4 +1,4 @@
-import type { FolderCheck, Settings } from './types'
+import type { Category, FolderCheck, Settings } from './types'
 
 export interface Api {
   getSettings(): Promise<Settings>
@@ -6,6 +6,7 @@ export interface Api {
   /** Opens the Windows folder picker. Resolves to null if cancelled. */
   pickFolder(): Promise<string | null>
   checkFolder(path: string): Promise<FolderCheck>
+  listCategories(mainFolder: string): Promise<Category[]>
   /** Full path of a file or folder dropped onto the window. */
   pathForDropped(file: File): string
 }

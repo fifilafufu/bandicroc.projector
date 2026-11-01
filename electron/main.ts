@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron'
 import { join } from 'node:path'
 import type { Settings } from '../shared/types'
-import { checkFolder } from './files'
+import { checkFolder, listCategories } from './files'
 import { loadSettings, updateSettings } from './store'
 
 const DARK_BG = '#18191c'
@@ -46,6 +46,7 @@ function registerIpc(): void {
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => updateSettings(patch))
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
+  ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     const options = { title: 'Choose your class materials folder', properties: ['openDirectory' as const] }

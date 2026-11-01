@@ -10,6 +10,7 @@ export function App() {
   const [folderMissing, setFolderMissing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
+  const onFolderMissing = useCallback(() => setFolderMissing(true), [])
 
   useEffect(() => {
     window.api.getSettings().then(async (s) => {
@@ -43,7 +44,7 @@ export function App() {
             notice={folderMissing ? `Folder not found: ${settings.mainFolder}. It may have been moved or renamed. Pick it again.` : undefined}
           />
         ) : (
-          <Home mainFolder={settings.mainFolder!} />
+          <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} />
         )}
       </main>
       {settingsOpen && (
