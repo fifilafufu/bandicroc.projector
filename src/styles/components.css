@@ -97,3 +97,33 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* Square icon button */
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.icon-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.icon-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+}
+.icon-btn-large {
+  width: 46px;
+  height: 46px;
+}
