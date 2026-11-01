@@ -1,0 +1,191 @@
+# Build plan
+
+Status: **approved** (2026-11-01). Work through the steps in order.
+
+Each step is small and ends in something you can run and check yourself.
+Tick the box (`- [x]`) only when every "done when" check passes. Each finished step is its own git commit.
+
+## Tech stack
+
+| Part | Choice | Why |
+|---|---|---|
+| App shell | **Electron** + **electron-vite** | Windows desktop app built with web tech; only needs Node.js to build (no Rust/C# toolchain). Gives real file system access, folder watching, native folder picker. |
+| UI | **React** + **TypeScript** | Component model fits the screen list; types catch mistakes early. |
+| Styling | Plain CSS with CSS variables | VISUALS.md is written as CSS tokens; no framework needed. |
+| PDF viewing | **pdfjs-dist** (Mozilla pdf.js) | Same engine as Firefox; renders pages lazily and has a selectable text layer. |
+| Saving annotated PDFs | **pdf-lib** | Writes a new PDF copy with the marks drawn in; never touches the original. |
+| Drawing | HTML canvas per page, strokes stored as vector data (in page coordinates) | Marks stay sharp and aligned at every zoom level; undo/redo is just a list. |
+| Data storage | JSON files in `%APPDATA%\ClassMaterials\` | Data is tiny (settings, lessons, one goal, index). Readable, easy to back up. No database. |
+| Tests | **Vitest** (logic: theme maths, dates, index) + **Playwright for Electron** (a few click-through tests) | |
+| Installer | **electron-builder** (NSIS `.exe` installer) | Start-menu shortcut, normal uninstall. |
+| Fonts | `@fontsource/*` woff2 files copied into the app | Bundled locally, works offline. All are OFL-licensed. |
+
+## App structure
+
+```
+/electron
+  main.ts          window, menu, IPC handlers
+  preload.ts       safe bridge: exposes only the functions the UI needs
+  files.ts         scan main folder, watch for changes, list PDF/PNG only
+  store.ts         read/write JSON data files (atomic write: temp file + rename)
+  notes.ts         save annotated copies into "My notes", keep the index
+/src (UI, React)
+  app/             routing between screens, global keyboard shortcuts
+  screens/         FirstRun, Home, Category, Viewer, Calendar
+  dialogs/         Settings, Appearance
+  viewer/          PdfView, PngView, zoom/pan, page virtualisation
+  annotate/        tools (pen, highlighter, text, eraser), history (undo/redo), toolbar
+  theme/           tokens, theme engine (derive + contrast fix), presets, fonts
+  components/      Button, Card, Pill, Tabs, Dialog, Tooltip, Toast, Spinner...
+/shared            types used by both sides (Settings, Lesson, Goal, NoteIndexEntry)
+/tests             vitest + playwright
+```
+
+The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
+
+Data files in `%APPDATA%\ClassMaterials\`:
+- `settings.json` — main folder path, mode, theme, UI scale, shortcuts
+- `themes.json` — saved custom themes
+- `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
+- `lessons.json` — `{ id, title, date, done, doneAt, filePath? }[]`
+- `goal.json` — `{ title, targetDate }`
+
+---
+
+## Phase 0 — Skeleton
+
+- [ ] **0.1 Project scaffold**
+  Electron + Vite + React + TS project, `npm run dev` and `npm test` work.
+  *Done when:* `npm run dev` opens a window with the app title in the top bar; `npm test` runs and passes one sample test.
+
+- [ ] **0.2 Base look: Classic dark/light tokens**
+  Only the two Classic palettes, as CSS variables, following Windows light/dark. Base type (14px, tabular numbers), card and button styles. UI chrome not selectable.
+  *Done when:* switching Windows *Settings → Colours → app mode* between Dark and Light changes the app colours while it is running; on start there's no white flash before the dark theme appears; dragging the mouse over the title doesn't select text.
+
+## Phase 1 — Folder browser + viewer (first usable version)
+
+- [ ] **1.1 Settings storage**
+  Read/write `settings.json` safely.
+  *Done when:* `%APPDATA%\ClassMaterials\settings.json` exists after first start; deleting it and restarting brings back the first-run screen instead of crashing.
+
+- [ ] **1.2 First-run screen**
+  Folder picker button + dropzone for dragging a folder in.
+  *Done when:* on a fresh start you can pick the folder either way; dropping a single file (not a folder) shows a clear message and doesn't continue; after picking, closing and reopening the app goes straight to Home without asking again.
+
+- [ ] **1.3 Home: category tiles**
+  One tile per subfolder (folder name = category name), with file count (including files in nested folders).
+  *Done when:* your 4 subfolders appear as 4 tiles with correct names and PDF/PNG counts; renaming a subfolder in Explorer updates its tile; if the main folder is moved or deleted, Home shows "Folder not found" with a button to pick it again (no crash).
+
+- [ ] **1.4 Category screen: file list/grid**
+  Lists only `.pdf` and `.png` files, sorted by name, list/grid toggle. Folders inside a category are shown as sections (with a heading) listing their files; files directly in the category come first.
+  *Done when:* a `.docx` or `.jpg` in the folder doesn't appear; a folder inside a category shows as its own section with its files; folders with no PDF/PNG files are hidden; the toggle remembers list vs grid after restart; **from Home, any file is open in the viewer after exactly 2 clicks** (tile → file).
+
+- [ ] **1.5 Live folder updates**
+  Watch the main folder for added/removed/renamed files.
+  *Done when:* copying a new PDF into a subfolder makes it appear in the open category within 2 seconds, without restarting; deleting it removes it.
+
+- [ ] **1.6 PNG viewer**
+  Fit-to-window by default, zoom (Ctrl+wheel, +/− buttons, 25–400%), drag/scroll to pan, back button.
+  *Done when:* a large PNG (e.g. 4000×3000 px) opens fitted; zooming to 400% stays smooth and centres on the mouse; Esc or the back button returns to the category list at the same scroll position.
+
+- [ ] **1.7 PDF viewer**
+  pdf.js with lazy page rendering (only visible pages + a few ahead), selectable text layer, same zoom controls, page number indicator.
+  *Done when:* **a 100-page PDF shows its first page in under 2 seconds**; scrolling from page 1 to 100 doesn't freeze; at 200% zoom text is sharp, not blurry; you can select text on a page and Ctrl+C copies it; a broken/locked PDF shows an error message instead of a blank screen.
+
+## Phase 2 — Test mode (annotations)
+
+- [ ] **2.1 Test-mode toolbar**
+  Toggle button in the viewer opens the floating toolbar (overlay style from VISUALS.md). Fades + slides away when idle, back on mouse move.
+  *Done when:* toolbar appears over the document; after ~3 s without moving the mouse it fades; moving the mouse brings it back; viewer still zooms/scrolls normally with test mode on.
+
+- [ ] **2.2 Pen**
+  Freehand strokes, colour swatches and 3 sizes. Strokes stored in page coordinates.
+  *Done when:* you can draw on a PNG and on several PDF pages; after zooming from 100% to 300% the strokes are still exactly on the same words; scrolling away and back keeps them.
+
+- [ ] **2.3 Highlighter**
+  Two modes, picked automatically: on PDF pages with real text it snaps to the selected text (select text → highlight covers exactly those lines); on PNGs and scanned PDF pages (no text layer) it's a freehand translucent marker. Drawn under the text so text stays readable.
+  *Done when:* on a text PDF, dragging over a sentence highlights exactly that sentence's lines; on a PNG or scanned page it draws a freehand translucent stroke; highlighted text stays readable; overlapping two highlights doesn't get darker in a messy way.
+
+- [ ] **2.4 Text box**
+  Click to place, type, drag to move, double-click to edit, size + colour from the toolbar.
+  *Done when:* you can add, edit and move a text box; it stays in place when zooming; typing in it doesn't trigger app shortcuts.
+
+- [ ] **2.5 Eraser**
+  Click/drag over a stroke, highlight or text box removes that whole object.
+  *Done when:* erasing removes exactly the touched object and nothing else.
+
+- [ ] **2.6 Undo / redo**
+  Ctrl+Z / Ctrl+Y (and toolbar buttons) for every action, including erase and text edits.
+  *Done when:* 20 actions can be undone one by one back to a clean page and all redone again.
+
+- [ ] **2.7 Save as copy in "My notes"**
+  PNG → new PNG with marks flattened in. PDF → new PDF copy with marks drawn onto the pages. Saved to a `My notes` folder **next to** the main folder (sibling, not inside it), mirroring the structure: `<parent of main folder>\My notes\<category>\<sub-folder>\<same name>`. Replacing or re-downloading the class materials can't touch it. Toast "Saved to My notes".
+  *Done when:* `My notes` is created next to the main folder, not inside it; **after saving, the original file is unchanged** — check with
+  `Get-FileHash "<original file>"` before and after: the hash is identical; the copy opens in Edge / any PDF reader with all marks visible; saving twice overwrites the copy, never the original.
+
+- [ ] **2.8 Notes index, "has notes" marker, continue editing**
+  Record each copy in `notes-index.json`. Category list shows a marker on files that have notes. Opening such a file offers "Open my notes" or "Open original". Marks are re-editable (stored also as a small sidecar JSON next to the copy). Unsaved changes warn before leaving.
+  *Done when:* annotated files show the marker; reopening a saved file lets you erase/undo marks made in an earlier session; leaving the viewer with unsaved marks asks "Save / Discard / Cancel".
+
+## Phase 3 — Calendar and goal
+
+- [ ] **3.1 Lessons data + list**
+  Add / rename / delete lessons with a title and date; several lessons per day allowed. Stored in `lessons.json`.
+  *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
+
+- [ ] **3.1b Repeating lessons**
+  When adding, option "repeat every weekday until the goal date" creates one lesson per Mon–Fri up to the target date.
+  *Done when:* with today as Monday and the goal 2 weeks away, repeating creates 10 lessons (no Saturdays/Sundays); each can then be edited or deleted on its own.
+
+- [ ] **3.1c Optional file link**
+  A lesson can be linked to a PDF/PNG from the materials folder; clicking a linked lesson opens that file in the viewer.
+  *Done when:* a linked lesson shows a file icon and opens the file on click; a lesson without a link just toggles/selects; if the linked file was deleted, clicking shows "File not found" instead of crashing.
+
+- [ ] **3.2 Mark done**
+  Click a lesson to toggle done; `doneAt` is recorded.
+  *Done when:* toggling done and restarting keeps the state; un-marking clears `doneAt`.
+
+- [ ] **3.3 Goal**
+  One goal at a time: title + target date. Shows both **calendar days left** (today not counted) and **lessons left to do**, plus a 3px progress bar of lessons done / total.
+  *Done when:* with a target date 10 days from today it shows "10 days left"; with 3 of 12 lessons done it shows "9 lessons left" and the bar is at 25%; a past target date shows "Goal date passed" instead of a negative number.
+
+- [ ] **3.4 Study calendar grid**
+  20px squares, heat level = lessons done that day, future days outlined, triangle under today. Click a day to see/mark its lessons.
+  *Done when:* a day with more lessons done is visibly warmer; tomorrow is outlined only; clicking a day shows its lessons and marking one done changes the colour immediately.
+
+- [ ] **3.5 Stat pills on Home**
+  "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar.
+  *Done when:* marking a lesson done in the calendar and going back to Home updates the pill without restart.
+
+**MVP from GOAL.md is reached here.**
+
+## Phase 4 — Settings and appearance
+
+- [ ] **4.1 Settings dialog**
+  Rows of label + muted description + control. Interface size (UI scale 80–150%), change main folder.
+  *Done when:* UI scale 125% makes everything bigger and survives restart; changing the main folder shows the new categories immediately.
+
+- [ ] **4.2 Keyboard shortcuts editor**
+  List of actions with editable keys; conflict detection with an offer to swap.
+  *Done when:* assigning a key already used by another action shows the conflict and "Swap" swaps both; new shortcuts work immediately and after restart.
+
+- [ ] **4.3 Theme engine (logic only, unit-tested)**
+  Derive all tokens from bg / panel / text / accent; radius scale; contrast auto-fix in 5% steps reporting which colours changed.
+  *Done when:* `npm test` passes tests that check every preset meets the contrast targets in VISUALS.md, and a deliberately bad theme (grey text on grey) gets fixed and reports the adjusted colours.
+
+- [ ] **4.4 Bundled fonts**
+  System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display (400/600/700); separate body and heading font.
+  *Done when:* with Wi-Fi off, every font choice visibly changes the UI.
+
+- [ ] **4.5 Appearance dialog**
+  Mode (System/Light/Dark), theme preview grid (Classic, Preppy pink, Midnight, Sage), edit fields, live preview, Save / Save as new / Reset to saved / Reset to default. Applied before first paint.
+  *Done when:* editing the accent updates the app live; "Save as new theme" adds a card to the grid; restarting with a custom theme shows no flash of the default colours.
+
+- [ ] **4.6 Start screen background + theme import/export**
+  Background none / colour / image; export/import a theme file including the image.
+  *Done when:* exporting a theme, deleting it, and importing the file brings it back with its background image.
+
+## Phase 5 — Packaging
+
+- [ ] **5.1 Windows installer**
+  *Done when:* running the `.exe` installer adds a Start-menu entry; the app starts in under 3 seconds on your laptop, keeps all data from the dev version, and uninstalls cleanly (data in `%APPDATA%` kept).

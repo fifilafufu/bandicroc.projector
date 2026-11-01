@@ -1,0 +1,116 @@
+# Visual design
+
+Build the UI with this visual system and settings model.
+
+## Overall feel
+Calm, compact desktop tool. Flat surfaces with 1px borders, no heavy shadows or
+gradients. Rounded cards on a slightly darker background. Small type (14px base,
+line-height 1.45). One warm accent colour, used only for primary buttons,
+selected states, focus rings and progress. Numbers always use tabular figures.
+UI chrome is not text-selectable (user-select: none); PDF text in the viewer stays
+selectable so highlighting works.
+
+## Colour tokens (CSS variables on :root)
+Default is dark. Follow prefers-color-scheme for light.
+
+Classic dark:
+  --bg #18191c   --surface #222327   --surface-2 #2b2c31   --border #36373d
+  --text #ececee --text-2 #b4b5bb    --muted #8a8b92
+  --accent #e0a458  --accent-ink #1d1407 (label on accent)  --danger #e06c6c
+  heat ramp (for the study calendar): #2b2c31 #5c4426 #8a6330 #b8823d #f0b465
+
+Classic light:
+  --bg #f3f2ef   --surface #ffffff   --surface-2 #f0efeb   --border #dcdad4
+  --text #1c1c1e --text-2 #45464b    --muted #74757b
+  --accent #b86e14  --accent-ink #ffffff
+  heat: #ebe9e4 #f3d7ae #e4ae67 #c47f26 #8a530e
+
+Extra presets:
+  Preppy pink (light): bg #fdf5f8, panel #fff, text #2e2329, accent #f4bccc,
+    accent-ink #3b2230, accent-text #ad4a74, border #f2d8e1,
+    body font Nunito, heading font Playfair Display, radius 16
+  Midnight (dark): bg #0e1320, panel #161d2d, text #e7eaf3, accent #7fa7ff, font Inter, radius 10
+  Sage (light): bg #f1f4ee, panel #fff, text #1d2820, accent #3d7651, body Inter, headings Lora, radius 12
+
+## Theme engine
+A theme is 4 main colours (bg, panel, text, accent) plus font, radius and overlay
+style. Everything else is derived:
+- surface-2 = panel mixed 6% (dark) / 4% (light) toward text
+- border = panel mixed 12% (dark) / 14% (light) toward text
+- text-2 = text mixed 28% toward panel; muted = text mixed 42% toward panel
+- accent-ink = near-black #1b1a1f or white, whichever contrasts more with accent
+- Auto-fix contrast: text >= 7:1 on panel, text-2 >= 4.5:1, muted >= 4.4:1,
+  accent-ink >= 4.5:1, accent-text/danger >= 3:1. Nudge toward black/white in 5%
+  steps until it passes. Show which colours were adjusted.
+- Radius scale from one value R (0 to 24, default 10): xs R-4, sm R-2, base R, lg R+4.
+  Cards use lg, buttons/inputs sm, small chips xs.
+- Selected/toggled state: background color-mix(accent 24%, surface-2), border accent,
+  text accent-text.
+- Save the computed variables and apply them before first paint, so there's no
+  flash of default colours.
+
+## Fonts
+Bundled locally (woff2, weights 400/600/700): System (system-ui, Segoe UI, Roboto),
+Inter, Nunito, Atkinson Hyperlegible, Lora (serif), Playfair Display (serif).
+Separate body font and heading font settings.
+
+## Typography
+- App title: 40px, centred in the top bar, weight 650, letter-spacing -0.01em
+- Card headings (h2): 26px, UPPERCASE, letter-spacing 0.08em, colour text-2, weight 700
+- Field labels: 12.5px, text-2
+- Helper descriptions under settings: 11.5px, muted, line-height 1.35
+- Stat tiles (e.g. days left, lessons done): big number 26px/650 + tiny UPPERCASE
+  label 10.5px, letter-spacing .06em, muted
+- Shortcut keys: monospace (ui-monospace, Cascadia Mono, Consolas)
+
+## Components
+- Card: surface bg, 1px border, radius-lg, padding 16, flex column, gap 12
+- Category tiles: cards, clickable, hover = border becomes muted
+- Button: surface-2 bg, 1px border, radius-sm, padding 7px 14px; hover = border becomes muted;
+  disabled opacity .45. Variants: primary (accent bg, accent-ink text, weight 600,
+  hover brightness 1.08), ghost (transparent), small (4px 10px, 12.5px), big (full width, 12px pad, 15px)
+- Focus: 2px solid accent outline, offset 1px
+- Inputs/selects: surface-2 bg, 1px border, radius-sm, padding 6px 8px
+- Chips / pills: fully rounded (999px), 5px 12px; selected chip = solid accent
+- Tabs & segmented control: surface-2 track with 3px padding; active item = surface bg,
+  shadow 0 1px 2px rgba(0,0,0,.25), weight 600
+- Square icon buttons 34x34 (46x46 large); icons are 18px line icons, stroke 1.7, round caps
+- Popovers/context menus: surface bg, border, radius, shadow 0 8px 24px rgba(0,0,0,.25)
+- Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560 to 760px
+- Dropzone (for picking the main folder): 1.5px dashed border; drag-over overlay =
+  bg at 80% with a 2px dashed accent box
+- Spinner: 16px ring, border colour, accent top, 0.8s spin
+- Tooltip: inverted (text colour as bg, bg colour as text), radius-xs, 12px
+- Lists: rows on surface-2, radius-sm, 4 to 6px gap; striped alternate rows for key lists
+- Study calendar: 20px squares, 4px gap, heat levels for completed lessons,
+  future days = outlined only, today marked with a small triangle under the cell
+- Progress bar toward the goal: thin 3px accent bar
+- Themed scrollbars: color-mix(muted 60%, transparent)
+
+## Layout
+- Main screen max width 1100px, centred, 18px/22px padding
+- Top bar: 3-column grid, title in the middle, stat pills + settings gear on the right
+- Below 900px window width: tighter padding (10 to 12px) and gaps
+
+## Viewer / test mode (floating controls over the document)
+Two overlay styles, chosen per theme:
+  dark: overlay bg rgba(24,25,28,.88), border rgba(255,255,255,.08), text #ececee,
+        hover rgba(255,255,255,.08), separators rgba(255,255,255,.12), stage bg #111214
+  light: overlay bg rgba(255,255,255,.93), border rgba(0,0,0,.08), text #1f1d1e, stage bg #f2f0ef
+- Toolbar: pill-ish bar (radius 14), padding 6, backdrop-filter blur(8px),
+  fades + slides down 8px when idle
+- Toggled toolbar button (active pen, highlighter, etc.): accent at 22% bg, accent at 50% border
+- Toasts and badges (e.g. "Saved to My notes"): fully rounded, dark translucent
+
+## Settings model
+Settings dialog: each row = label + one-line muted description on the left, control on the right.
+Appearance dialog:
+- Mode: segmented System / Light / Dark
+- Theme grid of preview cards (mini swatch showing bg, a panel with "Aa", and an accent bar)
+- Edit fields: Background, Panels, Text, Accent (colour pickers), Body font, Heading font,
+  Corner roundness (slider 0 to 24), Overlay style (dark/light), Start screen background
+  (none / colour / image)
+- Live preview; "Save as new theme", "Save", "Reset to my saved theme", "Reset to default"
+- Import / export themes as files (including the background image)
+Other settings: interface size (UI scale), editable keyboard shortcuts with conflict
+detection + swap.
