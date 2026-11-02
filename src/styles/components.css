@@ -489,17 +489,96 @@ button.card {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #111214;
+  background: var(--stage-bg);
 }
-@media (prefers-color-scheme: light) {
-  .stage {
-    background: #f2f0ef;
-  }
+
+/* Zoomable image: positioned by a transform, top-left origin (see src/viewer/zoom.ts). */
+.stage-zoom {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  touch-action: none;
 }
-.stage-image {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+.stage-zoom.pannable {
+  cursor: grab;
+}
+.stage-zoom.dragging {
+  cursor: grabbing;
+}
+.zoom-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+/* Floating viewer controls */
+.overlay {
+  background: var(--overlay-bg);
+  border: 1px solid var(--overlay-border);
+  color: var(--overlay-text);
+  backdrop-filter: blur(8px);
+}
+.viewer-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  cursor: default;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.viewer-toolbar.idle {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+.viewer-toolbar.idle:hover,
+.viewer-toolbar:focus-within {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+.overlay-btn {
+  min-width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  cursor: pointer;
+}
+.overlay-btn:hover:not(:disabled) {
+  background: var(--overlay-hover);
+}
+.overlay-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.overlay-text-btn {
+  padding: 0 10px;
+  font-size: 13px;
+}
+.overlay-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--overlay-sep);
+}
+.zoom-percent {
+  min-width: 50px;
+  text-align: center;
+  font-size: 13px;
 }
 .stage-pdf {
   width: 100%;

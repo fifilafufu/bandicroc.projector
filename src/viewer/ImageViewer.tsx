@@ -1,0 +1,208 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { fileUrl, type FileEntry } from '../../shared/types'
+import { MinusIcon, PlusIcon } from '../components/icons'
+import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
+
+const IDLE_MS = 2000
+const LINE_PX = 16
+
+/** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
+export function ImageViewer({ file }: { file: FileEntry }) {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [image, setImage] = useState<Size | null>(null)
+  const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
+  const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 })
+  const [failed, setFailed] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const [idle, setIdle] = useState(false)
+  // While true, the image is refitted whenever the window is resized.
+  const fitted = useRef(true)
+  const viewRef = useRef(view)
+  viewRef.current = view
+
+  // Track the stage size.
+  useLayoutEffect(() => {
+    const el = stageRef.current!
+    const measure = () => setStage({ width: el.clientWidth, height: el.clientHeight })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // Fit on open, refit on resize while still fitted, otherwise just keep the image in bounds.
+  useLayoutEffect(() => {
+    if (!image || !stage.width) return
+    setView((v) => (fitted.current ? fitView(image, stage) : clampView(v, image, stage)))
+  }, [image, stage])
+
+  const apply = useCallback(
+    (next: (v: View) => View) => {
+      if (!image) return
+      setView((v) => {
+        const n = next(v)
+        // Still "fitted" if this left it at fit size (e.g. zooming out at the floor).
+        fitted.current = Math.abs(n.scale - fitScale(image, stage)) < 0.001
+        return n
+      })
+    },
+    [image, stage]
+  )
+
+  const zoomBy = useCallback(
+    (factor: number, px = stage.width / 2, py = stage.height / 2) => {
+      if (image) apply((v) => zoomAt(v, v.scale * factor, px, py, image, stage))
+    },
+    [apply, image, stage]
+  )
+
+  const fit = useCallback(() => image && apply(() => fitView(image, stage)), [apply, image, stage])
+  const actualSize = useCallback(() => zoomBy(1 / viewRef.current.scale), [zoomBy])
+
+  // Wheel: Ctrl = zoom at the mouse, otherwise scroll/pan (Shift = sideways). Needs a non-passive listener.
+  useEffect(() => {
+    const el = stageRef.current!
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      if (!image) return
+      const unit = e.deltaMode === 1 ? LINE_PX : 1
+      const rect = el.getBoundingClientRect()
+      if (e.ctrlKey) {
+        zoomBy(Math.exp(-e.deltaY * unit * 0.0015), e.clientX - rect.left, e.clientY - rect.top)
+      } else {
+        const dx = e.shiftKey ? e.deltaY : e.deltaX
+        const dy = e.shiftKey ? 0 : e.deltaY
+        apply((v) => panBy(v, -dx * unit, -dy * unit, image, stage))
+      }
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [apply, image, stage, zoomBy])
+
+  // Keys: + / − zoom, 0 fit, 1 actual size, arrows pan. Ctrl combos are left to the app menu.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || !image) return
+      const pan = (dx: number, dy: number) => apply((v) => panBy(v, dx, dy, image, stage))
+      const actions: Record<string, () => void> = {
+        '+': () => zoomBy(ZOOM_STEP),
+        '=': () => zoomBy(ZOOM_STEP),
+        '-': () => zoomBy(1 / ZOOM_STEP),
+        '0': fit,
+        '1': actualSize,
+        ArrowLeft: () => pan(80, 0),
+        ArrowRight: () => pan(-80, 0),
+        ArrowUp: () => pan(0, 80),
+        ArrowDown: () => pan(0, -80)
+      }
+      const action = actions[e.key]
+      if (action && !document.querySelector('.dialog-backdrop')) {
+        e.preventDefault()
+        action()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [actualSize, apply, fit, image, stage, zoomBy])
+
+  // The zoom toolbar hides itself after a moment without mouse movement.
+  const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const wake = useCallback(() => {
+    setIdle(false)
+    clearTimeout(idleTimer.current)
+    idleTimer.current = setTimeout(() => setIdle(true), IDLE_MS)
+  }, [])
+  useEffect(() => {
+    wake()
+    return () => clearTimeout(idleTimer.current)
+  }, [wake])
+
+  // Drag to pan.
+  const last = useRef<{ x: number; y: number } | null>(null)
+  function onPointerDown(e: React.PointerEvent) {
+    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    last.current = { x: e.clientX, y: e.clientY }
+    setDragging(true)
+  }
+  function onPointerMove(e: React.PointerEvent) {
+    wake()
+    if (!last.current || !image) return
+    const dx = e.clientX - last.current.x
+    const dy = e.clientY - last.current.y
+    last.current = { x: e.clientX, y: e.clientY }
+    apply((v) => panBy(v, dx, dy, image, stage))
+  }
+  function onPointerUp() {
+    last.current = null
+    setDragging(false)
+  }
+
+  // Double-click: zoom in to 100% (200% for small images) at the mouse, or back to fit.
+  function onDoubleClick(e: React.MouseEvent) {
+    if (!image || (e.target as Element).closest('.viewer-toolbar')) return
+    if (!fitted.current) return fit()
+    const rect = e.currentTarget.getBoundingClientRect()
+    const target = fitScale(image, stage) < 1 ? 1 : 2
+    zoomBy(target / view.scale, e.clientX - rect.left, e.clientY - rect.top)
+  }
+
+  if (failed) {
+    return (
+      <div className="stage stage-message">
+        <p>This image could not be opened. It may have been moved, deleted or damaged.</p>
+      </div>
+    )
+  }
+
+  const pannable = !!image && (image.width * view.scale > stage.width + 0.5 || image.height * view.scale > stage.height + 0.5)
+  const atFit = !!image && Math.abs(view.scale - fitScale(image, stage)) < 0.001
+  const percent = Math.round(view.scale * 100)
+
+  return (
+    <div
+      ref={stageRef}
+      className={`stage stage-zoom${pannable ? ' pannable' : ''}${dragging ? ' dragging' : ''}`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onDoubleClick={onDoubleClick}
+    >
+      <img
+        className="zoom-image"
+        src={fileUrl(file.path)}
+        alt={file.name}
+        draggable={false}
+        style={{
+          width: image?.width,
+          height: image?.height,
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+          visibility: image ? 'visible' : 'hidden'
+        }}
+        onLoad={(e) => setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
+        onError={() => setFailed(true)}
+      />
+      {image && (
+        <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
+          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
+            <MinusIcon />
+          </button>
+          <span className="zoom-percent" aria-live="polite">
+            {percent}%
+          </span>
+          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.scale >= MAX_ZOOM - 0.001} title="Zoom in (+)" aria-label="Zoom in">
+            <PlusIcon />
+          </button>
+          <span className="overlay-sep" />
+          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={atFit} title="Fit to window (0)">
+            Fit
+          </button>
+          <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title="Actual size (1)">
+            100%
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

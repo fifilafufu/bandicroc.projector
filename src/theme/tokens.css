@@ -19,6 +19,14 @@
   --heat-3: #b8823d;
   --heat-4: #f0b465;
 
+  /* Floating viewer controls (VISUALS.md "Overlay style"). */
+  --overlay-bg: rgba(24, 25, 28, 0.88);
+  --overlay-border: rgba(255, 255, 255, 0.08);
+  --overlay-text: #ececee;
+  --overlay-hover: rgba(255, 255, 255, 0.08);
+  --overlay-sep: rgba(255, 255, 255, 0.12);
+  --stage-bg: #111214;
+
   --radius: 10px;
   --radius-xs: calc(var(--radius) - 4px);
   --radius-sm: calc(var(--radius) - 2px);
@@ -47,5 +55,11 @@
     --heat-2: #e4ae67;
     --heat-3: #c47f26;
     --heat-4: #8a530e;
+    --overlay-bg: rgba(255, 255, 255, 0.93);
+    --overlay-border: rgba(0, 0, 0, 0.08);
+    --overlay-text: #1f1d1e;
+    --overlay-hover: rgba(0, 0, 0, 0.06);
+    --overlay-sep: rgba(0, 0, 0, 0.1);
+    --stage-bg: #f2f0ef;
   }
 }
