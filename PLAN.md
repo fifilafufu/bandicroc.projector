@@ -168,7 +168,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar.
   *Done when:* marking a lesson done in the calendar and going back to Home updates the pill without restart.
 
-**MVP from GOAL.md is reached here.**
+**MVP from SPEC.md is reached here.**
 
 ## Phase 4 — Settings and appearance
 
