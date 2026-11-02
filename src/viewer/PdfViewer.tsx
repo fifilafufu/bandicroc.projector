@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { FileEntry } from '../../shared/types'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import type { Annotations } from '../annotate/useAnnotations'
 import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
 import { PdfPage } from './PdfPage'
@@ -27,16 +28,14 @@ interface Props {
   /** Page thumbnails sidebar shown (remembered in settings). */
   sidebar: boolean
   onSidebarChange: (shown: boolean) => void
-  /** Test mode on: the annotation toolbar floats over the pages. */
-  testMode: boolean
-  onTestModeChange: (on: boolean) => void
+  annotations: Annotations
 }
 
 /**
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
  * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file, sidebar, onSidebarChange, testMode, onTestModeChange }: Props) {
+export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -206,6 +205,29 @@ export function PdfViewer({ file, sidebar, onSidebarChange, testMode, onTestMode
     if (doc) scrollRef.current?.focus({ preventScroll: true })
   }, [doc])
 
+  // Hold Space and drag to move the pages around (test mode), instead of drawing or selecting text.
+  const dragFrom = useRef<{ x: number; y: number } | null>(null)
+  const [dragging, setDragging] = useState(false)
+  function onPanStart(e: React.PointerEvent) {
+    if (!a.spaceHeld || e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    dragFrom.current = { x: e.clientX, y: e.clientY }
+    setDragging(true)
+  }
+  function onPanMove(e: React.PointerEvent) {
+    const from = dragFrom.current
+    if (!from) return
+    e.currentTarget.scrollLeft -= e.clientX - from.x
+    e.currentTarget.scrollTop -= e.clientY - from.y
+    dragFrom.current = { x: e.clientX, y: e.clientY }
+  }
+  function onPanEnd() {
+    dragFrom.current = null
+    setDragging(false)
+  }
+
   const frame = useRef(0)
   function onScroll() {
     cancelAnimationFrame(frame.current)
@@ -244,20 +266,42 @@ export function PdfViewer({ file, sidebar, onSidebarChange, testMode, onTestMode
     <div className="stage stage-pdf" onPointerMove={wake}>
       {ready && sidebar && <PdfThumbnails doc={doc} sizes={sizes} current={currentPage} onGo={goToPage} />}
       <div className="pdf-main">
-        <div ref={scrollRef} className="pdf-scroll" tabIndex={0} onScroll={onScroll} aria-label={file.name}>
+        <div
+          ref={scrollRef}
+          className={`pdf-scroll${a.spaceHeld ? ' panning' : ''}${dragging ? ' dragging' : ''}`}
+          tabIndex={0}
+          onScroll={onScroll}
+          onPointerDownCapture={onPanStart}
+          onPointerMove={onPanMove}
+          onPointerUp={onPanEnd}
+          onPointerCancel={onPanEnd}
+          aria-label={file.name}
+        >
           {ready && (
             <div className="pdf-column" style={{ width: columnWidth, height: layout.height }}>
               {layout.boxes.map((box, i) => (
-                <PdfPage key={i} doc={doc} index={i} box={box} left={pageLeft(i)} zoom={zoom} active={i >= firstActive && i <= lastActive} />
+                <PdfPage
+                  key={i}
+                  doc={doc}
+                  index={i}
+                  box={box}
+                  left={pageLeft(i)}
+                  zoom={zoom}
+                  active={i >= firstActive && i <= lastActive}
+                  size={sizes[i]}
+                  marks={a.marks[i]}
+                  pen={a.pen}
+                  onAddMark={a.add}
+                />
               ))}
             </div>
           )}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
-        {ready && testMode && <TestToolbar onClose={() => onTestModeChange(false)} />}
+        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
-            <TestModeButton on={testMode} onChange={onTestModeChange} />
+            <TestModeButton on={a.testMode} onChange={a.setTestMode} />
             <span className="overlay-sep" />
             <button
               className={`overlay-btn${sidebar ? ' toggled' : ''}`}

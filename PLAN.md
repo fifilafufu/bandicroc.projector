@@ -109,9 +109,9 @@ Data files in `%APPDATA%\ClassMaterials\`:
   Toggle button in the viewer opens the floating toolbar (overlay style from VISUALS.md). Fades + slides away when idle, back on mouse move.
   *Done when:* toolbar appears over the document; after ~3 s without moving the mouse it fades; moving the mouse brings it back; viewer still zooms/scrolls normally with test mode on.
 
-- [ ] **2.2 Pen**
-  Freehand strokes, colour swatches and 3 sizes. Strokes stored in page coordinates.
-  *Done when:* you can draw on a PNG or JPG and on several PDF pages; after zooming from 100% to 300% the strokes are still exactly on the same words; scrolling away and back keeps them.
+- [x] **2.2 Pen**
+  Freehand strokes, colour swatches and 3 sizes. Strokes stored in page coordinates. Test-mode toolbar has a "Scroll and select" tool (no drawing) next to the pen. Holding Space while drawing turns the mouse into a hand: drag moves the page (added).
+  *Done when:* you can draw on a PNG or JPG and on several PDF pages; after zooming from 100% to 300% the strokes are still exactly on the same words; scrolling away and back keeps them; holding Space and dragging moves the page instead of drawing, and letting go of Space draws again.
 
 - [ ] **2.3 Highlighter**
   Two modes, picked automatically: on PDF pages with real text it snaps to the selected text (select text → highlight covers exactly those lines); on PNGs, JPGs and scanned PDF pages (no text layer) it's a freehand translucent marker. Drawn under the text so text stays readable.

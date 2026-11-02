@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import type { FileEntry } from '../../shared/types'
+import { useAnnotations } from '../annotate/useAnnotations'
 import { ImageViewer } from '../viewer/ImageViewer'
 import { PdfViewer } from '../viewer/PdfViewer'
 
@@ -9,18 +9,13 @@ interface Props {
   onPdfSidebarChange: (shown: boolean) => void
 }
 
-export function Viewer({ file, pdfSidebar, onPdfSidebarChange }: Props) {
-  // Test mode (annotation tools) starts off each time a file is opened.
-  const [testMode, setTestMode] = useState(false)
-  if (file.type === 'image') return <ImageViewer key={file.path} file={file} testMode={testMode} onTestModeChange={setTestMode} />
-  return (
-    <PdfViewer
-      key={file.path}
-      file={file}
-      sidebar={pdfSidebar}
-      onSidebarChange={onPdfSidebarChange}
-      testMode={testMode}
-      onTestModeChange={setTestMode}
-    />
-  )
+export function Viewer(props: Props) {
+  // Keyed by file, so test mode and marks start fresh for each file.
+  return <FileViewer key={props.file.path} {...props} />
+}
+
+function FileViewer({ file, pdfSidebar, onPdfSidebarChange }: Props) {
+  const annotations = useAnnotations()
+  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} />
+  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} annotations={annotations} />
 }

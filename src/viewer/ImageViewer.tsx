@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fileUrl, type FileEntry } from '../../shared/types'
+import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import type { Annotations } from '../annotate/useAnnotations'
 import { MinusIcon, PlusIcon } from '../components/icons'
+import type { Mark } from '../annotate/model'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
 
@@ -10,13 +13,12 @@ const LINE_PX = 16
 
 interface Props {
   file: FileEntry
-  /** Test mode on: the annotation toolbar floats over the image. */
-  testMode: boolean
-  onTestModeChange: (on: boolean) => void
+  annotations: Annotations
 }
 
 /** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
-export function ImageViewer({ file, testMode, onTestModeChange }: Props) {
+export function ImageViewer({ file, annotations: a }: Props) {
+  const addMark = useCallback((mark: Mark) => a.add(0, mark), [a.add])
   const stageRef = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<Size | null>(null)
   const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
@@ -116,7 +118,7 @@ export function ImageViewer({ file, testMode, onTestModeChange }: Props) {
   // Drag to pan.
   const last = useRef<{ x: number; y: number } | null>(null)
   function onPointerDown(e: React.PointerEvent) {
-    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar, .test-toolbar')) return
+    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar, .test-toolbar, .annot-layer.drawing')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     last.current = { x: e.clientX, y: e.clientY }
     setDragging(true)
@@ -136,7 +138,7 @@ export function ImageViewer({ file, testMode, onTestModeChange }: Props) {
 
   // Double-click: zoom in to 100% (200% for small images) at the mouse, or back to fit.
   function onDoubleClick(e: React.MouseEvent) {
-    if (!image || (e.target as Element).closest('.viewer-toolbar, .test-toolbar')) return
+    if (!image || (e.target as Element).closest('.viewer-toolbar, .test-toolbar, .annot-layer.drawing')) return
     if (!fitted.current) return fit()
     const rect = e.currentTarget.getBoundingClientRect()
     const target = fitScale(image, stage) < 1 ? 1 : 2
@@ -158,7 +160,7 @@ export function ImageViewer({ file, testMode, onTestModeChange }: Props) {
   return (
     <div
       ref={stageRef}
-      className={`stage stage-zoom${pannable ? ' pannable' : ''}${dragging ? ' dragging' : ''}`}
+      className={`stage stage-zoom${pannable || a.spaceHeld ? ' pannable' : ''}${dragging ? ' dragging' : ''}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -179,10 +181,18 @@ export function ImageViewer({ file, testMode, onTestModeChange }: Props) {
         onLoad={(e) => setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
         onError={() => setFailed(true)}
       />
-      {image && testMode && <TestToolbar onClose={() => onTestModeChange(false)} />}
+      {image && (
+        <div
+          className="image-annot"
+          style={{ left: view.x, top: view.y, width: image.width * view.scale, height: image.height * view.scale }}
+        >
+          <AnnotationLayer size={image} marks={a.marks[0]} pen={a.pen} onAdd={addMark} />
+        </div>
+      )}
+      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
-          <TestModeButton on={testMode} onChange={onTestModeChange} />
+          <TestModeButton on={a.testMode} onChange={a.setTestMode} />
           <span className="overlay-sep" />
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
             <MinusIcon />

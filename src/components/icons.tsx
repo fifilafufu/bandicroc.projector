@@ -111,3 +111,20 @@ export function PencilIcon() {
     </Icon>
   )
 }
+
+export function CursorIcon() {
+  return (
+    <Icon>
+      <path d="M5 3.5l13 7.2-5.6 1.6-2.6 5.4z" />
+    </Icon>
+  )
+}
+
+export function PenIcon() {
+  return (
+    <Icon>
+      <path d="M4 20c3-1 5.5-3 7.5-5.5" />
+      <path d="M11.5 14.5l-2-2 8-8a1.4 1.4 0 0 1 2 2z" />
+    </Icon>
+  )
+}

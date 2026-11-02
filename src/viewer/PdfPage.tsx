@@ -1,7 +1,10 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { TextLayer, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist'
+import { AnnotationLayer } from '../annotate/AnnotationLayer'
+import type { Mark, Pen } from '../annotate/model'
 import { MAX_CANVAS_PIXELS } from './pdf'
 import { CSS_UNITS, type PageBox } from './pdfLayout'
+import type { Size } from './zoom'
 
 /** Wait after a zoom change before re-drawing, so a quick series of zoom steps only draws once. */
 const RERENDER_DELAY_MS = 120
@@ -14,13 +17,19 @@ interface Props {
   zoom: number
   /** Only active pages (on screen or just next to it) draw their canvas and text layer. */
   active: boolean
+  /** Page size in PDF points; marks are stored in these units. */
+  size: Size
+  marks: Mark[] | undefined
+  pen: Pen | null
+  onAddMark: (page: number, mark: Mark) => void
 }
 
 /**
  * One PDF page: a canvas drawn at screen resolution plus pdf.js's invisible text layer on top for selecting text.
  * While a new zoom level is drawing, the previous canvas stays visible, stretched to the new size.
  */
-export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active }: Props) {
+export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, onAddMark }: Props) {
+  const addMark = useCallback((mark: Mark) => onAddMark(index, mark), [index, onAddMark])
   const canvasHolder = useRef<HTMLDivElement>(null)
   const textHolder = useRef<HTMLDivElement>(null)
   const textLayer = useRef<TextLayer | null>(null)
@@ -124,6 +133,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     >
       <div ref={canvasHolder} className="pdf-canvas" />
       <div ref={textHolder} className="textLayer" onPointerDown={onPointerDown} />
+      {(active || marks) && <AnnotationLayer size={size} marks={marks} pen={pen} onAdd={addMark} />}
       {failed && <p className="pdf-page-error">This page could not be shown.</p>}
     </div>
   )

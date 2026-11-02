@@ -826,3 +826,48 @@ button.card {
   font-size: 13px;
   font-weight: 600;
 }
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--overlay-sep);
+}
+.size-dot {
+  border-radius: 50%;
+}
+
+/* Marks: an SVG over each page in page units (see src/annotate/AnnotationLayer.tsx). */
+.annot-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.annot-layer path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.annot-layer.drawing {
+  pointer-events: all;
+  touch-action: none;
+  cursor: crosshair;
+}
+.image-annot {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Space held in test mode: drag moves the pages. */
+.pdf-scroll.panning,
+.pdf-scroll.panning * {
+  cursor: grab !important;
+  user-select: none;
+}
+.pdf-scroll.dragging,
+.pdf-scroll.dragging * {
+  cursor: grabbing !important;
+}
