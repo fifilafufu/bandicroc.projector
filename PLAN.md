@@ -99,6 +99,10 @@ Data files in `%APPDATA%\ClassMaterials\`:
   Opens portrait pages at fit-width (max 125%) and landscape slides fitted whole. Mouse wheel scrolls; Ctrl+wheel or + − zooms at the mouse (25–400%); 0 = Fit, 1 = 100%. Type a page number in the toolbar to jump. The PDF is read through a read-only `file:read` bridge (same checks as `cm-file://`); pdf.js fonts/CMaps/decoders are bundled so it works offline. Replaces the 1.4 stand-in (Chromium's PDF plugin is now off).
   *Done when:* **a 100-page PDF shows its first page in under 2 seconds**; scrolling from page 1 to 100 doesn't freeze; at 200% zoom text is sharp, not blurry; you can select text on a page and Ctrl+C copies it; a broken/locked PDF shows an error message instead of a blank screen.
 
+- [x] **1.7b Page thumbnails sidebar (added)**
+  Sidebar on the left of the PDF viewer with a small picture of every page (the Chromium stand-in from 1.4 had one). Show/hide button in the viewer toolbar; shown/hidden is remembered. Click a thumbnail to jump to that page; the current page is highlighted and kept in view. Thumbnails are drawn lazily (only ones scrolled into the sidebar), one at a time, after the main pages.
+  *Done when:* hiding and showing the sidebar works and survives a restart; clicking a thumbnail jumps to that page; scrolling the document moves the highlight along; a 200-page PDF still shows its first page in under 2 seconds and scrolls without freezing with the sidebar open.
+
 ## Phase 2 — Test mode (annotations)
 
 - [ ] **2.1 Test-mode toolbar**

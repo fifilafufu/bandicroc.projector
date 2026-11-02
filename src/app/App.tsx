@@ -62,6 +62,11 @@ export function App() {
     setSettings(await window.api.updateSettings({ categoryView }))
   }
 
+  async function setPdfSidebar(pdfSidebar: boolean) {
+    setSettings((s) => s && { ...s, pdfSidebar })
+    setSettings(await window.api.updateSettings({ pdfSidebar }))
+  }
+
   function openCategory(category: Category) {
     categoryScroll.current = 0
     setScreen({ name: 'category', category })
@@ -96,7 +101,7 @@ export function App() {
     <div className="app">
       {topBar}
       {current.name === 'viewer' ? (
-        <Viewer file={current.file} />
+        <Viewer file={current.file} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
       ) : (
         <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
           <main className="shell">

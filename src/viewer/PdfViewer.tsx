@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { FileEntry } from '../../shared/types'
-import { MinusIcon, PlusIcon } from '../components/icons'
+import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
 import { PdfPage } from './PdfPage'
+import { PdfThumbnails } from './PdfThumbnails'
 import { autoZoom, layoutPages, pageAt, pagesInView } from './pdfLayout'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type Size } from './zoom'
@@ -20,11 +21,18 @@ interface Anchor {
   py: number
 }
 
+interface Props {
+  file: FileEntry
+  /** Page thumbnails sidebar shown (remembered in settings). */
+  sidebar: boolean
+  onSidebarChange: (shown: boolean) => void
+}
+
 /**
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
- * (25–400%), text can be selected and copied.
+ * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file }: { file: FileEntry }) {
+export function PdfViewer({ file, sidebar, onSidebarChange }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -90,6 +98,8 @@ export function PdfViewer({ file }: { file: FileEntry }) {
   }, [error])
 
   const layout = useMemo(() => layoutPages(sizes, zoom ?? 1), [sizes, zoom])
+  const layoutRef = useRef(layout)
+  layoutRef.current = layout
   const columnWidth = Math.max(layout.width, stage.width)
   const pageLeft = (i: number) => Math.floor((columnWidth - layout.boxes[i].width) / 2)
 
@@ -207,11 +217,13 @@ export function PdfViewer({ file }: { file: FileEntry }) {
   const atBottom = scrollTop + stage.height >= layout.height - 2
   const currentPage = atBottom ? layout.boxes.length : pageAt(layout.boxes, scrollTop + stage.height / 2) + 1
 
-  function goToPage(page: number) {
+  // Stable, so the thumbnails don't all re-render on every scroll.
+  const goToPage = useCallback((page: number) => {
     const el = scrollRef.current
-    const box = layout.boxes[Math.min(layout.boxes.length, Math.max(1, page)) - 1]
+    const boxes = layoutRef.current.boxes
+    const box = boxes[Math.min(boxes.length, Math.max(1, page)) - 1]
     if (el && box) el.scrollTop = box.top - 8
-  }
+  }, [])
 
   if (error) {
     return (
@@ -226,38 +238,51 @@ export function PdfViewer({ file }: { file: FileEntry }) {
 
   return (
     <div className="stage stage-pdf" onPointerMove={wake}>
-      <div ref={scrollRef} className="pdf-scroll" tabIndex={0} onScroll={onScroll} aria-label={file.name}>
+      {ready && sidebar && <PdfThumbnails doc={doc} sizes={sizes} current={currentPage} onGo={goToPage} />}
+      <div className="pdf-main">
+        <div ref={scrollRef} className="pdf-scroll" tabIndex={0} onScroll={onScroll} aria-label={file.name}>
+          {ready && (
+            <div className="pdf-column" style={{ width: columnWidth, height: layout.height }}>
+              {layout.boxes.map((box, i) => (
+                <PdfPage key={i} doc={doc} index={i} box={box} left={pageLeft(i)} zoom={zoom} active={i >= firstActive && i <= lastActive} />
+              ))}
+            </div>
+          )}
+        </div>
+        {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
         {ready && (
-          <div className="pdf-column" style={{ width: columnWidth, height: layout.height }}>
-            {layout.boxes.map((box, i) => (
-              <PdfPage key={i} doc={doc} index={i} box={box} left={pageLeft(i)} zoom={zoom} active={i >= firstActive && i <= lastActive} />
-            ))}
+          <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
+            <button
+              className={`overlay-btn${sidebar ? ' toggled' : ''}`}
+              onClick={() => onSidebarChange(!sidebar)}
+              title={sidebar ? 'Hide page thumbnails' : 'Show page thumbnails'}
+              aria-label="Page thumbnails"
+              aria-pressed={sidebar}
+            >
+              <SidebarIcon />
+            </button>
+            <span className="overlay-sep" />
+            <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title="Zoom out (−)" aria-label="Zoom out">
+              <MinusIcon />
+            </button>
+            <span className="zoom-percent" aria-live="polite">
+              {percent}%
+            </span>
+            <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title="Zoom in (+)" aria-label="Zoom in">
+              <PlusIcon />
+            </button>
+            <span className="overlay-sep" />
+            <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title="Fit to window (0)">
+              Fit
+            </button>
+            <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title="Actual size (1)">
+              100%
+            </button>
+            <span className="overlay-sep" />
+            <PageNumber key={currentPage} current={currentPage} total={layout.boxes.length} onGo={goToPage} />
           </div>
         )}
       </div>
-      {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
-      {ready && (
-        <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
-          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title="Zoom out (−)" aria-label="Zoom out">
-            <MinusIcon />
-          </button>
-          <span className="zoom-percent" aria-live="polite">
-            {percent}%
-          </span>
-          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title="Zoom in (+)" aria-label="Zoom in">
-            <PlusIcon />
-          </button>
-          <span className="overlay-sep" />
-          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title="Fit to window (0)">
-            Fit
-          </button>
-          <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title="Actual size (1)">
-            100%
-          </button>
-          <span className="overlay-sep" />
-          <PageNumber key={currentPage} current={currentPage} total={layout.boxes.length} onGo={goToPage} />
-        </div>
-      )}
     </div>
   )
 }

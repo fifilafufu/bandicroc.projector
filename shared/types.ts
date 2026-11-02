@@ -3,11 +3,14 @@ export type CategoryView = 'list' | 'grid'
 export interface Settings {
   mainFolder: string | null
   categoryView: CategoryView
+  /** Page thumbnails sidebar in the PDF viewer is shown. */
+  pdfSidebar: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   mainFolder: null,
-  categoryView: 'list'
+  categoryView: 'list',
+  pdfSidebar: true
 }
 
 export type FolderCheck = 'ok' | 'missing' | 'not-a-folder'

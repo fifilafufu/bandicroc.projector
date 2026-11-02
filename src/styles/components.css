@@ -562,6 +562,10 @@ button.card {
 .overlay-btn:hover:not(:disabled) {
   background: var(--overlay-hover);
 }
+.overlay-btn.toggled {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
 .overlay-btn:disabled {
   opacity: 0.4;
   cursor: default;
@@ -607,9 +611,62 @@ button.card {
   opacity: 0.75;
 }
 
-/* PDF: one scrolling column of absolutely placed pages (see src/viewer/pdfLayout.ts). */
+/* PDF: optional thumbnails sidebar + one scrolling column of absolutely placed pages (see src/viewer/pdfLayout.ts). */
 .stage-pdf {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.pdf-main {
   position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdf-thumbs {
+  flex: none;
+  width: 168px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.pdf-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.pdf-thumb:hover {
+  border-color: var(--border);
+}
+.pdf-thumb.selected {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+}
+.pdf-thumb-image {
+  display: block;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.pdf-thumb-image canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .pdf-scroll {
   position: absolute;
