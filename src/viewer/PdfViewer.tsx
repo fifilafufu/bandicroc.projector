@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { FileEntry } from '../../shared/types'
+import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
 import { PdfPage } from './PdfPage'
@@ -26,13 +27,16 @@ interface Props {
   /** Page thumbnails sidebar shown (remembered in settings). */
   sidebar: boolean
   onSidebarChange: (shown: boolean) => void
+  /** Test mode on: the annotation toolbar floats over the pages. */
+  testMode: boolean
+  onTestModeChange: (on: boolean) => void
 }
 
 /**
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
  * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file, sidebar, onSidebarChange }: Props) {
+export function PdfViewer({ file, sidebar, onSidebarChange, testMode, onTestModeChange }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -250,8 +254,11 @@ export function PdfViewer({ file, sidebar, onSidebarChange }: Props) {
           )}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
+        {ready && testMode && <TestToolbar onClose={() => onTestModeChange(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
+            <TestModeButton on={testMode} onChange={onTestModeChange} />
+            <span className="overlay-sep" />
             <button
               className={`overlay-btn${sidebar ? ' toggled' : ''}`}
               onClick={() => onSidebarChange(!sidebar)}

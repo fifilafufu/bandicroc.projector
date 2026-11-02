@@ -105,7 +105,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
 
 ## Phase 2 — Test mode (annotations)
 
-- [ ] **2.1 Test-mode toolbar**
+- [x] **2.1 Test-mode toolbar**
   Toggle button in the viewer opens the floating toolbar (overlay style from VISUALS.md). Fades + slides away when idle, back on mouse move.
   *Done when:* toolbar appears over the document; after ~3 s without moving the mouse it fades; moving the mouse brings it back; viewer still zooms/scrolls normally with test mode on.
 

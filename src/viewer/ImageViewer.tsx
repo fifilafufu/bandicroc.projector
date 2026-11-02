@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fileUrl, type FileEntry } from '../../shared/types'
+import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { MinusIcon, PlusIcon } from '../components/icons'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
@@ -7,8 +8,15 @@ import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoo
 const IDLE_MS = 2000
 const LINE_PX = 16
 
+interface Props {
+  file: FileEntry
+  /** Test mode on: the annotation toolbar floats over the image. */
+  testMode: boolean
+  onTestModeChange: (on: boolean) => void
+}
+
 /** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
-export function ImageViewer({ file }: { file: FileEntry }) {
+export function ImageViewer({ file, testMode, onTestModeChange }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<Size | null>(null)
   const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
@@ -108,7 +116,7 @@ export function ImageViewer({ file }: { file: FileEntry }) {
   // Drag to pan.
   const last = useRef<{ x: number; y: number } | null>(null)
   function onPointerDown(e: React.PointerEvent) {
-    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar')) return
+    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar, .test-toolbar')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     last.current = { x: e.clientX, y: e.clientY }
     setDragging(true)
@@ -128,7 +136,7 @@ export function ImageViewer({ file }: { file: FileEntry }) {
 
   // Double-click: zoom in to 100% (200% for small images) at the mouse, or back to fit.
   function onDoubleClick(e: React.MouseEvent) {
-    if (!image || (e.target as Element).closest('.viewer-toolbar')) return
+    if (!image || (e.target as Element).closest('.viewer-toolbar, .test-toolbar')) return
     if (!fitted.current) return fit()
     const rect = e.currentTarget.getBoundingClientRect()
     const target = fitScale(image, stage) < 1 ? 1 : 2
@@ -171,8 +179,11 @@ export function ImageViewer({ file }: { file: FileEntry }) {
         onLoad={(e) => setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
         onError={() => setFailed(true)}
       />
+      {image && testMode && <TestToolbar onClose={() => onTestModeChange(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
+          <TestModeButton on={testMode} onChange={onTestModeChange} />
+          <span className="overlay-sep" />
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
             <MinusIcon />
           </button>
