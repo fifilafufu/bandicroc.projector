@@ -91,7 +91,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   *Done when:* copying a new PDF into a subfolder makes it appear in the open category within 2 seconds, without restarting; deleting it removes it.
 
 - [x] **1.6 Image viewer (PNG, JPG)**
-  Fit-to-window by default, zoom (Ctrl+wheel, +/− buttons, 25–400%), drag/scroll to pan, back button. Also: Fit and 100% buttons, keys + − 0 1 and arrows, double-click to zoom in/out, floating toolbar that fades when the mouse is idle, refits when the window is resized, damaged images show a message.
+  Fit-to-window by default, zoom (mouse wheel, +/− buttons, 25–400%), drag to pan (Shift+wheel pans sideways), back button. Also: Fit and 100% buttons, keys + − 0 1 and arrows, double-click to zoom in/out, floating toolbar that fades when the mouse is idle, refits when the window is resized, damaged images show a message.
   *Done when:* a large PNG or JPG (e.g. 4000×3000 px) opens fitted; zooming to 400% stays smooth and centres on the mouse; Esc or the back button returns to the category list at the same scroll position.
 
 - [ ] **1.7 PDF viewer**

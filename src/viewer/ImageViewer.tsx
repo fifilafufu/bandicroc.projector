@@ -59,7 +59,7 @@ export function ImageViewer({ file }: { file: FileEntry }) {
   const fit = useCallback(() => image && apply(() => fitView(image, stage)), [apply, image, stage])
   const actualSize = useCallback(() => zoomBy(1 / viewRef.current.scale), [zoomBy])
 
-  // Wheel: Ctrl = zoom at the mouse, otherwise scroll/pan (Shift = sideways). Needs a non-passive listener.
+  // Wheel (with or without Ctrl) = zoom at the mouse; Shift+wheel = pan sideways. Needs a non-passive listener.
   useEffect(() => {
     const el = stageRef.current!
     const onWheel = (e: WheelEvent) => {
@@ -67,12 +67,10 @@ export function ImageViewer({ file }: { file: FileEntry }) {
       if (!image) return
       const unit = e.deltaMode === 1 ? LINE_PX : 1
       const rect = el.getBoundingClientRect()
-      if (e.ctrlKey) {
-        zoomBy(Math.exp(-e.deltaY * unit * 0.0015), e.clientX - rect.left, e.clientY - rect.top)
+      if (e.shiftKey) {
+        apply((v) => panBy(v, -(e.deltaY || e.deltaX) * unit, 0, image, stage))
       } else {
-        const dx = e.shiftKey ? e.deltaY : e.deltaX
-        const dy = e.shiftKey ? 0 : e.deltaY
-        apply((v) => panBy(v, -dx * unit, -dy * unit, image, stage))
+        zoomBy(Math.exp(-e.deltaY * unit * 0.0015), e.clientX - rect.left, e.clientY - rect.top)
       }
     }
     el.addEventListener('wheel', onWheel, { passive: false })
