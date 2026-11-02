@@ -26,7 +26,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 /electron
   main.ts          window, menu, IPC handlers
   preload.ts       safe bridge: exposes only the functions the UI needs
-  files.ts         scan main folder, watch for changes, list PDF/PNG only
+  files.ts         scan main folder, watch for changes, list PDF/PNG/JPG only
   store.ts         read/write JSON data files (atomic write: temp file + rename)
   notes.ts         save annotated copies into "My notes", keep the index
 /src (UI, React)
@@ -79,20 +79,20 @@ Data files in `%APPDATA%\ClassMaterials\`:
 
 - [x] **1.3 Home: category tiles**
   One tile per subfolder (folder name = category name), with file count (including files in nested folders). Tiles update live (1.5).
-  *Done when:* your 4 subfolders appear as 4 tiles with correct names and PDF/PNG counts; renaming a subfolder in Explorer updates its tile; if the main folder is moved or deleted, Home shows "Folder not found" with a button to pick it again (no crash).
+  *Done when:* your 4 subfolders appear as 4 tiles with correct names and PDF/PNG/JPG counts; renaming a subfolder in Explorer updates its tile; if the main folder is moved or deleted, Home shows "Folder not found" with a button to pick it again (no crash).
 
 - [x] **1.4 Category screen: file list/grid**
-  Lists only `.pdf` and `.png` files, sorted by name, list/grid toggle. Folders inside a category are shown as sections (with a heading) listing their files; files directly in the category come first.
-  Clicking a file opens a simple stand-in viewer (PNG fitted to the window, PDF in Chromium's built-in viewer) so nothing is a dead end; 1.6 and 1.7 replace it. Files are served to the UI only through a read-only `cm-file://` link that refuses anything outside the main folder or not PDF/PNG.
-  *Done when:* a `.docx` or `.jpg` in the folder doesn't appear; a folder inside a category shows as its own section with its files; folders with no PDF/PNG files are hidden; the toggle remembers list vs grid after restart; **from Home, any file is open in the viewer after exactly 2 clicks** (tile → file).
+  Lists only `.pdf`, `.png` and `.jpg`/`.jpeg` files, sorted by name, list/grid toggle. Folders inside a category are shown as sections (with a heading) listing their files; files directly in the category come first.
+  Clicking a file opens a simple stand-in viewer (image fitted to the window, PDF in Chromium's built-in viewer) so nothing is a dead end; 1.6 and 1.7 replace it. Files are served to the UI only through a read-only `cm-file://` link that refuses anything outside the main folder or not PDF/PNG/JPG.
+  *Done when:* a `.docx` or `.gif` in the folder doesn't appear; a folder inside a category shows as its own section with its files; folders with no PDF/PNG/JPG files are hidden; the toggle remembers list vs grid after restart; **from Home, any file is open in the viewer after exactly 2 clicks** (tile → file).
 
 - [x] **1.5 Live folder updates**
   Watch the main folder for added/removed/renamed files.
   *Done when:* copying a new PDF into a subfolder makes it appear in the open category within 2 seconds, without restarting; deleting it removes it.
 
-- [ ] **1.6 PNG viewer**
+- [ ] **1.6 Image viewer (PNG, JPG)**
   Fit-to-window by default, zoom (Ctrl+wheel, +/− buttons, 25–400%), drag/scroll to pan, back button.
-  *Done when:* a large PNG (e.g. 4000×3000 px) opens fitted; zooming to 400% stays smooth and centres on the mouse; Esc or the back button returns to the category list at the same scroll position.
+  *Done when:* a large PNG or JPG (e.g. 4000×3000 px) opens fitted; zooming to 400% stays smooth and centres on the mouse; Esc or the back button returns to the category list at the same scroll position.
 
 - [ ] **1.7 PDF viewer**
   pdf.js with lazy page rendering (only visible pages + a few ahead), selectable text layer, same zoom controls, page number indicator.
@@ -106,10 +106,10 @@ Data files in `%APPDATA%\ClassMaterials\`:
 
 - [ ] **2.2 Pen**
   Freehand strokes, colour swatches and 3 sizes. Strokes stored in page coordinates.
-  *Done when:* you can draw on a PNG and on several PDF pages; after zooming from 100% to 300% the strokes are still exactly on the same words; scrolling away and back keeps them.
+  *Done when:* you can draw on a PNG or JPG and on several PDF pages; after zooming from 100% to 300% the strokes are still exactly on the same words; scrolling away and back keeps them.
 
 - [ ] **2.3 Highlighter**
-  Two modes, picked automatically: on PDF pages with real text it snaps to the selected text (select text → highlight covers exactly those lines); on PNGs and scanned PDF pages (no text layer) it's a freehand translucent marker. Drawn under the text so text stays readable.
+  Two modes, picked automatically: on PDF pages with real text it snaps to the selected text (select text → highlight covers exactly those lines); on PNGs, JPGs and scanned PDF pages (no text layer) it's a freehand translucent marker. Drawn under the text so text stays readable.
   *Done when:* on a text PDF, dragging over a sentence highlights exactly that sentence's lines; on a PNG or scanned page it draws a freehand translucent stroke; highlighted text stays readable; overlapping two highlights doesn't get darker in a messy way.
 
 - [ ] **2.4 Text box**
@@ -125,7 +125,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   *Done when:* 20 actions can be undone one by one back to a clean page and all redone again.
 
 - [ ] **2.7 Save as copy in "My notes"**
-  PNG → new PNG with marks flattened in. PDF → new PDF copy with marks drawn onto the pages. Saved to a `My notes` folder **next to** the main folder (sibling, not inside it), mirroring the structure: `<parent of main folder>\My notes\<category>\<sub-folder>\<same name>`. Replacing or re-downloading the class materials can't touch it. Toast "Saved to My notes".
+  PNG → new PNG, JPG → new JPG, with marks flattened in. PDF → new PDF copy with marks drawn onto the pages. Saved to a `My notes` folder **next to** the main folder (sibling, not inside it), mirroring the structure: `<parent of main folder>\My notes\<category>\<sub-folder>\<same name>`. Replacing or re-downloading the class materials can't touch it. Toast "Saved to My notes".
   *Done when:* `My notes` is created next to the main folder, not inside it; **after saving, the original file is unchanged** — check with
   `Get-FileHash "<original file>"` before and after: the hash is identical; the copy opens in Edge / any PDF reader with all marks visible; saving twice overwrites the copy, never the original.
 
@@ -144,7 +144,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   *Done when:* with today as Monday and the goal 2 weeks away, repeating creates 10 lessons (no Saturdays/Sundays); each can then be edited or deleted on its own.
 
 - [ ] **3.1c Optional file link**
-  A lesson can be linked to a PDF/PNG from the materials folder; clicking a linked lesson opens that file in the viewer.
+  A lesson can be linked to a PDF/PNG/JPG from the materials folder; clicking a linked lesson opens that file in the viewer.
   *Done when:* a linked lesson shows a file icon and opens the file on click; a lesson without a link just toggles/selects; if the linked file was deleted, clicking shows "File not found" instead of crashing.
 
 - [ ] **3.2 Mark done**

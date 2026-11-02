@@ -15,14 +15,15 @@ export type FolderCheck = 'ok' | 'missing' | 'not-a-folder'
 export interface Category {
   name: string
   path: string
-  /** PDF and PNG files in this folder and all folders inside it. */
+  /** PDF, PNG and JPG files in this folder and all folders inside it. */
   fileCount: number
 }
 
 export interface FileEntry {
   name: string
   path: string
-  type: 'pdf' | 'png'
+  /** 'image' is a PNG or JPG. */
+  type: 'pdf' | 'image'
   size: number
   /** Last modified, ms since epoch. */
   modified: number
@@ -34,5 +35,5 @@ export interface FileSection {
   files: FileEntry[]
 }
 
-/** Read-only URL the UI uses to show a PDF/PNG from the main folder. */
+/** Read-only URL the UI uses to show a PDF/PNG/JPG from the main folder. */
 export const fileUrl = (path: string): string => `cm-file://local/${encodeURIComponent(path)}`

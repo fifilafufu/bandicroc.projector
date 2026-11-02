@@ -11,7 +11,7 @@ const LIGHT_BG = '#f3f2ef'
 
 const themeBackground = (): string => (nativeTheme.shouldUseDarkColors ? DARK_BG : LIGHT_BG)
 
-// cm-file://local/<encoded path> serves PDF/PNG files from the main folder to the UI, read-only.
+// cm-file://local/<encoded path> serves PDF/PNG/JPG files from the main folder to the UI, read-only.
 protocol.registerSchemesAsPrivileged([
   { scheme: 'cm-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
 ])

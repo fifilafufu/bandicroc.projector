@@ -16,6 +16,7 @@ beforeAll(() => {
   touch('Lectures', 'slide.PNG')
   touch('Lectures', 'notes.docx')
   touch('Lectures', 'photo.jpg')
+  touch('Lectures', 'scan.JPEG')
   touch('Lectures', 'Week 2', 'deep.pdf')
   touch('Lectures', 'Week 10', 'later.pdf')
   touch('Lectures', 'Week 2', 'Extra', 'bonus.png')
@@ -30,10 +31,12 @@ beforeAll(() => {
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 describe('isSupportedFile', () => {
-  it('accepts only PDF and PNG, any case', () => {
+  it('accepts only PDF, PNG and JPG, any case', () => {
     expect(isSupportedFile('a.pdf')).toBe(true)
     expect(isSupportedFile('a.PNG')).toBe(true)
-    expect(isSupportedFile('a.jpg')).toBe(false)
+    expect(isSupportedFile('a.jpg')).toBe(true)
+    expect(isSupportedFile('a.Jpeg')).toBe(true)
+    expect(isSupportedFile('a.gif')).toBe(false)
     expect(isSupportedFile('a.docx')).toBe(false)
     expect(isSupportedFile('pdf')).toBe(false)
   })
@@ -45,17 +48,17 @@ describe('listCategories', () => {
     expect(names).toEqual(['Empty', 'Lectures', 'Readings', 'Week 9', 'Week 10'])
   })
 
-  it('counts PDF/PNG files including nested folders, ignoring other types', async () => {
+  it('counts PDF/PNG/JPG files including nested folders, ignoring other types', async () => {
     const counts = Object.fromEntries((await listCategories(root)).map((c) => [c.name, c.fileCount]))
-    expect(counts).toEqual({ Empty: 0, Lectures: 7, Readings: 1, 'Week 9': 0, 'Week 10': 0 })
+    expect(counts).toEqual({ Empty: 0, Lectures: 9, Readings: 1, 'Week 9': 0, 'Week 10': 0 })
   })
 })
 
 describe('listCategoryFiles', () => {
-  it('puts direct files first, then one section per nested folder, skipping folders without PDF/PNG', async () => {
+  it('puts direct files first, then one section per nested folder, skipping folders without PDF/PNG/JPG', async () => {
     const sections = await listCategoryFiles(join(root, 'Lectures'))
     expect(sections.map((s) => [s.title, s.files.map((f) => f.name)])).toEqual([
-      ['', ['intro.pdf', 'Lecture 9.pdf', 'Lecture 10.pdf', 'slide.PNG']],
+      ['', ['intro.pdf', 'Lecture 9.pdf', 'Lecture 10.pdf', 'photo.jpg', 'scan.JPEG', 'slide.PNG']],
       ['Week 2', ['deep.pdf']],
       ['Week 2 / Extra', ['bonus.png']],
       ['Week 10', ['later.pdf']]
@@ -64,7 +67,8 @@ describe('listCategoryFiles', () => {
 
   it('tags file types', async () => {
     const [direct] = await listCategoryFiles(join(root, 'Lectures'))
-    expect(direct.files.find((f) => f.name === 'slide.PNG')?.type).toBe('png')
+    expect(direct.files.find((f) => f.name === 'slide.PNG')?.type).toBe('image')
+    expect(direct.files.find((f) => f.name === 'photo.jpg')?.type).toBe('image')
     expect(direct.files.find((f) => f.name === 'intro.pdf')?.type).toBe('pdf')
   })
 })

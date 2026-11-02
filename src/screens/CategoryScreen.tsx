@@ -59,7 +59,7 @@ export function CategoryScreen({
 
       {sections.length === 0 && (
         <section className="card">
-          <p className="helper">No PDF or PNG files in this category yet. Add files to the folder in Explorer and they will show up here.</p>
+          <p className="helper">No PDF, PNG or JPG files in this category yet. Add files to the folder in Explorer and they will show up here.</p>
         </section>
       )}
 
@@ -82,7 +82,7 @@ export function CategoryScreen({
               {section.files.map((f) => (
                 <button key={f.path} className="file-card" onClick={() => onOpenFile(f)}>
                   <span className="file-thumb">
-                    {f.type === 'png' ? (
+                    {f.type === 'image' ? (
                       <img src={fileUrl(f.path)} alt="" loading="lazy" draggable={false} />
                     ) : (
                       <span className="file-badge pdf big">

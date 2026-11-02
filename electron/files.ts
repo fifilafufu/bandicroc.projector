@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs'
 import { extname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { Category, FileEntry, FileSection, FolderCheck } from '../shared/types'
 
-const SUPPORTED = new Set(['.pdf', '.png'])
+const SUPPORTED = new Set(['.pdf', '.png', '.jpg', '.jpeg'])
 
 export const isSupportedFile = (name: string): boolean => SUPPORTED.has(extname(name).toLowerCase())
 
@@ -19,7 +19,7 @@ export async function checkFolder(path: string): Promise<FolderCheck> {
   }
 }
 
-/** Counts PDF/PNG files in a folder and every folder inside it. */
+/** Counts PDF/PNG/JPG files in a folder and every folder inside it. */
 export async function countSupportedFiles(dir: string): Promise<number> {
   let entries
   try {
@@ -38,7 +38,7 @@ export async function countSupportedFiles(dir: string): Promise<number> {
 
 /**
  * Files of one category, grouped by the folder they are in. Files directly in the category come
- * first, then one section per nested folder (any depth). Folders without PDF/PNG files are left out.
+ * first, then one section per nested folder (any depth). Folders without PDF/PNG/JPG files are left out.
  */
 export async function listCategoryFiles(categoryPath: string): Promise<FileSection[]> {
   const sections = new Map<string, FileEntry[]>()
@@ -57,7 +57,7 @@ export async function listCategoryFiles(categoryPath: string): Promise<FileSecti
         sections.get(title)!.push({
           name: entry.name,
           path,
-          type: extname(entry.name).toLowerCase() === '.pdf' ? 'pdf' : 'png',
+          type: extname(entry.name).toLowerCase() === '.pdf' ? 'pdf' : 'image',
           size: stat.size,
           modified: stat.mtimeMs
         })
