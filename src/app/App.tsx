@@ -27,6 +27,13 @@ export function App() {
     })
   }, [])
 
+  const mainFolder = settings?.mainFolder
+  useEffect(() => {
+    if (mainFolder && !folderMissing) window.api.watchMainFolder(mainFolder)
+  }, [mainFolder, folderMissing])
+
+  const goHome = useCallback(() => setScreen({ name: 'home' }), [])
+
   const goBack = useCallback(() => {
     setScreen((s) => (s.name === 'viewer' ? { name: 'category', category: s.category } : { name: 'home' }))
   }, [])
@@ -107,7 +114,7 @@ export function App() {
                 onOpenFile={(file) => openFile(current.category, file)}
                 scrollRef={scrollRef}
                 initialScroll={categoryScroll.current}
-                onFolderMissing={onFolderMissing}
+                onCategoryGone={goHome}
               />
             ) : (
               <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} onOpenCategory={openCategory} />

@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { loadSettings, updateSettings } from './store'
+import { watchMainFolder } from './watch'
 
 const DARK_BG = '#18191c'
 const LIGHT_BG = '#f3f2ef'
@@ -68,6 +69,7 @@ function registerIpc(): void {
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:files', (_e, categoryPath: string) => listCategoryFiles(categoryPath))
+  ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     const options = { title: 'Choose your class materials folder', properties: ['openDirectory' as const] }

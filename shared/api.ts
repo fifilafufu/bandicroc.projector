@@ -8,6 +8,10 @@ export interface Api {
   checkFolder(path: string): Promise<FolderCheck>
   listCategories(mainFolder: string): Promise<Category[]>
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>
+  /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
+  watchMainFolder(mainFolder: string): Promise<void>
+  /** Returns a function that removes the listener. */
+  onFolderChanged(listener: () => void): () => void
   /** Full path of a file or folder dropped onto the window. */
   pathForDropped(file: File): string
 }

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Category } from '../../shared/types'
+import { useFolderRefresh } from '../app/useFolderRefresh'
 
 export function Home({
   mainFolder,
@@ -14,20 +15,8 @@ export function Home({
 }) {
   const [categories, setCategories] = useState<Category[] | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
-    const load = () =>
-      window.api.listCategories(mainFolder).then(
-        (list) => !cancelled && setCategories(list),
-        () => !cancelled && onFolderMissing()
-      )
-    load()
-    // Pick up folders renamed or added in Explorer when you come back to the app. Live watching comes in PLAN 1.5.
-    window.addEventListener('focus', load)
-    return () => {
-      cancelled = true
-      window.removeEventListener('focus', load)
-    }
+  useFolderRefresh(() => {
+    window.api.listCategories(mainFolder).then(setCategories, onFolderMissing)
   }, [mainFolder, onFolderMissing])
 
   if (!categories) return null

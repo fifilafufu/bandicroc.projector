@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { fileUrl, type Category, type CategoryView, type FileEntry, type FileSection } from '../../shared/types'
+import { useFolderRefresh } from '../app/useFolderRefresh'
 import { FileIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -16,7 +17,7 @@ export function CategoryScreen({
   onOpenFile,
   scrollRef,
   initialScroll,
-  onFolderMissing
+  onCategoryGone
 }: {
   category: Category
   view: CategoryView
@@ -24,25 +25,14 @@ export function CategoryScreen({
   onOpenFile: (file: FileEntry) => void
   scrollRef: React.RefObject<HTMLElement | null>
   initialScroll: number
-  onFolderMissing: () => void
+  onCategoryGone: () => void
 }) {
   const [sections, setSections] = useState<FileSection[] | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
-    const load = () =>
-      window.api.listCategoryFiles(category.path).then(
-        (list) => !cancelled && setSections(list),
-        () => !cancelled && onFolderMissing()
-      )
-    load()
-    // Live watching comes in PLAN 1.5; until then refresh when you come back to the app.
-    window.addEventListener('focus', load)
-    return () => {
-      cancelled = true
-      window.removeEventListener('focus', load)
-    }
-  }, [category.path, onFolderMissing])
+  useFolderRefresh(() => {
+    // The category folder itself may have been renamed or deleted; go back Home in that case.
+    window.api.listCategoryFiles(category.path).then(setSections, onCategoryGone)
+  }, [category.path, onCategoryGone])
 
   // Coming back from the viewer: return to where you were in the list.
   useLayoutEffect(() => {

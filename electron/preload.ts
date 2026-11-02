@@ -9,6 +9,12 @@ const api: Api = {
   checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
   listCategories: (mainFolder) => ipcRenderer.invoke('folder:categories', mainFolder),
   listCategoryFiles: (categoryPath) => ipcRenderer.invoke('folder:files', categoryPath),
+  watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
+  onFolderChanged: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('folder:changed', handler)
+    return () => ipcRenderer.removeListener('folder:changed', handler)
+  },
   pathForDropped: (file) => webUtils.getPathForFile(file)
 }
 
