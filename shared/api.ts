@@ -8,6 +8,8 @@ export interface Api {
   checkFolder(path: string): Promise<FolderCheck>
   listCategories(mainFolder: string): Promise<Category[]>
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>
+  /** Bytes of a PDF/PNG/JPG inside the main folder (read-only; anything else is refused). */
+  readFile(path: string): Promise<Uint8Array>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

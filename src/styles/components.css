@@ -532,6 +532,7 @@ button.card {
   border-radius: 14px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
   cursor: default;
+  z-index: 10;
   transition:
     opacity 0.25s ease,
     transform 0.25s ease;
@@ -580,11 +581,147 @@ button.card {
   text-align: center;
   font-size: 13px;
 }
+.page-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 4px;
+  font-size: 13px;
+}
+.page-input {
+  height: 26px;
+  padding: 0 4px;
+  text-align: center;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--overlay-sep);
+  border-radius: 6px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.page-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.page-total {
+  opacity: 0.75;
+}
+
+/* PDF: one scrolling column of absolutely placed pages (see src/viewer/pdfLayout.ts). */
 .stage-pdf {
+  position: relative;
+}
+.pdf-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  outline: none;
+}
+.pdf-column {
+  position: relative;
+}
+.pdf-page {
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.pdf-canvas,
+.pdf-canvas canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
 }
+.pdf-page-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #555;
+}
+.stage-spinner {
+  position: absolute;
+}
+
+/* pdf.js text layer: invisible text placed over the canvas so it can be selected and copied.
+   Positions come from pdf.js; sizes follow --total-scale-factor set on .pdf-page. */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: transparent;
+  /* Own stacking context, so the text spans' z-index can't reach above the floating toolbar. */
+  z-index: 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer span[role='img'] {
+  user-select: none;
+  cursor: default;
+}
+.textLayer ::selection {
+  background: color-mix(in srgb, #3b82f6 30%, transparent);
+  color: transparent;
+}
+.textLayer br::selection {
+  background: transparent;
+}
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.textLayer.selecting .endOfContent {
+  top: 0;
+}
+
+/* Spinner: 16px ring, accent top. */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .stage-message {
   color: var(--text-2);
   padding: 16px;

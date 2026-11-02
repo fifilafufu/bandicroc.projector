@@ -1,0 +1,292 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { PDFDocumentProxy } from 'pdfjs-dist'
+import type { FileEntry } from '../../shared/types'
+import { MinusIcon, PlusIcon } from '../components/icons'
+import { openPdf } from './pdf'
+import { PdfPage } from './PdfPage'
+import { autoZoom, layoutPages, pageAt, pagesInView } from './pdfLayout'
+import { useIdle } from './useIdle'
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type Size } from './zoom'
+
+const IDLE_MS = 2000
+const LINE_PX = 16
+
+/** Where the zoom should stay put: a point on a page (as fractions of it), shown at (px, py) in the window. */
+interface Anchor {
+  index: number
+  fx: number
+  fy: number
+  px: number
+  py: number
+}
+
+/**
+ * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
+ * (25–400%), text can be selected and copied.
+ */
+export function PdfViewer({ file }: { file: FileEntry }) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  // Page sizes in PDF points. Every page is assumed to match page 1 until its real size has been read.
+  const [sizes, setSizes] = useState<Size[]>([])
+  const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
+  const [zoom, setZoom] = useState<number | null>(null)
+  const [scrollTop, setScrollTop] = useState(0)
+  const [idle, wake] = useIdle(IDLE_MS)
+  // While true, the zoom follows the window size (like the image viewer's "fitted").
+  const fitted = useRef(true)
+  const anchor = useRef<Anchor | null>(null)
+
+  // Load the document, show page 1 straight away, then read the other page sizes in the background.
+  useEffect(() => {
+    let cancelled = false
+    let loading: ReturnType<typeof openPdf> | null = null
+    const task = (async () => {
+      let data: Uint8Array
+      try {
+        data = await window.api.readFile(file.path)
+      } catch {
+        throw new Error('missing')
+      }
+      if (cancelled) return
+      loading = openPdf(data)
+      const loaded = await loading.promise
+      if (cancelled) return
+      const first = (await loaded.getPage(1)).getViewport({ scale: 1 })
+      if (cancelled) return
+      const firstSize = { width: first.width, height: first.height }
+      setSizes(Array(loaded.numPages).fill(firstSize))
+      setDoc(loaded)
+      const all: Size[] = [firstSize]
+      for (let i = 2; i <= loaded.numPages; i++) {
+        const vp = (await loaded.getPage(i)).getViewport({ scale: 1 })
+        if (cancelled) return
+        all.push({ width: vp.width, height: vp.height })
+      }
+      if (all.some((s) => s.width !== firstSize.width || s.height !== firstSize.height)) setSizes(all)
+    })()
+    task.catch((e: Error) => {
+      if (cancelled) return
+      if (e?.name === 'PasswordException') setError('This PDF is password-protected, so it can’t be opened here.')
+      else if (e?.message === 'missing') setError('This PDF could not be opened. It may have been moved or deleted.')
+      else setError('This PDF could not be opened. It may be damaged or not a real PDF.')
+    })
+    return () => {
+      cancelled = true
+      loading?.destroy()
+    }
+  }, [file.path])
+
+  // Track the visible area (without the scrollbars).
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const measure = () => setStage({ width: el.clientWidth, height: el.clientHeight })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [error])
+
+  const layout = useMemo(() => layoutPages(sizes, zoom ?? 1), [sizes, zoom])
+  const columnWidth = Math.max(layout.width, stage.width)
+  const pageLeft = (i: number) => Math.floor((columnWidth - layout.boxes[i].width) / 2)
+
+  /** The point on a page that's at (px, py) in the window right now. */
+  const anchorAt = useCallback(
+    (px: number, py: number): Anchor | null => {
+      const el = scrollRef.current
+      if (!el || !layout.boxes.length) return null
+      const y = el.scrollTop + py
+      const index = pageAt(layout.boxes, y)
+      const box = layout.boxes[index]
+      const left = Math.floor((Math.max(layout.width, el.clientWidth) - box.width) / 2)
+      return { index, fx: (el.scrollLeft + px - left) / box.width, fy: (y - box.top) / box.height, px, py }
+    },
+    [layout]
+  )
+
+  // Open at the automatic zoom; follow window resizes while still fitted, keeping the top of the view in place.
+  useLayoutEffect(() => {
+    if (!sizes.length || !stage.width) return
+    if (zoom === null || fitted.current) {
+      if (zoom !== null) anchor.current = anchorAt(0, 0)
+      setZoom(autoZoom(sizes[0], stage))
+    }
+    // Only window size and page sizes trigger a refit.
+  }, [sizes, stage])
+
+  // After a zoom change, scroll so the anchored point is back where it was.
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    const a = anchor.current
+    if (!el || !a || !layout.boxes[a.index]) return
+    anchor.current = null
+    const box = layout.boxes[a.index]
+    el.scrollLeft = pageLeft(a.index) + a.fx * box.width - a.px
+    el.scrollTop = box.top + a.fy * box.height - a.py
+    setScrollTop(el.scrollTop)
+  }, [layout])
+
+  const zoomTo = useCallback(
+    (next: number, px = stage.width / 2, py = stage.height / 2) => {
+      if (zoom === null) return
+      const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next))
+      if (Math.abs(clamped - zoom) < 0.0001) return
+      anchor.current = anchorAt(px, py)
+      fitted.current = false
+      setZoom(clamped)
+    },
+    [anchorAt, stage, zoom]
+  )
+
+  const zoomBy = useCallback((factor: number, px?: number, py?: number) => zoom !== null && zoomTo(zoom * factor, px, py), [zoom, zoomTo])
+
+  const fit = useCallback(() => {
+    if (!sizes.length) return
+    anchor.current = anchorAt(0, 0)
+    fitted.current = true
+    setZoom(autoZoom(sizes[0], stage))
+  }, [anchorAt, sizes, stage])
+
+  // Ctrl+wheel zooms at the mouse; a plain wheel scrolls as usual. Needs a non-passive listener.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return
+      e.preventDefault()
+      const unit = e.deltaMode === 1 ? LINE_PX : 1
+      const rect = el.getBoundingClientRect()
+      zoomBy(Math.exp(-e.deltaY * unit * 0.0015), e.clientX - rect.left, e.clientY - rect.top)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [zoomBy])
+
+  // Keys: + / − zoom, 0 fit, 1 actual size. Arrows, Page Up/Down, Home/End scroll natively.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || zoom === null) return
+      if ((e.target as Element).closest?.('input, textarea')) return
+      const actions: Record<string, () => void> = {
+        '+': () => zoomBy(ZOOM_STEP),
+        '=': () => zoomBy(ZOOM_STEP),
+        '-': () => zoomBy(1 / ZOOM_STEP),
+        '0': fit,
+        '1': () => zoomTo(1)
+      }
+      const action = actions[e.key]
+      if (action && !document.querySelector('.dialog-backdrop')) {
+        e.preventDefault()
+        action()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [fit, zoom, zoomBy, zoomTo])
+
+  // Arrow keys and Page Up/Down work as soon as the PDF opens.
+  useEffect(() => {
+    if (doc) scrollRef.current?.focus({ preventScroll: true })
+  }, [doc])
+
+  const frame = useRef(0)
+  function onScroll() {
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => setScrollTop(scrollRef.current?.scrollTop ?? 0))
+  }
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
+  // Pages on screen, plus a couple ahead and behind (fewer when zoomed far in, as each page is big).
+  const [firstVisible, lastVisible] = pagesInView(layout.boxes, scrollTop, scrollTop + stage.height)
+  const ahead = (zoom ?? 1) > 2 ? 1 : 2
+  const firstActive = firstVisible - ahead
+  const lastActive = lastVisible + ahead
+  const atBottom = scrollTop + stage.height >= layout.height - 2
+  const currentPage = atBottom ? layout.boxes.length : pageAt(layout.boxes, scrollTop + stage.height / 2) + 1
+
+  function goToPage(page: number) {
+    const el = scrollRef.current
+    const box = layout.boxes[Math.min(layout.boxes.length, Math.max(1, page)) - 1]
+    if (el && box) el.scrollTop = box.top - 8
+  }
+
+  if (error) {
+    return (
+      <div className="stage stage-message">
+        <p>{error}</p>
+      </div>
+    )
+  }
+
+  const percent = Math.round((zoom ?? 1) * 100)
+  const ready = doc && zoom !== null
+
+  return (
+    <div className="stage stage-pdf" onPointerMove={wake}>
+      <div ref={scrollRef} className="pdf-scroll" tabIndex={0} onScroll={onScroll} aria-label={file.name}>
+        {ready && (
+          <div className="pdf-column" style={{ width: columnWidth, height: layout.height }}>
+            {layout.boxes.map((box, i) => (
+              <PdfPage key={i} doc={doc} index={i} box={box} left={pageLeft(i)} zoom={zoom} active={i >= firstActive && i <= lastActive} />
+            ))}
+          </div>
+        )}
+      </div>
+      {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
+      {ready && (
+        <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
+          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title="Zoom out (−)" aria-label="Zoom out">
+            <MinusIcon />
+          </button>
+          <span className="zoom-percent" aria-live="polite">
+            {percent}%
+          </span>
+          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title="Zoom in (+)" aria-label="Zoom in">
+            <PlusIcon />
+          </button>
+          <span className="overlay-sep" />
+          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title="Fit to window (0)">
+            Fit
+          </button>
+          <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title="Actual size (1)">
+            100%
+          </button>
+          <span className="overlay-sep" />
+          <PageNumber key={currentPage} current={currentPage} total={layout.boxes.length} onGo={goToPage} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** "3 / 100": shows the current page; type a number and press Enter to jump there. */
+function PageNumber({ current, total, onGo }: { current: number; total: number; onGo: (page: number) => void }) {
+  const [text, setText] = useState(String(current))
+  return (
+    <label className="page-number" title="Page">
+      <input
+        className="page-input"
+        value={text}
+        inputMode="numeric"
+        aria-label="Page number"
+        onChange={(e) => setText(e.target.value.replace(/\D/g, ''))}
+        onFocus={(e) => e.target.select()}
+        onBlur={() => setText(String(current))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && text) {
+            onGo(Number(text))
+            e.currentTarget.blur()
+          } else if (e.key === 'Escape') {
+            e.stopPropagation()
+            e.currentTarget.blur()
+          }
+        }}
+        style={{ width: `${Math.max(2, String(total).length) + 1}ch` }}
+      />
+      <span className="page-total">/ {total}</span>
+    </label>
+  )
+}

@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol } from 'electron'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
@@ -16,14 +17,19 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'cm-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
 ])
 
+/** The UI may only read PDF/PNG/JPG files inside the main folder. */
+async function checkReadable(path: string): Promise<'ok' | 'not-allowed' | 'not-found'> {
+  const { mainFolder } = await loadSettings()
+  if (!mainFolder || !isInside(mainFolder, path) || !isSupportedFile(path)) return 'not-allowed'
+  return (await checkFolder(path)) === 'not-a-folder' ? 'ok' : 'not-found'
+}
+
 function registerFileProtocol(): void {
   protocol.handle('cm-file', async (request) => {
     const path = decodeURIComponent(new URL(request.url).pathname.slice(1))
-    const { mainFolder } = await loadSettings()
-    if (!mainFolder || !isInside(mainFolder, path) || !isSupportedFile(path)) {
-      return new Response('Not allowed', { status: 403 })
-    }
-    if ((await checkFolder(path)) !== 'not-a-folder') return new Response('Not found', { status: 404 })
+    const check = await checkReadable(path)
+    if (check === 'not-allowed') return new Response('Not allowed', { status: 403 })
+    if (check === 'not-found') return new Response('Not found', { status: 404 })
     return net.fetch(pathToFileURL(path).toString())
   })
 }
@@ -43,9 +49,7 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
-      // Chromium's built-in PDF viewer, used until the pdf.js viewer (PLAN 1.7) replaces it.
-      plugins: true
+      sandbox: false
     }
   })
 
@@ -69,6 +73,11 @@ function registerIpc(): void {
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:files', (_e, categoryPath: string) => listCategoryFiles(categoryPath))
+  ipcMain.handle('file:read', async (_e, path: string) => {
+    const check = await checkReadable(path)
+    if (check !== 'ok') throw new Error(check === 'not-found' ? 'File not found' : 'Not allowed')
+    return new Uint8Array(await readFile(path))
+  })
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)

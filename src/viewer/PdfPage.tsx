@@ -1,0 +1,130 @@
+import { memo, useEffect, useRef, useState } from 'react'
+import { TextLayer, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist'
+import { MAX_CANVAS_PIXELS } from './pdf'
+import { CSS_UNITS, type PageBox } from './pdfLayout'
+
+/** Wait after a zoom change before re-drawing, so a quick series of zoom steps only draws once. */
+const RERENDER_DELAY_MS = 120
+
+interface Props {
+  doc: PDFDocumentProxy
+  index: number
+  box: PageBox
+  left: number
+  zoom: number
+  /** Only active pages (on screen or just next to it) draw their canvas and text layer. */
+  active: boolean
+}
+
+/**
+ * One PDF page: a canvas drawn at screen resolution plus pdf.js's invisible text layer on top for selecting text.
+ * While a new zoom level is drawing, the previous canvas stays visible, stretched to the new size.
+ */
+export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active }: Props) {
+  const canvasHolder = useRef<HTMLDivElement>(null)
+  const textHolder = useRef<HTMLDivElement>(null)
+  const textLayer = useRef<TextLayer | null>(null)
+  const [failed, setFailed] = useState(false)
+  const scale = zoom * CSS_UNITS
+
+  // Draw the canvas (again after each zoom change).
+  useEffect(() => {
+    const holder = canvasHolder.current!
+    if (!active) {
+      // Free the memory of pages far off screen.
+      const old = holder.firstChild as HTMLCanvasElement | null
+      if (old) old.width = old.height = 0
+      holder.replaceChildren()
+      return
+    }
+    let task: RenderTask | null = null
+    let cancelled = false
+    const draw = async () => {
+      try {
+        const page = await doc.getPage(index + 1)
+        if (cancelled) return
+        const viewport = page.getViewport({ scale })
+        const pixels = viewport.width * viewport.height
+        const out = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / pixels))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.floor(viewport.width * out)
+        canvas.height = Math.floor(viewport.height * out)
+        task = page.render({ canvas, viewport, transform: out === 1 ? undefined : [out, 0, 0, out, 0, 0] })
+        await task.promise
+        if (cancelled) return
+        const old = holder.firstChild as HTMLCanvasElement | null
+        if (old) old.width = old.height = 0
+        holder.replaceChildren(canvas)
+      } catch (e) {
+        if (!cancelled && (e as Error)?.name !== 'RenderingCancelledException') setFailed(true)
+      }
+    }
+    const timer = setTimeout(draw, holder.firstChild ? RERENDER_DELAY_MS : 0)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      task?.cancel()
+    }
+  }, [doc, index, scale, active])
+
+  // Build the text layer once per activation; zooming only rescales it (see the CSS variables below).
+  useEffect(() => {
+    if (!active) return
+    const container = textHolder.current!
+    let cancelled = false
+    doc
+      .getPage(index + 1)
+      .then((page) => {
+        if (cancelled) return
+        const layer = new TextLayer({ textContentSource: page.streamTextContent(), container, viewport: page.getViewport({ scale }) })
+        textLayer.current = layer
+        return layer.render().then(() => {
+          if (cancelled) return
+          // Lets a selection drag past the last line without jumping back to the top of the page.
+          const end = document.createElement('div')
+          end.className = 'endOfContent'
+          container.append(end)
+        })
+      })
+      .catch(() => {
+        // A page without usable text just can't be selected; the canvas still shows it.
+      })
+    return () => {
+      cancelled = true
+      textLayer.current?.cancel()
+      textLayer.current = null
+      container.replaceChildren()
+    }
+    // `scale` is left out on purpose: a zoom change must not rebuild the layer.
+  }, [doc, index, active])
+
+  // While dragging a selection, the end-of-content block covers the page (pdf.js does the same).
+  function onPointerDown() {
+    const container = textHolder.current!
+    container.classList.add('selecting')
+    window.addEventListener('pointerup', () => container.classList.remove('selecting'), { once: true })
+  }
+
+  return (
+    <div
+      className="pdf-page"
+      data-page={index + 1}
+      style={
+        {
+          top: box.top,
+          left,
+          width: box.width,
+          height: box.height,
+          '--scale-factor': scale,
+          '--total-scale-factor': scale,
+          '--scale-round-x': '1px',
+          '--scale-round-y': '1px'
+        } as React.CSSProperties
+      }
+    >
+      <div ref={canvasHolder} className="pdf-canvas" />
+      <div ref={textHolder} className="textLayer" onPointerDown={onPointerDown} />
+      {failed && <p className="pdf-page-error">This page could not be shown.</p>}
+    </div>
+  )
+})

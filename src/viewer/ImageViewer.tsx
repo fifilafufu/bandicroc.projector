@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fileUrl, type FileEntry } from '../../shared/types'
 import { MinusIcon, PlusIcon } from '../components/icons'
+import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
 
 const IDLE_MS = 2000
@@ -14,7 +15,8 @@ export function ImageViewer({ file }: { file: FileEntry }) {
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 })
   const [failed, setFailed] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const [idle, setIdle] = useState(false)
+  // The zoom toolbar hides itself after a moment without mouse movement.
+  const [idle, wake] = useIdle(IDLE_MS)
   // While true, the image is refitted whenever the window is resized.
   const fitted = useRef(true)
   const viewRef = useRef(view)
@@ -102,18 +104,6 @@ export function ImageViewer({ file }: { file: FileEntry }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [actualSize, apply, fit, image, stage, zoomBy])
-
-  // The zoom toolbar hides itself after a moment without mouse movement.
-  const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const wake = useCallback(() => {
-    setIdle(false)
-    clearTimeout(idleTimer.current)
-    idleTimer.current = setTimeout(() => setIdle(true), IDLE_MS)
-  }, [])
-  useEffect(() => {
-    wake()
-    return () => clearTimeout(idleTimer.current)
-  }, [wake])
 
   // Drag to pan.
   const last = useRef<{ x: number; y: number } | null>(null)

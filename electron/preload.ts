@@ -9,6 +9,7 @@ const api: Api = {
   checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
   listCategories: (mainFolder) => ipcRenderer.invoke('folder:categories', mainFolder),
   listCategoryFiles: (categoryPath) => ipcRenderer.invoke('folder:files', categoryPath),
+  readFile: (path) => ipcRenderer.invoke('file:read', path),
   watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
   onFolderChanged: (listener) => {
     const handler = () => listener()

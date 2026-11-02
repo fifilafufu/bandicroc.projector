@@ -94,8 +94,9 @@ Data files in `%APPDATA%\ClassMaterials\`:
   Fit-to-window by default, zoom (mouse wheel, +/− buttons, 25–400%), drag to pan (Shift+wheel pans sideways), back button. Also: Fit and 100% buttons, keys + − 0 1 and arrows, double-click to zoom in/out, floating toolbar that fades when the mouse is idle, refits when the window is resized, damaged images show a message.
   *Done when:* a large PNG or JPG (e.g. 4000×3000 px) opens fitted; zooming to 400% stays smooth and centres on the mouse; Esc or the back button returns to the category list at the same scroll position.
 
-- [ ] **1.7 PDF viewer**
+- [x] **1.7 PDF viewer**
   pdf.js with lazy page rendering (only visible pages + a few ahead), selectable text layer, same zoom controls, page number indicator.
+  Opens portrait pages at fit-width (max 125%) and landscape slides fitted whole. Mouse wheel scrolls; Ctrl+wheel or + − zooms at the mouse (25–400%); 0 = Fit, 1 = 100%. Type a page number in the toolbar to jump. The PDF is read through a read-only `file:read` bridge (same checks as `cm-file://`); pdf.js fonts/CMaps/decoders are bundled so it works offline. Replaces the 1.4 stand-in (Chromium's PDF plugin is now off).
   *Done when:* **a 100-page PDF shows its first page in under 2 seconds**; scrolling from page 1 to 100 doesn't freeze; at 200% zoom text is sharp, not blurry; you can select text on a page and Ctrl+C copies it; a broken/locked PDF shows an error message instead of a blank screen.
 
 ## Phase 2 — Test mode (annotations)
