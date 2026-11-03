@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Category } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
+import { HiddenPath } from '../components/HiddenPath'
 
 export function Home({
   mainFolder,
@@ -24,7 +25,7 @@ export function Home({
   const folderBar = (
     <div className="folder-bar">
       <span className="helper">
-        Folder: <code className="path">{mainFolder}</code>
+        Folder: <HiddenPath path={mainFolder} />
       </span>
       <button className="btn btn-small" onClick={onChangeFolder}>
         Change folder

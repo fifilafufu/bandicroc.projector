@@ -1,4 +1,5 @@
 import { Dialog } from '../components/Dialog'
+import { HiddenPath } from '../components/HiddenPath'
 
 export function SettingsDialog({
   mainFolder,
@@ -15,7 +16,7 @@ export function SettingsDialog({
         <div className="setting-text">
           <div className="field-label">Main folder</div>
           <div className="helper">
-            <code className="path">{mainFolder ?? 'Not chosen yet'}</code>
+            {mainFolder ? <HiddenPath path={mainFolder} /> : <code className="path">Not chosen yet</code>}
           </div>
         </div>
         <button className="btn btn-small" onClick={onChangeFolder}>

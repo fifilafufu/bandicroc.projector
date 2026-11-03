@@ -6,7 +6,7 @@ const MESSAGES = {
   missing: 'That folder could not be found. Try picking it again.'
 }
 
-export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => void; notice?: string }) {
+export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => void; notice?: React.ReactNode }) {
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

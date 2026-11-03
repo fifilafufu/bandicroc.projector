@@ -79,6 +79,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [x] **1.3 Home: category tiles**
   One tile per subfolder (folder name = category name), with file count (including files in nested folders). Tiles update live (1.5).
+  The main folder path (on Home, in Settings and in the "Folder not found" message) is hidden as dots until you click the eye button next to it, so it isn't visible when sharing the screen. It hides itself again when you leave Home or close Settings (added).
   *Done when:* your 4 subfolders appear as 4 tiles with correct names and PDF/PNG/JPG counts; renaming a subfolder in Explorer updates its tile; if the main folder is moved or deleted, Home shows "Folder not found" with a button to pick it again (no crash).
 
 - [x] **1.4 Category screen: file list/grid**

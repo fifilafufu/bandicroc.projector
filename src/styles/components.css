@@ -127,6 +127,20 @@
   width: 46px;
   height: 46px;
 }
+.icon-btn-small {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+/* Folder path hidden behind dots until the eye button is clicked (src/components/HiddenPath.tsx). */
+.hidden-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  vertical-align: middle;
+}
 
 .field-label {
   font-size: 12.5px;

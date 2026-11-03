@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
+import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { CategoryScreen } from '../screens/CategoryScreen'
@@ -108,7 +109,13 @@ export function App() {
             {showFirstRun ? (
               <FirstRun
                 onChosen={chooseFolder}
-                notice={folderMissing ? `Folder not found: ${settings.mainFolder}. It may have been moved or renamed. Pick it again.` : undefined}
+                notice={
+                  folderMissing ? (
+                    <>
+                      Folder not found: <HiddenPath path={settings.mainFolder!} />. It may have been moved or renamed. Pick it again.
+                    </>
+                  ) : undefined
+                }
               />
             ) : current.name === 'category' ? (
               <CategoryScreen
