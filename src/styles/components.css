@@ -891,6 +891,10 @@ button.card {
 .annot-layer.placing-text {
   cursor: text;
 }
+/* A ring the size of the eraser (ERASER_RADIUS), light and dark so it shows on any page. */
+.annot-layer.erasing {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 8 8, crosshair;
+}
 .image-annot {
   position: absolute;
   pointer-events: none;

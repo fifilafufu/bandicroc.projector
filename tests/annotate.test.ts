@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMark, mergeLineRects, removeMark, strokePath, updateMark, type Mark } from '../src/annotate/model'
+import { addMark, mergeLineRects, removeMark, strokePath, touchesMark, touchesRect, updateMark, type Mark } from '../src/annotate/model'
 
 const mark = (id: string): Mark => ({ id, kind: 'pen', color: '#000', width: 1, points: [0, 0] })
 
@@ -55,6 +55,40 @@ describe('strokePath', () => {
   })
   it('rounds to 2 decimals', () => {
     expect(strokePath([1.23456, 2, 3, 4.5678])).toBe('M1.23 2L3 4.57')
+  })
+})
+
+describe('touchesMark', () => {
+  const stroke = (points: number[], width = 2): Mark => ({ id: 's', kind: 'pen', color: '#000', width, points })
+
+  it('touches a stroke anywhere along a segment, not only at its points', () => {
+    const line = stroke([0, 0, 100, 0]) as Extract<Mark, { kind: 'pen' }>
+    expect(touchesMark(line, 50, 5, 4)).toBe(true) // 5 away, reach 4 + 1
+    expect(touchesMark(line, 50, 6, 4)).toBe(false)
+    expect(touchesMark(line, 106, 0, 4)).toBe(false) // past the end
+  })
+  it('counts the stroke width', () => {
+    expect(touchesMark(stroke([0, 0, 100, 0], 20) as Extract<Mark, { kind: 'pen' }>, 50, 13, 4)).toBe(true)
+  })
+  it('touches a single-point dot', () => {
+    expect(touchesMark(stroke([10, 10]) as Extract<Mark, { kind: 'pen' }>, 13, 14, 4)).toBe(true)
+    expect(touchesMark(stroke([10, 10]) as Extract<Mark, { kind: 'pen' }>, 20, 20, 4)).toBe(false)
+  })
+  it('touches a text highlight on any of its lines', () => {
+    const hl = { id: 'h', kind: 'text-highlight' as const, color: '#ff0', rects: [{ x: 0, y: 0, width: 50, height: 10 }, { x: 0, y: 20, width: 30, height: 10 }] }
+    expect(touchesMark(hl, 20, 25, 1)).toBe(true)
+    expect(touchesMark(hl, 40, 25, 1)).toBe(false) // second line is shorter
+    expect(touchesMark(hl, 20, 15, 1)).toBe(false) // gap between lines
+  })
+})
+
+describe('touchesRect', () => {
+  it('measures to the nearest edge or corner', () => {
+    const r = { x: 10, y: 10, width: 20, height: 10 }
+    expect(touchesRect(r, 15, 15, 0)).toBe(true)
+    expect(touchesRect(r, 5, 15, 5)).toBe(true)
+    expect(touchesRect(r, 5, 5, 7.1)).toBe(true) // corner is ~7.07 away
+    expect(touchesRect(r, 5, 5, 7)).toBe(false)
   })
 })
 

@@ -128,8 +128,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   `npm run dist` builds `release\Bandicroc Projector Setup <version>.exe` with electron-builder (NSIS). ESET Security blocks the build (it locks the freshly made uninstaller), so pause ESET or exclude `release\*` before running it. One double-click installs for the current user (no admin rights needed) and adds a Start-menu entry and a desktop shortcut. Not code-signed, so Windows SmartScreen shows "Windows protected your PC" the first time: *More info → Run anyway*. Uses the default Electron icon until the app has its own. Rebuild the installer to ship newer versions (see 5.1).
   *Done when:* running the `.exe` installer adds a Start-menu entry; the app starts in under 3 seconds on your laptop, keeps all data from the dev version, and uninstalls cleanly (data in `%APPDATA%` kept).
 
-- [ ] **2.5 Eraser**
+- [x] **2.5 Eraser**
   Click/drag over a stroke, highlight or text box removes that whole object.
+  Eraser button in the test-mode toolbar (no colours or sizes), ring-shaped cursor. Each touch removes only the topmost mark under it (text box, then pen stroke, then highlight), so clicking a pen line drawn over a highlight removes the line first. A quick swipe still catches thin strokes. Hold Space to move the page.
   *Done when:* erasing removes exactly the touched object and nothing else.
 
 - [ ] **2.6 Undo / redo**

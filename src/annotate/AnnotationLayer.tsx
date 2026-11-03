@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Size } from '../viewer/zoom'
-import { strokePath, type Mark, type Pen, type PenMark, type TextMark } from './model'
+import { strokePath, touchesMark, touchesRect, type Mark, type Pen, type PenMark, type TextMark } from './model'
 import type { MarkEdits } from './useAnnotations'
 
 interface Props {
@@ -37,6 +37,9 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   const [draft, setDraft] = useState<Draft | null>(null)
   const draftRef = useRef(draft)
   draftRef.current = draft
+  /** While erasing: where the eraser was last checked, and the marks already removed in this drag. */
+  const erasing = useRef<{ x: number; y: number; erased: Set<string> } | null>(null)
+  const textEls = useRef(new Map<string, HTMLElement>())
 
   // A colour or size picked in the toolbar while typing applies to that text box.
   const textStyle = pen?.kind === 'text' ? `${pen.color} ${pen.size}` : null
@@ -61,19 +64,70 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     e.preventDefault()
     e.stopPropagation()
     const { unit, x, y } = toPage(e)
+    // A click next to an open text box closes it first.
+    const typing = draftRef.current
+    if (typing) (document.activeElement as HTMLElement | null)?.blur()
     if (pen.kind === 'text') {
-      // A click next to an open text box only closes it; the next click places a new one.
-      if (draftRef.current) return (document.activeElement as HTMLElement | null)?.blur()
+      // With the text tool that click only closes it; the next click places a new one.
+      if (typing) return
       const fontSize = pen.size * unit
       // Put the click at the middle of the first line.
       setDraft({ id: crypto.randomUUID(), kind: 'text', isNew: true, x, y: y - fontSize * 0.6, text: '', color: pen.color, size: fontSize })
       return
     }
     e.currentTarget.setPointerCapture(e.pointerId)
+    if (pen.kind === 'eraser') {
+      erasing.current = { x, y, erased: new Set() }
+      eraseAt(x, y, pen.size * unit)
+      return
+    }
     setLive({ kind: pen.kind === 'pen' ? 'pen' : 'marker', color: pen.color, width: pen.size * unit, points: [x, y] })
   }
 
+  /** Removes the topmost mark the eraser circle touches: text boxes first, then pen strokes, then highlights. */
+  function eraseAt(x: number, y: number, r: number) {
+    const erased = erasing.current!.erased
+    const left = (marks ?? []).filter((m) => !erased.has(m.id))
+    const layers = [left.filter((m) => m.kind === 'text'), left.filter((m) => m.kind === 'pen'), left.filter((m) => m.kind === 'marker' || m.kind === 'text-highlight')]
+    for (const layer of layers) {
+      // Later marks are drawn on top of earlier ones.
+      for (const m of [...layer].reverse()) {
+        const hit = m.kind === 'text' ? touchesText(m.id, x, y, r) : touchesMark(m, x, y, r)
+        if (!hit) continue
+        erased.add(m.id)
+        edits.remove(page, m.id)
+        return
+      }
+    }
+  }
+
+  /** Text boxes are sized by the browser, so their box is measured on screen and turned into page units. */
+  function touchesText(id: string, x: number, y: number, r: number) {
+    const el = textEls.current.get(id)
+    if (!el) return false
+    const area = svgRef.current!.getBoundingClientRect()
+    const box = el.getBoundingClientRect()
+    const sx = size.width / area.width
+    const sy = size.height / area.height
+    return touchesRect({ x: (box.left - area.left) * sx, y: (box.top - area.top) * sy, width: box.width * sx, height: box.height * sy }, x, y, r)
+  }
+
   function onPointerMove(e: React.PointerEvent) {
+    const erase = erasing.current
+    if (erase && pen?.kind === 'eraser') {
+      e.stopPropagation()
+      const coalesced = e.nativeEvent.getCoalescedEvents?.() ?? []
+      for (const ev of coalesced.length ? coalesced : [e.nativeEvent]) {
+        const { unit, x, y } = toPage(ev)
+        const r = pen.size * unit
+        // Check every radius along the way, so a quick swipe doesn't jump over a thin stroke.
+        const steps = Math.ceil(Math.hypot(x - erase.x, y - erase.y) / r)
+        for (let k = 1; k <= steps; k++) eraseAt(erase.x + ((x - erase.x) * k) / steps, erase.y + ((y - erase.y) * k) / steps, r)
+        erase.x = x
+        erase.y = y
+      }
+      return
+    }
     const current = liveRef.current
     if (!current) return
     e.stopPropagation()
@@ -88,6 +142,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   }
 
   function onPointerUp() {
+    erasing.current = null
     const current = liveRef.current
     if (!current) return
     setLive(null)
@@ -140,7 +195,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
       )}
       <svg
         ref={svgRef}
-        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}`}
+        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}${pen?.kind === 'eraser' ? ' erasing' : ''}`}
         viewBox={viewBox}
         preserveAspectRatio="none"
         onPointerDown={onPointerDown}
@@ -158,6 +213,10 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
               key={m.id}
               mark={m}
               scale={scale}
+              boxRef={(el) => {
+                if (el) textEls.current.set(m.id, el)
+                else textEls.current.delete(m.id)
+              }}
               onMove={(x, y) => edits.update(page, m.id, { x, y })}
               onEdit={() => {
                 finishTyping()
@@ -180,7 +239,19 @@ const boxStyle = (m: TextMark, scale: number): React.CSSProperties => ({
 })
 
 /** A placed text box. With the text tool picked: drag to move it, double-click to edit it. */
-function TextBox({ mark, scale, onMove, onEdit }: { mark: TextMark; scale: number; onMove: (x: number, y: number) => void; onEdit: () => void }) {
+function TextBox({
+  mark,
+  scale,
+  boxRef,
+  onMove,
+  onEdit
+}: {
+  mark: TextMark
+  scale: number
+  boxRef: (el: HTMLDivElement | null) => void
+  onMove: (x: number, y: number) => void
+  onEdit: () => void
+}) {
   const drag = useRef<{ x: number; y: number } | null>(null)
   const [offset, setOffset] = useState<{ dx: number; dy: number } | null>(null)
 
@@ -210,6 +281,7 @@ function TextBox({ mark, scale, onMove, onEdit }: { mark: TextMark; scale: numbe
   if (offset) style.transform = `translate(${offset.dx}px, ${offset.dy}px)`
   return (
     <div
+      ref={boxRef}
       className={`text-box${offset ? ' moving' : ''}`}
       style={style}
       onPointerDown={onPointerDown}

@@ -140,6 +140,15 @@ export function HighlighterIcon() {
   )
 }
 
+export function EraserIcon() {
+  return (
+    <Icon>
+      <path d="M8.5 19.5l-4.3-4.3a1.6 1.6 0 0 1 0-2.3l8.6-8.6a1.6 1.6 0 0 1 2.3 0l5 5a1.6 1.6 0 0 1 0 2.3l-7.9 7.9z" />
+      <path d="M9.5 8.5l6.5 6.5M8.5 19.5H20" />
+    </Icon>
+  )
+}
+
 export function PenIcon() {
   return (
     <Icon>

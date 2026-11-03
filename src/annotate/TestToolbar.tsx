@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CloseIcon, CursorIcon, HighlighterIcon, PenIcon, PencilIcon, TextIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, TextIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
 import { HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
 
@@ -45,7 +45,8 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
     </button>
   )
 
-  const drawing = state.tool === 'hand' ? null : state.tool
+  // The eraser has no colours or sizes.
+  const drawing = state.tool === 'hand' || state.tool === 'eraser' ? null : state.tool
   const current = drawing && state[drawing]
   const set = (patch: Partial<DrawSettings>) => drawing && onChange({ ...state, [drawing]: { ...state[drawing], ...patch } })
   const colors = drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
@@ -67,6 +68,7 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
       {toolButton('pen', 'Pen (hold Space to move the page)', <PenIcon />)}
       {toolButton('highlighter', 'Highlighter: select text on a PDF, or draw on images and scans (hold Space to move the page)', <HighlighterIcon />)}
       {toolButton('text', 'Text box: click to place, drag to move, double-click to edit', <TextIcon />)}
+      {toolButton('eraser', 'Eraser: click or drag over a mark to remove it (hold Space to move the page)', <EraserIcon />)}
       {current && (
         <>
           <span className="overlay-sep" />

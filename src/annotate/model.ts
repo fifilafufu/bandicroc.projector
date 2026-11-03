@@ -43,14 +43,14 @@ export type Mark = PenMark | TextHighlightMark | TextMark
 /** Marks per page index. Pages without marks have no entry. */
 export type PageMarks = Record<number, Mark[]>
 
-export type Tool = 'hand' | 'pen' | 'highlighter' | 'text'
+export type Tool = 'hand' | 'pen' | 'highlighter' | 'text' | 'eraser'
 
 /**
- * Settings of the picked drawing tool; `size` is in screen px at the zoom it's used at (line width, or font size for
- * text).
+ * Settings of the picked drawing tool; `size` is in screen px at the zoom it's used at (line width, font size for
+ * text, or the eraser's radius).
  */
 export interface Pen {
-  kind: 'pen' | 'highlighter' | 'text'
+  kind: 'pen' | 'highlighter' | 'text' | 'eraser'
   color: string
   size: number
 }
@@ -90,6 +90,9 @@ export const TEXT_SIZES = [
   { name: 'Large', value: 28 }
 ]
 
+/** Eraser radius in screen px. */
+export const ERASER_RADIUS = 6
+
 export function addMark(marks: PageMarks, page: number, mark: Mark): PageMarks {
   return { ...marks, [page]: [...(marks[page] ?? []), mark] }
 }
@@ -108,6 +111,37 @@ export function removeMark(marks: PageMarks, page: number, id: string): PageMark
   const { [page]: _, ...rest } = marks
   const left = list.filter((m) => m.id !== id)
   return left.length ? { ...rest, [page]: left } : rest
+}
+
+/** Distance from (x, y) to the line segment from (ax, ay) to (bx, by). */
+function distToSegment(x: number, y: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax
+  const dy = by - ay
+  const len2 = dx * dx + dy * dy
+  const t = len2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2)) : 0
+  return Math.hypot(x - (ax + t * dx), y - (ay + t * dy))
+}
+
+/** True when a circle at (x, y) with radius r touches the rectangle. */
+export function touchesRect(rect: Rect, x: number, y: number, r: number): boolean {
+  const dx = Math.max(rect.x - x, 0, x - (rect.x + rect.width))
+  const dy = Math.max(rect.y - y, 0, y - (rect.y + rect.height))
+  return Math.hypot(dx, dy) <= r
+}
+
+/**
+ * True when an eraser circle at (x, y) with radius r touches the stroke or highlight (all in page units). Text boxes
+ * are measured on screen instead, so they need their box from the caller.
+ */
+export function touchesMark(mark: PenMark | TextHighlightMark, x: number, y: number, r: number): boolean {
+  if (mark.kind === 'text-highlight') return mark.rects.some((rect) => touchesRect(rect, x, y, r))
+  const reach = r + mark.width / 2
+  const p = mark.points
+  if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) <= reach
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    if (distToSegment(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) <= reach) return true
+  }
+  return false
 }
 
 const round = (n: number) => Math.round(n * 100) / 100
