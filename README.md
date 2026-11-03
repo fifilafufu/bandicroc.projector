@@ -1,5 +1,7 @@
 # Bandicroc Projector
 
+**English** · [Polski](#bandicroc-projector-po-polsku)
+
 A Windows 10 and Windows 11 desktop app that shows any folder of PDFs and images (PNG, JPG) as clear categories and opens them in a built-in viewer, made mainly for finding and reading class materials faster than in Windows Explorer and the browser.
 
 The app is still being built. This README describes what works today. Everything else is marked as planned.
@@ -256,3 +258,266 @@ Open an issue at [github.com/fifilafufu/bandicroc.projector/issues](https://gith
 ## License
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+---
+
+# Bandicroc Projector (po polsku)
+
+[English](#bandicroc-projector) · **Polski**
+
+Aplikacja na Windows 10 i Windows 11, która pokazuje dowolny folder z plikami PDF i obrazami (PNG, JPG) jako przejrzyste kategorie i otwiera je we wbudowanej przeglądarce. Powstała głównie po to, żeby szybciej niż w Eksploratorze Windows i w przeglądarce znajdować i czytać materiały do zajęć.
+
+Aplikacja jest wciąż budowana. Ten README opisuje to, co działa dziś. Wszystko inne jest oznaczone jako planowane.
+
+## Funkcje
+
+- Wybierasz folder z materiałami raz, w oknie wyboru folderu albo przeciągając go na okno. Aplikacja go zapamiętuje.
+- Strona główna pokazuje każdy podfolder jako kafelek kategorii z liczbą plików PDF, PNG i JPG.
+- Ekran kategorii pokazuje pliki jako listę albo siatkę. Foldery wewnątrz kategorii są osobnymi sekcjami.
+- Widać tylko pliki `.pdf`, `.png`, `.jpg` i `.jpeg`. Inne pliki i puste foldery są ukryte.
+- Listy plików same się odświeżają, gdy dodajesz, usuwasz albo zmieniasz nazwy plików w folderze.
+- Jeśli folder zostanie przeniesiony albo usunięty, aplikacja o tym mówi i pozwala wybrać go ponownie.
+- Każdy plik otwiera się w dwóch kliknięciach ze strony głównej: kafelek kategorii, potem plik.
+- Przeglądarka obrazów PNG i JPG: otwiera dopasowane do okna, powiększenie od 25% do 400%, przeciąganie, przyciski Dopasuj i 100%.
+- Przeglądarka PDF: rysuje strony dopiero, gdy są blisko ekranu, więc długie PDF-y otwierają się szybko. Powiększenie od 25% do 400%, tekst można zaznaczać i kopiować, pole numeru strony do przechodzenia na stronę.
+- Pasek miniatur stron w przeglądarce PDF. Można go pokazać albo ukryć, a aplikacja pamięta wybór.
+- Uszkodzone, brakujące albo chronione hasłem pliki pokazują komunikat zamiast pustego ekranu.
+- Tryb testowy (rozpoczęty): pływający pasek z piórem w 5 kolorach i 3 rozmiarach. Kreski zostają w tym samym miejscu przy każdym powiększeniu. Przytrzymaj Spację, żeby przesuwać stronę, gdy pióro jest aktywne.
+- Dopasowuje się do jasnego lub ciemnego trybu aplikacji w Windows, także w trakcie działania.
+
+### Planowane funkcje
+
+Są w planie, ale jeszcze nie zbudowane:
+
+- Zakreślacz, pola tekstowe, gumka oraz cofnij/ponów w trybie testowym.
+- Zapisywanie kopii z notatkami w folderze „My notes”, ze znacznikiem „ma notatki” na liście plików.
+- Kalendarz z codziennymi lekcjami, które można oznaczać jako zrobione.
+- Cel z datą docelową, pozostałymi dniami, ukończonymi lekcjami i paskiem postępu.
+- Ustawienia rozmiaru interfejsu i skrótów klawiszowych.
+- Ustawienia wyglądu z dodatkowymi motywami, kolorami i czcionkami.
+- Instalator Windows z wpisem w menu Start.
+
+## Wymagania
+
+- Windows 10 lub Windows 11.
+- [Node.js](https://nodejs.org/) 22.13 lub nowszy. Aplikacja jest testowana na Node.js 24.22.0 i npm 11.19.1.
+- [Git](https://git-scm.com/) do pobrania kodu.
+- Około 600 MB wolnego miejsca na zależności i Electron.
+- Połączenie z internetem przy pierwszej instalacji. Potem aplikacja działa offline.
+
+`npm install` pobiera za ciebie te pakiety (wersje z `package.json`):
+
+| Pakiet | Wersja | Do czego |
+|---|---|---|
+| electron | ^45.2.1 | Powłoka aplikacji desktopowej |
+| electron-vite | ^6.0.0 | Budowanie i serwer deweloperski |
+| vite | ^8.3.5 | Bundler |
+| react, react-dom | ^19.3.1 | Interfejs użytkownika |
+| typescript | ^7.0.2 | Sprawdzanie typów |
+| pdfjs-dist | 6.4.299 | Przeglądarka PDF |
+| vitest | ^5.0.5 | Testy |
+
+## Instalacja
+
+Nie ma jeszcze instalatora. Aplikację budujesz i uruchamiasz z kodu źródłowego.
+
+### Zalecany sposób
+
+1. Otwórz PowerShell (w Windows 11 możesz też użyć Terminala Windows).
+
+2. Zainstaluj Node.js 24 i Git przez winget:
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS --exact --version 24.22.0
+```
+
+```powershell
+winget install --id Git.Git --exact
+```
+
+3. Zamknij PowerShell i otwórz go ponownie, żeby znalazł `node`, `npm` i `git`.
+
+4. Pobierz kod i zainstaluj zależności. To pobiera też Electron.
+
+```powershell
+git clone https://github.com/fifilafufu/bandicroc.projector.git
+```
+
+```powershell
+cd bandicroc.projector
+```
+
+```powershell
+npm install
+```
+
+5. Zbuduj aplikację i dodaj skrót „Bandicroc Projector” na pulpicie:
+
+```powershell
+npm run build
+```
+
+```powershell
+npm run shortcut
+```
+
+6. Kliknij dwukrotnie **Bandicroc Projector** na pulpicie, żeby uruchomić aplikację.
+
+Skrót uruchamia aplikację z folderu projektu, więc nie przenoś tego folderu. Po pobraniu nowszej wersji kodu uruchom ponownie `npm install` i `npm run build`.
+
+### Różnice między Windows 10 a Windows 11
+
+- **winget:** Windows 11 ma go wbudowanego. Jeśli w Windows 10 `winget` nie zostanie znaleziony, zainstaluj „Instalator aplikacji” (App Installer) ze Sklepu Microsoft albo pobierz instalator Node.js 24 z [nodejs.org](https://nodejs.org/) i Git z [git-scm.com](https://git-scm.com/).
+- **Terminal:** Windows 11 domyślnie otwiera Terminal Windows. W Windows 10 użyj Windows PowerShell z menu Start. Polecenia są takie same.
+
+### Jeśli PowerShell blokuje npm
+
+Jeśli PowerShell mówi, że uruchamianie skryptów jest wyłączone, wpisuj polecenia npm w Wierszu polecenia (`cmd`). Działają tam tak samo.
+
+### Inne sposoby uruchomienia
+
+Uruchom aplikację w trybie deweloperskim. Odświeża się, gdy zmieniasz kod:
+
+```powershell
+npm run dev
+```
+
+Uruchom ostatnią zbudowaną wersję bez tworzenia skrótu:
+
+```powershell
+npm run preview
+```
+
+Uruchom testy:
+
+```powershell
+npm test
+```
+
+## Jak używać
+
+### Pierwsze uruchomienie: wybierz folder z materiałami
+
+Przy pierwszym uruchomieniu aplikacja prosi o główny folder z materiałami do zajęć. Kliknij **Choose folder**, żeby otworzyć okno wyboru folderu, albo przeciągnij folder na okno. Jeśli upuścisz pojedynczy plik zamiast folderu, aplikacja to powie i poczeka.
+
+Aplikacja zapamiętuje folder. Możesz go później zmienić przyciskiem **Change folder** na stronie głównej albo w **Settings** (ikona zębatki w prawym górnym rogu).
+
+### Przeglądanie kategorii
+
+Każdy podfolder głównego folderu to kafelek kategorii na stronie głównej. Liczba na kafelku obejmuje wszystkie pliki PDF, PNG i JPG w nim, także te w folderach wewnątrz.
+
+Kliknij kafelek, żeby zobaczyć jego pliki. Przyciskami listy i siatki zmieniasz widok; aplikacja pamięta wybór. Najpierw są pliki leżące bezpośrednio w kategorii, potem po jednej sekcji na każdy folder wewnątrz.
+
+### Otwieranie pliku
+
+Kliknij plik, żeby otworzyć go w przeglądarce. Naciśnij **Esc** albo kliknij przycisk wstecz, żeby wrócić do listy w tym samym miejscu przewinięcia.
+
+- **Obrazy:** obraz otwiera się dopasowany do okna. Kręć kółkiem myszy, żeby powiększać w miejscu kursora, przeciągaj, żeby się przesuwać, kliknij dwukrotnie, żeby powiększyć albo wrócić do dopasowania.
+- **PDF-y:** kółko myszy przewija. Przytrzymaj **Ctrl** i kręć kółkiem, żeby powiększać. Wpisz numer strony na pasku i naciśnij Enter, żeby na nią przejść. Kliknij przycisk paska bocznego, żeby pokazać albo ukryć miniatury stron, i kliknij miniaturę, żeby przejść do tej strony. Tekst możesz zaznaczyć i skopiować przez **Ctrl+C**.
+
+Pasek narzędzi na dole znika po chwili bez ruchu myszy i wraca, gdy ją poruszysz.
+
+### Tryb testowy
+
+Kliknij przycisk ołówka po lewej stronie paska przeglądarki, żeby włączyć tryb testowy. Na górze dokumentu pojawia się drugi pasek.
+
+- **Pióro:** rysuj na stronie. Wybierz jeden z 5 kolorów i jeden z 3 rozmiarów.
+- **Przewijanie i zaznaczanie:** przestań rysować, żeby przewijać, przesuwać obraz albo zaznaczać tekst w PDF. Twoje kreski zostają widoczne.
+- **Przytrzymaj Spację**, gdy pióro jest aktywne, żeby przesuwać stronę zamiast rysować. Puść Spację, żeby znowu rysować.
+- Kliknij **X** na górnym pasku albo ponownie przycisk ołówka, żeby wyjść z trybu testowego.
+
+Planowane: zakreślacz, pola tekstowe, gumka, cofnij/ponów i zapisywanie kopii w „My notes”. Na razie kreski nie są zapisywane. Znikają po powrocie do listy plików.
+
+### Kalendarz i cel
+
+Planowane. Jeszcze nie zbudowane.
+
+## Skróty klawiszowe
+
+| Klawisz | Gdzie | Działanie |
+|---|---|---|
+| Esc | Ekran kategorii, przeglądarka | Wstecz |
+| Alt+Strzałka w lewo | Ekran kategorii, przeglądarka | Wstecz |
+| Esc | Okno ustawień | Zamknij okno |
+| + lub = | Przeglądarka | Powiększ |
+| - | Przeglądarka | Pomniejsz |
+| 0 | Przeglądarka | Dopasuj do okna |
+| 1 | Przeglądarka | Rzeczywisty rozmiar (100%) |
+| Strzałki | Przeglądarka obrazów | Przesuń obraz |
+| Kółko myszy | Przeglądarka obrazów | Powiększ w miejscu kursora |
+| Shift+kółko myszy | Przeglądarka obrazów | Przesuń obraz w bok |
+| Ctrl+kółko myszy | Przeglądarka PDF | Powiększ w miejscu kursora |
+| Enter | Pole numeru strony PDF | Przejdź do wpisanej strony |
+| Ctrl+C | Przeglądarka PDF | Kopiuj zaznaczony tekst |
+| Spacja (przytrzymana) | Tryb testowy | Przesuwaj stronę zamiast rysować |
+
+Edytowalne skróty są planowane.
+
+## Gdzie są zapisywane dane
+
+- **Ustawienia:** `%APPDATA%\BandicrocProjector\settings.json`. Zawiera ścieżkę głównego folderu, widok listy lub siatki i to, czy pasek miniatur PDF jest pokazany. Jeśli usuniesz ten plik, aplikacja znowu zacznie od ekranu pierwszego uruchomienia.
+- **Folder „My notes” (planowany):** kopie z notatkami będą zapisywane w folderze `My notes` obok głównego folderu, nie w nim, z tą samą strukturą kategorii.
+- **Indeks adnotacji (planowany):** `%APPDATA%\BandicrocProjector\notes-index.json`, z listą oryginalnych plików, ich kopii i datą ostatniej edycji.
+- **Lekcje i cel (planowane):** `%APPDATA%\BandicrocProjector\lessons.json` i `%APPDATA%\BandicrocProjector\goal.json`.
+
+Aplikacja nigdy nie zmienia, nie przenosi ani nie usuwa twoich oryginalnych plików. Czyta tylko pliki PDF, PNG i JPG w głównym folderze i odmawia dostępu do innych plików.
+
+## Struktura projektu
+
+```
+bandicroc.projector/
+  electron/                 Proces główny (strona Node.js aplikacji)
+    main.ts                 Okno, dostęp do plików tylko do odczytu, wiadomości z interfejsu
+    preload.ts              Bezpieczny most, który daje interfejsowi mały zestaw funkcji
+    files.ts                Wypisuje kategorie i pliki PDF/PNG/JPG z głównego folderu
+    watch.ts                Obserwuje zmiany w głównym folderze
+    store.ts                Bezpiecznie czyta i zapisuje settings.json
+  shared/                   Typy używane przez proces główny i interfejs
+    api.ts                  Funkcje, które interfejs może wywołać
+    types.ts                Ustawienia, kategorie i wpisy plików
+  src/                      Interfejs użytkownika (React)
+    index.html              Strona ładowana przez okno aplikacji
+    main.tsx                Uruchamia aplikację React
+    app/                    Przełączanie ekranów i odświeżanie folderu
+    screens/                Ekrany: pierwsze uruchomienie, strona główna, kategoria, przeglądarka
+    viewer/                 Przeglądarka obrazów, przeglądarka PDF, miniatury, obliczenia powiększenia
+    annotate/               Tryb testowy: pasek narzędzi, pióro, oznaczenia
+    components/             Górny pasek, okno dialogowe i ikony
+    dialogs/                Okno ustawień
+    styles/                 Style podstawowe i komponentów
+    theme/                  Tokeny kolorów dla trybu jasnego i ciemnego
+  tests/                    Testy jednostkowe (Vitest)
+  scripts/
+    make-shortcut.mjs       Tworzy skrót na pulpicie
+  electron.vite.config.ts   Ustawienia budowania, dołącza czcionki pdf.js do pracy offline
+  package.json              Skrypty i zależności
+  SPEC.md                   Do czego służy aplikacja i co robi
+  VISUALS.md                Zasady wyglądu
+  PLAN.md                   Kroki budowy i ich stan
+  LICENSE                   Licencja Apache 2.0
+  NOTICE                    Prawa autorskie i atrybucja
+```
+
+## Ograniczenia
+
+Aplikacja nie robi i nie będzie robić:
+
+- Edycji ani nadpisywania twoich oryginalnych plików.
+- Otwierania typów plików innych niż PDF, PNG i JPG (`.jpg` i `.jpeg`).
+- Pobierania materiałów ze strony szkoły. Pliki dodajesz do folderu sam.
+- Synchronizacji z chmurą, kont ani udostępniania plików.
+- Działania na telefonie, Macu ani Linuxie.
+- Rozpoznawania tekstu w skanach (bez OCR).
+- Przypomnień ani powiadomień.
+
+## Zgłaszanie błędów
+
+Załóż zgłoszenie (issue) na [github.com/fifilafufu/bandicroc.projector/issues](https://github.com/fifilafufu/bandicroc.projector/issues). Podaj:
+
+- Wersję Windows (10 czy 11).
+- Co zrobiłeś, czego się spodziewałeś i co się stało zamiast tego.
+- Typ pliku, którego to dotyczy (PDF, PNG lub JPG), jeśli jakiś.
+
+## Licencja
+
+Na licencji Apache 2.0. Zobacz [LICENSE](LICENSE) i [NOTICE](NOTICE).

@@ -10,10 +10,12 @@ Rules:
 - Never build anything listed under "What we don't do" in `SPEC.md`. If a request conflicts with that list, point it out and ask first.
 - Original files in the main materials folder are never modified, moved or deleted. Annotated copies go only into the "My notes" folder next to (not inside) the main folder.
 - If the plan changes, update `PLAN.md` in the same session. If the spec changes, update `SPEC.md` in the same session, so nothing is lost when the chat is cleared.
-- Never commit or push on your own. Leave changes uncommitted until the user has tested them and explicitly says to commit; the user may scrap uncommitted work back to the last commit. When told to commit, each finished PLAN.md step is its own git commit, pushed to `origin` (https://github.com/fifilafufu/bandicroc.projector).
+- Commit automatically: when a PLAN.md step is finished and its "done when" checks pass, commit it as its own git commit ("Phase X.Y: name"). Other finished changes (docs, rules, fixes) get their own commit too. Only stage the files that belong to that commit.
+- Never push. Pushing to `origin` (https://github.com/fifilafufu/bandicroc.projector) is done only by the user.
 - Questions for the user: always ask with the AskUserQuestion tool (multiple-choice popup), never as a list in text. One clear question per item, 2 options each; the user types their own answer in "Other" when needed.
 
 ## Documentation rules
+- `README.md` and `SPEC.md` are bilingual: one file, English first, then Polish (Polski). Whenever one language changes, change the other in the same edit so they always say the same thing.
 - Do not update README.md during a phase.
 - When I say a phase is finished, update README.md in one pass so it matches the current code and SPEC.md: features, screens, stored data, install steps, requirements and keyboard shortcuts.
 - Move features from "Planned features" to "Features" in README.md once they are built and working.
