@@ -27,16 +27,30 @@ export interface TextHighlightMark {
   rects: Rect[]
 }
 
-export type Mark = PenMark | TextHighlightMark
+/** Text box. (x, y) is its top-left corner and `size` the font size, both in page units. */
+export interface TextMark {
+  id: string
+  kind: 'text'
+  x: number
+  y: number
+  text: string
+  color: string
+  size: number
+}
+
+export type Mark = PenMark | TextHighlightMark | TextMark
 
 /** Marks per page index. Pages without marks have no entry. */
 export type PageMarks = Record<number, Mark[]>
 
-export type Tool = 'hand' | 'pen' | 'highlighter'
+export type Tool = 'hand' | 'pen' | 'highlighter' | 'text'
 
-/** Drawing settings while drawing; `size` is the line width in screen px at the zoom it's drawn at. */
+/**
+ * Settings of the picked drawing tool; `size` is in screen px at the zoom it's used at (line width, or font size for
+ * text).
+ */
 export interface Pen {
-  kind: 'pen' | 'highlighter'
+  kind: 'pen' | 'highlighter' | 'text'
   color: string
   size: number
 }
@@ -70,8 +84,30 @@ export const HIGHLIGHT_SIZES = [
   { name: 'Thick', value: 30 }
 ]
 
+export const TEXT_SIZES = [
+  { name: 'Small', value: 14 },
+  { name: 'Medium', value: 20 },
+  { name: 'Large', value: 28 }
+]
+
 export function addMark(marks: PageMarks, page: number, mark: Mark): PageMarks {
   return { ...marks, [page]: [...(marks[page] ?? []), mark] }
+}
+
+/** Changes some fields of one mark (its kind stays the same). */
+export function updateMark(marks: PageMarks, page: number, id: string, patch: Partial<Mark>): PageMarks {
+  const list = marks[page]
+  if (!list?.some((m) => m.id === id)) return marks
+  return { ...marks, [page]: list.map((m) => (m.id === id ? ({ ...m, ...patch, id, kind: m.kind } as Mark) : m)) }
+}
+
+/** Removes one mark; a page left without marks loses its entry. */
+export function removeMark(marks: PageMarks, page: number, id: string): PageMarks {
+  const list = marks[page]
+  if (!list?.some((m) => m.id === id)) return marks
+  const { [page]: _, ...rest } = marks
+  const left = list.filter((m) => m.id !== id)
+  return left.length ? { ...rest, [page]: left } : rest
 }
 
 const round = (n: number) => Math.round(n * 100) / 100

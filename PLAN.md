@@ -119,8 +119,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Own toolbar button with 5 light colours and 3 sizes (sizes are for the freehand marker); the pen keeps its own colour and size. While the highlighter is picked, selected PDF text already shows in the highlighter colour. Highlights are blended with "multiply", so dark text stays dark and overlapping highlights stay one even colour.
   *Done when:* on a text PDF, dragging over a sentence highlights exactly that sentence's lines; on a PNG or scanned page it draws a freehand translucent stroke; highlighted text stays readable; overlapping two highlights doesn't get darker in a messy way.
 
-- [ ] **2.4 Text box**
+- [x] **2.4 Text box**
   Click to place, type, drag to move, double-click to edit, size + colour from the toolbar.
+  Text tool in the test-mode toolbar with the pen colours and 3 sizes (Small / Medium / Large). Picking a colour or size while typing changes that box. Esc or a click elsewhere finishes typing; an emptied box is removed. Moving and editing only work with the text tool picked, so the pen can draw over boxes.
   *Done when:* you can add, edit and move a text box; it stays in place when zooming; typing in it doesn't trigger app shortcuts.
 
 - [ ] **2.5 Eraser**
@@ -133,6 +134,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [ ] **2.7 Save as copy in "My notes"**
   PNG → new PNG, JPG → new JPG, with marks flattened in. PDF → new PDF copy with marks drawn onto the pages. Saved to a `My notes` folder **next to** the main folder (sibling, not inside it), mirroring the structure: `<parent of main folder>\My notes\<category>\<sub-folder>\<same name>`. Replacing or re-downloading the class materials can't touch it. Toast "Saved to My notes".
+  Text boxes in the PDF copy need an embedded font (bundled woff2/ttf via pdf-lib + fontkit): pdf-lib's built-in fonts can't write Polish letters (ą, ę, ł, ś…).
   *Done when:* `My notes` is created next to the main folder, not inside it; **after saving, the original file is unchanged** — check with
   `Get-FileHash "<original file>"` before and after: the hash is identical; the copy opens in Edge / any PDF reader with all marks visible; saving twice overwrites the copy, never the original.
 

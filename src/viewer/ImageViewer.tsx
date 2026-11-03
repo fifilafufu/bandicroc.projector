@@ -4,7 +4,6 @@ import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import type { Annotations } from '../annotate/useAnnotations'
 import { MinusIcon, PlusIcon } from '../components/icons'
-import type { Mark } from '../annotate/model'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
 
@@ -18,7 +17,6 @@ interface Props {
 
 /** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
 export function ImageViewer({ file, annotations: a }: Props) {
-  const addMark = useCallback((mark: Mark) => a.add(0, mark), [a.add])
   const stageRef = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<Size | null>(null)
   const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
@@ -186,7 +184,7 @@ export function ImageViewer({ file, annotations: a }: Props) {
           className="image-annot"
           style={{ left: view.x, top: view.y, width: image.width * view.scale, height: image.height * view.scale }}
         >
-          <AnnotationLayer size={image} marks={a.marks[0]} pen={a.pen} onAdd={addMark} />
+          <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} />
         </div>
       )}
       {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} onClose={() => a.setTestMode(false)} />}

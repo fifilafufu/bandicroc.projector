@@ -247,7 +247,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
         selection.removeAllRanges()
         for (const [index, rects] of byPage) {
           const merged = mergeLineRects(rects)
-          if (merged.length) a.add(index, { id: crypto.randomUUID(), kind: 'text-highlight', color: highlightColor, rects: merged })
+          if (merged.length) a.edits.add(index,{ id: crypto.randomUUID(), kind: 'text-highlight', color: highlightColor, rects: merged })
         }
       })
     }
@@ -256,7 +256,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
       window.removeEventListener('pointerup', onUp)
       clearTimeout(timer)
     }
-  }, [highlightColor, a.add])
+  }, [highlightColor, a.edits])
 
   const frame = useRef(0)
   function onScroll() {
@@ -322,7 +322,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
                   size={sizes[i]}
                   marks={a.marks[i]}
                   pen={a.pen}
-                  onAddMark={a.add}
+                  edits={a.edits}
                 />
               ))}
             </div>

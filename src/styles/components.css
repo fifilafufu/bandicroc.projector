@@ -841,6 +841,7 @@ button.card {
 }
 .test-toolbar-label {
   padding: 0 8px 0 10px;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
 }
@@ -887,9 +888,59 @@ button.card {
   touch-action: none;
   cursor: crosshair;
 }
+.annot-layer.placing-text {
+  cursor: text;
+}
 .image-annot {
   position: absolute;
   pointer-events: none;
+}
+
+/* Text boxes: HTML over the marks, placed and sized in screen px from page units. The box and its editor share the
+   same metrics, so the text doesn't jump when editing starts or ends. */
+.annot-texts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.text-box {
+  position: absolute;
+  margin: 0;
+  padding: 0 0.15em;
+  border: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: pre;
+  pointer-events: none;
+}
+.annot-texts.editable .text-box {
+  pointer-events: auto;
+  cursor: move;
+  border-radius: 2px;
+}
+.annot-texts.editable .text-box:hover {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.text-box.moving {
+  outline: 1px dashed var(--accent);
+}
+.text-box.editing {
+  pointer-events: auto;
+  cursor: text;
+  min-width: 2ch;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  outline: 1.5px dashed var(--accent);
+  user-select: text;
+  caret-color: currentColor;
+}
+.size-letter {
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* Space held in test mode: drag moves the pages. */

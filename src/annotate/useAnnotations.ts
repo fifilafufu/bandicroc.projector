@@ -1,5 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { addMark, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, type Mark, type PageMarks, type Pen } from './model'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  addMark,
+  HIGHLIGHT_COLORS,
+  HIGHLIGHT_SIZES,
+  PEN_COLORS,
+  PEN_SIZES,
+  removeMark,
+  TEXT_SIZES,
+  updateMark,
+  type Mark,
+  type PageMarks,
+  type Pen
+} from './model'
 import type { ToolState } from './TestToolbar'
 
 export interface Annotations {
@@ -9,11 +21,18 @@ export interface Annotations {
   setTools: (tools: ToolState) => void
   marks: PageMarks
   /** Stable, so memoised pages don't re-render when it's passed down. */
-  add: (page: number, mark: Mark) => void
+  edits: MarkEdits
   /** Space is held in test mode: drag moves the page instead of drawing. */
   spaceHeld: boolean
-  /** The pen or highlighter to draw with right now, or null (test mode off, the hand tool picked, or Space held). */
+  /** The pen, highlighter or text tool in use right now, or null (test mode off, the hand tool picked, or Space held). */
   pen: Pen | null
+}
+
+/** Ways to change the marks of a page. */
+export interface MarkEdits {
+  add: (page: number, mark: Mark) => void
+  update: (page: number, id: string, patch: Partial<Mark>) => void
+  remove: (page: number, id: string) => void
 }
 
 /** Test mode, the picked tool and the marks of the open file. */
@@ -22,16 +41,24 @@ export function useAnnotations(): Annotations {
   const [tools, setTools] = useState<ToolState>({
     tool: 'pen',
     pen: { color: PEN_COLORS[0].value, size: PEN_SIZES[0].value },
-    highlighter: { color: HIGHLIGHT_COLORS[0].value, size: HIGHLIGHT_SIZES[1].value }
+    highlighter: { color: HIGHLIGHT_COLORS[0].value, size: HIGHLIGHT_SIZES[1].value },
+    text: { color: PEN_COLORS[1].value, size: TEXT_SIZES[1].value }
   })
   const [marks, setMarks] = useState<PageMarks>({})
-  const add = useCallback((page: number, mark: Mark) => setMarks((m) => addMark(m, page, mark)), [])
+  const edits = useMemo<MarkEdits>(
+    () => ({
+      add: (page, mark) => setMarks((m) => addMark(m, page, mark)),
+      update: (page, id, patch) => setMarks((m) => updateMark(m, page, id, patch)),
+      remove: (page, id) => setMarks((m) => removeMark(m, page, id))
+    }),
+    []
+  )
   const spaceHeld = useSpaceHeld(testMode)
   const pen = useMemo(
     () => (testMode && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
     [testMode, spaceHeld, tools]
   )
-  return { testMode, setTestMode, tools, setTools, marks, add, spaceHeld, pen }
+  return { testMode, setTestMode, tools, setTools, marks, edits, spaceHeld, pen }
 }
 
 /** True while Space is held down (only listened for while `enabled`); Space then no longer scrolls or presses buttons. */

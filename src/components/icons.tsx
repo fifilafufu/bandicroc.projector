@@ -103,6 +103,16 @@ export function SidebarIcon() {
   )
 }
 
+export function TextIcon() {
+  return (
+    <Icon>
+      <path d="M5 6V4.5h14V6" />
+      <path d="M12 4.5v15" />
+      <path d="M9 19.5h6" />
+    </Icon>
+  )
+}
+
 export function PencilIcon() {
   return (
     <Icon>

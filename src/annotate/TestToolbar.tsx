@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
-import { CloseIcon, CursorIcon, HighlighterIcon, PenIcon, PencilIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, HighlighterIcon, PenIcon, PencilIcon, TextIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
-import { HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, type Tool } from './model'
+import { HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
 
 const IDLE_MS = 3000
-/** Size of the thin / medium / thick dots in the toolbar. */
+/** Size of the thin / medium / thick dots in the toolbar, and of the "A" for small / medium / large text. */
 const DOT_PX = [4, 6, 10]
+const LETTER_PX = [11, 14, 18]
 
 /** Colour and size of one drawing tool; each tool remembers its own. */
 export interface DrawSettings {
@@ -21,6 +22,7 @@ export interface ToolState {
   tool: Tool
   pen: DrawSettings
   highlighter: DrawSettings
+  text: DrawSettings
 }
 
 interface Props {
@@ -47,15 +49,24 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
   const current = drawing && state[drawing]
   const set = (patch: Partial<DrawSettings>) => drawing && onChange({ ...state, [drawing]: { ...state[drawing], ...patch } })
   const colors = drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
-  const sizes = drawing === 'highlighter' ? HIGHLIGHT_SIZES : PEN_SIZES
+  const sizes = drawing === 'highlighter' ? HIGHLIGHT_SIZES : drawing === 'text' ? TEXT_SIZES : PEN_SIZES
+  const sizeTitle = (name: string) =>
+    drawing === 'highlighter' ? `${name} (for drawing on images and scans)` : drawing === 'text' ? `${name} text` : name
 
   return (
-    <div className={`test-toolbar overlay${idle ? ' idle' : ''}`} role="toolbar" aria-label="Test mode">
+    <div
+      className={`test-toolbar overlay${idle ? ' idle' : ''}`}
+      role="toolbar"
+      aria-label="Test mode"
+      // Clicking the toolbar must not take the focus away from a text box being typed in.
+      onPointerDown={(e) => e.preventDefault()}
+    >
       <span className="test-toolbar-label">Test mode</span>
       <span className="overlay-sep" />
       {toolButton('hand', 'Scroll and select (no drawing)', <CursorIcon />)}
       {toolButton('pen', 'Pen (hold Space to move the page)', <PenIcon />)}
       {toolButton('highlighter', 'Highlighter: select text on a PDF, or draw on images and scans (hold Space to move the page)', <HighlighterIcon />)}
+      {toolButton('text', 'Text box: click to place, drag to move, double-click to edit', <TextIcon />)}
       {current && (
         <>
           <span className="overlay-sep" />
@@ -77,11 +88,17 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
               key={s.value}
               className={`overlay-btn${current.size === s.value ? ' toggled' : ''}`}
               onClick={() => set({ size: s.value })}
-              title={drawing === 'highlighter' ? `${s.name} (for drawing on images and scans)` : s.name}
+              title={sizeTitle(s.name)}
               aria-label={s.name}
               aria-pressed={current.size === s.value}
             >
-              <span className="size-dot" style={{ width: DOT_PX[i], height: DOT_PX[i], background: current.color }} />
+              {drawing === 'text' ? (
+                <span className="size-letter" style={{ fontSize: LETTER_PX[i] }}>
+                  A
+                </span>
+              ) : (
+                <span className="size-dot" style={{ width: DOT_PX[i], height: DOT_PX[i], background: current.color }} />
+              )}
             </button>
           ))}
         </>

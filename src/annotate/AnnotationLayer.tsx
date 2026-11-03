@@ -1,29 +1,52 @@
-import { memo, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { Size } from '../viewer/zoom'
-import { strokePath, type Mark, type Pen, type PenMark } from './model'
+import { strokePath, type Mark, type Pen, type PenMark, type TextMark } from './model'
+import type { MarkEdits } from './useAnnotations'
 
 interface Props {
+  /** Page index the marks belong to (0 for a PNG/JPG). */
+  page: number
   /** Page size in page units (PDF points, or image pixels). */
   size: Size
+  /** Screen px per page unit at the current zoom. */
+  scale: number
   marks: Mark[] | undefined
-  /** Pen or freehand highlighter to draw with, or null when not drawing (marks are shown, the page underneath stays usable). */
+  /** Tool to draw with, or null when not drawing (marks are shown, the page underneath stays usable). */
   pen: Pen | null
-  onAdd: (mark: Mark) => void
+  edits: MarkEdits
 }
 
 type Live = Omit<PenMark, 'id'>
 
+/** A text box being typed in: a new one (not in the marks yet) or a copy of an existing one. */
+interface Draft extends TextMark {
+  isNew: boolean
+}
+
 /**
- * The marks on one page as two SVGs whose viewBox is the page size, stretched over the page: they stay sharp and lined
- * up at every zoom. Highlights go in the lower one, blended with "multiply" so the text under them stays dark, and
- * opaque inside it so overlapping highlights don't add up to darker patches. Pen strokes go in the upper one, which
- * also takes the mouse while drawing.
+ * The marks on one page, stretched over the page in page units so they stay sharp and lined up at every zoom.
+ * Highlights go in the lowest SVG, blended with "multiply" so the text under them stays dark, and opaque inside it so
+ * overlapping highlights don't add up to darker patches. Pen strokes go in the SVG above, which also takes the mouse
+ * while drawing or placing text. Text boxes are HTML on top of both.
  */
-export const AnnotationLayer = memo(function AnnotationLayer({ size, marks, pen, onAdd }: Props) {
+export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [live, setLive] = useState<Live | null>(null)
   const liveRef = useRef(live)
   liveRef.current = live
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const draftRef = useRef(draft)
+  draftRef.current = draft
+
+  // A colour or size picked in the toolbar while typing applies to that text box.
+  const textStyle = pen?.kind === 'text' ? `${pen.color} ${pen.size}` : null
+  const lastTextStyle = useRef(textStyle)
+  useEffect(() => {
+    if (!textStyle || textStyle === lastTextStyle.current) return
+    lastTextStyle.current = textStyle
+    setDraft((d) => d && { ...d, color: pen!.color, size: pen!.size / scale })
+    // Only a toolbar change should restyle the box, not a zoom change.
+  }, [textStyle])
 
   /** Page units per screen px, and the page point under the mouse. */
   function toPage(e: { clientX: number; clientY: number }) {
@@ -37,8 +60,16 @@ export const AnnotationLayer = memo(function AnnotationLayer({ size, marks, pen,
     // Keep the click from panning the image or starting a text selection.
     e.preventDefault()
     e.stopPropagation()
-    e.currentTarget.setPointerCapture(e.pointerId)
     const { unit, x, y } = toPage(e)
+    if (pen.kind === 'text') {
+      // A click next to an open text box only closes it; the next click places a new one.
+      if (draftRef.current) return (document.activeElement as HTMLElement | null)?.blur()
+      const fontSize = pen.size * unit
+      // Put the click at the middle of the first line.
+      setDraft({ id: crypto.randomUUID(), kind: 'text', isNew: true, x, y: y - fontSize * 0.6, text: '', color: pen.color, size: fontSize })
+      return
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
     setLive({ kind: pen.kind === 'pen' ? 'pen' : 'marker', color: pen.color, width: pen.size * unit, points: [x, y] })
   }
 
@@ -60,14 +91,33 @@ export const AnnotationLayer = memo(function AnnotationLayer({ size, marks, pen,
     const current = liveRef.current
     if (!current) return
     setLive(null)
-    onAdd({ id: crypto.randomUUID(), ...current })
+    edits.add(page, { id: crypto.randomUUID(), ...current })
   }
 
-  if (!pen && !marks?.length) return null
+  /** Saves the text box being typed in. An emptied box is removed. */
+  function finishTyping() {
+    const d = draftRef.current
+    if (!d) return
+    // Cleared now, so a blur arriving before the next render can't save it twice.
+    draftRef.current = null
+    setDraft(null)
+    const { isNew, ...mark } = d
+    const text = mark.text.replace(/\s+$/, '')
+    if (isNew) {
+      if (text.trim()) edits.add(page, { ...mark, text })
+    } else if (!text.trim()) {
+      edits.remove(page, mark.id)
+    } else {
+      edits.update(page, mark.id, { text, color: mark.color, size: mark.size })
+    }
+  }
+
+  if (!pen && !marks?.length && !draft) return null
 
   const all: (Mark | Live)[] = live ? [...(marks ?? []), live] : (marks ?? [])
-  const highlights = all.filter((m) => m.kind !== 'pen')
+  const highlights = all.filter((m) => m.kind === 'marker' || m.kind === 'text-highlight')
   const strokes = all.filter((m) => m.kind === 'pen')
+  const texts = all.filter((m): m is TextMark => m.kind === 'text' && m.id !== draft?.id)
   const viewBox = `0 0 ${size.width} ${size.height}`
   const draw = (m: Mark | Live, i: number) =>
     m.kind === 'text-highlight' ? (
@@ -76,9 +126,10 @@ export const AnnotationLayer = memo(function AnnotationLayer({ size, marks, pen,
           <rect key={j} x={r.x} y={r.y} width={r.width} height={r.height} rx={r.height * 0.12} />
         ))}
       </g>
-    ) : (
+    ) : m.kind === 'text' ? null : (
       <path key={'id' in m ? m.id : `live${i}`} d={strokePath(m.points)} stroke={m.color} strokeWidth={m.width} />
     )
+  const textMode = pen?.kind === 'text'
 
   return (
     <>
@@ -89,7 +140,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ size, marks, pen,
       )}
       <svg
         ref={svgRef}
-        className={`annot-layer${pen ? ' drawing' : ''}`}
+        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}`}
         viewBox={viewBox}
         preserveAspectRatio="none"
         onPointerDown={onPointerDown}
@@ -100,6 +151,111 @@ export const AnnotationLayer = memo(function AnnotationLayer({ size, marks, pen,
       >
         {strokes.map(draw)}
       </svg>
+      {(texts.length > 0 || draft) && (
+        <div className={`annot-texts${textMode ? ' editable' : ''}`}>
+          {texts.map((m) => (
+            <TextBox
+              key={m.id}
+              mark={m}
+              scale={scale}
+              onMove={(x, y) => edits.update(page, m.id, { x, y })}
+              onEdit={() => {
+                finishTyping()
+                setDraft({ ...m, isNew: false })
+              }}
+            />
+          ))}
+          {draft && <TextEditor draft={draft} scale={scale} onChange={(text) => setDraft({ ...draft, text })} onDone={finishTyping} />}
+        </div>
+      )}
     </>
   )
 })
+
+const boxStyle = (m: TextMark, scale: number): React.CSSProperties => ({
+  left: m.x * scale,
+  top: m.y * scale,
+  fontSize: m.size * scale,
+  color: m.color
+})
+
+/** A placed text box. With the text tool picked: drag to move it, double-click to edit it. */
+function TextBox({ mark, scale, onMove, onEdit }: { mark: TextMark; scale: number; onMove: (x: number, y: number) => void; onEdit: () => void }) {
+  const drag = useRef<{ x: number; y: number } | null>(null)
+  const [offset, setOffset] = useState<{ dx: number; dy: number } | null>(null)
+
+  function onPointerDown(e: React.PointerEvent) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { x: e.clientX, y: e.clientY }
+  }
+  function onPointerMove(e: React.PointerEvent) {
+    if (!drag.current) return
+    e.stopPropagation()
+    const dx = e.clientX - drag.current.x
+    const dy = e.clientY - drag.current.y
+    // A few pixels of wobble while clicking isn't a move.
+    if (offset || Math.hypot(dx, dy) > 3) setOffset({ dx, dy })
+  }
+  function onPointerUp() {
+    if (!drag.current) return
+    drag.current = null
+    if (offset) onMove(mark.x + offset.dx / scale, mark.y + offset.dy / scale)
+    setOffset(null)
+  }
+
+  const style = boxStyle(mark, scale)
+  if (offset) style.transform = `translate(${offset.dx}px, ${offset.dy}px)`
+  return (
+    <div
+      className={`text-box${offset ? ' moving' : ''}`}
+      style={style}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onDoubleClick={(e) => {
+        e.stopPropagation()
+        onEdit()
+      }}
+      title="Drag to move, double-click to edit"
+    >
+      {mark.text}
+    </div>
+  )
+}
+
+/**
+ * Typing in a text box. Keys stay inside it, so letters, Space, Esc and + − 0 1 don't reach the viewer's shortcuts.
+ * Esc or a click elsewhere finishes it.
+ */
+function TextEditor({ draft, scale, onChange, onDone }: { draft: Draft; scale: number; onChange: (text: string) => void; onDone: () => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.focus({ preventScroll: true })
+    el.setSelectionRange(el.value.length, el.value.length)
+  }, [])
+  return (
+    <textarea
+      ref={ref}
+      className="text-box editing"
+      style={boxStyle(draft, scale)}
+      value={draft.text}
+      rows={1}
+      spellCheck={false}
+      aria-label="Text box"
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={onDone}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (e.key === 'Escape') e.currentTarget.blur()
+      }}
+      onKeyUp={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+    />
+  )
+}
