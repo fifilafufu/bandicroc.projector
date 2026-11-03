@@ -216,3 +216,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - [ ] **5.1 Final installer**
   The installer itself was built early as 2.4b. Here: give the app its own icon, set the version to 1.0.0, and build the installer for the finished app.
   *Done when:* installing the new `.exe` over an older install keeps all data and shows every feature; the Start-menu entry and the app window show the app's own icon.
+
+## Phase 6 — Extras (after all phases above are finished)
+
+- [ ] **6.1 Space-saving notes for very large files**
+  For massive images or presentations (up to gigabytes), where a full copy in `My notes` doubles the space used. Save stores only the marks file (a few KB); an "Export copy" button makes the full PDF/PNG/JPG when wanted; a show/hide button in the viewer hides the notes (e.g. to retest yourself on a clean page). Downsides to handle: notes show only in the app until exported, and they're tied to the file's name and location. Three switchable layers were considered and left out until there's a clear need.
+  *Done when:* saving notes on a large file adds only a few KB to the disk; Export copy makes a full copy with all marks; hiding notes shows the clean page and showing them brings every mark back.
