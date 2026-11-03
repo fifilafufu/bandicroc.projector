@@ -121,7 +121,7 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
   // Drag to pan.
   const last = useRef<{ x: number; y: number } | null>(null)
   function onPointerDown(e: React.PointerEvent) {
-    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar, .test-toolbar, .annot-layer.drawing')) return
+    if (e.button !== 0 || (e.target as Element).closest('.viewer-toolbar, .test-toolbar, .annot-layer.drawing, .dialog-backdrop')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     last.current = { x: e.clientX, y: e.clientY }
     setDragging(true)
@@ -141,7 +141,7 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
 
   // Double-click: zoom in to 100% (200% for small images) at the mouse, or back to fit.
   function onDoubleClick(e: React.MouseEvent) {
-    if (!image || (e.target as Element).closest('.viewer-toolbar, .test-toolbar, .annot-layer.drawing')) return
+    if (!image || (e.target as Element).closest('.viewer-toolbar, .test-toolbar, .annot-layer.drawing, .dialog-backdrop')) return
     if (!fitted.current) return fit()
     const rect = e.currentTarget.getBoundingClientRect()
     const target = fitScale(image, stage) < 1 ? 1 : 2
