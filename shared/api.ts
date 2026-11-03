@@ -8,13 +8,16 @@ export interface Api {
   checkFolder(path: string): Promise<FolderCheck>
   listCategories(mainFolder: string): Promise<Category[]>
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>
-  /** Bytes of a PDF/PNG/JPG inside the main folder (read-only; anything else is refused). */
+  /** Bytes of a PDF/PNG/JPG inside the main folder or "My notes" (read-only; anything else is refused). */
   readFile(path: string): Promise<Uint8Array>
   /**
    * Saves the annotated copy of `original` (a file inside the main folder) into the "My notes" folder next to the main
-   * folder, replacing an earlier copy. The original is never written. Resolves to the copy's path from "My notes" on.
+   * folder, replacing an earlier copy, and keeps `marks` next to it so they stay editable. The original is never
+   * written. Resolves to the copy's path from "My notes" on.
    */
-  saveNoteCopy(original: string, bytes: Uint8Array): Promise<string>
+  saveNoteCopy(original: string, bytes: Uint8Array, marks: unknown): Promise<string>
+  /** The marks saved with the copy of `original`, or null if there are none. */
+  loadNoteMarks(original: string): Promise<unknown>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

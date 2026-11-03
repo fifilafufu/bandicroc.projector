@@ -419,6 +419,34 @@ button.card {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.file-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.notes-label {
+  flex: none;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+/* A file with notes: the original on the left, its notes version on the right. */
+.file-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
+}
+.file-grid .file-pair {
+  grid-column: span 2;
+  gap: 10px;
+}
 .file-meta {
   font-size: 12.5px;
   color: var(--muted);
@@ -837,6 +865,15 @@ button.card {
     grid-template-columns: auto 1fr auto;
   }
   .file-row .file-meta:not(.file-size) {
+    display: none;
+  }
+}
+/* Half-width rows have room for the name and size only, below a wide window. */
+@media (max-width: 1100px) {
+  .file-pair .file-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .file-pair .file-row .file-meta:not(.file-size) {
     display: none;
   }
 }

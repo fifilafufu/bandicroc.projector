@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
-import { notesPathFor, shownNotesPath } from '../electron/notes'
+import { isNoteCopy, notesPathFor, shownNotesPath } from '../electron/notes'
 
 const main = join('C:/', 'school', 'Materials')
 
@@ -30,5 +30,16 @@ describe('notesPathFor', () => {
 describe('shownNotesPath', () => {
   it('shows the path from "My notes" on', () => {
     expect(shownNotesPath(main, join('C:/', 'school', 'My notes', 'TESTY', 'a.pdf'))).toBe(join('My notes', 'TESTY', 'a.pdf'))
+  })
+})
+
+describe('isNoteCopy', () => {
+  const notes = join('C:/', 'school', 'My notes')
+
+  it('accepts PDF/PNG/JPG files in "My notes" only', () => {
+    expect(isNoteCopy(main, join(notes, 'TESTY', 'a.pdf'))).toBe(true)
+    expect(isNoteCopy(main, join(notes, 'TESTY', 'a.pdf.marks.json'))).toBe(false)
+    expect(isNoteCopy(main, join('C:/', 'school', 'My notes 2', 'a.pdf'))).toBe(false)
+    expect(isNoteCopy(main, join(main, 'TESTY', 'a.pdf'))).toBe(false)
   })
 })

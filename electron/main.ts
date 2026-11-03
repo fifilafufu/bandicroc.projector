@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
-import { notesPathFor, shownNotesPath, writeNoteCopy } from './notes'
-import { loadSettings, migrateOldDataDir, updateSettings } from './store'
+import { isNoteCopy, notesPathFor, readNoteMarks, shownNotesPath, withNotes, writeNoteCopy } from './notes'
+import { loadSettings, migrateOldDataDir, recordNote, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
 const DARK_BG = '#18191c'
@@ -18,10 +18,10 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'cm-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
 ])
 
-/** The UI may only read PDF/PNG/JPG files inside the main folder. */
+/** The UI may only read PDF/PNG/JPG files inside the main folder, and the copies in "My notes". */
 async function checkReadable(path: string): Promise<'ok' | 'not-allowed' | 'not-found'> {
   const { mainFolder } = await loadSettings()
-  if (!mainFolder || !isInside(mainFolder, path) || !isSupportedFile(path)) return 'not-allowed'
+  if (!mainFolder || !isSupportedFile(path) || !(isInside(mainFolder, path) || isNoteCopy(mainFolder, path))) return 'not-allowed'
   return (await checkFolder(path)) === 'not-a-folder' ? 'ok' : 'not-found'
 }
 
@@ -73,19 +73,29 @@ function registerIpc(): void {
   ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => updateSettings(patch))
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
-  ipcMain.handle('folder:files', (_e, categoryPath: string) => listCategoryFiles(categoryPath))
+  ipcMain.handle('folder:files', async (_e, categoryPath: string) => {
+    const sections = await listCategoryFiles(categoryPath)
+    const { mainFolder } = await loadSettings()
+    return mainFolder ? withNotes(mainFolder, sections) : sections
+  })
   ipcMain.handle('file:read', async (_e, path: string) => {
     const check = await checkReadable(path)
     if (check !== 'ok') throw new Error(check === 'not-found' ? 'File not found' : 'Not allowed')
     return new Uint8Array(await readFile(path))
   })
-  ipcMain.handle('notes:save', async (_e, original: string, bytes: Uint8Array) => {
+  ipcMain.handle('notes:save', async (_e, original: string, bytes: Uint8Array, marks: unknown) => {
     // The UI only says which original the copy is of; the target path is worked out here, inside "My notes".
     const { mainFolder } = await loadSettings()
     const target = mainFolder && (await checkReadable(original)) === 'ok' ? notesPathFor(mainFolder, original) : null
     if (!mainFolder || !target) throw new Error('This file can’t be saved to My notes.')
-    await writeNoteCopy(target, bytes)
+    await writeNoteCopy(target, bytes, marks)
+    await recordNote(original, target)
     return shownNotesPath(mainFolder, target)
+  })
+  ipcMain.handle('notes:marks', async (_e, original: string) => {
+    const { mainFolder } = await loadSettings()
+    const target = mainFolder ? notesPathFor(mainFolder, original) : null
+    return target ? readNoteMarks(target) : null
   })
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {

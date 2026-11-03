@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import { fileUrl, type Category, type CategoryView, type FileEntry, type FileSection } from '../../shared/types'
+import { fileUrl, type Category, type CategoryView, type FileEntry, type FileSection, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { FileIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
 
@@ -8,6 +8,51 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: '
 function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+interface EntryProps {
+  file: FileEntry
+  /** Show the file's notes version instead of the original. */
+  notes?: NotesEntry
+  onOpen: () => void
+}
+
+function FileRow({ file, notes, onOpen }: EntryProps) {
+  const { modified, size } = notes ?? file
+  return (
+    <button className="file-row" onClick={onOpen}>
+      <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : <ImageIcon />}</span>
+      <span className="file-title">
+        <span className="file-name">{file.name}</span>
+        {notes && <span className="notes-label">notes</span>}
+      </span>
+      <span className="file-meta">{dateFormat.format(modified)}</span>
+      <span className="file-meta file-size">{formatSize(size)}</span>
+    </button>
+  )
+}
+
+function FileCard({ file, notes, onOpen }: EntryProps) {
+  // The date keeps the picture of a copy fresh after it's saved again.
+  const src = notes ? `${fileUrl(notes.path)}?v=${notes.modified}` : fileUrl(file.path)
+  return (
+    <button className="file-card" onClick={onOpen}>
+      <span className="file-thumb">
+        {file.type === 'image' ? (
+          <img src={src} alt="" loading="lazy" draggable={false} />
+        ) : (
+          <span className="file-badge pdf big">
+            <FileIcon />
+            PDF
+          </span>
+        )}
+      </span>
+      <span className="file-title">
+        <span className="file-name">{file.name}</span>
+        {notes && <span className="notes-label">notes</span>}
+      </span>
+    </button>
+  )
 }
 
 export function CategoryScreen({
@@ -22,7 +67,8 @@ export function CategoryScreen({
   category: Category
   view: CategoryView
   onViewChange: (view: CategoryView) => void
-  onOpenFile: (file: FileEntry) => void
+  /** `notes`: open the file's notes version instead of the original. */
+  onOpenFile: (file: FileEntry, notes: boolean) => void
   scrollRef: React.RefObject<HTMLElement | null>
   initialScroll: number
   onCategoryGone: () => void
@@ -66,36 +112,19 @@ export function CategoryScreen({
       {sections.map((section) => (
         <section key={section.title} className="file-section">
           {section.title && <h3 className="section-title">{section.title}</h3>}
-          {view === 'list' ? (
-            <div className="file-list">
-              {section.files.map((f) => (
-                <button key={f.path} className="file-row" onClick={() => onOpenFile(f)}>
-                  <span className={`file-badge ${f.type}`}>{f.type === 'pdf' ? <FileIcon /> : <ImageIcon />}</span>
-                  <span className="file-name">{f.name}</span>
-                  <span className="file-meta">{dateFormat.format(f.modified)}</span>
-                  <span className="file-meta file-size">{formatSize(f.size)}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="file-grid">
-              {section.files.map((f) => (
-                <button key={f.path} className="file-card" onClick={() => onOpenFile(f)}>
-                  <span className="file-thumb">
-                    {f.type === 'image' ? (
-                      <img src={fileUrl(f.path)} alt="" loading="lazy" draggable={false} />
-                    ) : (
-                      <span className="file-badge pdf big">
-                        <FileIcon />
-                        PDF
-                      </span>
-                    )}
-                  </span>
-                  <span className="file-name">{f.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
+          <div className={view === 'list' ? 'file-list' : 'file-grid'}>
+            {section.files.map((f) => {
+              const Entry = view === 'list' ? FileRow : FileCard
+              const original = <Entry key={f.path} file={f} onOpen={() => onOpenFile(f, false)} />
+              if (!f.notes) return original
+              return (
+                <div key={f.path} className="file-pair">
+                  {original}
+                  <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} />
+                </div>
+              )
+            })}
+          </div>
         </section>
       ))}
     </>

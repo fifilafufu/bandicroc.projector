@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
+import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
@@ -8,7 +9,7 @@ import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 
-type Screen = { name: 'home' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry }
+type Screen = { name: 'home' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -18,6 +19,8 @@ export function App() {
   const scrollRef = useRef<HTMLElement>(null)
   // Scroll position of the category list, restored when coming back from the viewer.
   const categoryScroll = useRef(0)
+  // Set by the viewer, so leaving it can ask about unsaved marks first.
+  const leaveGuard = useRef<LeaveGuard | null>(null)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const onFolderMissing = useCallback(() => setFolderMissing(true), [])
 
@@ -36,7 +39,8 @@ export function App() {
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
 
   const goBack = useCallback(() => {
-    setScreen((s) => (s.name === 'viewer' ? { name: 'category', category: s.category } : { name: 'home' }))
+    const leave = () => setScreen((s) => (s.name === 'viewer' ? { name: 'category', category: s.category } : { name: 'home' }))
+    if (!leaveGuard.current?.(leave)) leave()
   }, [])
 
   useEffect(() => {
@@ -73,9 +77,9 @@ export function App() {
     setScreen({ name: 'category', category })
   }
 
-  function openFile(category: Category, file: FileEntry) {
+  function openFile(category: Category, file: FileEntry, notes: boolean) {
     categoryScroll.current = scrollRef.current?.scrollTop ?? 0
-    setScreen({ name: 'viewer', category, file })
+    setScreen({ name: 'viewer', category, file, notes })
   }
 
   // Background colour is already painted; render nothing until settings are read.
@@ -86,7 +90,7 @@ export function App() {
 
   const topBar = (
     <TopBar
-      title={current.name === 'viewer' ? current.file.name : undefined}
+      title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : undefined}
       back={
         current.name === 'category'
           ? { label: 'Home', onClick: goBack }
@@ -102,7 +106,7 @@ export function App() {
     <div className="app">
       {topBar}
       {current.name === 'viewer' ? (
-        <Viewer file={current.file} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
+        <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
       ) : (
         <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
           <main className="shell">
@@ -123,7 +127,7 @@ export function App() {
                 category={current.category}
                 view={settings.categoryView}
                 onViewChange={setCategoryView}
-                onOpenFile={(file) => openFile(current.category, file)}
+                onOpenFile={(file, notes) => openFile(current.category, file, notes)}
                 scrollRef={scrollRef}
                 initialScroll={categoryScroll.current}
                 onCategoryGone={goHome}

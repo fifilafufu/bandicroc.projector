@@ -145,9 +145,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* `My notes` is created next to the main folder, not inside it; **after saving, the original file is unchanged** — check with
   `Get-FileHash "<original file>"` before and after: the hash is identical; the copy opens in Edge / any PDF reader with all marks visible; saving twice overwrites the copy, never the original.
 
-- [ ] **2.8 Notes index, "has notes" marker, continue editing**
-  Record each copy in `notes-index.json`. Category list shows a marker on files that have notes. Opening such a file offers "Open my notes" or "Open original". Marks are re-editable (stored also as a small sidecar JSON next to the copy). Unsaved changes warn before leaving.
-  *Done when:* annotated files show the marker; reopening a saved file lets you erase/undo marks made in an earlier session; leaving the viewer with unsaved marks asks "Save / Discard / Cancel".
+- [x] **2.8 Notes index, "notes" entries, continue editing**
+  Record each copy in `notes-index.json`. In the category list a file with notes shows two entries side by side: the original on the left, its "notes" version on the right (changed from a marker plus an "Open my notes / Open original" question, so both are one click). Whether a file has notes is checked in the `My notes` folder itself, so a copy deleted in Explorer disappears from the list. Marks are re-editable (stored also as a small sidecar JSON next to the copy, `<copy name>.marks.json`): the notes entry opens the original with those marks on top. Copies without a sidecar (saved before this step) open view-only; a new save from the original replaces them. Saving from the original when notes already exist asks first, because it replaces them. Unsaved changes warn before leaving the file or closing the app.
+  *Done when:* annotated files show the notes entry next to the original; reopening a saved file lets you erase/undo marks made in an earlier session; leaving the viewer with unsaved marks asks "Save / Discard / Cancel".
 
 ## Phase 3 — Calendar and goal
 

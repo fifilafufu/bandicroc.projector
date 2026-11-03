@@ -30,6 +30,15 @@ export interface FileEntry {
   size: number
   /** Last modified, ms since epoch. */
   modified: number
+  /** The annotated copy of this file in "My notes", if there is one. */
+  notes?: NotesEntry
+}
+
+export interface NotesEntry {
+  path: string
+  size: number
+  /** Last saved, ms since epoch. */
+  modified: number
 }
 
 export interface FileSection {

@@ -22,6 +22,9 @@ export interface Annotations {
   tools: ToolState
   setTools: (tools: ToolState) => void
   marks: PageMarks
+  /** The marks differ from the ones last saved or loaded. */
+  unsaved: boolean
+  markSaved: (marks: PageMarks) => void
   /** Stable, so memoised pages don't re-render when it's passed down. */
   edits: MarkEdits
   steps: Steps
@@ -47,8 +50,8 @@ export interface Steps {
   redo: () => void
 }
 
-/** Test mode, the picked tool and the marks of the open file. */
-export function useAnnotations(): Annotations {
+/** Test mode, the picked tool and the marks of the open file, starting from `initialMarks`. */
+export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): Annotations {
   const [testMode, setTestMode] = useState(false)
   const [tools, setTools] = useState<ToolState>({
     tool: 'pen',
@@ -57,7 +60,9 @@ export function useAnnotations(): Annotations {
     text: { color: PEN_COLORS[1].value, size: TEXT_SIZES[1].value },
     eraser: { color: '', size: ERASER_SIZES[1].value }
   })
-  const [history, setHistory] = useState<History>(emptyHistory)
+  const [history, setHistory] = useState<History>({ ...emptyHistory, marks: initialMarks })
+  // The marks as last saved or loaded; undoing back to them leaves nothing unsaved.
+  const [savedMarks, markSaved] = useState(initialMarks)
   const edits = useMemo<MarkEdits>(
     () => ({
       add: (page, mark) => setHistory((h) => commit(h, addMark(h.marks, page, mark))),
@@ -81,7 +86,7 @@ export function useAnnotations(): Annotations {
     () => (testMode && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
     [testMode, spaceHeld, tools]
   )
-  return { testMode, setTestMode, tools, setTools, marks: history.marks, edits, steps, spaceHeld, pen }
+  return { testMode, setTestMode, tools, setTools, marks: history.marks, unsaved: history.marks !== savedMarks, markSaved, edits, steps, spaceHeld, pen }
 }
 
 /** Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. Inside a text box they undo the typing instead. */

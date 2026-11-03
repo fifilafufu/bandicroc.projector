@@ -33,6 +33,20 @@ async function writeJson(name: string, value: unknown): Promise<void> {
   await fs.rename(temp, target)
 }
 
+interface NoteIndexEntry {
+  originalPath: string
+  copyPath: string
+  /** ISO date and time of the last save. */
+  lastEdited: string
+}
+
+/** Records a saved copy in notes-index.json, replacing its earlier entry. */
+export async function recordNote(originalPath: string, copyPath: string): Promise<void> {
+  const index = await readJson<NoteIndexEntry[]>('notes-index.json', [])
+  const others = index.filter((e) => e.copyPath !== copyPath)
+  await writeJson('notes-index.json', [...others, { originalPath, copyPath, lastEdited: new Date().toISOString() }])
+}
+
 export async function loadSettings(): Promise<Settings> {
   const saved = await readJson<Partial<Settings>>('settings.json', {})
   const settings = { ...DEFAULT_SETTINGS, ...saved }

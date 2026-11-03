@@ -11,7 +11,7 @@ The user is me, a student who downloads class materials as one folder with 4 sub
 Screens:
 - First run: pick the main materials folder (folder picker or drag and drop)
 - Home: subfolders as category tiles, stat pills (days left to goal, lessons done)
-- Category: list/grid of the files in that subfolder, with a "has notes" marker on annotated files
+- Category: list/grid of the files in that subfolder; a file with notes has a second "notes" entry right next to it, which opens the annotated version
 - Viewer: PDF, PNG or JPG with zoom and scrolling; test mode toolbar (pen, text box, highlighter, eraser, colours, sizes, undo/redo, save)
 - Calendar: daily lessons, click to mark done, goal date, days remaining, progress bar
 - Settings: interface size, keyboard shortcuts, main folder location
@@ -20,6 +20,7 @@ Screens:
 Stored data:
 - Settings: main folder path, theme, UI scale, keyboard shortcuts
 - Annotated copies: saved as files in a "My notes" folder that mirrors the category structure; the original files are never modified
+- Editable marks: a small file next to each copy, so marks can be changed in a later session
 - Annotation index: original file path, copy file path, last edited date
 - Lessons: id, title, date, done (yes/no), date marked done
 - Goal: title, target date

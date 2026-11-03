@@ -4,9 +4,9 @@ import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { annotatedImage } from '../annotate/exportImage'
 import type { Annotations } from '../annotate/useAnnotations'
-import { useSaveCopy } from '../annotate/useSaveCopy'
+import { SaveStatus } from '../annotate/SaveStatus'
+import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
 import { MinusIcon, PlusIcon } from '../components/icons'
-import { Toast } from '../components/Toast'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
 
@@ -16,10 +16,11 @@ const LINE_PX = 16
 interface Props {
   file: FileEntry
   annotations: Annotations
+  session: ViewerSession
 }
 
 /** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
-export function ImageViewer({ file, annotations: a }: Props) {
+export function ImageViewer({ file, annotations: a, session }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<Size | null>(null)
   const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
@@ -32,7 +33,7 @@ export function ImageViewer({ file, annotations: a }: Props) {
   const fitted = useRef(true)
   const viewRef = useRef(view)
   viewRef.current = view
-  const copy = useSaveCopy(file, (original) => annotatedImage(original, /\.png$/i.test(file.name) ? 'png' : 'jpeg', a.marks[0] ?? []))
+  const copy = useSaveCopy(file, a, session, (original, marks) => annotatedImage(original, /\.png$/i.test(file.name) ? 'png' : 'jpeg', marks[0] ?? []))
 
   // Track the stage size.
   useLayoutEffect(() => {
@@ -191,12 +192,16 @@ export function ImageViewer({ file, annotations: a }: Props) {
           <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} />
         </div>
       )}
-      {copy.toast && <Toast text={copy.toast.text} error={copy.toast.error} />}
-      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={copy.save} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+      <SaveStatus copy={copy} />
+      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
-          <TestModeButton on={a.testMode} onChange={a.setTestMode} />
-          <span className="overlay-sep" />
+          {session.opened !== 'view-only' && (
+            <>
+              <TestModeButton on={a.testMode} onChange={a.setTestMode} />
+              <span className="overlay-sep" />
+            </>
+          )}
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
             <MinusIcon />
           </button>

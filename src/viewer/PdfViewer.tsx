@@ -5,8 +5,8 @@ import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { mergeLineRects, type Rect } from '../annotate/model'
 import { annotatedPdf } from '../annotate/exportPdf'
 import type { Annotations } from '../annotate/useAnnotations'
-import { useSaveCopy } from '../annotate/useSaveCopy'
-import { Toast } from '../components/Toast'
+import { SaveStatus } from '../annotate/SaveStatus'
+import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
 import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
 import { PdfPage } from './PdfPage'
@@ -33,13 +33,14 @@ interface Props {
   sidebar: boolean
   onSidebarChange: (shown: boolean) => void
   annotations: Annotations
+  session: ViewerSession
 }
 
 /**
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
  * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Props) {
+export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, session }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -52,8 +53,8 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
   // While true, the zoom follows the window size (like the image viewer's "fitted").
   const fitted = useRef(true)
   const anchor = useRef<Anchor | null>(null)
-  const copy = useSaveCopy(file, (original) =>
-    annotatedPdf(original, a.marks, async (page) => (await doc!.getPage(page + 1)).getViewport({ scale: 1 }).transform)
+  const copy = useSaveCopy(file, a, session, (original, marks) =>
+    annotatedPdf(original, marks, async (page) => (await doc!.getPage(page + 1)).getViewport({ scale: 1 }).transform)
   )
 
   // Load the document, show page 1 straight away, then read the other page sizes in the background.
@@ -335,12 +336,16 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
           )}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
-        {copy.toast && <Toast text={copy.toast.text} error={copy.toast.error} />}
-        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={copy.save} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+        <SaveStatus copy={copy} />
+        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
-            <TestModeButton on={a.testMode} onChange={a.setTestMode} />
-            <span className="overlay-sep" />
+            {session.opened !== 'view-only' && (
+              <>
+                <TestModeButton on={a.testMode} onChange={a.setTestMode} />
+                <span className="overlay-sep" />
+              </>
+            )}
             <button
               className={`overlay-btn${sidebar ? ' toggled' : ''}`}
               onClick={() => onSidebarChange(!sidebar)}
