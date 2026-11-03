@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, TextIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
-import { HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
+import { ERASER_SIZES, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
 
 const IDLE_MS = 3000
 /** Size of the thin / medium / thick dots in the toolbar, and of the "A" for small / medium / large text. */
 const DOT_PX = [4, 6, 10]
 const LETTER_PX = [11, 14, 18]
+/** Small / medium / large eraser rings. */
+const RING_PX = [6, 11, 17]
 
 /** Colour and size of one drawing tool; each tool remembers its own. */
 export interface DrawSettings {
@@ -23,6 +25,8 @@ export interface ToolState {
   pen: DrawSettings
   highlighter: DrawSettings
   text: DrawSettings
+  /** Only the size (radius) is used. */
+  eraser: DrawSettings
 }
 
 interface Props {
@@ -45,14 +49,20 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
     </button>
   )
 
-  // The eraser has no colours or sizes.
-  const drawing = state.tool === 'hand' || state.tool === 'eraser' ? null : state.tool
+  const drawing = state.tool === 'hand' ? null : state.tool
   const current = drawing && state[drawing]
   const set = (patch: Partial<DrawSettings>) => drawing && onChange({ ...state, [drawing]: { ...state[drawing], ...patch } })
-  const colors = drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
-  const sizes = drawing === 'highlighter' ? HIGHLIGHT_SIZES : drawing === 'text' ? TEXT_SIZES : PEN_SIZES
+  // The eraser has sizes but no colours.
+  const colors = drawing === 'eraser' ? [] : drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
+  const sizes = drawing === 'highlighter' ? HIGHLIGHT_SIZES : drawing === 'text' ? TEXT_SIZES : drawing === 'eraser' ? ERASER_SIZES : PEN_SIZES
   const sizeTitle = (name: string) =>
-    drawing === 'highlighter' ? `${name} (for drawing on images and scans)` : drawing === 'text' ? `${name} text` : name
+    drawing === 'highlighter'
+      ? `${name} (for drawing on images and scans)`
+      : drawing === 'text'
+        ? `${name} text`
+        : drawing === 'eraser'
+          ? `${name} eraser`
+          : name
 
   return (
     <div
@@ -68,10 +78,10 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
       {toolButton('pen', 'Pen (hold Space to move the page)', <PenIcon />)}
       {toolButton('highlighter', 'Highlighter: select text on a PDF, or draw on images and scans (hold Space to move the page)', <HighlighterIcon />)}
       {toolButton('text', 'Text box: click to place, drag to move, double-click to edit', <TextIcon />)}
-      {toolButton('eraser', 'Eraser: click or drag over a mark to remove it (hold Space to move the page)', <EraserIcon />)}
+      {toolButton('eraser', 'Eraser: click a mark to remove it, or drag to remove everything you pass over (hold Space to move the page)', <EraserIcon />)}
       {current && (
         <>
-          <span className="overlay-sep" />
+          {colors.length > 0 && <span className="overlay-sep" />}
           {colors.map((c) => (
             <button
               key={c.value}
@@ -98,6 +108,8 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
                 <span className="size-letter" style={{ fontSize: LETTER_PX[i] }}>
                   A
                 </span>
+              ) : drawing === 'eraser' ? (
+                <span className="size-ring" style={{ width: RING_PX[i], height: RING_PX[i] }} />
               ) : (
                 <span className="size-dot" style={{ width: DOT_PX[i], height: DOT_PX[i], background: current.color }} />
               )}

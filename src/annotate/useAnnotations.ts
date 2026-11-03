@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   addMark,
-  ERASER_RADIUS,
+  ERASER_SIZES,
   HIGHLIGHT_COLORS,
   HIGHLIGHT_SIZES,
   PEN_COLORS,
@@ -43,7 +43,8 @@ export function useAnnotations(): Annotations {
     tool: 'pen',
     pen: { color: PEN_COLORS[0].value, size: PEN_SIZES[0].value },
     highlighter: { color: HIGHLIGHT_COLORS[0].value, size: HIGHLIGHT_SIZES[1].value },
-    text: { color: PEN_COLORS[1].value, size: TEXT_SIZES[1].value }
+    text: { color: PEN_COLORS[1].value, size: TEXT_SIZES[1].value },
+    eraser: { color: '', size: ERASER_SIZES[1].value }
   })
   const [marks, setMarks] = useState<PageMarks>({})
   const edits = useMemo<MarkEdits>(
@@ -55,11 +56,10 @@ export function useAnnotations(): Annotations {
     []
   )
   const spaceHeld = useSpaceHeld(testMode)
-  const pen = useMemo<Pen | null>(() => {
-    if (!testMode || spaceHeld || tools.tool === 'hand') return null
-    if (tools.tool === 'eraser') return { kind: 'eraser', color: '', size: ERASER_RADIUS }
-    return { kind: tools.tool, ...tools[tools.tool] }
-  }, [testMode, spaceHeld, tools])
+  const pen = useMemo(
+    () => (testMode && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
+    [testMode, spaceHeld, tools]
+  )
   return { testMode, setTestMode, tools, setTools, marks, edits, spaceHeld, pen }
 }
 

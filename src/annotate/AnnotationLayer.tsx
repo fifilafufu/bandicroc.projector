@@ -37,8 +37,8 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   const [draft, setDraft] = useState<Draft | null>(null)
   const draftRef = useRef(draft)
   draftRef.current = draft
-  /** While erasing: where the eraser was last checked, and the marks already removed in this drag. */
-  const erasing = useRef<{ x: number; y: number; erased: Set<string> } | null>(null)
+  /** While erasing: where the eraser was last checked, whether it has started dragging, and the marks already removed. */
+  const erasing = useRef<{ x: number; y: number; moved: boolean; erased: Set<string> } | null>(null)
   const textEls = useRef(new Map<string, HTMLElement>())
 
   // A colour or size picked in the toolbar while typing applies to that text box.
@@ -77,15 +77,18 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     }
     e.currentTarget.setPointerCapture(e.pointerId)
     if (pen.kind === 'eraser') {
-      erasing.current = { x, y, erased: new Set() }
-      eraseAt(x, y, pen.size * unit)
+      erasing.current = { x, y, moved: false, erased: new Set() }
+      eraseAt(x, y, pen.size * unit, false)
       return
     }
     setLive({ kind: pen.kind === 'pen' ? 'pen' : 'marker', color: pen.color, width: pen.size * unit, points: [x, y] })
   }
 
-  /** Removes the topmost mark the eraser circle touches: text boxes first, then pen strokes, then highlights. */
-  function eraseAt(x: number, y: number, r: number) {
+  /**
+   * Removes the marks the eraser circle touches. A click (`all` false) removes only the topmost one: text boxes first,
+   * then pen strokes, then highlights. Dragging removes everything it passes over.
+   */
+  function eraseAt(x: number, y: number, r: number, all: boolean) {
     const erased = erasing.current!.erased
     const left = (marks ?? []).filter((m) => !erased.has(m.id))
     const layers = [left.filter((m) => m.kind === 'text'), left.filter((m) => m.kind === 'pen'), left.filter((m) => m.kind === 'marker' || m.kind === 'text-highlight')]
@@ -96,7 +99,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
         if (!hit) continue
         erased.add(m.id)
         edits.remove(page, m.id)
-        return
+        if (!all) return
       }
     }
   }
@@ -120,9 +123,12 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
       for (const ev of coalesced.length ? coalesced : [e.nativeEvent]) {
         const { unit, x, y } = toPage(ev)
         const r = pen.size * unit
+        // A few pixels of wobble while clicking isn't a drag, so it can't reach the mark under the one clicked.
+        if (!erase.moved && Math.hypot(x - erase.x, y - erase.y) < 3 * unit) continue
+        erase.moved = true
         // Check every radius along the way, so a quick swipe doesn't jump over a thin stroke.
         const steps = Math.ceil(Math.hypot(x - erase.x, y - erase.y) / r)
-        for (let k = 1; k <= steps; k++) eraseAt(erase.x + ((x - erase.x) * k) / steps, erase.y + ((y - erase.y) * k) / steps, r)
+        for (let k = 1; k <= steps; k++) eraseAt(erase.x + ((x - erase.x) * k) / steps, erase.y + ((y - erase.y) * k) / steps, r, true)
         erase.x = x
         erase.y = y
       }
@@ -195,7 +201,8 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
       )}
       <svg
         ref={svgRef}
-        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}${pen?.kind === 'eraser' ? ' erasing' : ''}`}
+        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}`}
+        style={pen?.kind === 'eraser' ? { cursor: eraserCursor(pen.size) } : undefined}
         viewBox={viewBox}
         preserveAspectRatio="none"
         onPointerDown={onPointerDown}
@@ -230,6 +237,14 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     </>
   )
 })
+
+/** A ring the size of the eraser, white with a dark line so it shows on light and dark pages. */
+function eraserCursor(radius: number): string {
+  const c = radius + 2
+  const ring = (stroke: string, width: number) => `<circle cx='${c}' cy='${c}' r='${radius}' fill='none' stroke='${stroke}' stroke-width='${width}'/>`
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${2 * c}' height='${2 * c}'>${ring('white', 3)}${ring('black', 1.2)}</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${c} ${c}, crosshair`
+}
 
 const boxStyle = (m: TextMark, scale: number): React.CSSProperties => ({
   left: m.x * scale,

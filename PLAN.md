@@ -130,7 +130,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [x] **2.5 Eraser**
   Click/drag over a stroke, highlight or text box removes that whole object.
-  Eraser button in the test-mode toolbar (no colours or sizes), ring-shaped cursor. Each touch removes only the topmost mark under it (text box, then pen stroke, then highlight), so clicking a pen line drawn over a highlight removes the line first. A quick swipe still catches thin strokes. Hold Space to move the page.
+  Eraser button in the test-mode toolbar with 3 sizes (Small / Medium / Large, no colours); the cursor is a ring the size of the eraser. A click removes only the topmost mark under it (text box, then pen stroke, then highlight), so clicking a pen line drawn over a highlight removes the line first. Dragging removes everything it passes over, so a large eraser clears a whole slide in a few swipes. A quick swipe still catches thin strokes. Hold Space to move the page.
   *Done when:* erasing removes exactly the touched object and nothing else.
 
 - [ ] **2.6 Undo / redo**

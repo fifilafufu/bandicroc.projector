@@ -91,7 +91,11 @@ export const TEXT_SIZES = [
 ]
 
 /** Eraser radius in screen px. */
-export const ERASER_RADIUS = 6
+export const ERASER_SIZES = [
+  { name: 'Small', value: 6 },
+  { name: 'Medium', value: 16 },
+  { name: 'Large', value: 32 }
+]
 
 export function addMark(marks: PageMarks, page: number, mark: Mark): PageMarks {
   return { ...marks, [page]: [...(marks[page] ?? []), mark] }
