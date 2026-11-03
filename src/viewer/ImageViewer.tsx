@@ -189,11 +189,11 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
           className="image-annot"
           style={{ left: view.x, top: view.y, width: image.width * view.scale, height: image.height * view.scale }}
         >
-          <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} />
+          <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} selectedId={a.selection?.mark.id ?? null} />
         </div>
       )}
       <SaveStatus copy={copy} />
-      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />

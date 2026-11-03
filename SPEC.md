@@ -12,7 +12,7 @@ Screens:
 - First run: pick the main materials folder (folder picker or drag and drop)
 - Home: subfolders as category tiles, stat pills (days left to goal, lessons done)
 - Category: list/grid of the files in that subfolder; a file with notes has a second "notes" entry right next to it, which opens the annotated version
-- Viewer: PDF, PNG or JPG with zoom and scrolling; test mode toolbar (pen, text box, highlighter, eraser, colours, sizes, undo/redo, save)
+- Viewer: PDF, PNG or JPG with zoom and scrolling; test mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar: daily lessons, click to mark done, goal date, days remaining, progress bar
 - Settings: interface size, keyboard shortcuts, main folder location
 - Appearance: themes and colours as described in VISUALS.md

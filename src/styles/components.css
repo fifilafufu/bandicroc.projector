@@ -961,6 +961,16 @@ button.card {
 .annot-layer.placing-text {
   cursor: text;
 }
+.annot-layer.selecting {
+  cursor: default;
+}
+.mark-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
 .image-annot {
   position: absolute;
   pointer-events: none;

@@ -149,6 +149,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Record each copy in `notes-index.json`. In the category list a file with notes shows two entries side by side: the original on the left, its "notes" version on the right (changed from a marker plus an "Open my notes / Open original" question, so both are one click). Whether a file has notes is checked in the `My notes` folder itself, so a copy deleted in Explorer disappears from the list. Marks are re-editable (stored also as a small sidecar JSON next to the copy, `<copy name>.marks.json`): the notes entry opens the original with those marks on top. A copy without a sidecar (saved before this step) has its marks baked in: on first opening it's kept as a base page (`<copy name>.base.pdf/png/jpg` next to it), and new marks go on top of it and stay editable, while the baked-in ones can only be replaced by saving from the original (which removes the base page). Saving from the original when notes already exist asks first, because it replaces them. Unsaved changes warn before leaving the file or closing the app.
   *Done when:* annotated files show the notes entry next to the original; reopening a saved file lets you erase/undo marks made in an earlier session; leaving the viewer with unsaved marks asks "Save / Discard / Cancel".
 
+- [x] **2.9 Edit marks (added)**
+  New tool in the test-mode toolbar. Click a mark to select it (dashed outline): swatches change its colour, dragging moves it, Delete removes it, double-clicking a text box edits it. Works on pen strokes, highlights and text boxes, also ones reopened from notes. Each change is one undo step. Marks baked into an older copy are part of the page and can't be selected.
+  *Done when:* on reopened notes you can recolour a highlight, move a highlight, a stroke and a text box, and delete a mark; undo reverses each one; saving and reopening keeps the changes.
+
 ## Phase 3 — Calendar and goal
 
 - [ ] **3.1 Lessons data + list**

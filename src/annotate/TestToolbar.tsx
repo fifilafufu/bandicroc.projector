@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, TextIcon, UndoIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, SelectIcon, TextIcon, UndoIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
-import type { Steps } from './useAnnotations'
+import type { Selection, Steps } from './useAnnotations'
 import { ERASER_SIZES, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
 
 const IDLE_MS = 3000
@@ -28,18 +28,23 @@ export interface ToolState {
   text: DrawSettings
   /** Only the size (radius) is used. */
   eraser: DrawSettings
+  /** Only the size (how near a click must be) is used. */
+  select: DrawSettings
 }
 
 interface Props {
   state: ToolState
   onChange: (state: ToolState) => void
   steps: Steps
+  /** The mark picked with the Edit marks tool. */
+  selection: Selection | null
+  onRecolor: (color: string) => void
   onSave: () => void
   saving: boolean
   onClose: () => void
 }
 
-export function TestToolbar({ state, onChange, steps, onSave, saving, onClose }: Props) {
+export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSave, saving, onClose }: Props) {
   const [idle, wake] = useIdle(IDLE_MS)
 
   useEffect(() => {
@@ -53,11 +58,15 @@ export function TestToolbar({ state, onChange, steps, onSave, saving, onClose }:
     </button>
   )
 
-  const drawing = state.tool === 'hand' ? null : state.tool
+  const drawing = state.tool === 'hand' || state.tool === 'select' ? null : state.tool
   const current = drawing && state[drawing]
+  const picked = selection?.mark
+  const pickedIsHighlight = picked?.kind === 'marker' || picked?.kind === 'text-highlight'
   const set = (patch: Partial<DrawSettings>) => drawing && onChange({ ...state, [drawing]: { ...state[drawing], ...patch } })
   // The eraser has sizes but no colours.
-  const colors = drawing === 'eraser' ? [] : drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
+  const colors = picked ? (pickedIsHighlight ? HIGHLIGHT_COLORS : PEN_COLORS) : !current || drawing === 'eraser' ? [] : drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
+  const activeColor = picked ? picked.color : current?.color
+  const pickColor = (color: string) => (picked ? onRecolor(color) : set({ color }))
   const sizes = drawing === 'highlighter' ? HIGHLIGHT_SIZES : drawing === 'text' ? TEXT_SIZES : drawing === 'eraser' ? ERASER_SIZES : PEN_SIZES
   const sizeTitle = (name: string) =>
     drawing === 'highlighter'
@@ -83,21 +92,22 @@ export function TestToolbar({ state, onChange, steps, onSave, saving, onClose }:
       {toolButton('highlighter', 'Highlighter: select text on a PDF, or draw on images and scans (hold Space to move the page)', <HighlighterIcon />)}
       {toolButton('text', 'Text box: click to place, drag to move, double-click to edit', <TextIcon />)}
       {toolButton('eraser', 'Eraser: click a mark to remove it, or drag to remove everything you pass over (hold Space to move the page)', <EraserIcon />)}
+      {toolButton('select', 'Edit marks: click a mark, then pick a colour, drag to move it, press Delete to remove it, or double-click text to edit it', <SelectIcon />)}
+      {colors.length > 0 && <span className="overlay-sep" />}
+      {colors.map((c) => (
+        <button
+          key={c.value}
+          className={`overlay-btn swatch-btn${activeColor === c.value ? ' toggled' : ''}`}
+          onClick={() => pickColor(c.value)}
+          title={c.name}
+          aria-label={c.name}
+          aria-pressed={activeColor === c.value}
+        >
+          <span className="swatch" style={{ background: c.value }} />
+        </button>
+      ))}
       {current && (
         <>
-          {colors.length > 0 && <span className="overlay-sep" />}
-          {colors.map((c) => (
-            <button
-              key={c.value}
-              className={`overlay-btn swatch-btn${current.color === c.value ? ' toggled' : ''}`}
-              onClick={() => set({ color: c.value })}
-              title={c.name}
-              aria-label={c.name}
-              aria-pressed={current.color === c.value}
-            >
-              <span className="swatch" style={{ background: c.value }} />
-            </button>
-          ))}
           <span className="overlay-sep" />
           {sizes.map((s, i) => (
             <button

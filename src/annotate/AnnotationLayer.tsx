@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Size } from '../viewer/zoom'
-import { strokePath, touchesMark, touchesRect, type Mark, type Pen, type PenMark, type TextMark } from './model'
+import { markBounds, movedBy, strokePath, touchesMark, touchesRect, type Mark, type Pen, type PenMark, type TextMark } from './model'
 // Loads the bundled text box font.
 import './textFont'
 import type { MarkEdits } from './useAnnotations'
@@ -16,6 +16,8 @@ interface Props {
   /** Tool to draw with, or null when not drawing (marks are shown, the page underneath stays usable). */
   pen: Pen | null
   edits: MarkEdits
+  /** The mark picked with the Edit marks tool, if it's on this page. */
+  selectedId: string | null
 }
 
 type Live = Omit<PenMark, 'id'>
@@ -31,7 +33,7 @@ interface Draft extends TextMark {
  * overlapping highlights don't add up to darker patches. Pen strokes go in the SVG above, which also takes the mouse
  * while drawing or placing text. Text boxes are HTML on top of both.
  */
-export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits }: Props) {
+export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits, selectedId }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [live, setLive] = useState<Live | null>(null)
   const liveRef = useRef(live)
@@ -45,6 +47,8 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
    */
   const erasing = useRef<{ x: number; y: number; moved: boolean; erased: Set<string>; group: string } | null>(null)
   const textEls = useRef(new Map<string, HTMLElement>())
+  /** While dragging a selected mark: the mark as it was, where the drag began, and the undo group of this drag. */
+  const moving = useRef<{ mark: Mark; x: number; y: number; moved: boolean; group: string } | null>(null)
 
   // A colour or size picked in the toolbar while typing applies to that text box.
   const textStyle = pen?.kind === 'text' ? `${pen.color} ${pen.size}` : null
@@ -81,6 +85,12 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
       return
     }
     e.currentTarget.setPointerCapture(e.pointerId)
+    if (pen.kind === 'select') {
+      const mark = markAt(x, y, pen.size * unit)
+      edits.select(page, mark?.id ?? null)
+      moving.current = mark ? { mark, x, y, moved: false, group: crypto.randomUUID() } : null
+      return
+    }
     if (pen.kind === 'eraser') {
       erasing.current = { x, y, moved: false, erased: new Set(), group: crypto.randomUUID() }
       eraseAt(x, y, pen.size * unit, false)
@@ -95,17 +105,20 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
    */
   function eraseAt(x: number, y: number, r: number, all: boolean) {
     const { erased, group } = erasing.current!
-    const left = (marks ?? []).filter((m) => !erased.has(m.id))
+    for (let m = markAt(x, y, r, erased); m; m = all ? markAt(x, y, r, erased) : undefined) {
+      erased.add(m.id)
+      edits.remove(page, m.id, group)
+    }
+  }
+
+  /** The topmost mark touching the circle: text boxes first, then pen strokes, then highlights. */
+  function markAt(x: number, y: number, r: number, skip?: Set<string>): Mark | undefined {
+    const left = (marks ?? []).filter((m) => !skip?.has(m.id))
     const layers = [left.filter((m) => m.kind === 'text'), left.filter((m) => m.kind === 'pen'), left.filter((m) => m.kind === 'marker' || m.kind === 'text-highlight')]
+    // Later marks are drawn on top of earlier ones.
     for (const layer of layers) {
-      // Later marks are drawn on top of earlier ones.
-      for (const m of [...layer].reverse()) {
-        const hit = m.kind === 'text' ? touchesText(m.id, x, y, r) : touchesMark(m, x, y, r)
-        if (!hit) continue
-        erased.add(m.id)
-        edits.remove(page, m.id, group)
-        if (!all) return
-      }
+      const hit = [...layer].reverse().find((m) => (m.kind === 'text' ? touchesText(m.id, x, y, r) : touchesMark(m, x, y, r)))
+      if (hit) return hit
     }
   }
 
@@ -121,6 +134,16 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   }
 
   function onPointerMove(e: React.PointerEvent) {
+    const move = moving.current
+    if (move) {
+      e.stopPropagation()
+      const { unit, x, y } = toPage(e)
+      // A few pixels of wobble while clicking isn't a move.
+      if (!move.moved && Math.hypot(x - move.x, y - move.y) < 3 * unit) return
+      move.moved = true
+      edits.update(page, move.mark.id, movedBy(move.mark, x - move.x, y - move.y), move.group)
+      return
+    }
     const erase = erasing.current
     if (erase && pen?.kind === 'eraser') {
       e.stopPropagation()
@@ -154,6 +177,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
 
   function onPointerUp() {
     erasing.current = null
+    moving.current = null
     const current = liveRef.current
     if (!current) return
     setLive(null)
@@ -196,6 +220,8 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
       <path key={'id' in m ? m.id : `live${i}`} d={strokePath(m.points)} stroke={m.color} strokeWidth={m.width} />
     )
   const textMode = pen?.kind === 'text'
+  const selected = marks?.find((m) => m.id === selectedId)
+  const outline = selected && selected.kind !== 'text' ? markBounds(selected) : null
 
   return (
     <>
@@ -206,7 +232,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
       )}
       <svg
         ref={svgRef}
-        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}`}
+        className={`annot-layer${pen ? ' drawing' : ''}${textMode ? ' placing-text' : ''}${pen?.kind === 'select' ? ' selecting' : ''}`}
         style={pen?.kind === 'eraser' ? { cursor: eraserCursor(pen.size) } : undefined}
         viewBox={viewBox}
         preserveAspectRatio="none"
@@ -214,9 +240,16 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        onDoubleClick={(e) => pen && e.stopPropagation()}
+        onDoubleClick={(e) => {
+          if (!pen) return
+          e.stopPropagation()
+          if (selected?.kind !== 'text') return
+          edits.select(page, null)
+          setDraft({ ...selected, isNew: false })
+        }}
       >
         {strokes.map(draw)}
+        {outline && <rect className="mark-outline" x={outline.x} y={outline.y} width={outline.width} height={outline.height} />}
       </svg>
       {(texts.length > 0 || draft) && (
         <div className={`annot-texts${textMode ? ' editable' : ''}`}>
@@ -225,6 +258,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
               key={m.id}
               mark={m}
               scale={scale}
+              selected={m.id === selectedId}
               boxRef={(el) => {
                 if (el) textEls.current.set(m.id, el)
                 else textEls.current.delete(m.id)
@@ -262,12 +296,14 @@ const boxStyle = (m: TextMark, scale: number): React.CSSProperties => ({
 function TextBox({
   mark,
   scale,
+  selected,
   boxRef,
   onMove,
   onEdit
 }: {
   mark: TextMark
   scale: number
+  selected: boolean
   boxRef: (el: HTMLDivElement | null) => void
   onMove: (x: number, y: number) => void
   onEdit: () => void
@@ -302,7 +338,7 @@ function TextBox({
   return (
     <div
       ref={boxRef}
-      className={`text-box${offset ? ' moving' : ''}`}
+      className={`text-box${offset || selected ? ' moving' : ''}`}
       style={style}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

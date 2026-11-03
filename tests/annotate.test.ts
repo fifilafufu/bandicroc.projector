@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMark, mergeLineRects, removeMark, strokePath, touchesMark, touchesRect, updateMark, type Mark } from '../src/annotate/model'
+import { addMark, markBounds, mergeLineRects, movedBy, removeMark, strokePath, touchesMark, touchesRect, updateMark, type Mark } from '../src/annotate/model'
 
 const mark = (id: string): Mark => ({ id, kind: 'pen', color: '#000', width: 1, points: [0, 0] })
 
@@ -109,5 +109,23 @@ describe('mergeLineRects', () => {
   })
   it('drops empty rectangles', () => {
     expect(mergeLineRects([r(10, 10, 0, 10), r(10, 10, 20, 0)])).toEqual([])
+  })
+})
+
+describe('movedBy', () => {
+  it('moves each kind of mark', () => {
+    expect(movedBy({ id: 't', kind: 'text', x: 1, y: 2, text: 'a', color: '#000', size: 10 }, 5, -1)).toEqual({ x: 6, y: 1 })
+    expect(movedBy({ id: 'p', kind: 'pen', color: '#000', width: 1, points: [0, 0, 10, 20] }, 5, -1)).toEqual({ points: [5, -1, 15, 19] })
+    expect(movedBy({ id: 'h', kind: 'text-highlight', color: '#000', rects: [{ x: 1, y: 2, width: 3, height: 4 }] }, 5, -1)).toEqual({ rects: [{ x: 6, y: 1, width: 3, height: 4 }] })
+  })
+})
+
+describe('markBounds', () => {
+  it('surrounds a stroke, counting its width', () => {
+    expect(markBounds({ id: 'p', kind: 'marker', color: '#000', width: 4, points: [10, 20, 30, 5] })).toEqual({ x: 8, y: 3, width: 24, height: 19 })
+  })
+  it('surrounds all lines of a text highlight', () => {
+    const rects = [{ x: 10, y: 0, width: 50, height: 10 }, { x: 0, y: 20, width: 30, height: 10 }]
+    expect(markBounds({ id: 'h', kind: 'text-highlight', color: '#000', rects })).toEqual({ x: 0, y: 0, width: 60, height: 30 })
   })
 })

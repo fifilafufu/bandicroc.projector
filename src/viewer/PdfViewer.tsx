@@ -330,6 +330,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
                   marks={a.marks[i]}
                   pen={a.pen}
                   edits={a.edits}
+                  selectedId={a.selection?.page === i ? a.selection.mark.id : null}
                 />
               ))}
             </div>
@@ -337,7 +338,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
         <SaveStatus copy={copy} />
-        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
             <TestModeButton on={a.testMode} onChange={a.setTestMode} />

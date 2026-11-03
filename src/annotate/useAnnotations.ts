@@ -7,6 +7,7 @@ import {
   PEN_COLORS,
   PEN_SIZES,
   removeMark,
+  SELECT_RADIUS,
   TEXT_SIZES,
   updateMark,
   type Mark,
@@ -22,6 +23,8 @@ export interface Annotations {
   tools: ToolState
   setTools: (tools: ToolState) => void
   marks: PageMarks
+  /** The mark picked with the Edit marks tool. */
+  selection: Selection | null
   /** The marks differ from the ones last saved or loaded. */
   unsaved: boolean
   markSaved: (marks: PageMarks) => void
@@ -37,9 +40,17 @@ export interface Annotations {
 /** Ways to change the marks of a page. */
 export interface MarkEdits {
   add: (page: number, mark: Mark) => void
-  update: (page: number, id: string, patch: Partial<Mark>) => void
+  /** Updates with the same `group` (one drag) are undone together. */
+  update: (page: number, id: string, patch: Partial<Mark>, group?: string) => void
   /** Removals with the same `group` (one eraser drag) are undone together. */
   remove: (page: number, id: string, group?: string) => void
+  /** Selects a mark for the Edit marks tool; null clears the selection. */
+  select: (page: number, id: string | null) => void
+}
+
+export interface Selection {
+  page: number
+  mark: Mark
 }
 
 /** Undo and redo of mark changes. */
@@ -58,16 +69,19 @@ export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): An
     pen: { color: PEN_COLORS[0].value, size: PEN_SIZES[0].value },
     highlighter: { color: HIGHLIGHT_COLORS[0].value, size: HIGHLIGHT_SIZES[1].value },
     text: { color: PEN_COLORS[1].value, size: TEXT_SIZES[1].value },
-    eraser: { color: '', size: ERASER_SIZES[1].value }
+    eraser: { color: '', size: ERASER_SIZES[1].value },
+    select: { color: '', size: SELECT_RADIUS }
   })
+  const [selected, setSelected] = useState<{ page: number; id: string } | null>(null)
   const [history, setHistory] = useState<History>({ ...emptyHistory, marks: initialMarks })
   // The marks as last saved or loaded; undoing back to them leaves nothing unsaved.
   const [savedMarks, markSaved] = useState(initialMarks)
   const edits = useMemo<MarkEdits>(
     () => ({
       add: (page, mark) => setHistory((h) => commit(h, addMark(h.marks, page, mark))),
-      update: (page, id, patch) => setHistory((h) => commit(h, updateMark(h.marks, page, id, patch))),
-      remove: (page, id, group) => setHistory((h) => commit(h, removeMark(h.marks, page, id), group))
+      update: (page, id, patch, group) => setHistory((h) => commit(h, updateMark(h.marks, page, id, patch), group)),
+      remove: (page, id, group) => setHistory((h) => commit(h, removeMark(h.marks, page, id), group)),
+      select: (page, id) => setSelected(id ? { page, id } : null)
     }),
     []
   )
@@ -81,12 +95,30 @@ export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): An
     [history.past.length, history.future.length]
   )
   useUndoKeys(steps)
+  // Only while the tool is picked; a mark that's gone (erased, or undone) is no longer selected.
+  const mark = testMode && tools.tool === 'select' && selected ? history.marks[selected.page]?.find((m) => m.id === selected.id) : undefined
+  const selection = useMemo(() => (mark ? { page: selected!.page, mark } : null), [mark, selected])
+  useDeleteKey(selection, edits)
   const spaceHeld = useSpaceHeld(testMode)
   const pen = useMemo(
     () => (testMode && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
     [testMode, spaceHeld, tools]
   )
-  return { testMode, setTestMode, tools, setTools, marks: history.marks, unsaved: history.marks !== savedMarks, markSaved, edits, steps, spaceHeld, pen }
+  return { testMode, setTestMode, tools, setTools, marks: history.marks, selection, unsaved: history.marks !== savedMarks, markSaved, edits, steps, spaceHeld, pen }
+}
+
+/** Delete or Backspace removes the selected mark. */
+function useDeleteKey(selection: Selection | null, edits: MarkEdits) {
+  useEffect(() => {
+    if (!selection) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key !== 'Delete' && e.key !== 'Backspace') || (e.target as Element).closest?.('input, textarea')) return
+      e.preventDefault()
+      edits.remove(selection.page, selection.mark.id)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selection, edits])
 }
 
 /** Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. Inside a text box they undo the typing instead. */

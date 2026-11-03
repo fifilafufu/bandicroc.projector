@@ -23,13 +23,14 @@ interface Props {
   marks: Mark[] | undefined
   pen: Pen | null
   edits: MarkEdits
+  selectedId: string | null
 }
 
 /**
  * One PDF page: a canvas drawn at screen resolution plus pdf.js's invisible text layer on top for selecting text.
  * While a new zoom level is drawing, the previous canvas stays visible, stretched to the new size.
  */
-export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, edits }: Props) {
+export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, edits, selectedId }: Props) {
   const canvasHolder = useRef<HTMLDivElement>(null)
   const textHolder = useRef<HTMLDivElement>(null)
   const textLayer = useRef<TextLayer | null>(null)
@@ -141,7 +142,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     >
       <div ref={canvasHolder} className="pdf-canvas" />
       <div ref={textHolder} className="textLayer" onPointerDown={onPointerDown} />
-      {(active || marks) && <AnnotationLayer page={index} size={size} scale={scale} marks={marks} pen={drawPen} edits={edits} />}
+      {(active || marks) && <AnnotationLayer page={index} size={size} scale={scale} marks={marks} pen={drawPen} edits={edits} selectedId={selectedId} />}
       {failed && <p className="pdf-page-error">This page could not be shown.</p>}
     </div>
   )

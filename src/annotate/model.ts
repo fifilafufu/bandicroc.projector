@@ -43,14 +43,14 @@ export type Mark = PenMark | TextHighlightMark | TextMark
 /** Marks per page index. Pages without marks have no entry. */
 export type PageMarks = Record<number, Mark[]>
 
-export type Tool = 'hand' | 'pen' | 'highlighter' | 'text' | 'eraser'
+export type Tool = 'hand' | 'pen' | 'highlighter' | 'text' | 'eraser' | 'select'
 
 /**
  * Settings of the picked drawing tool; `size` is in screen px at the zoom it's used at (line width, font size for
  * text, or the eraser's radius).
  */
 export interface Pen {
-  kind: 'pen' | 'highlighter' | 'text' | 'eraser'
+  kind: 'pen' | 'highlighter' | 'text' | 'eraser' | 'select'
   color: string
   size: number
 }
@@ -90,6 +90,9 @@ export const TEXT_SIZES = [
   { name: 'Large', value: 28 }
 ]
 
+/** How near a click must be to a mark to select it, in screen px. */
+export const SELECT_RADIUS = 6
+
 /** Eraser radius in screen px. */
 export const ERASER_SIZES = [
   { name: 'Small', value: 6 },
@@ -115,6 +118,23 @@ export function removeMark(marks: PageMarks, page: number, id: string): PageMark
   const { [page]: _, ...rest } = marks
   const left = list.filter((m) => m.id !== id)
   return left.length ? { ...rest, [page]: left } : rest
+}
+
+/** The fields that put `mark` at (dx, dy) from where it is. */
+export function movedBy(mark: Mark, dx: number, dy: number): Partial<Mark> {
+  if (mark.kind === 'text') return { x: mark.x + dx, y: mark.y + dy }
+  if (mark.kind === 'text-highlight') return { rects: mark.rects.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })) }
+  return { points: mark.points.map((n, i) => n + (i % 2 ? dy : dx)) }
+}
+
+/** The rectangle around a stroke or highlight. */
+export function markBounds(mark: PenMark | TextHighlightMark): Rect {
+  const pad = mark.kind === 'text-highlight' ? 0 : mark.width / 2
+  const xs = mark.kind === 'text-highlight' ? mark.rects.flatMap((r) => [r.x, r.x + r.width]) : mark.points.filter((_, i) => i % 2 === 0)
+  const ys = mark.kind === 'text-highlight' ? mark.rects.flatMap((r) => [r.y, r.y + r.height]) : mark.points.filter((_, i) => i % 2 === 1)
+  const x = Math.min(...xs) - pad
+  const y = Math.min(...ys) - pad
+  return { x, y, width: Math.max(...xs) + pad - x, height: Math.max(...ys) + pad - y }
 }
 
 /** Distance from (x, y) to the line segment from (ax, ay) to (bx, by). */
