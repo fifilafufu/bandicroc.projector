@@ -329,7 +329,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
           )}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
-        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} onClose={() => a.setTestMode(false)} />}
+        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
             <TestModeButton on={a.testMode} onChange={a.setTestMode} />

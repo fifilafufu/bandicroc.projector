@@ -187,7 +187,7 @@ export function ImageViewer({ file, annotations: a }: Props) {
           <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} />
         </div>
       )}
-      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} onClose={() => a.setTestMode(false)} />}
+      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />

@@ -133,8 +133,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Eraser button in the test-mode toolbar with 3 sizes (Small / Medium / Large, no colours); the cursor is a ring the size of the eraser. A click removes only the topmost mark under it (text box, then pen stroke, then highlight), so clicking a pen line drawn over a highlight removes the line first. Dragging removes everything it passes over, so a large eraser clears a whole slide in a few swipes. A quick swipe still catches thin strokes. Hold Space to move the page.
   *Done when:* erasing removes exactly the touched object and nothing else.
 
-- [ ] **2.6 Undo / redo**
+- [x] **2.6 Undo / redo**
   Ctrl+Z / Ctrl+Y (and toolbar buttons) for every action, including erase and text edits.
+  Ctrl+Shift+Z also redoes. One eraser drag is one step, however many marks it removed. Inside a text box being typed in, Ctrl+Z undoes the typing instead. Undo/redo buttons sit before the close button in the test-mode toolbar and grey out when there's nothing to undo or redo. Up to 200 steps per open file; leaving the file clears them (saving comes in 2.7/2.8).
   *Done when:* 20 actions can be undone one by one back to a clean page and all redone again.
 
 - [ ] **2.7 Save as copy in "My notes"**

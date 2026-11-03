@@ -37,8 +37,11 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   const [draft, setDraft] = useState<Draft | null>(null)
   const draftRef = useRef(draft)
   draftRef.current = draft
-  /** While erasing: where the eraser was last checked, whether it has started dragging, and the marks already removed. */
-  const erasing = useRef<{ x: number; y: number; moved: boolean; erased: Set<string> } | null>(null)
+  /**
+   * While erasing: where the eraser was last checked, whether it has started dragging, the marks already removed, and
+   * the undo group that makes the whole drag one step.
+   */
+  const erasing = useRef<{ x: number; y: number; moved: boolean; erased: Set<string>; group: string } | null>(null)
   const textEls = useRef(new Map<string, HTMLElement>())
 
   // A colour or size picked in the toolbar while typing applies to that text box.
@@ -77,7 +80,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     }
     e.currentTarget.setPointerCapture(e.pointerId)
     if (pen.kind === 'eraser') {
-      erasing.current = { x, y, moved: false, erased: new Set() }
+      erasing.current = { x, y, moved: false, erased: new Set(), group: crypto.randomUUID() }
       eraseAt(x, y, pen.size * unit, false)
       return
     }
@@ -89,7 +92,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
    * then pen strokes, then highlights. Dragging removes everything it passes over.
    */
   function eraseAt(x: number, y: number, r: number, all: boolean) {
-    const erased = erasing.current!.erased
+    const { erased, group } = erasing.current!
     const left = (marks ?? []).filter((m) => !erased.has(m.id))
     const layers = [left.filter((m) => m.kind === 'text'), left.filter((m) => m.kind === 'pen'), left.filter((m) => m.kind === 'marker' || m.kind === 'text-highlight')]
     for (const layer of layers) {
@@ -98,7 +101,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
         const hit = m.kind === 'text' ? touchesText(m.id, x, y, r) : touchesMark(m, x, y, r)
         if (!hit) continue
         erased.add(m.id)
-        edits.remove(page, m.id)
+        edits.remove(page, m.id, group)
         if (!all) return
       }
     }
