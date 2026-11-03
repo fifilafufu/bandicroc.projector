@@ -11,7 +11,8 @@
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "shortcut": "node scripts/make-shortcut.mjs"
+    "shortcut": "node scripts/make-shortcut.mjs",
+    "postinstall": "install-electron"
   },
   "dependencies": {
     "pdfjs-dist": "6.4.299",
