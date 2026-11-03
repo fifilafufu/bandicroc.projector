@@ -150,20 +150,28 @@ export function touchesMark(mark: PenMark | TextHighlightMark, x: number, y: num
 
 const round = (n: number) => Math.round(n * 100) / 100
 
-/** SVG path through the points, smoothed with quadratic curves between midpoints. A single point becomes a dot. */
-export function strokePath(points: number[]): string {
+/** One piece of a stroke's outline: move to, line to, or a quadratic curve (control point, then end point). */
+export type StrokeCommand = ['M', number, number] | ['L', number, number] | ['Q', number, number, number, number]
+
+/** The path through the points, smoothed with quadratic curves between midpoints. A single point becomes a dot. */
+export function strokeCommands(points: number[]): StrokeCommand[] {
   const n = points.length / 2
-  if (n === 0) return ''
-  const p = (i: number) => `${round(points[2 * i])} ${round(points[2 * i + 1])}`
-  if (n === 1) return `M${p(0)}l0.01 0`
-  if (n === 2) return `M${p(0)}L${p(1)}`
-  let d = `M${p(0)}`
-  for (let i = 1; i < n - 1; i++) {
-    const mx = (points[2 * i] + points[2 * i + 2]) / 2
-    const my = (points[2 * i + 1] + points[2 * i + 3]) / 2
-    d += `Q${p(i)} ${round(mx)} ${round(my)}`
-  }
-  return d + `L${p(n - 1)}`
+  if (n === 0) return []
+  const x = (i: number) => points[2 * i]
+  const y = (i: number) => points[2 * i + 1]
+  if (n === 1) return [['M', x(0), y(0)], ['L', x(0) + 0.01, y(0)]]
+  const out: StrokeCommand[] = [['M', x(0), y(0)]]
+  for (let i = 1; i < n - 1; i++) out.push(['Q', x(i), y(i), (x(i) + x(i + 1)) / 2, (y(i) + y(i + 1)) / 2])
+  out.push(['L', x(n - 1), y(n - 1)])
+  return out
+}
+
+/** SVG path data of `strokeCommands`, rounded to 2 decimals. */
+export function strokePath(points: number[]): string {
+  if (points.length === 2) return `M${round(points[0])} ${round(points[1])}l0.01 0`
+  return strokeCommands(points)
+    .map(([c, ...n]) => c + n.map(round).join(' '))
+    .join('')
 }
 
 /**

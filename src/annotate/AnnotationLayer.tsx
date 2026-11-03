@@ -1,6 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Size } from '../viewer/zoom'
 import { strokePath, touchesMark, touchesRect, type Mark, type Pen, type PenMark, type TextMark } from './model'
+// Loads the bundled text box font.
+import './textFont'
 import type { MarkEdits } from './useAnnotations'
 
 interface Props {

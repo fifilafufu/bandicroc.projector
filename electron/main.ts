@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
+import { notesPathFor, shownNotesPath, writeNoteCopy } from './notes'
 import { loadSettings, migrateOldDataDir, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
@@ -77,6 +78,14 @@ function registerIpc(): void {
     const check = await checkReadable(path)
     if (check !== 'ok') throw new Error(check === 'not-found' ? 'File not found' : 'Not allowed')
     return new Uint8Array(await readFile(path))
+  })
+  ipcMain.handle('notes:save', async (_e, original: string, bytes: Uint8Array) => {
+    // The UI only says which original the copy is of; the target path is worked out here, inside "My notes".
+    const { mainFolder } = await loadSettings()
+    const target = mainFolder && (await checkReadable(original)) === 'ok' ? notesPathFor(mainFolder, original) : null
+    if (!mainFolder || !target) throw new Error('This file can’t be saved to My notes.')
+    await writeNoteCopy(target, bytes)
+    return shownNotesPath(mainFolder, target)
   })
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {

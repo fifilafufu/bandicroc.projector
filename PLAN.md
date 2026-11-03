@@ -138,9 +138,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Ctrl+Shift+Z also redoes. One eraser drag is one step, however many marks it removed. Inside a text box being typed in, Ctrl+Z undoes the typing instead. Undo/redo buttons sit before the close button in the test-mode toolbar and grey out when there's nothing to undo or redo. Up to 200 steps per open file; leaving the file clears them (saving comes in 2.7/2.8).
   *Done when:* 20 actions can be undone one by one back to a clean page and all redone again.
 
-- [ ] **2.7 Save as copy in "My notes"**
+- [x] **2.7 Save as copy in "My notes"**
   PNG → new PNG, JPG → new JPG, with marks flattened in. PDF → new PDF copy with marks drawn onto the pages. Saved to a `My notes` folder **next to** the main folder (sibling, not inside it), mirroring the structure: `<parent of main folder>\My notes\<category>\<sub-folder>\<same name>`. Replacing or re-downloading the class materials can't touch it. Toast "Saved to My notes".
   Text boxes in the PDF copy need an embedded font (bundled woff2/ttf via pdf-lib + fontkit): pdf-lib's built-in fonts can't write Polish letters (ą, ę, ł, ś…).
+  Save button (and Ctrl+S) in the test-mode toolbar; Ctrl+S or Save while typing closes the text box first so its text is included. Text boxes now use bundled Inter (`@expo-google-fonts/inter`, OFL) on screen and in copies, so both look the same; PDF copies embed the whole font (~340 KB), because pdf-lib's subsetting garbles it. Highlights go into PDFs as one "multiply" transparency group, so overlaps stay even like on screen. The main process works out the copy's path itself (`electron/notes.ts`) and refuses anything outside "My notes" or a main folder that is a drive root. If the copy is open in another program, the toast says so.
   *Done when:* `My notes` is created next to the main folder, not inside it; **after saving, the original file is unchanged** — check with
   `Get-FileHash "<original file>"` before and after: the hash is identical; the copy opens in Edge / any PDF reader with all marks visible; saving twice overwrites the copy, never the original.
 

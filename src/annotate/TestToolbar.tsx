@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, TextIcon, UndoIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, TextIcon, UndoIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
 import type { Steps } from './useAnnotations'
 import { ERASER_SIZES, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
@@ -34,10 +34,12 @@ interface Props {
   state: ToolState
   onChange: (state: ToolState) => void
   steps: Steps
+  onSave: () => void
+  saving: boolean
   onClose: () => void
 }
 
-export function TestToolbar({ state, onChange, steps, onClose }: Props) {
+export function TestToolbar({ state, onChange, steps, onSave, saving, onClose }: Props) {
   const [idle, wake] = useIdle(IDLE_MS)
 
   useEffect(() => {
@@ -125,6 +127,10 @@ export function TestToolbar({ state, onChange, steps, onClose }: Props) {
       </button>
       <button className="overlay-btn" onClick={steps.redo} disabled={!steps.canRedo} title="Redo (Ctrl+Y)" aria-label="Redo">
         <RedoIcon />
+      </button>
+      <span className="overlay-sep" />
+      <button className="overlay-btn" onClick={onSave} disabled={saving} title="Save a copy with your marks to My notes (Ctrl+S)" aria-label="Save to My notes">
+        <SaveIcon />
       </button>
       <span className="overlay-sep" />
       <button className="overlay-btn" onClick={onClose} title="Leave test mode" aria-label="Leave test mode">

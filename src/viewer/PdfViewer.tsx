@@ -3,7 +3,10 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { FileEntry } from '../../shared/types'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { mergeLineRects, type Rect } from '../annotate/model'
+import { annotatedPdf } from '../annotate/exportPdf'
 import type { Annotations } from '../annotate/useAnnotations'
+import { useSaveCopy } from '../annotate/useSaveCopy'
+import { Toast } from '../components/Toast'
 import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
 import { PdfPage } from './PdfPage'
@@ -49,6 +52,9 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
   // While true, the zoom follows the window size (like the image viewer's "fitted").
   const fitted = useRef(true)
   const anchor = useRef<Anchor | null>(null)
+  const copy = useSaveCopy(file, (original) =>
+    annotatedPdf(original, a.marks, async (page) => (await doc!.getPage(page + 1)).getViewport({ scale: 1 }).transform)
+  )
 
   // Load the document, show page 1 straight away, then read the other page sizes in the background.
   useEffect(() => {
@@ -329,7 +335,8 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
           )}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
-        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onClose={() => a.setTestMode(false)} />}
+        {copy.toast && <Toast text={copy.toast.text} error={copy.toast.error} />}
+        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={copy.save} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
             <TestModeButton on={a.testMode} onChange={a.setTestMode} />

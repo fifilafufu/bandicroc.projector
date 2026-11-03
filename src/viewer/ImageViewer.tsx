@@ -2,8 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { fileUrl, type FileEntry } from '../../shared/types'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import { annotatedImage } from '../annotate/exportImage'
 import type { Annotations } from '../annotate/useAnnotations'
+import { useSaveCopy } from '../annotate/useSaveCopy'
 import { MinusIcon, PlusIcon } from '../components/icons'
+import { Toast } from '../components/Toast'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
 
@@ -29,6 +32,7 @@ export function ImageViewer({ file, annotations: a }: Props) {
   const fitted = useRef(true)
   const viewRef = useRef(view)
   viewRef.current = view
+  const copy = useSaveCopy(file, (original) => annotatedImage(original, /\.png$/i.test(file.name) ? 'png' : 'jpeg', a.marks[0] ?? []))
 
   // Track the stage size.
   useLayoutEffect(() => {
@@ -187,7 +191,8 @@ export function ImageViewer({ file, annotations: a }: Props) {
           <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} />
         </div>
       )}
-      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onClose={() => a.setTestMode(false)} />}
+      {copy.toast && <Toast text={copy.toast.text} error={copy.toast.error} />}
+      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={copy.save} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />

@@ -140,6 +140,15 @@ export function HighlighterIcon() {
   )
 }
 
+export function SaveIcon() {
+  return (
+    <Icon>
+      <path d="M5 3.5h11l3.5 3.5v11.5a2 2 0 0 1-2 2h-12.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" />
+      <path d="M8 3.5v5h7v-5M7.5 20.5v-6h9v6" />
+    </Icon>
+  )
+}
+
 export function UndoIcon() {
   return (
     <Icon>
