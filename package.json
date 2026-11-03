@@ -12,7 +12,25 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "shortcut": "node scripts/make-shortcut.mjs",
+    "dist": "electron-vite build && electron-builder --win",
     "postinstall": "install-electron"
+  },
+  "author": "fifilafufu",
+  "build": {
+    "appId": "com.fifilafufu.bandicrocprojector",
+    "productName": "Bandicroc Projector",
+    "directories": { "output": "release" },
+    "files": ["out/**/*", "package.json", "!node_modules/**/*"],
+    "extraFiles": ["LICENSE", "NOTICE"],
+    "win": { "target": "nsis" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bandicroc Projector",
+      "deleteAppDataOnUninstall": false
+    }
   },
   "dependencies": {
     "pdfjs-dist": "6.4.299",
@@ -25,6 +43,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "electron": "^45.2.1",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",

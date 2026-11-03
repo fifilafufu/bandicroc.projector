@@ -74,7 +74,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* on a fresh start you can pick the folder either way; dropping a single file (not a folder) shows a clear message and doesn't continue; after picking, closing and reopening the app goes straight to Home without asking again.
 
 - [x] **1.2b Desktop shortcut (added)**
-  `Bandicroc Projector` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 5.1.
+  `Bandicroc Projector` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 2.4b.
   *Done when:* double-clicking the desktop shortcut opens the app with no terminal window.
 
 - [x] **1.3 Home: category tiles**
@@ -123,6 +123,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Click to place, type, drag to move, double-click to edit, size + colour from the toolbar.
   Text tool in the test-mode toolbar with the pen colours and 3 sizes (Small / Medium / Large). Picking a colour or size while typing changes that box. Esc or a click elsewhere finishes typing; an emptied box is removed. Moving and editing only work with the text tool picked, so the pen can draw over boxes.
   *Done when:* you can add, edit and move a text box; it stays in place when zooming; typing in it doesn't trigger app shortcuts.
+
+- [x] **2.4b Windows installer (moved up from 5.1)**
+  `npm run dist` builds `release\Bandicroc Projector Setup <version>.exe` with electron-builder (NSIS). ESET Security blocks the build (it locks the freshly made uninstaller), so pause ESET or exclude `release\*` before running it. One double-click installs for the current user (no admin rights needed) and adds a Start-menu entry and a desktop shortcut. Not code-signed, so Windows SmartScreen shows "Windows protected your PC" the first time: *More info → Run anyway*. Uses the default Electron icon until the app has its own. Rebuild the installer to ship newer versions (see 5.1).
+  *Done when:* running the `.exe` installer adds a Start-menu entry; the app starts in under 3 seconds on your laptop, keeps all data from the dev version, and uninstalls cleanly (data in `%APPDATA%` kept).
 
 - [ ] **2.5 Eraser**
   Click/drag over a stroke, highlight or text box removes that whole object.
@@ -202,5 +206,6 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 ## Phase 5 — Packaging
 
-- [ ] **5.1 Windows installer**
-  *Done when:* running the `.exe` installer adds a Start-menu entry; the app starts in under 3 seconds on your laptop, keeps all data from the dev version, and uninstalls cleanly (data in `%APPDATA%` kept).
+- [ ] **5.1 Final installer**
+  The installer itself was built early as 2.4b. Here: give the app its own icon, set the version to 1.0.0, and build the installer for the finished app.
+  *Done when:* installing the new `.exe` over an older install keeps all data and shows every feature; the Start-menu entry and the app window show the app's own icon.
