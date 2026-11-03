@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { addMark, PEN_COLORS, PEN_SIZES, type Mark, type PageMarks, type Pen } from './model'
+import { addMark, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, type Mark, type PageMarks, type Pen } from './model'
 import type { ToolState } from './TestToolbar'
 
 export interface Annotations {
@@ -12,19 +12,23 @@ export interface Annotations {
   add: (page: number, mark: Mark) => void
   /** Space is held in test mode: drag moves the page instead of drawing. */
   spaceHeld: boolean
-  /** The pen to draw with right now, or null (test mode off, another tool picked, or Space held). */
+  /** The pen or highlighter to draw with right now, or null (test mode off, the hand tool picked, or Space held). */
   pen: Pen | null
 }
 
 /** Test mode, the picked tool and the marks of the open file. */
 export function useAnnotations(): Annotations {
   const [testMode, setTestMode] = useState(false)
-  const [tools, setTools] = useState<ToolState>({ tool: 'pen', color: PEN_COLORS[0].value, size: PEN_SIZES[0].value })
+  const [tools, setTools] = useState<ToolState>({
+    tool: 'pen',
+    pen: { color: PEN_COLORS[0].value, size: PEN_SIZES[0].value },
+    highlighter: { color: HIGHLIGHT_COLORS[0].value, size: HIGHLIGHT_SIZES[1].value }
+  })
   const [marks, setMarks] = useState<PageMarks>({})
   const add = useCallback((page: number, mark: Mark) => setMarks((m) => addMark(m, page, mark)), [])
   const spaceHeld = useSpaceHeld(testMode)
   const pen = useMemo(
-    () => (testMode && !spaceHeld && tools.tool === 'pen' ? { color: tools.color, size: tools.size } : null),
+    () => (testMode && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
     [testMode, spaceHeld, tools]
   )
   return { testMode, setTestMode, tools, setTools, marks, add, spaceHeld, pen }

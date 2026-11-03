@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { FileEntry } from '../../shared/types'
 import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import { mergeLineRects, type Rect } from '../annotate/model'
 import type { Annotations } from '../annotate/useAnnotations'
 import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
@@ -228,6 +229,35 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
     setDragging(false)
   }
 
+  // Highlighter on text pages: select text as usual; letting go of the mouse turns the selection into a highlight.
+  const highlightColor = a.pen?.kind === 'highlighter' ? a.pen.color : null
+  const sizesRef = useRef(sizes)
+  sizesRef.current = sizes
+  useEffect(() => {
+    if (!highlightColor) return
+    let timer = 0
+    const onUp = () => {
+      clearTimeout(timer)
+      // Wait until the browser has finished the selection.
+      timer = window.setTimeout(() => {
+        const el = scrollRef.current
+        const selection = window.getSelection()
+        if (!el || !selection || selection.isCollapsed || !el.contains(selection.anchorNode)) return
+        const byPage = selectionRectsByPage(selection, el, sizesRef.current)
+        selection.removeAllRanges()
+        for (const [index, rects] of byPage) {
+          const merged = mergeLineRects(rects)
+          if (merged.length) a.add(index, { id: crypto.randomUUID(), kind: 'text-highlight', color: highlightColor, rects: merged })
+        }
+      })
+    }
+    window.addEventListener('pointerup', onUp)
+    return () => {
+      window.removeEventListener('pointerup', onUp)
+      clearTimeout(timer)
+    }
+  }, [highlightColor, a.add])
+
   const frame = useRef(0)
   function onScroll() {
     cancelAnimationFrame(frame.current)
@@ -268,7 +298,8 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
       <div className="pdf-main">
         <div
           ref={scrollRef}
-          className={`pdf-scroll${a.spaceHeld ? ' panning' : ''}${dragging ? ' dragging' : ''}`}
+          className={`pdf-scroll${a.spaceHeld ? ' panning' : ''}${dragging ? ' dragging' : ''}${highlightColor ? ' highlighting' : ''}`}
+          style={highlightColor ? ({ '--highlight': highlightColor } as React.CSSProperties) : undefined}
           tabIndex={0}
           onScroll={onScroll}
           onPointerDownCapture={onPanStart}
@@ -336,6 +367,53 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a }: Pr
       </div>
     </div>
   )
+}
+
+/**
+ * The selected text's rectangles, split per page and converted to that page's units (PDF points). Only rectangles
+ * inside a page's text layer count, so the end-of-page filler and line breaks are left out.
+ */
+function selectionRectsByPage(selection: Selection, scroller: HTMLElement, sizes: Size[]): Map<number, Rect[]> {
+  const pages = [...scroller.querySelectorAll<HTMLElement>('.pdf-page')].map((el) => ({
+    index: Number(el.dataset.page) - 1,
+    box: el.getBoundingClientRect()
+  }))
+  const out = new Map<number, Rect[]>()
+  for (let i = 0; i < selection.rangeCount; i++) {
+    const range = selection.getRangeAt(i)
+    for (const node of textNodesIn(range)) {
+      if (!node.parentElement?.closest('.textLayer')) continue
+      const piece = document.createRange()
+      piece.selectNodeContents(node)
+      if (node === range.startContainer) piece.setStart(node, range.startOffset)
+      if (node === range.endContainer) piece.setEnd(node, range.endOffset)
+      for (const r of piece.getClientRects()) {
+        const cx = r.left + r.width / 2
+        const cy = r.top + r.height / 2
+        const page = pages.find((p) => cx >= p.box.left && cx <= p.box.right && cy >= p.box.top && cy <= p.box.bottom)
+        const size = page && sizes[page.index]
+        if (!page || !size) continue
+        const sx = size.width / page.box.width
+        const sy = size.height / page.box.height
+        const list = out.get(page.index) ?? []
+        list.push({ x: (r.left - page.box.left) * sx, y: (r.top - page.box.top) * sy, width: r.width * sx, height: r.height * sy })
+        out.set(page.index, list)
+      }
+    }
+  }
+  return out
+}
+
+/** Text nodes touched by a range (only non-empty ones). */
+function textNodesIn(range: Range): Text[] {
+  const root = range.commonAncestorContainer
+  if (root.nodeType === Node.TEXT_NODE) return [root as Text]
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const nodes: Text[] = []
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (range.intersectsNode(n) && n.textContent?.trim()) nodes.push(n as Text)
+  }
+  return nodes
 }
 
 /** "3 / 100": shows the current page; type a number and press Enter to jump there. */

@@ -34,6 +34,8 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
   const textHolder = useRef<HTMLDivElement>(null)
   const textLayer = useRef<TextLayer | null>(null)
   const [failed, setFailed] = useState(false)
+  // Whether the page has real (selectable) text; null until the text layer has been read once.
+  const [hasText, setHasText] = useState<boolean | null>(null)
   const scale = zoom * CSS_UNITS
 
   // Draw the canvas (again after each zoom change).
@@ -89,6 +91,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
         textLayer.current = layer
         return layer.render().then(() => {
           if (cancelled) return
+          setHasText(!!container.textContent?.trim())
           // Lets a selection drag past the last line without jumping back to the top of the page.
           const end = document.createElement('div')
           end.className = 'endOfContent'
@@ -97,6 +100,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
       })
       .catch(() => {
         // A page without usable text just can't be selected; the canvas still shows it.
+        if (!cancelled) setHasText(false)
       })
     return () => {
       cancelled = true
@@ -113,6 +117,10 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     container.classList.add('selecting')
     window.addEventListener('pointerup', () => container.classList.remove('selecting'), { once: true })
   }
+
+  // On pages with text the highlighter works by selecting text (see PdfViewer), so the marks layer lets the mouse
+  // through; on scanned pages it draws freehand like the pen.
+  const drawPen = pen?.kind === 'highlighter' && hasText !== false ? null : pen
 
   return (
     <div
@@ -133,7 +141,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     >
       <div ref={canvasHolder} className="pdf-canvas" />
       <div ref={textHolder} className="textLayer" onPointerDown={onPointerDown} />
-      {(active || marks) && <AnnotationLayer size={size} marks={marks} pen={pen} onAdd={addMark} />}
+      {(active || marks) && <AnnotationLayer size={size} marks={marks} pen={drawPen} onAdd={addMark} />}
       {failed && <p className="pdf-page-error">This page could not be shown.</p>}
     </div>
   )

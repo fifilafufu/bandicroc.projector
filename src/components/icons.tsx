@@ -120,6 +120,16 @@ export function CursorIcon() {
   )
 }
 
+export function HighlighterIcon() {
+  return (
+    <Icon>
+      <path d="M14.5 4.5l5 5-7.5 7.5H8v-4z" />
+      <path d="M8 13l-3.5 3.5V19h5l2.5-2" />
+      <path d="M4 21h16" />
+    </Icon>
+  )
+}
+
 export function PenIcon() {
   return (
     <Icon>

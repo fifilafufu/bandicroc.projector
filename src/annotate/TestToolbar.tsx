@@ -1,9 +1,17 @@
 import { useEffect } from 'react'
-import { CloseIcon, CursorIcon, PenIcon, PencilIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, HighlighterIcon, PenIcon, PencilIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
-import { PEN_COLORS, PEN_SIZES, type Tool } from './model'
+import { HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, type Tool } from './model'
 
 const IDLE_MS = 3000
+/** Size of the thin / medium / thick dots in the toolbar. */
+const DOT_PX = [4, 6, 10]
+
+/** Colour and size of one drawing tool; each tool remembers its own. */
+export interface DrawSettings {
+  color: string
+  size: number
+}
 
 /**
  * Floating test-mode toolbar at the top of the document. Fades and slides away after a few seconds without mouse
@@ -11,8 +19,8 @@ const IDLE_MS = 3000
  */
 export interface ToolState {
   tool: Tool
-  color: string
-  size: number
+  pen: DrawSettings
+  highlighter: DrawSettings
 }
 
 interface Props {
@@ -29,12 +37,17 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
     return () => window.removeEventListener('pointermove', wake)
   }, [wake])
 
-  const set = (patch: Partial<ToolState>) => onChange({ ...state, ...patch })
   const toolButton = (tool: Tool, label: string, icon: React.ReactNode) => (
-    <button className={`overlay-btn${state.tool === tool ? ' toggled' : ''}`} onClick={() => set({ tool })} title={label} aria-label={label} aria-pressed={state.tool === tool}>
+    <button className={`overlay-btn${state.tool === tool ? ' toggled' : ''}`} onClick={() => onChange({ ...state, tool })} title={label} aria-label={label} aria-pressed={state.tool === tool}>
       {icon}
     </button>
   )
+
+  const drawing = state.tool === 'hand' ? null : state.tool
+  const current = drawing && state[drawing]
+  const set = (patch: Partial<DrawSettings>) => drawing && onChange({ ...state, [drawing]: { ...state[drawing], ...patch } })
+  const colors = drawing === 'highlighter' ? HIGHLIGHT_COLORS : PEN_COLORS
+  const sizes = drawing === 'highlighter' ? HIGHLIGHT_SIZES : PEN_SIZES
 
   return (
     <div className={`test-toolbar overlay${idle ? ' idle' : ''}`} role="toolbar" aria-label="Test mode">
@@ -42,32 +55,33 @@ export function TestToolbar({ state, onChange, onClose }: Props) {
       <span className="overlay-sep" />
       {toolButton('hand', 'Scroll and select (no drawing)', <CursorIcon />)}
       {toolButton('pen', 'Pen (hold Space to move the page)', <PenIcon />)}
-      {state.tool === 'pen' && (
+      {toolButton('highlighter', 'Highlighter: select text on a PDF, or draw on images and scans (hold Space to move the page)', <HighlighterIcon />)}
+      {current && (
         <>
           <span className="overlay-sep" />
-          {PEN_COLORS.map((c) => (
+          {colors.map((c) => (
             <button
               key={c.value}
-              className={`overlay-btn swatch-btn${state.color === c.value ? ' toggled' : ''}`}
+              className={`overlay-btn swatch-btn${current.color === c.value ? ' toggled' : ''}`}
               onClick={() => set({ color: c.value })}
               title={c.name}
               aria-label={c.name}
-              aria-pressed={state.color === c.value}
+              aria-pressed={current.color === c.value}
             >
               <span className="swatch" style={{ background: c.value }} />
             </button>
           ))}
           <span className="overlay-sep" />
-          {PEN_SIZES.map((s) => (
+          {sizes.map((s, i) => (
             <button
               key={s.value}
-              className={`overlay-btn${state.size === s.value ? ' toggled' : ''}`}
+              className={`overlay-btn${current.size === s.value ? ' toggled' : ''}`}
               onClick={() => set({ size: s.value })}
-              title={s.name}
+              title={drawing === 'highlighter' ? `${s.name} (for drawing on images and scans)` : s.name}
               aria-label={s.name}
-              aria-pressed={state.size === s.value}
+              aria-pressed={current.size === s.value}
             >
-              <span className="size-dot" style={{ width: s.value + 2, height: s.value + 2, background: state.color }} />
+              <span className="size-dot" style={{ width: DOT_PX[i], height: DOT_PX[i], background: current.color }} />
             </button>
           ))}
         </>

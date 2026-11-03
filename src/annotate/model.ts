@@ -3,7 +3,8 @@
 
 export interface PenMark {
   id: string
-  kind: 'pen'
+  /** 'pen' draws on top; 'marker' is the freehand highlighter, drawn translucent under the text. */
+  kind: 'pen' | 'marker'
   color: string
   /** Line width in page units. */
   width: number
@@ -11,15 +12,31 @@ export interface PenMark {
   points: number[]
 }
 
-export type Mark = PenMark
+export interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Highlighter snapped to selected PDF text: one rectangle per line, in page units. */
+export interface TextHighlightMark {
+  id: string
+  kind: 'text-highlight'
+  color: string
+  rects: Rect[]
+}
+
+export type Mark = PenMark | TextHighlightMark
 
 /** Marks per page index. Pages without marks have no entry. */
 export type PageMarks = Record<number, Mark[]>
 
-export type Tool = 'hand' | 'pen'
+export type Tool = 'hand' | 'pen' | 'highlighter'
 
-/** Pen settings while drawing; `size` is the line width in screen px at the zoom it's drawn at. */
+/** Drawing settings while drawing; `size` is the line width in screen px at the zoom it's drawn at. */
 export interface Pen {
+  kind: 'pen' | 'highlighter'
   color: string
   size: number
 }
@@ -36,6 +53,21 @@ export const PEN_SIZES = [
   { name: 'Thin', value: 2 },
   { name: 'Medium', value: 4 },
   { name: 'Thick', value: 8 }
+]
+
+// Highlighter colours are light and drawn with "multiply", so black text under them stays black.
+export const HIGHLIGHT_COLORS = [
+  { name: 'Yellow', value: '#ffe45c' },
+  { name: 'Green', value: '#9ff0a6' },
+  { name: 'Blue', value: '#a6d8ff' },
+  { name: 'Pink', value: '#ffb8d6' },
+  { name: 'Orange', value: '#ffc782' }
+]
+
+export const HIGHLIGHT_SIZES = [
+  { name: 'Thin', value: 10 },
+  { name: 'Medium', value: 18 },
+  { name: 'Thick', value: 30 }
 ]
 
 export function addMark(marks: PageMarks, page: number, mark: Mark): PageMarks {
@@ -58,4 +90,42 @@ export function strokePath(points: number[]): string {
     d += `Q${p(i)} ${round(mx)} ${round(my)}`
   }
   return d + `L${p(n - 1)}`
+}
+
+/**
+ * Turns the (overlapping, duplicated) rectangles of a text selection into one rectangle per line. Rectangles are on the
+ * same line when they overlap vertically by at least half the smaller height; on a line, pieces closer than half a line
+ * height are joined (so a gap between two columns stays a gap).
+ */
+export function mergeLineRects(rects: Rect[]): Rect[] {
+  const usable = rects.filter((r) => r.width > 0.5 && r.height > 0.5).sort((a, b) => a.y + a.height / 2 - (b.y + b.height / 2))
+  const lines: Rect[][] = []
+  for (const r of usable) {
+    const line = lines.find((l) => {
+      const top = Math.min(...l.map((x) => x.y))
+      const bottom = Math.max(...l.map((x) => x.y + x.height))
+      const overlap = Math.min(bottom, r.y + r.height) - Math.max(top, r.y)
+      return overlap >= Math.min(bottom - top, r.height) / 2
+    })
+    if (line) line.push(r)
+    else lines.push([r])
+  }
+  const out: Rect[] = []
+  for (const line of lines) {
+    line.sort((a, b) => a.x - b.x)
+    let cur = { ...line[0] }
+    for (const r of line.slice(1)) {
+      const gap = r.x - (cur.x + cur.width)
+      if (gap <= Math.max(cur.height, r.height) / 2) {
+        const top = Math.min(cur.y, r.y)
+        const bottom = Math.max(cur.y + cur.height, r.y + r.height)
+        cur = { x: cur.x, y: top, width: Math.max(cur.x + cur.width, r.x + r.width) - cur.x, height: bottom - top }
+      } else {
+        out.push(cur)
+        cur = { ...r }
+      }
+    }
+    out.push(cur)
+  }
+  return out
 }

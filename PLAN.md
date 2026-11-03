@@ -114,8 +114,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Freehand strokes, colour swatches and 3 sizes. Strokes stored in page coordinates. Test-mode toolbar has a "Scroll and select" tool (no drawing) next to the pen. Holding Space while drawing turns the mouse into a hand: drag moves the page (added).
   *Done when:* you can draw on a PNG or JPG and on several PDF pages; after zooming from 100% to 300% the strokes are still exactly on the same words; scrolling away and back keeps them; holding Space and dragging moves the page instead of drawing, and letting go of Space draws again.
 
-- [ ] **2.3 Highlighter**
+- [x] **2.3 Highlighter**
   Two modes, picked automatically: on PDF pages with real text it snaps to the selected text (select text → highlight covers exactly those lines); on PNGs, JPGs and scanned PDF pages (no text layer) it's a freehand translucent marker. Drawn under the text so text stays readable.
+  Own toolbar button with 5 light colours and 3 sizes (sizes are for the freehand marker); the pen keeps its own colour and size. While the highlighter is picked, selected PDF text already shows in the highlighter colour. Highlights are blended with "multiply", so dark text stays dark and overlapping highlights stay one even colour.
   *Done when:* on a text PDF, dragging over a sentence highlights exactly that sentence's lines; on a PNG or scanned page it draws a freehand translucent stroke; highlighted text stays readable; overlapping two highlights doesn't get darker in a messy way.
 
 - [ ] **2.4 Text box**
