@@ -3,7 +3,17 @@ import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { DEFAULT_SETTINGS, type Settings } from '../shared/types'
 
-export const dataDir = (): string => join(app.getPath('appData'), 'ClassMaterials')
+export const dataDir = (): string => join(app.getPath('appData'), 'BandicrocProjector')
+/** Data folder from before the app was renamed from Class Materials. */
+const oldDataDir = (): string => join(app.getPath('appData'), 'ClassMaterials')
+
+/** First start after the rename: if only the old data folder exists, move its settings.json into the new one. */
+export async function migrateOldDataDir(): Promise<void> {
+  const exists = (path: string) => fs.access(path).then(() => true, () => false)
+  if ((await exists(dataDir())) || !(await exists(join(oldDataDir(), 'settings.json')))) return
+  await fs.mkdir(dataDir(), { recursive: true })
+  await fs.rename(join(oldDataDir(), 'settings.json'), join(dataDir(), 'settings.json'))
+}
 
 async function readJson<T>(name: string, fallback: T): Promise<T> {
   try {

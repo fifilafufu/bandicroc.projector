@@ -1,9 +1,9 @@
 {
-  "name": "class-materials",
-  "productName": "Class Materials",
+  "name": "bandicroc-projector",
+  "productName": "Bandicroc Projector",
   "version": "0.1.0",
   "private": true,
-  "description": "Class materials browser, viewer, test mode and study calendar",
+  "description": "Folder browser for PDFs and images, with viewer, test mode and study calendar",
   "main": "out/main/main.js",
   "scripts": {
     "dev": "electron-vite dev",

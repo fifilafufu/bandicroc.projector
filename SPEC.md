@@ -1,9 +1,9 @@
-# Class Materials App: Living Spec
+# Bandicroc Projector: Living Spec
 
 Update this file whenever the project changes. Every bigger prompt starts from it.
 
 ## 1. What and for whom
-A Windows 10 desktop app that shows my class materials folder as clear categories, opens PDFs and images (PNG, JPG) in a built-in viewer with an annotation test mode, and tracks my daily lessons toward a goal.
+A Windows 10 and Windows 11 desktop app that shows any folder of PDFs and images (PNG, JPG) as clear categories, mainly my class materials folder, opens them in a built-in viewer with an annotation test mode, and tracks my daily lessons toward a goal.
 The user is me, a student who downloads class materials as one folder with 4 subfolders and wants to find, read and work on them faster than in Windows Explorer and the browser.
 
 ## 2. Screens and data

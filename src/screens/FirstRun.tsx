@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FolderIcon } from '../components/icons'
 
 const MESSAGES = {
-  'not-a-folder': 'That is a file, not a folder. Drop the whole class materials folder.',
+  'not-a-folder': 'That is a file, not a folder. Drop the whole main folder.',
   missing: 'That folder could not be found. Try picking it again.'
 }
 
@@ -26,7 +26,7 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
     setDragOver(false)
     const files = [...e.dataTransfer.files]
     if (files.length !== 1) {
-      setError('Drop just one folder: your main class materials folder.')
+      setError('Drop just one folder: your main folder.')
       return
     }
     useFolder(window.api.pathForDropped(files[0]))
@@ -44,9 +44,9 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
       }}
       onDrop={onDrop}
     >
-      <h2>Your class materials</h2>
+      <h2>Your main folder</h2>
       {notice && <p className="notice">{notice}</p>}
-      <p className="helper">Pick the main folder that holds your class materials. You only need to do this once.</p>
+      <p className="helper">Pick the main folder that holds your PDFs and images, for example your class materials. You only need to do this once.</p>
       <button className="btn btn-primary btn-big" onClick={pick}>
         Choose folder
       </button>

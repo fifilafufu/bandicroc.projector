@@ -1,7 +1,7 @@
 import { BackIcon, GearIcon } from './icons'
 
 export function TopBar({
-  title = 'Class Materials',
+  title = 'Bandicroc Projector',
   back,
   onOpenSettings
 }: {

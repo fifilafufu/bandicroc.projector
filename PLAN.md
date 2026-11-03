@@ -15,7 +15,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 | PDF viewing | **pdfjs-dist** (Mozilla pdf.js) | Same engine as Firefox; renders pages lazily and has a selectable text layer. |
 | Saving annotated PDFs | **pdf-lib** | Writes a new PDF copy with the marks drawn in; never touches the original. |
 | Drawing | HTML canvas per page, strokes stored as vector data (in page coordinates) | Marks stay sharp and aligned at every zoom level; undo/redo is just a list. |
-| Data storage | JSON files in `%APPDATA%\ClassMaterials\` | Data is tiny (settings, lessons, one goal, index). Readable, easy to back up. No database. |
+| Data storage | JSON files in `%APPDATA%\BandicrocProjector\` | Data is tiny (settings, lessons, one goal, index). Readable, easy to back up. No database. |
 | Tests | **Vitest** (logic: theme maths, dates, index) + **Playwright for Electron** (a few click-through tests) | |
 | Installer | **electron-builder** (NSIS `.exe` installer) | Start-menu shortcut, normal uninstall. |
 | Fonts | `@fontsource/*` woff2 files copied into the app | Bundled locally, works offline. All are OFL-licensed. |
@@ -43,7 +43,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
-Data files in `%APPDATA%\ClassMaterials\`:
+Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
 - `settings.json` — main folder path, mode, theme, UI scale, shortcuts
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
@@ -66,7 +66,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
 
 - [x] **1.1 Settings storage**
   Read/write `settings.json` safely.
-  *Done when:* `%APPDATA%\ClassMaterials\settings.json` exists after first start; deleting it and restarting brings back the first-run screen instead of crashing.
+  *Done when:* `%APPDATA%\BandicrocProjector\settings.json` exists after first start; deleting it and restarting brings back the first-run screen instead of crashing.
 
 - [x] **1.2 First-run screen**
   Folder picker button + dropzone for dragging a folder in.
@@ -74,7 +74,7 @@ Data files in `%APPDATA%\ClassMaterials\`:
   *Done when:* on a fresh start you can pick the folder either way; dropping a single file (not a folder) shows a clear message and doesn't continue; after picking, closing and reopening the app goes straight to Home without asking again.
 
 - [x] **1.2b Desktop shortcut (added)**
-  `Class Materials` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 5.1.
+  `Bandicroc Projector` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 5.1.
   *Done when:* double-clicking the desktop shortcut opens the app with no terminal window.
 
 - [x] **1.3 Home: category tiles**

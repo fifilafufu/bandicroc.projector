@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
-import { loadSettings, updateSettings } from './store'
+import { loadSettings, migrateOldDataDir, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
 const DARK_BG = '#18191c'
@@ -40,7 +40,7 @@ function createWindow(): void {
     height: 800,
     minWidth: 640,
     minHeight: 480,
-    title: 'Class Materials',
+    title: 'Bandicroc Projector',
     // Match the theme background so the window never flashes white before first paint.
     backgroundColor: themeBackground(),
     show: false,
@@ -81,13 +81,15 @@ function registerIpc(): void {
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
-    const options = { title: 'Choose your class materials folder', properties: ['openDirectory' as const] }
+    const options = { title: 'Choose your main folder', properties: ['openDirectory' as const] }
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     return result.canceled ? null : result.filePaths[0]
   })
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // A failed move just means starting with the first-run screen, so it must not stop the app.
+  await migrateOldDataDir().catch(() => {})
   registerIpc()
   registerFileProtocol()
   createWindow()
