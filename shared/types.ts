@@ -34,6 +34,13 @@ export interface FileEntry {
   notes?: NotesEntry
 }
 
+export interface NotesOpened {
+  /** The editable marks, per page. */
+  marks: unknown
+  /** The page they go on, if not the original: an older copy with marks baked in. */
+  base: string | null
+}
+
 export interface NotesEntry {
   path: string
   size: number

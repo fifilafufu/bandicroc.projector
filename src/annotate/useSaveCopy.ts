@@ -10,8 +10,9 @@ export type LeaveGuard = (proceed: () => void) => boolean
 
 /** How a file was opened. */
 export interface ViewerSession {
-  /** 'original', the 'notes' version with editable marks, or an older copy that can only be looked at ('view-only'). */
-  opened: 'original' | 'notes' | 'view-only'
+  opened: 'original' | 'notes'
+  /** Path of the file the marks belong to; `file.path` differs from it when an older copy is the base page. */
+  original: string
   leaveGuard: React.RefObject<LeaveGuard | null>
 }
 
@@ -37,10 +38,9 @@ export function useSaveCopy(
   session: ViewerSession,
   build: (original: Uint8Array, marks: PageMarks) => Promise<Uint8Array>
 ): SaveCopy {
-  const viewOnly = session.opened === 'view-only'
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<SaveCopy['toast']>(
-    viewOnly ? { text: 'This copy was saved before marks could be edited, so it’s view-only. Open the original to start new notes.', error: false } : null
+    file.path !== session.original ? { text: 'Marks from before this update are part of the page. You can add to them, but only newer marks can be erased.', error: false } : null
   )
   const [ask, setAsk] = useState<SaveCopy['ask']>(null)
   const [replaces, setReplaces] = useState(session.opened === 'original' && !!file.notes)
@@ -50,7 +50,7 @@ export function useSaveCopy(
 
   const save = useCallback(
     async (replace = false) => {
-      if (busy.current || viewOnly) return false
+      if (busy.current) return false
       if (latest.current.replaces && !replace) {
         setAsk({ kind: 'replace' })
         return false
@@ -63,7 +63,7 @@ export function useSaveCopy(
         await new Promise((r) => setTimeout(r, 0))
         const { a, build } = latest.current
         const copy = await build(await window.api.readFile(file.path), a.marks)
-        const shown = await window.api.saveNoteCopy(file.path, copy, a.marks)
+        const shown = await window.api.saveNoteCopy(session.original, copy, a.marks, session.opened === 'notes')
         a.markSaved(a.marks)
         setReplaces(false)
         setToast({ text: `Saved to ${shown}`, error: false })
@@ -78,7 +78,7 @@ export function useSaveCopy(
         setSaving(false)
       }
     },
-    [file.path, viewOnly]
+    [file.path, session.original, session.opened]
   )
 
   useEffect(() => {

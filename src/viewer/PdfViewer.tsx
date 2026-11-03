@@ -340,12 +340,8 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
         {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
-            {session.opened !== 'view-only' && (
-              <>
-                <TestModeButton on={a.testMode} onChange={a.setTestMode} />
-                <span className="overlay-sep" />
-              </>
-            )}
+            <TestModeButton on={a.testMode} onChange={a.setTestMode} />
+            <span className="overlay-sep" />
             <button
               className={`overlay-btn${sidebar ? ' toggled' : ''}`}
               onClick={() => onSidebarChange(!sidebar)}

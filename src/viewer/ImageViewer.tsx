@@ -196,12 +196,8 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
       {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
-          {session.opened !== 'view-only' && (
-            <>
-              <TestModeButton on={a.testMode} onChange={a.setTestMode} />
-              <span className="overlay-sep" />
-            </>
-          )}
+          <TestModeButton on={a.testMode} onChange={a.setTestMode} />
+          <span className="overlay-sep" />
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
             <MinusIcon />
           </button>

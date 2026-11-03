@@ -1,4 +1,4 @@
-import type { Category, FileSection, FolderCheck, Settings } from './types'
+import type { Category, FileSection, FolderCheck, NotesOpened, Settings } from './types'
 
 export interface Api {
   getSettings(): Promise<Settings>
@@ -12,12 +12,13 @@ export interface Api {
   readFile(path: string): Promise<Uint8Array>
   /**
    * Saves the annotated copy of `original` (a file inside the main folder) into the "My notes" folder next to the main
-   * folder, replacing an earlier copy, and keeps `marks` next to it so they stay editable. The original is never
-   * written. Resolves to the copy's path from "My notes" on.
+   * folder, replacing an earlier copy, and keeps `marks` next to it so they stay editable. `fromBase`: it was made
+   * from the notes' base page, not from a clean original. The original is never written. Resolves to the copy's path
+   * from "My notes" on.
    */
-  saveNoteCopy(original: string, bytes: Uint8Array, marks: unknown): Promise<string>
-  /** The marks saved with the copy of `original`, or null if there are none. */
-  loadNoteMarks(original: string): Promise<unknown>
+  saveNoteCopy(original: string, bytes: Uint8Array, marks: unknown, fromBase: boolean): Promise<string>
+  /** What the notes version of `original` opens with. */
+  openNotes(original: string): Promise<NotesOpened>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

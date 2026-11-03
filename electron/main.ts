@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
-import { isNoteCopy, notesPathFor, readNoteMarks, shownNotesPath, withNotes, writeNoteCopy } from './notes'
+import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy } from './notes'
 import { loadSettings, migrateOldDataDir, recordNote, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
@@ -83,19 +83,20 @@ function registerIpc(): void {
     if (check !== 'ok') throw new Error(check === 'not-found' ? 'File not found' : 'Not allowed')
     return new Uint8Array(await readFile(path))
   })
-  ipcMain.handle('notes:save', async (_e, original: string, bytes: Uint8Array, marks: unknown) => {
+  ipcMain.handle('notes:save', async (_e, original: string, bytes: Uint8Array, marks: unknown, fromBase: boolean) => {
     // The UI only says which original the copy is of; the target path is worked out here, inside "My notes".
     const { mainFolder } = await loadSettings()
     const target = mainFolder && (await checkReadable(original)) === 'ok' ? notesPathFor(mainFolder, original) : null
     if (!mainFolder || !target) throw new Error('This file can’t be saved to My notes.')
-    await writeNoteCopy(target, bytes, marks)
+    await writeNoteCopy(target, bytes, marks, fromBase)
     await recordNote(original, target)
     return shownNotesPath(mainFolder, target)
   })
-  ipcMain.handle('notes:marks', async (_e, original: string) => {
+  ipcMain.handle('notes:open', async (_e, original: string) => {
     const { mainFolder } = await loadSettings()
     const target = mainFolder ? notesPathFor(mainFolder, original) : null
-    return target ? readNoteMarks(target) : null
+    if (!target) throw new Error('This file has no notes.')
+    return openNotes(target)
   })
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {

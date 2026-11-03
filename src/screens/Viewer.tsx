@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FileEntry } from '../../shared/types'
+import type { FileEntry, NotesOpened } from '../../shared/types'
 import type { PageMarks } from '../annotate/model'
 import { useAnnotations } from '../annotate/useAnnotations'
 import type { LeaveGuard, ViewerSession } from '../annotate/useSaveCopy'
@@ -18,37 +18,35 @@ interface Props {
 export function Viewer(props: Props) {
   // Keyed by file, so test mode and marks start fresh for each file.
   const key = `${props.file.path}|${props.notes}`
-  return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} opened="original" />
+  return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
 }
 
-/**
- * The notes version is the original with the saved marks on top, so they can still be changed. A copy without saved
- * marks (made before they were kept) can only be looked at.
- */
+/** The notes version is the original (or an older copy's base page) with the saved marks on top, so they stay editable. */
 function NotesViewer(props: Props) {
-  const [marks, setMarks] = useState<PageMarks | null | undefined>(undefined)
+  const [notes, setNotes] = useState<NotesOpened | null>(null)
   useEffect(() => {
     let cancelled = false
-    window.api.loadNoteMarks(props.file.path).then((m) => !cancelled && setMarks(m as PageMarks | null))
+    window.api.openNotes(props.file.path).then((n) => !cancelled && setNotes(n))
     return () => {
       cancelled = true
     }
   }, [props.file.path])
-  if (marks === undefined) return null
-  if (marks) return <FileViewer {...props} opened="notes" initialMarks={marks} />
-  return <FileViewer {...props} file={{ ...props.file, path: props.file.notes!.path }} opened="view-only" />
+  if (!notes) return null
+  const file = notes.base ? { ...props.file, path: notes.base } : props.file
+  return <FileViewer {...props} file={file} original={props.file.path} opened="notes" initialMarks={notes.marks as PageMarks} />
 }
 
 function FileViewer({
   file,
+  original,
   opened,
   initialMarks,
   leaveGuard,
   pdfSidebar,
   onPdfSidebarChange
-}: Props & { opened: ViewerSession['opened']; initialMarks?: PageMarks }) {
+}: Props & { original: string; opened: ViewerSession['opened']; initialMarks?: PageMarks }) {
   const annotations = useAnnotations(initialMarks)
-  const session = { opened, leaveGuard }
+  const session = { opened, original, leaveGuard }
   if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} />
   return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} annotations={annotations} session={session} />
 }

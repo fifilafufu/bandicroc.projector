@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs'
 import { basename, dirname, join, parse, relative, resolve } from 'node:path'
-import type { FileEntry, FileSection } from '../shared/types'
+import type { FileEntry, FileSection, NotesOpened } from '../shared/types'
 import { isInside, isSupportedFile } from './files'
 
 export const NOTES_FOLDER = 'My notes'
@@ -40,19 +40,38 @@ async function writeSafely(target: string, bytes: Uint8Array | string): Promise<
   await fs.rename(temp, target)
 }
 
-/** Saves the copy, then the marks it was made from. */
-export async function writeNoteCopy(target: string, bytes: Uint8Array, marks: unknown): Promise<void> {
+/**
+ * A copy saved before marks were kept has them baked in. It's kept as this "base" page, and new marks go on top of it,
+ * so saving again never draws the same marks twice.
+ */
+function basePathFor(copy: string): string {
+  const { dir, base, ext } = parse(copy)
+  return join(dir, `${base}.base${ext}`)
+}
+
+/**
+ * Saves the copy, then the marks it was made from. `fromBase` false means it was made from the original, so a base
+ * page from an older copy no longer applies.
+ */
+export async function writeNoteCopy(target: string, bytes: Uint8Array, marks: unknown, fromBase: boolean): Promise<void> {
   await fs.mkdir(dirname(target), { recursive: true })
   await writeSafely(target, bytes)
   await writeSafely(marksPathFor(target), JSON.stringify(marks))
+  if (!fromBase) await fs.rm(basePathFor(target), { force: true })
 }
 
-/** The saved marks of a copy, or null if it has none (saved before marks were kept) or they can't be read. */
-export async function readNoteMarks(target: string): Promise<unknown> {
+/** The marks saved with a copy, and the base page they go on (null means the original). */
+export async function openNotes(target: string): Promise<NotesOpened> {
+  const base = basePathFor(target)
   try {
-    return JSON.parse(await fs.readFile(marksPathFor(target), 'utf8'))
+    const marks = JSON.parse(await fs.readFile(marksPathFor(target), 'utf8'))
+    const hasBase = await fs.access(base).then(() => true, () => false)
+    return { marks, base: hasBase ? base : null }
   } catch {
-    return null
+    // No marks kept (an older copy), or they can't be read: the copy itself becomes the base page.
+    await fs.copyFile(target, base)
+    await writeSafely(marksPathFor(target), '{}')
+    return { marks: {}, base }
   }
 }
 
