@@ -1,6 +1,6 @@
-// Creates a "Bandicroc Projector" shortcut on the desktop that starts the built app (out/).
+// Creates a "Bandicroc Projector (dev)" shortcut on the desktop that starts the built app (out/).
 // Run `npm run build` after code changes so the shortcut opens the latest version.
-// Temporary until the real installer (PLAN 5.1) adds a Start-menu entry.
+// Its own name, so it sits next to the installed app's "Bandicroc Projector" shortcut instead of being replaced by it.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -12,13 +12,13 @@ if (!existsSync(electron)) throw new Error(`Electron not found at ${electron}. R
 
 const ps = `
 $desktop = [Environment]::GetFolderPath('Desktop')
-$path = Join-Path $desktop 'Bandicroc Projector.lnk'
+$path = Join-Path $desktop 'Bandicroc Projector (dev).lnk'
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
 $link.TargetPath = $env:CM_ELECTRON
 $link.Arguments = '"' + $env:CM_PROJECT + '"'
 $link.WorkingDirectory = $env:CM_PROJECT
 $link.IconLocation = $env:CM_ELECTRON + ',0'
-$link.Description = 'Bandicroc Projector'
+$link.Description = 'Bandicroc Projector (dev build)'
 $link.Save()
 Write-Output "Shortcut created: $path"
 `

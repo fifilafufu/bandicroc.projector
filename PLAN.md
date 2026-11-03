@@ -74,7 +74,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* on a fresh start you can pick the folder either way; dropping a single file (not a folder) shows a clear message and doesn't continue; after picking, closing and reopening the app goes straight to Home without asking again.
 
 - [x] **1.2b Desktop shortcut (added)**
-  `Bandicroc Projector` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Replaced by the installer's Start-menu entry in 2.4b.
+  `Bandicroc Projector (dev)` shortcut on the desktop starts the built app. Recreate with `npm run shortcut`; run `npm run build` after code changes so it opens the latest version. Named "(dev)" so it sits next to the installed app's own "Bandicroc Projector" shortcut (2.4b), which opens the last installed version.
   *Done when:* double-clicking the desktop shortcut opens the app with no terminal window.
 
 - [x] **1.3 Home: category tiles**
