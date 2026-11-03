@@ -15,7 +15,7 @@ Rules:
 - Questions for the user: always ask with the AskUserQuestion tool (multiple-choice popup), never as a list in text. One clear question per item, 2 options each; the user types their own answer in "Other" when needed.
 
 ## Documentation rules
-- `README.md` and `SPEC.md` are bilingual: one file, English first, then Polish (Polski). Whenever one language changes, change the other in the same edit so they always say the same thing.
+- All project docs (README.md, SPEC.md, PLAN.md, VISUALS.md, CLAUDE.md) are in English only.
 - Do not update README.md during a phase.
 - When I say a phase is finished, update README.md in one pass so it matches the current code and SPEC.md: features, screens, stored data, install steps, requirements and keyboard shortcuts.
 - Move features from "Planned features" to "Features" in README.md once they are built and working.
