@@ -172,7 +172,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 
 - [ ] **3.3 Time blocks and presets**
-  Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: Art history 🎨, English literature 📖, Meal time 🍎. You can also save your own preset. Stored in `blocks.json`. Setting up the calendar should feel easy and quick: sensible defaults, everything for a block in one place.
+  Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: German 🥨, English ☕, Polish 🥟, History 🏛️, Art history 🎨, Geography 🌍, Maths 📐, Art time 🖌️, Weekly Art class 🖼️, Weekly vibecoding class 💻, Vibecoding ⌨️, Meal 🍎, Shower 🚿. Emojis avoid country flags, because Windows shows those as letters. The two "Weekly" presets repeat once a week. You can also save your own preset. Stored in `blocks.json`. Setting up the calendar should feel easy and quick: sensible defaults, everything for a block in one place.
   *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
 - [ ] **3.4 One-time blocks**
@@ -188,7 +188,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
 - [ ] **3.7 Started and done**
-  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done, and so do lessons added by hand. Clicking moves it on; `startedAt` and `doneAt` are recorded. A started lesson still counts as open until it's done. Class presets count by default, Meal time doesn't. A block that counts needs an end date, so the total number of lessons is known.
+  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done, and so do lessons added by hand. Clicking moves it on; `startedAt` and `doneAt` are recorded. A started lesson still counts as open until it's done. Presets count by default, except Meal and Shower. A block that counts needs an end date, so the total number of lessons is known.
   *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; a block with the switch off has no circles; the three states are easy to tell apart.
 
 - [ ] **3.8 Goals**
