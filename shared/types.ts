@@ -8,6 +8,8 @@ export interface Settings {
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
+  /** Weekdays that aren't counted by "every few days", 0 is Monday. */
+  daysOff: number[]
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -15,7 +17,8 @@ export const DEFAULT_SETTINGS: Settings = {
   categoryView: 'list',
   pdfSidebar: true,
   calendarStart: 10,
-  calendarEnd: 22
+  calendarEnd: 22,
+  daysOff: [5, 6]
 }
 
 /** One lesson of the study plan. */
@@ -37,16 +40,35 @@ interface BlockLook {
   color: string
 }
 
-/** A block of time on the weekly calendar. Repeats every week, unless it has a date. */
+/** When a block's classes are: on chosen weekdays, or every so many working days. Dates are inclusive. */
+export type BlockSchedule = { kind: 'weekdays'; weekdays: number[]; from?: string; until?: string } | { kind: 'every'; days: number; from: string; until?: string }
+
+/** A block of time on the weekly calendar. Repeats every week on `weekday`, unless it has a schedule or a date. */
 export interface TimeBlock extends BlockLook {
   id: string
   /** 0 is Monday. */
   weekday: number
   /** A one-time occasion: it shows on this date only (2026-11-04). */
   date?: string
+  schedule?: BlockSchedule
   /** Minutes from midnight. */
   start: number
   end: number
+}
+
+/** Where one class went. */
+export interface MovedClass {
+  date: string
+  start: number
+  end: number
+}
+
+/** What's set on one class of a block. `date` is the date the schedule gave it. */
+export interface ClassRecord {
+  blockId: string
+  date: string
+  cancelled?: boolean
+  movedTo?: MovedClass
 }
 
 /** A ready block, placed with one click. */

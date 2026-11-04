@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR } from '../shared/blocks'
-import { DEFAULT_SETTINGS, type CalendarBlocks, type Lesson, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, type CalendarBlocks, type ClassRecord, type Lesson, type Settings } from '../shared/types'
 
 export const dataDir = (): string => join(app.getPath('appData'), 'BandicrocProjector')
 /** Data folder from before the app was renamed from Class Materials. */
@@ -73,6 +73,15 @@ export async function loadBlocks(): Promise<CalendarBlocks> {
 
 export function saveBlocks(data: CalendarBlocks): Promise<void> {
   return writeInTurn('blocks.json', data)
+}
+
+export async function loadClasses(): Promise<ClassRecord[]> {
+  const classes = await readJson<ClassRecord[]>('classes.json', [])
+  return Array.isArray(classes) ? classes : []
+}
+
+export function saveClasses(classes: ClassRecord[]): Promise<void> {
+  return writeInTurn('classes.json', classes)
 }
 
 export async function loadSettings(): Promise<Settings> {

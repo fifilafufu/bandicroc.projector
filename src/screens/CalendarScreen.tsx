@@ -7,7 +7,17 @@ import { PencilIcon, TrashIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 
 /** The weekly calendar, and the lessons with adding, editing and deleting. */
-export function CalendarScreen({ range, onRangeChange }: { range: TimeRange; onRangeChange: (range: TimeRange) => void }) {
+export function CalendarScreen({
+  range,
+  onRangeChange,
+  daysOff,
+  onDaysOffChange
+}: {
+  range: TimeRange
+  onRangeChange: (range: TimeRange) => void
+  daysOff: number[]
+  onDaysOffChange: (daysOff: number[]) => void
+}) {
   const [lessons, setLessons] = useState<Lesson[] | null>(null)
   const [editing, setEditing] = useState<Lesson | null>(null)
   const [deleting, setDeleting] = useState<Lesson | null>(null)
@@ -28,7 +38,7 @@ export function CalendarScreen({ range, onRangeChange }: { range: TimeRange; onR
 
   return (
     <>
-      <WeekGrid range={range} onRangeChange={onRangeChange} />
+      <WeekGrid range={range} onRangeChange={onRangeChange} daysOff={daysOff} onDaysOffChange={onDaysOffChange} />
       <AddLesson onAdd={(title, date) => change([...lessons, newLesson(crypto.randomUUID(), title, date)])} />
       {lessons.length === 0 ? (
         <section className="card">

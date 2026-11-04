@@ -1,4 +1,4 @@
-import type { CalendarBlocks, Category, FileSection, FolderCheck, Lesson, NotesOpened, Settings } from './types'
+import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Lesson, NotesOpened, Settings } from './types'
 
 export interface Api {
   getSettings(): Promise<Settings>
@@ -25,6 +25,9 @@ export interface Api {
   getBlocks(): Promise<CalendarBlocks>
   /** Replaces all saved blocks and presets. */
   saveBlocks(data: CalendarBlocks): Promise<void>
+  getClasses(): Promise<ClassRecord[]>
+  /** Replaces all saved classes. */
+  saveClasses(classes: ClassRecord[]): Promise<void>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

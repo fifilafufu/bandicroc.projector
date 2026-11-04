@@ -48,8 +48,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; 3.5 and 3.7 add `schedule` and `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
-- `classes.json` — what's set on one class of a block: `{ blockId, date, topic?, filePath?, startedAt, doneAt, cancelled?, movedTo? }[]`
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`; 3.7 adds `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
+- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end } }[]` (3.6, 3.7 and 3.9 add `topic`, `startedAt`, `doneAt` and `filePath`). A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
 
@@ -180,8 +180,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Arrows move between weeks, with a button back to this week. When adding or editing a block you can mark it as a one-time occasion: it shows only on that date, and looks different from repeating blocks (dashed edge, "once" after its time). Dragging one to another day changes its date; the editor can put it in any week. Presets place repeating blocks, which the editor can turn into one-time ones.
   *Done when:* a one-time block shows in its own week and not in the next; a repeating block shows in both; one-time and repeating blocks can sit in the same week; they can overlap without one hiding the other.
 
-- [ ] **3.5 Schedules and days off**
+- [x] **3.5 Schedules and days off**
   A block can have a schedule: chosen weekdays (Art class once a week) or every N days, from a start date until an end date (Art class for 4 months). Each date it falls on is one class of that block. Days off are customisable: you pick exactly which weekdays are off, or none, and the default is Saturday and Sunday. For "every N days" only working days are counted, so every 3 days from a Monday gives Mon, Thu, Tue, Fri. A single class can be cancelled (it stays visible as cancelled and never counts as overdue) or moved to another date and time, without changing the rest of the series.
+  The block editor picks how it repeats: Weekly (weekdays, optional start and end), Every few days (start, optional end) or One time, and says how many classes that gives. One weekday with no dates is a plain weekly block, like before. Chosen weekdays stay even on a day off; only "every few days" skips days off. Clicking a class offers cancel, bring back, move and put back at the top of the editor. Dragging or resizing a class of a schedule changes that class only, while a plain weekly block still moves in every week. The Days off button sits next to the time range, days off are slightly dimmer on the grid, and at least one day has to stay a working day. Changing the days off or a schedule can leave a class's cancel or move on a date that's no longer a class: it then has no effect, and comes back if that date does.
   *Done when:* once a week for 4 months shows in every week of that period and none after it; every 3 days from a Monday, weekends off, gives Mon, Thu, Tue, Fri; with no days off it lands on weekends too; changing the days off moves the classes straight away; a cancelled class shows as cancelled and can be brought back; a moved class shows on its new date only, and the classes after it stay where they were.
 
 - [ ] **3.6 Topics per class**

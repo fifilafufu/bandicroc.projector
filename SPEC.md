@@ -28,7 +28,7 @@ Stored data:
 - Lessons: id, title, date, date started, done (yes/no), date marked done, linked file (optional)
 - Pinned folders: folder path, linked block, or start date and pace
 - Time blocks: name, emoji, colour, start and end time, schedule, whether it counts as a lesson, date if it's a one-time occasion; plus saved presets
-- Classes: what's set on one class of a block: topic, linked file, date started, date done
+- Classes: what's set on one class of a block: topic, linked file, date started, date done, cancelled, moved to another date and time
 - Goals: title, date, high priority (yes/no)
 
 ## 3. Definition of done (MVP)

@@ -81,6 +81,11 @@ export function App() {
     setSettings(await window.api.updateSettings(patch))
   }
 
+  async function setDaysOff(daysOff: number[]) {
+    setSettings((s) => s && { ...s, daysOff })
+    setSettings(await window.api.updateSettings({ daysOff }))
+  }
+
   function openCategory(category: Category) {
     categoryScroll.current = 0
     setScreen({ name: 'category', category })
@@ -131,7 +136,7 @@ export function App() {
                 }
               />
             ) : current.name === 'calendar' ? (
-              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} />
+              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

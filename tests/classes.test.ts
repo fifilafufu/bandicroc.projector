@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest'
+import { addDays, changeClass, classDates, classesInWeek, moveClass, scheduleText } from '../shared/classes'
+import { dayKey } from '../shared/lessons'
+import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
+import { weekDays, weekdayOf } from '../shared/week'
+
+const WEEKENDS = [5, 6]
+const MONDAY = '2026-11-02'
+
+const block = (patch: Partial<TimeBlock> = {}): TimeBlock => ({ id: 'b', title: 'Art', emoji: '', color: '#000', weekday: 3, start: 600, end: 660, ...patch })
+const every = (days: number, from = MONDAY, until?: string): TimeBlock => block({ schedule: { kind: 'every', days, from, until } })
+const week = (date: Date) => weekDays(date).map(dayKey)
+const THIS_WEEK = week(new Date(2026, 10, 4))
+const NEXT_WEEK = week(new Date(2026, 10, 11))
+
+describe('addDays', () => {
+  it('crosses a month and the clock change', () => {
+    expect(addDays('2026-11-30', 1)).toBe('2026-12-01')
+    expect(addDays('2026-10-24', 2)).toBe('2026-10-26')
+  })
+})
+
+describe('classDates', () => {
+  it('gives a block with no schedule its weekday in every week', () => {
+    expect(classDates(block(), WEEKENDS, '2026-11-02', '2026-11-15')).toEqual(['2026-11-05', '2026-11-12'])
+  })
+  it('gives a one-time block its date only', () => {
+    const once = block({ date: '2026-11-04' })
+    expect(classDates(once, WEEKENDS, '2026-11-02', '2026-11-08')).toEqual(['2026-11-04'])
+    expect(classDates(once, WEEKENDS, '2026-11-09', '2026-11-15')).toEqual([])
+  })
+  it('keeps once a week inside its period', () => {
+    const art = block({ schedule: { kind: 'weekdays', weekdays: [3], from: '2026-11-02', until: '2027-02-28' } })
+    const all = classDates(art, WEEKENDS, '2026-01-01', '2027-12-31')
+    expect(all[0]).toBe('2026-11-05')
+    expect(all[all.length - 1]).toBe('2027-02-25')
+    expect(all).toHaveLength(17)
+    expect(all.every((date, i) => i === 0 || date === addDays(all[i - 1], 7))).toBe(true)
+  })
+  it('keeps a chosen weekday even when it is a day off', () => {
+    const saturday = block({ schedule: { kind: 'weekdays', weekdays: [5] } })
+    expect(classDates(saturday, WEEKENDS, '2026-11-02', '2026-11-08')).toEqual(['2026-11-07'])
+  })
+  it('counts every 3 days in working days only', () => {
+    const dates = classDates(every(3), WEEKENDS, MONDAY, '2026-11-13')
+    expect(dates).toEqual(['2026-11-02', '2026-11-05', '2026-11-10', '2026-11-13'])
+    expect(dates.map(weekdayOf)).toEqual([0, 3, 1, 4])
+  })
+  it('lands on weekends with no days off', () => {
+    expect(classDates(every(3), [], MONDAY, '2026-11-11')).toEqual(['2026-11-02', '2026-11-05', '2026-11-08', '2026-11-11'])
+  })
+  it('follows the days off when they change', () => {
+    expect(classDates(every(3), [2], MONDAY, '2026-11-09')).toEqual(['2026-11-02', '2026-11-06', '2026-11-09'])
+  })
+  it('gives the same dates when asked for a later part only', () => {
+    expect(classDates(every(3), WEEKENDS, '2026-11-09', '2026-11-15')).toEqual(['2026-11-10', '2026-11-13'])
+  })
+  it('starts on the next working day when the start is a day off', () => {
+    expect(classDates(every(2, '2026-11-07'), WEEKENDS, '2026-11-07', '2026-11-11')).toEqual(['2026-11-09', '2026-11-11'])
+  })
+  it('stops at the end date', () => {
+    expect(classDates(every(1, MONDAY, '2026-11-03'), WEEKENDS, MONDAY, '2026-11-30')).toEqual(['2026-11-02', '2026-11-03'])
+  })
+  it('has nothing when every day is off, instead of never finishing', () => {
+    expect(classDates(every(1), [0, 1, 2, 3, 4, 5, 6], MONDAY, '2026-11-30')).toEqual([])
+  })
+})
+
+describe('classesInWeek', () => {
+  const shown = (blocks: TimeBlock[], records: ClassRecord[], dates: string[]) => classesInWeek(blocks, records, WEEKENDS, dates).map((c) => c.shownOn)
+
+  it('shows a cancelled class as cancelled', () => {
+    const [art] = classesInWeek([block()], [{ blockId: 'b', date: '2026-11-05', cancelled: true }], WEEKENDS, THIS_WEEK)
+    expect(art.cancelled).toBe(true)
+    expect(classesInWeek([block()], [{ blockId: 'b', date: '2026-11-05', cancelled: true }], WEEKENDS, NEXT_WEEK)[0].cancelled).toBe(false)
+  })
+  it('shows a moved class on its new date only, leaving the others', () => {
+    const records = [{ blockId: 'b', date: '2026-11-05', movedTo: { date: '2026-11-06', start: 720, end: 780 } }]
+    const [moved] = classesInWeek([block()], records, WEEKENDS, THIS_WEEK)
+    expect(moved).toMatchObject({ shownOn: '2026-11-06', weekday: 4, start: 720, end: 780, moved: true })
+    expect(shown([block()], records, NEXT_WEEK)).toEqual(['2026-11-12'])
+  })
+  it('follows a class moved into another week', () => {
+    const records = [{ blockId: 'b', date: '2026-11-05', movedTo: { date: '2026-11-10', start: 600, end: 660 } }]
+    expect(shown([block()], records, THIS_WEEK)).toEqual([])
+    expect(shown([block()], records, NEXT_WEEK).sort()).toEqual(['2026-11-10', '2026-11-12'])
+  })
+  it('leaves out a moved class whose block is gone', () => {
+    expect(shown([], [{ blockId: 'b', date: '2026-11-05', movedTo: { date: '2026-11-06', start: 600, end: 660 } }], THIS_WEEK)).toEqual([])
+  })
+  it('gives each class its own key', () => {
+    const classes = classesInWeek([block({ schedule: { kind: 'weekdays', weekdays: [0, 3] } })], [], WEEKENDS, THIS_WEEK)
+    expect(new Set(classes.map((c) => c.key)).size).toBe(2)
+  })
+})
+
+describe('changeClass', () => {
+  it('adds a record and changes it', () => {
+    const records = changeClass([], 'b', MONDAY, { cancelled: true })
+    expect(records).toEqual([{ blockId: 'b', date: MONDAY, cancelled: true }])
+    expect(changeClass(records, 'b', '2026-11-03', { cancelled: true })).toHaveLength(2)
+  })
+  it('drops a record with nothing left on it', () => {
+    expect(changeClass([{ blockId: 'b', date: MONDAY, cancelled: true }], 'b', MONDAY, { cancelled: false })).toEqual([])
+  })
+  it('keeps what else is set on the class', () => {
+    const records = changeClass([{ blockId: 'b', date: MONDAY, cancelled: true, movedTo: { date: '2026-11-03', start: 0, end: 60 } }], 'b', MONDAY, { cancelled: false })
+    expect(records[0].movedTo?.date).toBe('2026-11-03')
+  })
+})
+
+describe('moveClass', () => {
+  it('remembers where it went', () => {
+    expect(moveClass([], block(), '2026-11-05', { date: '2026-11-06', start: 600, end: 660 })[0].movedTo?.date).toBe('2026-11-06')
+  })
+  it('forgets the move when it goes back home', () => {
+    const records = moveClass([], block(), '2026-11-05', { date: '2026-11-06', start: 600, end: 660 })
+    expect(moveClass(records, block(), '2026-11-05', { date: '2026-11-05', start: 600, end: 660 })).toEqual([])
+  })
+})
+
+describe('scheduleText', () => {
+  const text = (schedule: BlockSchedule) => scheduleText(schedule, WEEKENDS, MONDAY)
+
+  it('names the weekdays in order', () => {
+    expect(text({ kind: 'weekdays', weekdays: [3, 0] })).toBe('Every Mon and Thu.')
+  })
+  it('counts the classes when there is an end', () => {
+    expect(text({ kind: 'weekdays', weekdays: [3], until: '2026-11-12' })).toBe('Every Thu until 12 November 2026: 2 classes.')
+  })
+  it('says working days', () => {
+    expect(text({ kind: 'every', days: 3, from: MONDAY })).toBe('Every 3 working days from 2 November 2026.')
+    expect(text({ kind: 'every', days: 1, from: MONDAY, until: MONDAY })).toBe('Every working day from 2 November 2026 until 2 November 2026: 1 class.')
+  })
+})

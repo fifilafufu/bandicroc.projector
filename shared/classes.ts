@@ -1,0 +1,129 @@
+import { dayKey } from './lessons'
+import type { BlockSchedule, ClassRecord, MovedClass, TimeBlock } from './types'
+import { weekdayOf } from './week'
+
+const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+/** One class of a block as the calendar shows it. */
+export interface CalendarClass {
+  /** Stays the same while the class is moved around. */
+  key: string
+  block: TimeBlock
+  /** The date the schedule gave it, which is what its record is kept under. */
+  date: string
+  /** Where it is now. */
+  shownOn: string
+  weekday: number
+  start: number
+  end: number
+  cancelled: boolean
+  moved: boolean
+}
+
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split('-').map(Number)
+  return dayKey(new Date(year, month - 1, day + days))
+}
+
+const later = (a: string, b?: string): string => (b && b > a ? b : a)
+const earlier = (a: string, b?: string): string => (b && b < a ? b : a)
+
+/** The dates from `from` to `to` that have a class of this block. */
+export function classDates(block: TimeBlock, daysOff: number[], from: string, to: string): string[] {
+  if (block.date) return block.date >= from && block.date <= to ? [block.date] : []
+  const schedule = block.schedule
+  const dates: string[] = []
+
+  if (schedule?.kind === 'every') {
+    // Counted from the start of the schedule, so a change of days off moves every class after it.
+    if (daysOff.length >= 7) return []
+    const end = earlier(to, schedule.until)
+    let workingDays = 0
+    for (let date = schedule.from; date <= end; date = addDays(date, 1)) {
+      if (daysOff.includes(weekdayOf(date))) continue
+      if (workingDays % schedule.days === 0 && date >= from) dates.push(date)
+      workingDays++
+    }
+    return dates
+  }
+
+  const weekdays = schedule?.weekdays ?? [block.weekday]
+  const end = earlier(to, schedule?.until)
+  for (let date = later(from, schedule?.from); date <= end; date = addDays(date, 1)) {
+    if (weekdays.includes(weekdayOf(date))) dates.push(date)
+  }
+  return dates
+}
+
+const sameClass = (record: ClassRecord, blockId: string, date: string) => record.blockId === blockId && record.date === date
+
+/** Every class to show in a week, with cancelled and moved ones as they were set. */
+export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], weekDates: string[]): CalendarClass[] {
+  const first = weekDates[0]
+  const last = weekDates[weekDates.length - 1]
+
+  const show = (block: TimeBlock, date: string, record?: ClassRecord): CalendarClass => {
+    const at = record?.movedTo ?? { date, start: block.start, end: block.end }
+    return {
+      key: block.date ? block.id : `${block.id}:${date}`,
+      block,
+      date,
+      shownOn: at.date,
+      weekday: weekdayOf(at.date),
+      start: at.start,
+      end: at.end,
+      cancelled: record?.cancelled === true,
+      moved: record?.movedTo !== undefined
+    }
+  }
+
+  const classes = blocks.flatMap((block) =>
+    classDates(block, daysOff, first, last)
+      .map((date) => ({ date, record: block.date ? undefined : records.find((r) => sameClass(r, block.id, date)) }))
+      .filter(({ record }) => !record?.movedTo)
+      .map(({ date, record }) => show(block, date, record))
+  )
+
+  // A class can arrive from another week. One whose date is no longer in the schedule is gone.
+  for (const record of records) {
+    if (!record.movedTo || record.movedTo.date < first || record.movedTo.date > last) continue
+    const block = blocks.find((b) => b.id === record.blockId)
+    if (block && !block.date && classDates(block, daysOff, record.date, record.date).length > 0) classes.push(show(block, record.date, record))
+  }
+  return classes
+}
+
+/** Records with this change to one class. A class with nothing set on it has no record. */
+export function changeClass(records: ClassRecord[], blockId: string, date: string, patch: Partial<ClassRecord>): ClassRecord[] {
+  const next = { ...records.find((r) => sameClass(r, blockId, date)), blockId, date, ...patch }
+  const others = records.filter((r) => !sameClass(r, blockId, date))
+  const { blockId: _block, date: _date, ...rest } = next
+  return Object.values(rest).some((value) => value !== undefined && value !== false) ? [...others, next] : others
+}
+
+/** Moves one class. Moving it back to where the schedule has it leaves it not moved. */
+export function moveClass(records: ClassRecord[], block: TimeBlock, date: string, to: MovedClass): ClassRecord[] {
+  const home = to.date === date && to.start === block.start && to.end === block.end
+  return changeClass(records, block.id, date, { movedTo: home ? undefined : to })
+}
+
+const longDate = (date: string): string => {
+  const [year, month, day] = date.split('-').map(Number)
+  return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+/** "Every Mon and Thu until 28 February 2027: 34 classes." */
+export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: string): string {
+  const repeats =
+    schedule.kind === 'every'
+      ? `${schedule.days === 1 ? 'Every working day' : `Every ${schedule.days} working days`} from ${longDate(schedule.from)}`
+      : `Every ${joined([...schedule.weekdays].sort().map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
+  if (!schedule.until) return `${repeats}.`
+  const block = { schedule, weekday: 0 } as TimeBlock
+  const count = classDates(block, daysOff, schedule.from ?? today, schedule.until).length
+  return `${repeats} until ${longDate(schedule.until)}: ${count === 1 ? '1 class' : `${count} classes`}.`
+}
+
+function joined(names: string[]): string {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
