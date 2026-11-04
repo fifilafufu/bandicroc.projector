@@ -1,7 +1,7 @@
 {
   "name": "bandicroc-projector",
   "productName": "Bandicroc Projector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Folder browser for PDFs and images, with viewer, test mode and study calendar",
   "main": "out/main/main.js",
