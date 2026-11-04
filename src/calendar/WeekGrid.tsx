@@ -27,8 +27,15 @@ interface Span {
 
 /** What a press on the grid is doing. `span` is where the block would end up. */
 interface Drag {
-  kind: 'create' | 'move' | 'resize-start' | 'resize-end'
+  kind: 'create' | 'move' | 'resize-start' | 'resize-end' | 'preset'
   block?: TimeBlock
+  /** The preset being dragged onto the grid. */
+  preset?: BlockPreset
+  /** The mouse is over the grid. */
+  over?: boolean
+  /** Where the mouse is now. */
+  mouseX?: number
+  mouseY?: number
   /** Where the press began: the minute, for 'create'; how far into the block, for 'move'. */
   anchor: number
   x: number
@@ -52,6 +59,8 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
   const [deleting, setDeleting] = useState<TimeBlock | null>(null)
   const [deletingPreset, setDeletingPreset] = useState<BlockPreset | null>(null)
   const week = useRef<HTMLDivElement>(null)
+  // A drag that started on a preset ends in a click on it, which must not pick it.
+  const skipClick = useRef(false)
 
   // Esc puts the picked preset down instead of leaving the screen.
   useEffect(() => {
@@ -77,11 +86,12 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
     const columns = [...week.current!.querySelectorAll('.week-column')].map((c) => c.getBoundingClientRect())
     const found = columns.findIndex((c) => e.clientX < c.right)
     const weekday = found < 0 ? columns.length - 1 : found
-    const { top, height } = columns[weekday]
-    return { weekday, minute: first + ((e.clientY - top) / height) * (last - first) }
+    const { top, height, bottom } = columns[weekday]
+    const over = e.clientX >= columns[0].left && e.clientX <= columns[columns.length - 1].right && e.clientY >= top && e.clientY <= bottom
+    return { weekday, over, minute: first + ((e.clientY - top) / height) * (last - first) }
   }
 
-  function press(e: React.PointerEvent, next: Pick<Drag, 'kind' | 'block' | 'anchor' | 'span'>) {
+  function press(e: React.PointerEvent, next: Pick<Drag, 'kind' | 'block' | 'preset' | 'anchor' | 'span'>) {
     if (e.button !== 0) return
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -97,12 +107,17 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
     press(e, { kind, block, anchor: pointAt(e).minute - block.start, span: block })
   }
 
+  function pressPreset(e: React.PointerEvent, preset: BlockPreset) {
+    skipClick.current = false
+    press(e, { kind: 'preset', preset, anchor: 0, span: { weekday: 0, start: first, end: first } })
+  }
+
   function onPointerMove(e: React.PointerEvent) {
     const drag = liveDrag.current
     if (!drag) return
     const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PIXELS
     if (!moved) return
-    const { weekday, minute } = pointAt(e)
+    const { weekday, minute, over } = pointAt(e)
     const { span, anchor } = drag
     const length = span.end - span.start
     const next = (): Span => {
@@ -120,18 +135,30 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
           return { ...span, start: clamp(snapMinutes(minute), first, span.end - SNAP_MINUTES) }
         case 'resize-end':
           return { ...span, end: clamp(snapMinutes(minute), span.start + SNAP_MINUTES, last) }
+        case 'preset': {
+          // The block hangs from the mouse by its middle.
+          const minutes = drag.preset!.minutes
+          const start = clamp(snapMinutes(minute - minutes / 2), first, last - minutes)
+          return { weekday, start, end: Math.min(start + minutes, last) }
+        }
       }
     }
-    setDrag({ ...drag, moved, span: next() })
+    setDrag({ ...drag, moved, over, mouseX: e.clientX, mouseY: e.clientY, span: next() })
   }
 
   function onPointerUp() {
     const drag = liveDrag.current
     if (!drag || !data) return
     setDrag(null)
-    if (drag.kind === 'create') place(drag)
+    if (drag.kind === 'preset') dropPreset(drag)
+    else if (drag.kind === 'create') place(drag)
     else if (!drag.moved) setEditing(drag.block!)
     else change({ ...data, blocks: data.blocks.map((b) => (b.id === drag.block!.id ? { ...b, ...drag.span } : b)) })
+  }
+
+  function dropPreset({ preset, moved, over, span }: Drag) {
+    skipClick.current = moved
+    if (moved && over) add({ title: preset!.title, emoji: preset!.emoji, color: preset!.color, ...span })
   }
 
   /** A click makes a block of the usual length; a drag makes one of the length dragged. */
@@ -162,7 +189,8 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = blocks.filter(inRange)
   const hidden = blocks.length - shown.length
-  const ghost = drag?.kind === 'create' && drag.moved ? drag.span : null
+  const ghost = drag?.moved && (drag.kind === 'create' || (drag.kind === 'preset' && drag.over)) ? drag.span : null
+  const ghostColor = drag?.preset?.color ?? picked?.color ?? 'var(--accent)'
   const lanes = WEEKDAYS.map((_, weekday) => layoutDay(shown.filter((b) => b.weekday === weekday)))
 
   const position = (b: Span, lane = 0, count = 1) =>
@@ -174,7 +202,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
     }) as React.CSSProperties
 
   return (
-    <section className="card">
+    <section className="card" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
       <div className="week-head">
         <div>
           <h2>This week</h2>
@@ -191,15 +219,21 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
           </label>
         </div>
       </div>
-      <PresetBar saved={data.presets} picked={picked} onPick={setPicked} onDelete={setDeletingPreset} />
+      <PresetBar
+        saved={data.presets}
+        picked={picked}
+        onPick={(preset) => {
+          if (!skipClick.current) setPicked(preset)
+          skipClick.current = false
+        }}
+        onPress={pressPreset}
+        onDelete={setDeletingPreset}
+      />
       <div className="week-scroll">
         <div
           ref={week}
           className={`week${picked ? ' placing' : ''}`}
           style={{ '--week-hours': hours.length - 1 } as React.CSSProperties}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => setDrag(null)}
         >
           <span />
           {days.map((day) => (
@@ -243,10 +277,23 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
                 </div>
               )
             })}
-            {ghost && <div className="block block-ghost" style={{ ...position(ghost), '--block-color': picked?.color ?? 'var(--accent)' } as React.CSSProperties} />}
+            {ghost && (
+              <div className="block block-ghost" style={{ ...position(ghost), '--block-color': ghostColor } as React.CSSProperties}>
+                {drag?.preset && (
+                  <span className="block-title">
+                    {drag.preset.emoji} {drag.preset.title}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
+      {drag?.kind === 'preset' && drag.moved && !drag.over && (
+        <span className="preset-chip preset-floating" style={{ left: drag.mouseX, top: drag.mouseY }}>
+          {drag.preset!.emoji} {drag.preset!.title}
+        </span>
+      )}
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       {editing && (
         <BlockDialog

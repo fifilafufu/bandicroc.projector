@@ -30,16 +30,20 @@ export function Home({
       <span className="helper">
         Folder: <HiddenPath path={mainFolder} />
       </span>
-      <div className="folder-actions">
-        <button className="btn btn-small btn-icon" onClick={onOpenCalendar}>
-          <CalendarIcon />
-          Calendar
-        </button>
-        <button className="btn btn-small" onClick={onChangeFolder}>
-          Change folder
-        </button>
-      </div>
+      <button className="btn btn-small" onClick={onChangeFolder}>
+        Change folder
+      </button>
     </div>
+  )
+
+  const calendar = (
+    <>
+      <hr className="home-divider" />
+      <button className="card card-clickable home-calendar" onClick={onOpenCalendar}>
+        <CalendarIcon />
+        Calendar
+      </button>
+    </>
   )
 
   if (categories.length === 0) {
@@ -50,6 +54,7 @@ export function Home({
           <h2>No categories yet</h2>
           <p className="helper">This folder has no subfolders. Add a folder for each subject or type of material, and it will show up here.</p>
         </section>
+        {calendar}
       </>
     )
   }
@@ -68,6 +73,7 @@ export function Home({
           </button>
         ))}
       </div>
+      {calendar}
     </>
   )
 }

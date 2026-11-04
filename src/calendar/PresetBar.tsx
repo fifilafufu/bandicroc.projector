@@ -2,20 +2,28 @@ import { BUILT_IN_PRESETS } from '../../shared/blocks'
 import type { BlockPreset } from '../../shared/types'
 import { CloseIcon } from '../components/icons'
 
-/** Pick a preset, then click the calendar to place it, as often as you like. */
+/** Drag a preset onto the calendar, or pick it and click the calendar, as often as you like. */
 export function PresetBar({
   saved,
   picked,
   onPick,
+  onPress,
   onDelete
 }: {
   saved: BlockPreset[]
   picked: BlockPreset | null
   onPick: (preset: BlockPreset | null) => void
+  onPress: (e: React.PointerEvent, preset: BlockPreset) => void
   onDelete: (preset: BlockPreset) => void
 }) {
   const chip = (preset: BlockPreset) => (
-    <button key={preset.id} className={`preset-chip${picked?.id === preset.id ? ' picked' : ''}`} onClick={() => onPick(picked?.id === preset.id ? null : preset)} aria-pressed={picked?.id === preset.id}>
+    <button
+      key={preset.id}
+      className={`preset-chip${picked?.id === preset.id ? ' picked' : ''}`}
+      onPointerDown={(e) => onPress(e, preset)}
+      onClick={() => onPick(picked?.id === preset.id ? null : preset)}
+      aria-pressed={picked?.id === preset.id}
+    >
       {preset.emoji && <span aria-hidden="true">{preset.emoji}</span>}
       {preset.title}
     </button>
@@ -35,7 +43,7 @@ export function PresetBar({
         ))}
       </div>
       <p className="helper">
-        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Pick a preset, then click the calendar. Or drag on the calendar to make your own block.'}
+        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar, or click it and then click the calendar. Drag on an empty spot to make your own block.'}
       </p>
     </div>
   )

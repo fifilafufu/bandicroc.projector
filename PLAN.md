@@ -164,7 +164,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [x] **3.1 Lessons data + list**
   Add / rename / delete lessons with a title and date; several lessons per day allowed. Stored in `lessons.json`.
-  Calendar screen, opened with a Calendar button on Home until the stat pills arrive (3.5). The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
+  Calendar screen, opened with a big Calendar button under the tiles on Home. The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
 
 - [x] **3.2 Weekly calendar grid**
@@ -173,7 +173,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [x] **3.3 Time blocks and presets**
   Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: German 🥨, English ☕, Polish 🥟, History 🏛️, Art history 🎨, Geography 🌍, Maths 📐, Art time 🖌️, Weekly Art class 🖼️, Weekly vibecoding class 💻, Vibecoding ⌨️, Meal 🍎, Shower 🚿. Emojis avoid country flags, because Windows shows those as letters. The two "Weekly" presets repeat once a week. You can also save your own preset. Stored in `blocks.json`. Setting up the calendar should feel easy and quick: sensible defaults, everything for a block in one place.
-  Blocks snap to 15 minutes. A picked preset stays picked, so it can be placed on several days; Esc or clicking it again puts it down. Clicking the grid with no preset opens the block editor with one hour filled in, and dragging fills in the dragged time. Your own presets are saved with "Also save as a preset" in the editor and have a delete button. Overlapping blocks sit side by side. Blocks outside the time range stay saved, and a line under the grid says how many there are.
+  Blocks snap to 15 minutes. A preset can be dragged straight onto the grid, or clicked and then placed with a click. A picked preset stays picked, so it can be placed on several days; Esc or clicking it again puts it down. Clicking the grid with no preset opens the block editor with one hour filled in, and dragging fills in the dragged time. Your own presets are saved with "Also save as a preset" in the editor and have a delete button. Overlapping blocks sit side by side. Blocks outside the time range stay saved, and a line under the grid says how many there are.
   *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
 - [ ] **3.4 One-time blocks**
@@ -205,7 +205,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* with 3 of 12 lessons done and 5 due by today it shows 3 done, 2 open and 3 / 12, and the bar shows both parts; marking an overdue lesson done updates the message at once; with nothing overdue it says you're on track; a block that doesn't count stays out of it; with no lessons it shows a short hint instead of an empty bar.
 
 - [ ] **3.11 Stat pills on Home**
-  "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar. The Calendar button from 3.1 goes away.
+  "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar, like the big Calendar button under the tiles.
   *Done when:* marking a lesson done in the calendar and going back to Home updates the pill without restart.
 
 - [ ] **3.12 Notifications**
