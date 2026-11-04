@@ -29,6 +29,36 @@ export interface Lesson {
   doneAt: string | null
 }
 
+/** How a block looks. */
+interface BlockLook {
+  title: string
+  /** Can be empty. */
+  emoji: string
+  color: string
+}
+
+/** A block of time on the weekly calendar. Repeats every week. */
+export interface TimeBlock extends BlockLook {
+  id: string
+  /** 0 is Monday. */
+  weekday: number
+  /** Minutes from midnight. */
+  start: number
+  end: number
+}
+
+/** A ready block, placed with one click. */
+export interface BlockPreset extends BlockLook {
+  id: string
+  minutes: number
+}
+
+export interface CalendarBlocks {
+  blocks: TimeBlock[]
+  /** The ones you saved yourself; the built-in ones aren't stored. */
+  presets: BlockPreset[]
+}
+
 export type FolderCheck = 'ok' | 'missing' | 'not-a-folder'
 
 export interface Category {

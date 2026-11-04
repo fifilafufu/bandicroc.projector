@@ -15,6 +15,8 @@ const api: Api = {
   openNotes: (original) => ipcRenderer.invoke('notes:open', original),
   getLessons: () => ipcRenderer.invoke('lessons:get'),
   saveLessons: (lessons) => ipcRenderer.invoke('lessons:save', lessons),
+  getBlocks: () => ipcRenderer.invoke('blocks:get'),
+  saveBlocks: (data) => ipcRenderer.invoke('blocks:save', data),
   watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
   onFolderChanged: (listener) => {
     const handler = () => listener()

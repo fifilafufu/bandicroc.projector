@@ -48,7 +48,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
-- `blocks.json` — time blocks and presets: `{ id, title, emoji, colour, start, end, countsAsLesson, schedule, date? }[]` (`date` only on one-time blocks; `schedule` is the weekdays or every N days, with start and end)
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end }[]` (minutes from midnight; 3.4, 3.5 and 3.7 add `date`, `schedule` and `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
 - `classes.json` — what's set on one class of a block: `{ blockId, date, topic?, filePath?, startedAt, doneAt, cancelled?, movedTo? }[]`
 - `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
@@ -171,8 +171,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time. The range is picked with From and To lists above the grid, which only offer a valid range. In a narrow window the grid scrolls sideways inside its card.
   *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 
-- [ ] **3.3 Time blocks and presets**
+- [x] **3.3 Time blocks and presets**
   Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: German 🥨, English ☕, Polish 🥟, History 🏛️, Art history 🎨, Geography 🌍, Maths 📐, Art time 🖌️, Weekly Art class 🖼️, Weekly vibecoding class 💻, Vibecoding ⌨️, Meal 🍎, Shower 🚿. Emojis avoid country flags, because Windows shows those as letters. The two "Weekly" presets repeat once a week. You can also save your own preset. Stored in `blocks.json`. Setting up the calendar should feel easy and quick: sensible defaults, everything for a block in one place.
+  Blocks snap to 15 minutes. A picked preset stays picked, so it can be placed on several days; Esc or clicking it again puts it down. Clicking the grid with no preset opens the block editor with one hour filled in, and dragging fills in the dragged time. Your own presets are saved with "Also save as a preset" in the editor and have a delete button. Overlapping blocks sit side by side. Blocks outside the time range stay saved, and a line under the grid says how many there are.
   *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
 - [ ] **3.4 One-time blocks**
