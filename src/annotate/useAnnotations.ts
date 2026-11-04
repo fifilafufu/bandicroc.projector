@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   addMark,
   ERASER_SIZES,
@@ -23,6 +23,10 @@ export interface Annotations {
   tools: ToolState
   setTools: (tools: ToolState) => void
   marks: PageMarks
+  /** The marks to draw: none while they're hidden. */
+  shownMarks: PageMarks
+  marksHidden: boolean
+  setMarksHidden: (hidden: boolean) => void
   /** The mark picked with the Edit marks tool. */
   selection: Selection | null
   /** The marks differ from the ones last saved or loaded. */
@@ -63,7 +67,8 @@ export interface Steps {
 
 /** Test mode, the picked tool and the marks of the open file, starting from `initialMarks`. */
 export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): Annotations {
-  const [testMode, setTestMode] = useState(false)
+  const [testMode, setTestModeOn] = useState(false)
+  const [marksHidden, setMarksHidden] = useState(false)
   const [tools, setTools] = useState<ToolState>({
     tool: 'pen',
     pen: { color: PEN_COLORS[0].value, size: PEN_SIZES[0].value },
@@ -95,16 +100,21 @@ export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): An
     [history.past.length, history.future.length]
   )
   useUndoKeys(steps)
+  // Starting test mode shows the notes, so you never draw on a page that looks clean.
+  const setTestMode = useCallback((on: boolean) => {
+    setTestModeOn(on)
+    if (on) setMarksHidden(false)
+  }, [])
   // Only while the tool is picked; a mark that's gone (erased, or undone) is no longer selected.
-  const mark = testMode && tools.tool === 'select' && selected ? history.marks[selected.page]?.find((m) => m.id === selected.id) : undefined
+  const mark = testMode && !marksHidden && tools.tool === 'select' && selected ? history.marks[selected.page]?.find((m) => m.id === selected.id) : undefined
   const selection = useMemo(() => (mark ? { page: selected!.page, mark } : null), [mark, selected])
   useDeleteKey(selection, edits)
   const spaceHeld = useSpaceHeld(testMode)
   const pen = useMemo(
-    () => (testMode && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
-    [testMode, spaceHeld, tools]
+    () => (testMode && !marksHidden && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
+    [testMode, marksHidden, spaceHeld, tools]
   )
-  return { testMode, setTestMode, tools, setTools, marks: history.marks, selection, unsaved: history.marks !== savedMarks, markSaved, edits, steps, spaceHeld, pen }
+  return { testMode, setTestMode, tools, setTools, marks: history.marks, shownMarks: marksHidden ? emptyHistory.marks : history.marks, marksHidden, setMarksHidden, selection, unsaved: history.marks !== savedMarks, markSaved, edits, steps, spaceHeld, pen }
 }
 
 /** Delete or Backspace removes the selected mark. */

@@ -11,12 +11,12 @@ export interface Api {
   /** Bytes of a PDF/PNG/JPG inside the main folder or "My notes" (read-only; anything else is refused). */
   readFile(path: string): Promise<Uint8Array>
   /**
-   * Saves the annotated copy of `original` (a file inside the main folder) into the "My notes" folder next to the main
-   * folder, replacing an earlier copy, and keeps `marks` next to it so they stay editable. `fromBase`: it was made
-   * from the notes' base page, not from a clean original. The original is never written. Resolves to the copy's path
-   * from "My notes" on.
+   * Saves the marks of `original` (a file inside the main folder) in the "My notes" folder next to the main folder.
+   * `fromBase`: they were made on the notes' base page, not on a clean original. The original is never written.
    */
-  saveNoteCopy(original: string, bytes: Uint8Array, marks: unknown, fromBase: boolean): Promise<string>
+  saveNotes(original: string, marks: unknown, fromBase: boolean): Promise<void>
+  /** Saves `original` merged with its marks into "My notes", replacing an earlier export. Resolves to its path from "My notes" on. */
+  exportNoteCopy(original: string, bytes: Uint8Array): Promise<string>
   /** What the notes version of `original` opens with. */
   openNotes(original: string): Promise<NotesOpened>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */

@@ -49,15 +49,17 @@ function basePathFor(copy: string): string {
   return join(dir, `${base}.base${ext}`)
 }
 
-/**
- * Saves the copy, then the marks it was made from. `fromBase` false means it was made from the original, so a base
- * page from an older copy no longer applies.
- */
-export async function writeNoteCopy(target: string, bytes: Uint8Array, marks: unknown, fromBase: boolean): Promise<void> {
+/** Saves the marks. `fromBase` false means they were made on the original, so a base page from an older copy no longer applies. */
+export async function writeNoteMarks(target: string, marks: unknown, fromBase: boolean): Promise<void> {
   await fs.mkdir(dirname(target), { recursive: true })
-  await writeSafely(target, bytes)
   await writeSafely(marksPathFor(target), JSON.stringify(marks))
   if (!fromBase) await fs.rm(basePathFor(target), { force: true })
+}
+
+/** Saves an exported copy (the file merged with its marks), replacing an earlier export. */
+export async function writeNoteCopy(target: string, bytes: Uint8Array): Promise<void> {
+  await fs.mkdir(dirname(target), { recursive: true })
+  await writeSafely(target, bytes)
 }
 
 /** The marks saved with a copy, and the base page they go on (null means the original). */
@@ -68,19 +70,25 @@ export async function openNotes(target: string): Promise<NotesOpened> {
     const hasBase = await fs.access(base).then(() => true, () => false)
     return { marks, base: hasBase ? base : null }
   } catch {
-    // No marks kept (an older copy), or they can't be read: the copy itself becomes the base page.
-    await fs.copyFile(target, base)
+    // No marks kept (an older copy), or they can't be read: the copy itself becomes the base page, moved so it isn't
+    // stored twice. If it's open in another program it can't be moved, so it's copied instead.
+    await fs.rename(target, base).catch(() => fs.copyFile(target, base))
     await writeSafely(marksPathFor(target), '{}')
     return { marks: {}, base }
   }
 }
 
-/** Adds each file's copy in "My notes", looked up on disk so a copy deleted in Explorer is gone from the list too. */
+/** Adds each file's notes, looked up in "My notes" on disk so notes deleted in Explorer are gone from the list too. */
 export async function withNotes(mainFolder: string, sections: FileSection[]): Promise<FileSection[]> {
   const addNotes = async (file: FileEntry): Promise<FileEntry> => {
     const path = notesPathFor(mainFolder, file.path)
-    const stat = path ? await fs.stat(path).catch(() => null) : null
-    return path && stat?.isFile() ? { ...file, notes: { path, size: stat.size, modified: stat.mtimeMs } } : file
+    if (!path) return file
+    const statOf = (p: string) => fs.stat(p).catch(() => null)
+    const [copy, marks, base] = await Promise.all([statOf(path), statOf(marksPathFor(path)), statOf(basePathFor(path))])
+    if (!copy && !marks) return file
+    // An older copy that hasn't been opened yet has no marks file; the copy is all there is.
+    const size = marks ? marks.size + (base?.size ?? 0) : copy!.size
+    return { ...file, notes: { path, exported: !!copy, size, modified: (marks ?? copy)!.mtimeMs } }
   }
   return Promise.all(sections.map(async (s) => ({ ...s, files: await Promise.all(s.files.map(addNotes)) })))
 }

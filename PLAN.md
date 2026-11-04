@@ -153,6 +153,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   New tool in the test-mode toolbar. Click a mark to select it (dashed outline): swatches change its colour, dragging moves it, Delete removes it, double-clicking a text box edits it. Works on pen strokes, highlights and text boxes, also ones reopened from notes. Each change is one undo step. Marks baked into an older copy are part of the page and can't be selected.
   *Done when:* on reopened notes you can recolour a highlight, move a highlight, a stroke and a text box, and delete a mark; undo reverses each one; saving and reopening keeps the changes.
 
+- [x] **2.10 Notes as a light layer, export on demand (added, moved up from Extras)**
+  Save now keeps only the marks layer (`<file name>.marks.json` in `My notes`, a few KB), not a full copy, so notes don't double the space a file takes. The notes entry shows that small size. An export icon on the far right of each notes pair ("Export PDF as notes", "Export PNG as notes"…) merges the marks with the file into `My notes`, replacing an earlier export; an export is a snapshot, so later edits need a new export. An eye button in the bottom toolbar hides and shows the notes. Notes are matched to the file by name and location. Older copies with baked-in marks keep their base page, so they don't shrink; opening one moves the copy to the base page instead of duplicating it. Three switchable layers were considered and left out until there's a clear need.
+  *Done when:* saving notes on a file adds only a few KB and makes no full copy; the export icon makes a PDF/PNG/JPG with all marks in `My notes`, and exporting again replaces it; the eye hides every mark and brings them all back; the original is unchanged.
+
 ## Phase 3 — Calendar and goal
 
 - [ ] **3.1 Lessons data + list**
@@ -216,9 +220,3 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - [ ] **5.1 Final installer**
   The installer itself was built early as 2.4b. Here: give the app its own icon, set the version to 1.0.0, and build the installer for the finished app.
   *Done when:* installing the new `.exe` over an older install keeps all data and shows every feature; the Start-menu entry and the app window show the app's own icon.
-
-## Phase 6 — Extras (after all phases above are finished)
-
-- [ ] **6.1 Space-saving notes for very large files**
-  For massive images or presentations (up to gigabytes), where a full copy in `My notes` doubles the space used. Save stores only the marks file (a few KB); an "Export copy" button makes the full PDF/PNG/JPG when wanted; a show/hide button in the viewer hides the notes (e.g. to retest yourself on a clean page). Downsides to handle: notes show only in the app until exported, and they're tied to the file's name and location. Three switchable layers were considered and left out until there's a clear need.
-  *Done when:* saving notes on a large file adds only a few KB to the disk; Export copy makes a full copy with all marks; hiding notes shows the clean page and showing them brings every mark back.

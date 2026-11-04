@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
-import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy } from './notes'
+import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { loadSettings, migrateOldDataDir, recordNote, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
@@ -83,13 +83,21 @@ function registerIpc(): void {
     if (check !== 'ok') throw new Error(check === 'not-found' ? 'File not found' : 'Not allowed')
     return new Uint8Array(await readFile(path))
   })
-  ipcMain.handle('notes:save', async (_e, original: string, bytes: Uint8Array, marks: unknown, fromBase: boolean) => {
-    // The UI only says which original the copy is of; the target path is worked out here, inside "My notes".
+  // The UI only says which original the notes are of; the target path is worked out here, inside "My notes".
+  async function notesTarget(original: string): Promise<{ mainFolder: string; target: string }> {
     const { mainFolder } = await loadSettings()
     const target = mainFolder && (await checkReadable(original)) === 'ok' ? notesPathFor(mainFolder, original) : null
     if (!mainFolder || !target) throw new Error('This file can’t be saved to My notes.')
-    await writeNoteCopy(target, bytes, marks, fromBase)
+    return { mainFolder, target }
+  }
+  ipcMain.handle('notes:save', async (_e, original: string, marks: unknown, fromBase: boolean) => {
+    const { target } = await notesTarget(original)
+    await writeNoteMarks(target, marks, fromBase)
     await recordNote(original, target)
+  })
+  ipcMain.handle('notes:export', async (_e, original: string, bytes: Uint8Array) => {
+    const { mainFolder, target } = await notesTarget(original)
+    await writeNoteCopy(target, bytes)
     return shownNotesPath(mainFolder, target)
   })
   ipcMain.handle('notes:open', async (_e, original: string) => {

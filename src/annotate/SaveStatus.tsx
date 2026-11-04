@@ -39,7 +39,7 @@ export function SaveStatus({ copy }: { copy: SaveCopy }) {
       )}
       {ask?.kind === 'leave' && (
         <Dialog title="Save your marks?" onClose={closeAsk}>
-          <p className="helper">{copy.replaces ? REPLACE_WARNING : 'Your latest marks aren’t saved to My notes yet.'}</p>
+          <p className="helper">{copy.replaces ? REPLACE_WARNING : 'Your latest marks aren’t saved yet.'}</p>
           <div className="dialog-actions">
             <button className="btn" onClick={closeAsk}>
               Cancel

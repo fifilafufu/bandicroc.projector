@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { promises as fs } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isNoteCopy, notesPathFor, shownNotesPath } from '../electron/notes'
+import type { FileEntry } from '../shared/types'
+import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from '../electron/notes'
 
 const main = join('C:/', 'school', 'Materials')
 
@@ -41,5 +44,51 @@ describe('isNoteCopy', () => {
     expect(isNoteCopy(main, join(notes, 'TESTY', 'a.pdf.marks.json'))).toBe(false)
     expect(isNoteCopy(main, join('C:/', 'school', 'My notes 2', 'a.pdf'))).toBe(false)
     expect(isNoteCopy(main, join(main, 'TESTY', 'a.pdf'))).toBe(false)
+  })
+})
+
+describe('notes on disk', () => {
+  let dir: string
+  let materials: string
+  let file: FileEntry
+  const target = () => notesPathFor(materials, file.path)!
+  const listed = async () => (await withNotes(materials, [{ title: '', files: [file] }]))[0].files[0]
+
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(join(tmpdir(), 'notes-'))
+    materials = join(dir, 'Materials')
+    file = { name: 'a.pdf', path: join(materials, 'TESTY', 'a.pdf'), type: 'pdf', size: 1000, modified: 0 }
+  })
+  afterEach(() => fs.rm(dir, { recursive: true, force: true }))
+
+  it('saving keeps only the small marks file, with no full copy', async () => {
+    await writeNoteMarks(target(), { 0: [] }, false)
+    await expect(fs.access(target())).rejects.toThrow()
+    expect((await listed()).notes).toMatchObject({ exported: false, size: 8 })
+  })
+  it('lists nothing for a file without notes', async () => {
+    expect((await listed()).notes).toBeUndefined()
+  })
+  it('an export sits next to the marks and doesn’t count as their size', async () => {
+    await writeNoteMarks(target(), {}, false)
+    await writeNoteCopy(target(), new Uint8Array(500))
+    expect((await listed()).notes).toMatchObject({ exported: true, size: 2 })
+  })
+  it('an older copy becomes the base page, moved rather than stored twice', async () => {
+    await writeNoteCopy(target(), new Uint8Array(500))
+    expect((await listed()).notes).toMatchObject({ exported: true, size: 500 })
+    const opened = await openNotes(target())
+    expect(opened.marks).toEqual({})
+    expect(opened.base).toBe(`${target()}.base.pdf`)
+    await expect(fs.access(target())).rejects.toThrow()
+    expect((await listed()).notes).toMatchObject({ exported: false, size: 502 })
+  })
+  it('notes saved on the original drop the base page; ones saved on it keep it', async () => {
+    await writeNoteCopy(target(), new Uint8Array(500))
+    await openNotes(target())
+    await writeNoteMarks(target(), { 0: [] }, true)
+    expect((await openNotes(target())).base).not.toBeNull()
+    await writeNoteMarks(target(), { 0: [] }, false)
+    expect((await openNotes(target())).base).toBeNull()
   })
 })

@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fileUrl, type FileEntry } from '../../shared/types'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
-import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
-import { annotatedImage } from '../annotate/exportImage'
+import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
 import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
@@ -33,7 +32,7 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
   const fitted = useRef(true)
   const viewRef = useRef(view)
   viewRef.current = view
-  const copy = useSaveCopy(file, a, session, (original, marks) => annotatedImage(original, /\.png$/i.test(file.name) ? 'png' : 'jpeg', marks[0] ?? []))
+  const copy = useSaveCopy(file, a, session)
 
   // Track the stage size.
   useLayoutEffect(() => {
@@ -189,14 +188,15 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
           className="image-annot"
           style={{ left: view.x, top: view.y, width: image.width * view.scale, height: image.height * view.scale }}
         >
-          <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.marks[0]} pen={a.pen} edits={a.edits} selectedId={a.selection?.mark.id ?? null} />
+          <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.shownMarks[0]} pen={a.pen} edits={a.edits} selectedId={a.selection?.mark.id ?? null} />
         </div>
       )}
       <SaveStatus copy={copy} />
-      {image && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+      {image && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />
+          <NotesEyeButton a={a} />
           <span className="overlay-sep" />
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
             <MinusIcon />

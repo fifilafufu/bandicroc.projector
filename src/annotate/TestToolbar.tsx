@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import { CloseIcon, CursorIcon, EraserIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, SelectIcon, TextIcon, UndoIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, EraserIcon, EyeIcon, EyeOffIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, SelectIcon, TextIcon, UndoIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
-import type { Selection, Steps } from './useAnnotations'
+import type { Annotations, Selection, Steps } from './useAnnotations'
 import { ERASER_SIZES, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
 
 const IDLE_MS = 3000
@@ -139,7 +139,7 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
         <RedoIcon />
       </button>
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={onSave} disabled={saving} title="Save a copy with your marks to My notes (Ctrl+S)" aria-label="Save to My notes">
+      <button className="overlay-btn" onClick={onSave} disabled={saving} title="Save your notes (Ctrl+S)" aria-label="Save to My notes">
         <SaveIcon />
       </button>
       <span className="overlay-sep" />
@@ -147,6 +147,17 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
         <CloseIcon />
       </button>
     </div>
+  )
+}
+
+/** Hides or shows the notes on the page, from the viewer toolbar. Only there when the file has marks. */
+export function NotesEyeButton({ a }: { a: Annotations }) {
+  if (Object.keys(a.marks).length === 0) return null
+  const label = a.marksHidden ? 'Show notes' : 'Hide notes'
+  return (
+    <button className={`overlay-btn${a.marksHidden ? ' toggled' : ''}`} onClick={() => a.setMarksHidden(!a.marksHidden)} title={label} aria-label={label} aria-pressed={a.marksHidden}>
+      {a.marksHidden ? <EyeOffIcon /> : <EyeIcon />}
+    </button>
   )
 }
 

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { FileEntry } from '../../shared/types'
-import { TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { mergeLineRects, type Rect } from '../annotate/model'
-import { annotatedPdf } from '../annotate/exportPdf'
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
 import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
@@ -53,9 +52,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
   // While true, the zoom follows the window size (like the image viewer's "fitted").
   const fitted = useRef(true)
   const anchor = useRef<Anchor | null>(null)
-  const copy = useSaveCopy(file, a, session, (original, marks) =>
-    annotatedPdf(original, marks, async (page) => (await doc!.getPage(page + 1)).getViewport({ scale: 1 }).transform)
-  )
+  const copy = useSaveCopy(file, a, session)
 
   // Load the document, show page 1 straight away, then read the other page sizes in the background.
   useEffect(() => {
@@ -327,7 +324,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
                   zoom={zoom}
                   active={i >= firstActive && i <= lastActive}
                   size={sizes[i]}
-                  marks={a.marks[i]}
+                  marks={a.shownMarks[i]}
                   pen={a.pen}
                   edits={a.edits}
                   selectedId={a.selection?.page === i ? a.selection.mark.id : null}
@@ -338,10 +335,11 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
         <SaveStatus copy={copy} />
-        {ready && a.testMode && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+        {ready && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
             <TestModeButton on={a.testMode} onChange={a.setTestMode} />
+            <NotesEyeButton a={a} />
             <span className="overlay-sep" />
             <button
               className={`overlay-btn${sidebar ? ' toggled' : ''}`}

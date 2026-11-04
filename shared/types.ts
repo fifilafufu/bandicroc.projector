@@ -42,7 +42,11 @@ export interface NotesOpened {
 }
 
 export interface NotesEntry {
+  /** Where the exported copy is, or goes. */
   path: string
+  /** Whether an exported copy is there. */
+  exported: boolean
+  /** Space the notes take on disk. */
   size: number
   /** Last saved, ms since epoch. */
   modified: number

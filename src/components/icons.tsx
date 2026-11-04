@@ -149,6 +149,15 @@ export function SelectIcon() {
   )
 }
 
+export function ExportIcon() {
+  return (
+    <Icon>
+      <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" />
+      <path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" />
+    </Icon>
+  )
+}
+
 export function SaveIcon() {
   return (
     <Icon>

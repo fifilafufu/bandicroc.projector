@@ -440,12 +440,45 @@ button.card {
 /* A file with notes: the original on the left, its notes version on the right. */
 .file-pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 5px;
 }
 .file-grid .file-pair {
+  position: relative;
   grid-column: span 2;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+}
+.export-btn {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 0 8px;
+  color: var(--accent-text);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.export-btn:hover {
+  border-color: var(--muted);
+}
+.export-btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.file-grid .export-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+}
+/* On the list screens the page scrolls, so a toast stays put on the window. */
+.screen .toast {
+  position: fixed;
+  bottom: 24px;
 }
 .file-meta {
   font-size: 12.5px;

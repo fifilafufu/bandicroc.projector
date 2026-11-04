@@ -1,7 +1,9 @@
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { fileUrl, type Category, type CategoryView, type FileEntry, type FileSection, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
-import { FileIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
+import { exportNotes } from '../annotate/exportNotes'
+import { ExportIcon, FileIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
+import { Toast } from '../components/Toast'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -33,8 +35,8 @@ function FileRow({ file, notes, onOpen }: EntryProps) {
 }
 
 function FileCard({ file, notes, onOpen }: EntryProps) {
-  // The date keeps the picture of a copy fresh after it's saved again.
-  const src = notes ? `${fileUrl(notes.path)}?v=${notes.modified}` : fileUrl(file.path)
+  // The date keeps the picture of an export fresh after it's made again.
+  const src = notes?.exported ? `${fileUrl(notes.path)}?v=${notes.modified}` : fileUrl(file.path)
   return (
     <button className="file-card" onClick={onOpen}>
       <span className="file-thumb">
@@ -51,6 +53,17 @@ function FileCard({ file, notes, onOpen }: EntryProps) {
         <span className="file-name">{file.name}</span>
         {notes && <span className="notes-label">notes</span>}
       </span>
+    </button>
+  )
+}
+
+/** Far right of a notes pair: merges the notes with the file into a PDF/PNG/JPG in "My notes". */
+function ExportButton({ file, busy, onExport }: { file: FileEntry; busy: boolean; onExport: () => void }) {
+  const kind = file.name.split('.').pop()!.toUpperCase()
+  const label = busy ? 'Exporting…' : `Export ${kind} as notes${file.notes?.exported ? ' (replaces the earlier export)' : ''}`
+  return (
+    <button className="export-btn" onClick={onExport} disabled={busy} title={label} aria-label={label}>
+      <ExportIcon />
     </button>
   )
 }
@@ -74,11 +87,32 @@ export function CategoryScreen({
   onCategoryGone: () => void
 }) {
   const [sections, setSections] = useState<FileSection[] | null>(null)
+  const [exporting, setExporting] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
 
-  useFolderRefresh(() => {
-    // The category folder itself may have been renamed or deleted; go back Home in that case.
-    window.api.listCategoryFiles(category.path).then(setSections, onCategoryGone)
-  }, [category.path, onCategoryGone])
+  // The category folder itself may have been renamed or deleted; go back Home in that case.
+  const load = () => window.api.listCategoryFiles(category.path).then(setSections, onCategoryGone)
+  useFolderRefresh(load, [category.path, onCategoryGone])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 3500)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  async function onExport(file: FileEntry) {
+    setExporting(file.path)
+    try {
+      setToast({ text: `Exported to ${await exportNotes(file)}`, error: false })
+      await load()
+    } catch (e) {
+      // Electron prefixes IPC errors with where they came from; keep only the message.
+      const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+      setToast({ text: `Couldn’t export: ${/EBUSY|EPERM/.test(message) ? 'the exported file is open in another program. Close it and try again.' : message}`, error: true })
+    } finally {
+      setExporting(null)
+    }
+  }
 
   // Coming back from the viewer: return to where you were in the list.
   useLayoutEffect(() => {
@@ -121,12 +155,14 @@ export function CategoryScreen({
                 <div key={f.path} className="file-pair">
                   {original}
                   <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} />
+                  <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} />
                 </div>
               )
             })}
           </div>
         </section>
       ))}
+      {toast && <Toast text={toast.text} error={toast.error} />}
     </>
   )
 }
