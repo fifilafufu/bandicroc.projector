@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { BLOCK_COLORS, clamp, layoutDay, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
-import { dayKey } from '../../shared/lessons'
+import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, TimeBlock } from '../../shared/types'
-import { hourLabel, hourMarks, weekDays, weekLabel } from '../../shared/week'
+import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
+import { BackIcon, ForwardIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { PresetBar } from './PresetBar'
@@ -44,10 +45,11 @@ interface Drag {
   span: Span
 }
 
-/** The week with today in it, one row per hour of `range`. Empty time is free time. */
+/** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
 export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeChange: (range: TimeRange) => void }) {
   const { data, change, failed } = useBlocks()
   const [picked, setPicked] = useState<BlockPreset | null>(null)
+  const [weeksFromNow, setWeeksFromNow] = useState(0)
   const [drag, showDrag] = useState<Drag | null>(null)
   // The drag as it is right now: the mouse can be faster than React draws.
   const liveDrag = useRef<Drag | null>(null)
@@ -75,7 +77,8 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
   }, [picked])
 
   const now = new Date()
-  const days = weekDays(now)
+  const days = weekDays(addWeeks(now, weeksFromNow))
+  const weekDates = days.map(dayKey)
   const today = dayKey(now)
   const hours = hourMarks(range.start, range.end)
   const first = range.start * 60
@@ -153,7 +156,12 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
     if (drag.kind === 'preset') dropPreset(drag)
     else if (drag.kind === 'create') place(drag)
     else if (!drag.moved) setEditing(drag.block!)
-    else change({ ...data, blocks: data.blocks.map((b) => (b.id === drag.block!.id ? { ...b, ...drag.span } : b)) })
+    else change({ ...data, blocks: data.blocks.map((b) => (b.id === drag.block!.id ? movedTo(b, drag.span) : b)) })
+  }
+
+  /** A one-time block dragged to another day takes that day's date. */
+  function movedTo(block: TimeBlock, span: Span): TimeBlock {
+    return { ...block, ...span, ...(block.date && { date: weekDates[span.weekday] }) }
   }
 
   function dropPreset({ preset, moved, over, span }: Drag) {
@@ -185,7 +193,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
   if (!data) return null
 
   // Blocks as they look right now, with the one being dragged where the mouse has it.
-  const blocks = data.blocks.map((b) => (drag?.moved && drag.block?.id === b.id ? { ...b, ...drag.span } : b))
+  const blocks = data.blocks.filter((b) => !b.date || weekDates.includes(b.date)).map((b) => (drag?.moved && drag.block?.id === b.id ? { ...b, ...drag.span } : b))
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = blocks.filter(inRange)
   const hidden = blocks.length - shown.length
@@ -204,9 +212,22 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
   return (
     <section className="card" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
       <div className="week-head">
-        <div>
-          <h2>This week</h2>
-          <p className="helper">{weekLabel(days)}</p>
+        <div className="week-nav">
+          <button className="icon-btn" onClick={() => setWeeksFromNow(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
+            <BackIcon />
+          </button>
+          <button className="icon-btn" onClick={() => setWeeksFromNow(weeksFromNow + 1)} title="Next week" aria-label="Next week">
+            <ForwardIcon />
+          </button>
+          <div>
+            <h2>{weekTitle(weeksFromNow)}</h2>
+            <p className="helper">{weekLabel(days)}</p>
+          </div>
+          {weeksFromNow !== 0 && (
+            <button className="btn btn-small" onClick={() => setWeeksFromNow(0)}>
+              Back to this week
+            </button>
+          )}
         </div>
         <div className="week-range">
           <label className="lesson-field">
@@ -258,11 +279,11 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
               return (
                 <div
                   key={block.id}
-                  className={`block${drag?.moved && drag.block?.id === block.id ? ' dragging' : ''}`}
+                  className={`block${block.date ? ' one-time' : ''}${drag?.moved && drag.block?.id === block.id ? ' dragging' : ''}`}
                   style={{ ...position(block, lane, count), '--block-color': block.color } as React.CSSProperties}
                   role="button"
                   tabIndex={0}
-                  title={`${block.title}, ${timeLabel(block.start)}–${timeLabel(block.end)}`}
+                  title={`${block.title}, ${timeLabel(block.start)}–${timeLabel(block.end)}${block.date ? ', one time' : ''}`}
                   onPointerDown={(e) => pressBlock(e, block, 'move')}
                   onKeyDown={(e) => e.key === 'Enter' && setEditing(block)}
                 >
@@ -272,6 +293,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
                   </span>
                   <span className="block-time">
                     {timeLabel(block.start)}–{timeLabel(block.end)}
+                    {block.date && ' · once'}
                   </span>
                   <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, block, 'resize-end')} />
                 </div>
@@ -298,6 +320,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
       {editing && (
         <BlockDialog
           draft={editing}
+          weekDates={weekDates}
           onClose={() => setEditing(null)}
           onSave={save}
           onDelete={() => {
@@ -309,7 +332,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
       {deleting && (
         <ConfirmDelete
           title="Delete this block?"
-          text={`“${deleting.title}” on ${WEEKDAYS[deleting.weekday]} will be removed from every week. This can’t be undone.`}
+          text={deleting.date ? `“${deleting.title}” on ${dayLabel(deleting.date, now)} will be removed. This can’t be undone.` : `“${deleting.title}” on ${WEEKDAYS[deleting.weekday]} will be removed from every week. This can’t be undone.`}
           onClose={() => setDeleting(null)}
           onDelete={() => {
             change({ ...data, blocks: data.blocks.filter((b) => b.id !== deleting.id) })

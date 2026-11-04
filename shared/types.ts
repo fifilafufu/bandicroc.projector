@@ -37,11 +37,13 @@ interface BlockLook {
   color: string
 }
 
-/** A block of time on the weekly calendar. Repeats every week. */
+/** A block of time on the weekly calendar. Repeats every week, unless it has a date. */
 export interface TimeBlock extends BlockLook {
   id: string
   /** 0 is Monday. */
   weekday: number
+  /** A one-time occasion: it shows on this date only (2026-11-04). */
+  date?: string
   /** Minutes from midnight. */
   start: number
   end: number

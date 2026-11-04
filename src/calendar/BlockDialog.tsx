@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BLOCK_COLORS, BUILT_IN_PRESETS, DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
 import type { TimeBlock } from '../../shared/types'
+import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -15,11 +16,14 @@ const timeValue = (minutes: number) => timeLabel(minutes % DAY_MINUTES)
 
 export function BlockDialog({
   draft,
+  weekDates,
   onClose,
   onSave,
   onDelete
 }: {
   draft: BlockDraft
+  /** The dates of the week on screen, Monday first. */
+  weekDates: string[]
   onClose: () => void
   onSave: (block: BlockDraft, asPreset: boolean) => void
   onDelete: () => void
@@ -27,7 +31,8 @@ export function BlockDialog({
   const [block, setBlock] = useState(draft)
   const [asPreset, setAsPreset] = useState(false)
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
-  const ready = block.title.trim() !== '' && block.end > block.start
+  const oneTime = block.date !== undefined
+  const ready = block.title.trim() !== '' && block.end > block.start && block.date !== ''
 
   const colorButton = (color: string) => (
     <button
@@ -47,7 +52,7 @@ export function BlockDialog({
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave({ ...block, title: block.title.trim() }, asPreset)
+          if (ready) onSave({ ...block, title: block.title.trim(), weekday: block.date ? weekdayOf(block.date) : block.weekday }, asPreset)
         }}
       >
         <div className="block-fields">
@@ -76,16 +81,23 @@ export function BlockDialog({
           <div className="color-row">{BLOCK_COLORS.muted.map(colorButton)}</div>
         </div>
         <div className="block-fields">
-          <label className="lesson-field lesson-field-title">
-            <span className="field-label">Day</span>
-            <select className="input" value={block.weekday} onChange={(e) => set({ weekday: Number(e.target.value) })}>
-              {WEEKDAYS.map((name, i) => (
-                <option key={name} value={i}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          {oneTime ? (
+            <label className="lesson-field lesson-field-title">
+              <span className="field-label">Date</span>
+              <input className="input" type="date" value={block.date} onChange={(e) => set({ date: e.target.value })} />
+            </label>
+          ) : (
+            <label className="lesson-field lesson-field-title">
+              <span className="field-label">Day</span>
+              <select className="input" value={block.weekday} onChange={(e) => set({ weekday: Number(e.target.value) })}>
+                {WEEKDAYS.map((name, i) => (
+                  <option key={name} value={i}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="lesson-field">
             <span className="field-label">From</span>
             <input className="input" type="time" value={timeValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
@@ -95,7 +107,21 @@ export function BlockDialog({
             <input className="input" type="time" value={timeValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
           </label>
         </div>
-        <p className="helper">Repeats every week.{block.end <= block.start ? ' The end must be after the start.' : ''}</p>
+        <p className="helper">
+          {oneTime ? 'Shows on this date only.' : 'Repeats every week.'}
+          {block.end <= block.start ? ' The end must be after the start.' : ''}
+        </p>
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={oneTime}
+            onChange={(e) => {
+              if (e.target.checked) set({ date: weekDates[block.weekday] })
+              else set({ date: undefined, weekday: block.date ? weekdayOf(block.date) : block.weekday })
+            }}
+          />
+          One-time occasion
+        </label>
         <label className="check-row">
           <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
           Also save as a preset

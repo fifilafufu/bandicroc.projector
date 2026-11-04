@@ -32,6 +32,14 @@ export function BackIcon() {
   )
 }
 
+export function ForwardIcon() {
+  return (
+    <Icon>
+      <path d="M9 18l6-6-6-6" />
+    </Icon>
+  )
+}
+
 export function ListIcon() {
   return (
     <Icon>

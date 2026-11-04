@@ -4,6 +4,24 @@ export function weekDays(date: Date): Date[] {
   return Array.from({ length: 7 }, (_, i) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - fromMonday + i))
 }
 
+export function addWeeks(date: Date, weeks: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + weeks * 7)
+}
+
+/** The weekday of a date like 2026-11-04, with 0 for Monday. */
+export function weekdayOf(date: string): number {
+  const [year, month, day] = date.split('-').map(Number)
+  return (new Date(year, month - 1, day).getDay() + 6) % 7
+}
+
+/** What to call a week, counted from this one. */
+export function weekTitle(weeksFromNow: number): string {
+  if (weeksFromNow === 0) return 'This week'
+  if (weeksFromNow === 1) return 'Next week'
+  if (weeksFromNow === -1) return 'Last week'
+  return weeksFromNow > 0 ? `In ${weeksFromNow} weeks` : `${-weeksFromNow} weeks ago`
+}
+
 /** "2 – 8 November 2026", with only as much repeated as is needed when a week crosses a month or year. */
 export function weekLabel(days: Date[]): string {
   const first = days[0]

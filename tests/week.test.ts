@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dayKey } from '../shared/lessons'
-import { hourLabel, hourMarks, weekDays, weekLabel } from '../shared/week'
+import { addWeeks, hourLabel, hourMarks, weekdayOf, weekDays, weekLabel, weekTitle } from '../shared/week'
 
 describe('weekDays', () => {
   it('starts on the Monday of the week', () => {
@@ -16,6 +16,32 @@ describe('weekDays', () => {
   })
   it('gives seven different days across the clock change', () => {
     expect(new Set(weekDays(new Date(2026, 9, 25)).map(dayKey)).size).toBe(7)
+  })
+})
+
+describe('addWeeks', () => {
+  it('goes forwards and back, across a month', () => {
+    expect(dayKey(addWeeks(new Date(2026, 10, 30), 1))).toBe('2026-12-07')
+    expect(dayKey(addWeeks(new Date(2026, 10, 4), -1))).toBe('2026-10-28')
+  })
+})
+
+describe('weekdayOf', () => {
+  it('counts from Monday', () => {
+    expect(weekdayOf('2026-11-02')).toBe(0)
+    expect(weekdayOf('2026-11-08')).toBe(6)
+  })
+})
+
+describe('weekTitle', () => {
+  it('names the nearest weeks', () => {
+    expect(weekTitle(0)).toBe('This week')
+    expect(weekTitle(1)).toBe('Next week')
+    expect(weekTitle(-1)).toBe('Last week')
+  })
+  it('counts the others', () => {
+    expect(weekTitle(3)).toBe('In 3 weeks')
+    expect(weekTitle(-2)).toBe('2 weeks ago')
   })
 })
 

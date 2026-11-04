@@ -48,7 +48,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end }[]` (minutes from midnight; 3.4, 3.5 and 3.7 add `date`, `schedule` and `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; 3.5 and 3.7 add `schedule` and `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
 - `classes.json` — what's set on one class of a block: `{ blockId, date, topic?, filePath?, startedAt, doneAt, cancelled?, movedTo? }[]`
 - `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
@@ -176,8 +176,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Blocks snap to 15 minutes. A preset can be dragged straight onto the grid, or clicked and then placed with a click. A picked preset stays picked, so it can be placed on several days; Esc or clicking it again puts it down. Clicking the grid with no preset opens the block editor with one hour filled in, and dragging fills in the dragged time. Your own presets are saved with "Also save as a preset" in the editor and have a delete button. Overlapping blocks sit side by side. Blocks outside the time range stay saved, and a line under the grid says how many there are.
   *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
-- [ ] **3.4 One-time blocks**
-  Arrows move between weeks, with a button back to this week. When adding or editing a block you can mark it as a one-time occasion: it shows only on that date, and looks different from repeating blocks.
+- [x] **3.4 One-time blocks**
+  Arrows move between weeks, with a button back to this week. When adding or editing a block you can mark it as a one-time occasion: it shows only on that date, and looks different from repeating blocks (dashed edge, "once" after its time). Dragging one to another day changes its date; the editor can put it in any week. Presets place repeating blocks, which the editor can turn into one-time ones.
   *Done when:* a one-time block shows in its own week and not in the next; a repeating block shows in both; one-time and repeating blocks can sit in the same week; they can overlap without one hiding the other.
 
 - [ ] **3.5 Schedules and days off**

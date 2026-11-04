@@ -1156,6 +1156,15 @@ button.home-calendar {
   flex-wrap: wrap;
   gap: 12px;
 }
+.week-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.week-nav > div {
+  margin: 0 6px;
+}
 .week-range {
   display: flex;
   gap: 8px;
@@ -1320,6 +1329,10 @@ button.home-calendar {
 }
 .block:hover {
   background: color-mix(in srgb, var(--block-color) 50%, var(--surface));
+}
+.block.one-time {
+  border: 1px dashed var(--block-color);
+  border-left: 3px dashed var(--block-color);
 }
 .block.dragging {
   cursor: grabbing;
