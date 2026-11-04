@@ -288,9 +288,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
                   onKeyDown={(e) => e.key === 'Enter' && setEditing(block)}
                 >
                   <span className="block-edge block-edge-start" onPointerDown={(e) => pressBlock(e, block, 'resize-start')} />
-                  <span className="block-title">
-                    {block.emoji} {block.title}
-                  </span>
+                  <span className="block-title">{blockName(block)}</span>
                   <span className="block-time">
                     {timeLabel(block.start)}–{timeLabel(block.end)}
                     {block.date && ' · once'}
@@ -302,9 +300,7 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
             {ghost && (
               <div className="block block-ghost" style={{ ...position(ghost), '--block-color': ghostColor } as React.CSSProperties}>
                 {drag?.preset && (
-                  <span className="block-title">
-                    {drag.preset.emoji} {drag.preset.title}
-                  </span>
+                  <span className="block-title">{blockName(drag.preset)}</span>
                 )}
               </div>
             )}
@@ -355,6 +351,11 @@ export function WeekGrid({ range, onRangeChange }: { range: TimeRange; onRangeCh
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>
   )
+}
+
+/** The emoji stays on the same line as the start of the name. */
+function blockName({ emoji, title }: { emoji: string; title: string }): string {
+  return emoji ? `${emoji} ${title}` : title
 }
 
 function ConfirmDelete({ title, text, onClose, onDelete }: { title: string; text: string; onClose: () => void; onDelete: () => void }) {

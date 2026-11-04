@@ -1174,7 +1174,7 @@ button.home-calendar {
   overflow-y: hidden;
 }
 .week {
-  --week-row-height: 34px;
+  --week-row-height: 76px;
   display: grid;
   grid-template-columns: 48px repeat(7, minmax(64px, 1fr));
   grid-template-rows: auto calc(var(--week-hours) * var(--week-row-height));
@@ -1313,12 +1313,17 @@ button.home-calendar {
   width: calc(var(--block-width) * 100% / 7 - 3px);
   top: calc(var(--block-top) * var(--week-row-height) + 1px);
   height: calc(var(--block-height) * var(--week-row-height) - 2px);
+  min-height: 20px;
   display: flex;
   flex-direction: column;
+  /* What doesn't fit whole moves to a next column, out of sight, instead of showing half. */
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 16px;
   padding: 2px 5px;
   overflow: hidden;
   font-size: 12px;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--text);
   background: color-mix(in srgb, var(--block-color) 38%, var(--surface));
   border-left: 3px solid var(--block-color);
@@ -1331,8 +1336,8 @@ button.home-calendar {
   background: color-mix(in srgb, var(--block-color) 50%, var(--surface));
 }
 .block.one-time {
-  border: 1px dashed var(--block-color);
-  border-left: 3px dashed var(--block-color);
+  padding: 0 4px;
+  border: 3px dashed var(--block-color);
 }
 .block.dragging {
   cursor: grabbing;
@@ -1343,18 +1348,20 @@ button.home-calendar {
   pointer-events: none;
   opacity: 0.7;
 }
+.block-title,
+.block-time {
+  width: 100%;
+}
 .block-title {
   flex-shrink: 0;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .block-time {
   font-size: 11px;
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .block-edge {
   position: absolute;
