@@ -44,10 +44,12 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode, theme, UI scale, shortcuts
+- `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar time range
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, done, doneAt, filePath? }[]`
+- `blocks.json` — time blocks and presets: `{ id, title, emoji, colour, weekday, start, end, date? }[]` (`date` only on one-time blocks)
+- `pinned-folders.json` — `{ path, startDate, everyDays }[]`
 - `goal.json` — `{ title, targetDate }`
 
 ---
@@ -164,28 +166,40 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Calendar screen, opened with a Calendar button on Home until the stat pills arrive (3.5). The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
 
-- [ ] **3.1b Repeating lessons**
-  When adding, option "repeat every weekday until the goal date" creates one lesson per Mon–Fri up to the target date.
-  *Done when:* with today as Monday and the goal 2 weeks away, repeating creates 10 lessons (no Saturdays/Sundays); each can then be edited or deleted on its own.
+- [ ] **3.2 Weekly calendar grid**
+  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time.
+  *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 
-- [ ] **3.1c Optional file link**
-  A lesson can be linked to a PDF/PNG/JPG from the materials folder; clicking a linked lesson opens that file in the viewer.
-  *Done when:* a linked lesson shows a file icon and opens the file on click; a lesson without a link just toggles/selects; if the linked file was deleted, clicking shows "File not found" instead of crashing.
+- [ ] **3.3 Time blocks and presets**
+  Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: Art history 🎨, English literature 📖, Meal time 🍎. You can also save your own preset. Stored in `blocks.json`.
+  *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
-- [ ] **3.2 Mark done**
-  Click a lesson to toggle done; `doneAt` is recorded.
+- [ ] **3.4 One-time blocks**
+  Arrows move between weeks, with a button back to this week. When adding or editing a block you can mark it as a one-time occasion: it shows only on that date, and looks different from repeating blocks.
+  *Done when:* a one-time block shows in its own week and not in the next; a repeating block shows in both; one-time and repeating blocks can sit in the same week; they can overlap without one hiding the other.
+
+- [ ] **3.5 Mark done**
+  A circle on each lesson toggles done; `doneAt` is recorded.
   *Done when:* toggling done and restarting keeps the state; un-marking clears `doneAt`.
 
-- [ ] **3.3 Goal**
-  One goal at a time: title + target date. Shows both **calendar days left** (today not counted) and **lessons left to do**, plus a 3px progress bar of lessons done / total.
-  *Done when:* with a target date 10 days from today it shows "10 days left"; with 3 of 12 lessons done it shows "9 lessons left" and the bar is at 25%; a past target date shows "Goal date passed" instead of a negative number.
+- [ ] **3.6 Goal**
+  One goal at a time: title + target date. Shows **calendar days left** (today not counted).
+  *Done when:* with a target date 10 days from today it shows "10 days left"; a past target date shows "Goal date passed" instead of a negative number; the goal survives a restart.
 
-- [ ] **3.4 Study calendar grid**
-  20px squares, heat level = lessons done that day, future days outlined, triangle under today. Click a day to see/mark its lessons.
-  *Done when:* a day with more lessons done is visibly warmer; tomorrow is outlined only; clicking a day shows its lessons and marking one done changes the colour immediately.
+- [ ] **3.7 Repeating lessons**
+  When adding a lesson by hand, an option repeats it every day or every N days until the goal date, creating one lesson per date. Weekends can be skipped.
+  *Done when:* with the goal 14 days away, repeating daily with weekends skipped creates 10 lessons, with none on a Saturday or Sunday; each can then be edited, ticked or deleted on its own.
 
-- [ ] **3.5 Stat pills on Home**
-  "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar.
+- [ ] **3.8 Pinned folders**
+  Pin a folder from the materials: each PDF/PNG/JPG in it becomes a lesson, in file name order with numbers sorted as numbers (2 before 10). You set a start date and a pace (one file every N days, e.g. every 2 days), and the app gives each lesson its date; any single date can still be changed. Files added later join at the end; a lesson whose file was deleted is marked "File not found". Rows show the sub-folder name above the title, the date, and an arrow that opens the file. Lessons added by hand can also be linked to a file. Pins are stored in `pinned-folders.json`; the original files are only read.
+  *Done when:* pinning a folder of 5 files at one file every 2 days gives 5 lessons 2 days apart in the right order; changing the pace moves the dates of lessons not yet done; clicking the arrow opens the file; ticks survive a restart; the files in the folder are unchanged.
+
+- [ ] **3.9 Progress line and lesson plan**
+  Between the weekly calendar and the lessons: "Day X of Y", a message saying how you're doing (on track, a little behind, far behind), a bar with done lessons and open ones (due by today, not ticked), and the counts. A lesson that isn't ticked stays open; its date doesn't move. The list shows the next few lessons with overdue ones first, and "See more" shows all of them, so lessons from pinned folders and by hand sit in one list.
+  *Done when:* with 3 of 12 lessons done and 5 due by today it shows 3 done, 2 open and 3 / 12, and the bar shows both parts; ticking an overdue lesson updates the message at once; with nothing overdue it says you're on track; with no lessons it shows a short hint instead of an empty bar.
+
+- [ ] **3.10 Stat pills on Home**
+  "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar. The Calendar button from 3.1 goes away.
   *Done when:* marking a lesson done in the calendar and going back to Home updates the pill without restart.
 
 **MVP from SPEC.md is reached here.**
