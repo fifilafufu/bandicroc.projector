@@ -1,4 +1,4 @@
-import type { Category, FileSection, FolderCheck, NotesOpened, Settings } from './types'
+import type { Category, FileSection, FolderCheck, Lesson, NotesOpened, Settings } from './types'
 
 export interface Api {
   getSettings(): Promise<Settings>
@@ -19,6 +19,9 @@ export interface Api {
   exportNoteCopy(original: string, bytes: Uint8Array): Promise<string>
   /** What the notes version of `original` opens with. */
   openNotes(original: string): Promise<NotesOpened>
+  getLessons(): Promise<Lesson[]>
+  /** Replaces all saved lessons. */
+  saveLessons(lessons: Lesson[]): Promise<void>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

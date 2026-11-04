@@ -2,17 +2,20 @@ import { useState } from 'react'
 import type { Category } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { HiddenPath } from '../components/HiddenPath'
+import { CalendarIcon } from '../components/icons'
 
 export function Home({
   mainFolder,
   onFolderMissing,
   onChangeFolder,
-  onOpenCategory
+  onOpenCategory,
+  onOpenCalendar
 }: {
   mainFolder: string
   onFolderMissing: () => void
   onChangeFolder: () => void
   onOpenCategory: (category: Category) => void
+  onOpenCalendar: () => void
 }) {
   const [categories, setCategories] = useState<Category[] | null>(null)
 
@@ -27,9 +30,15 @@ export function Home({
       <span className="helper">
         Folder: <HiddenPath path={mainFolder} />
       </span>
-      <button className="btn btn-small" onClick={onChangeFolder}>
-        Change folder
-      </button>
+      <div className="folder-actions">
+        <button className="btn btn-small btn-icon" onClick={onOpenCalendar}>
+          <CalendarIcon />
+          Calendar
+        </button>
+        <button className="btn btn-small" onClick={onChangeFolder}>
+          Change folder
+        </button>
+      </div>
     </div>
   )
 

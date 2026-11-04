@@ -13,6 +13,8 @@ const api: Api = {
   saveNotes: (original, marks, fromBase) => ipcRenderer.invoke('notes:save', original, marks, fromBase),
   exportNoteCopy: (original, bytes) => ipcRenderer.invoke('notes:export', original, bytes),
   openNotes: (original) => ipcRenderer.invoke('notes:open', original),
+  getLessons: () => ipcRenderer.invoke('lessons:get'),
+  saveLessons: (lessons) => ipcRenderer.invoke('lessons:save', lessons),
   watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
   onFolderChanged: (listener) => {
     const handler = () => listener()

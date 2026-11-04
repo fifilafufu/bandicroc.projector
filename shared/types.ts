@@ -13,6 +13,17 @@ export const DEFAULT_SETTINGS: Settings = {
   pdfSidebar: true
 }
 
+/** One lesson of the study plan. */
+export interface Lesson {
+  id: string
+  title: string
+  /** Local date: 2026-11-04. */
+  date: string
+  done: boolean
+  /** ISO date and time it was marked done. */
+  doneAt: string | null
+}
+
 export type FolderCheck = 'ok' | 'missing' | 'not-a-folder'
 
 export interface Category {

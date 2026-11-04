@@ -203,6 +203,24 @@ export function PenIcon() {
   )
 }
 
+export function CalendarIcon() {
+  return (
+    <Icon>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </Icon>
+  )
+}
+
+export function TrashIcon() {
+  return (
+    <Icon>
+      <path d="M4 7h16M9.5 7V4.5h5V7" />
+      <path d="M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />
+    </Icon>
+  )
+}
+
 export function EyeIcon() {
   return (
     <Icon>

@@ -4,12 +4,13 @@ import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
+import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 
-type Screen = { name: 'home' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
+type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -45,7 +46,8 @@ export function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (settingsOpen) return
+      // Esc in a dialog closes that dialog only.
+      if (settingsOpen || document.querySelector('.dialog-backdrop')) return
       if (e.key === 'Escape' || (e.altKey && e.key === 'ArrowLeft')) goBack()
     }
     window.addEventListener('keydown', onKey)
@@ -90,9 +92,9 @@ export function App() {
 
   const topBar = (
     <TopBar
-      title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : undefined}
+      title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
-        current.name === 'category'
+        current.name === 'category' || current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
           : current.name === 'viewer'
             ? { label: current.category.name, onClick: goBack }
@@ -121,6 +123,8 @@ export function App() {
                   ) : undefined
                 }
               />
+            ) : current.name === 'calendar' ? (
+              <CalendarScreen />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}
@@ -133,7 +137,7 @@ export function App() {
                 onCategoryGone={goHome}
               />
             ) : (
-              <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} onOpenCategory={openCategory} />
+              <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} onOpenCategory={openCategory} onOpenCalendar={() => setScreen({ name: 'calendar' })} />
             )}
           </main>
         </div>

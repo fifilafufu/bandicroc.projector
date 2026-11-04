@@ -2,10 +2,10 @@ import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol } from 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Settings } from '../shared/types'
+import type { Lesson, Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
-import { loadSettings, migrateOldDataDir, recordNote, updateSettings } from './store'
+import { loadLessons, loadSettings, migrateOldDataDir, recordNote, saveLessons, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
 const DARK_BG = '#18191c'
@@ -106,6 +106,8 @@ function registerIpc(): void {
     if (!target) throw new Error('This file has no notes.')
     return openNotes(target)
   })
+  ipcMain.handle('lessons:get', () => loadLessons())
+  ipcMain.handle('lessons:save', (_e, lessons: Lesson[]) => saveLessons(lessons))
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)

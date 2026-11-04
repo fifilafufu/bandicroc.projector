@@ -159,8 +159,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 ## Phase 3 — Calendar and goal
 
-- [ ] **3.1 Lessons data + list**
+- [x] **3.1 Lessons data + list**
   Add / rename / delete lessons with a title and date; several lessons per day allowed. Stored in `lessons.json`.
+  Calendar screen, opened with a Calendar button on Home until the stat pills arrive (3.5). The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
 
 - [ ] **3.1b Repeating lessons**

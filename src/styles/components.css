@@ -1067,3 +1067,72 @@ button.card {
 .pdf-scroll.dragging * {
   cursor: grabbing !important;
 }
+
+/* Inputs */
+.input {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  height: 36px;
+  padding: 6px 8px;
+  min-width: 0;
+  user-select: text;
+}
+.input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Buttons on the Home folder bar */
+.folder-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Calendar: lessons */
+.lesson-add {
+  flex-direction: row;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.lesson-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lesson-field-title {
+  flex: 1 1 220px;
+}
+.lesson-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lesson-edit .dialog-actions {
+  margin-top: 4px;
+}
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.lesson-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
