@@ -48,8 +48,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
-- `blocks.json` — time blocks and presets: `{ id, title, emoji, colour, weekday, start, end, date? }[]` (`date` only on one-time blocks)
-- `pinned-folders.json` — `{ path, startDate, everyDays }[]`
+- `blocks.json` — time blocks and presets: `{ id, title, emoji, colour, start, end, countsAsLesson, schedule, date? }[]` (`date` only on one-time blocks; `schedule` is the weekdays or every N days, with start and end)
+- `classes.json` — what's set on one class of a block: `{ blockId, date, topic?, filePath?, startedAt, doneAt }[]`
+- `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
 
 ---
@@ -171,39 +172,43 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 
 - [ ] **3.3 Time blocks and presets**
-  Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: Art history 🎨, English literature 📖, Meal time 🍎. You can also save your own preset. Stored in `blocks.json`.
+  Click or drag on the grid to add a block; drag to move it, drag its edge to resize, click to edit its name, emoji and colour (colourful or muted), delete it. A block repeats every week by default. Presets add a ready block in one click: Art history 🎨, English literature 📖, Meal time 🍎. You can also save your own preset. Stored in `blocks.json`. Setting up the calendar should feel easy and quick: sensible defaults, everything for a block in one place.
   *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
 - [ ] **3.4 One-time blocks**
   Arrows move between weeks, with a button back to this week. When adding or editing a block you can mark it as a one-time occasion: it shows only on that date, and looks different from repeating blocks.
   *Done when:* a one-time block shows in its own week and not in the next; a repeating block shows in both; one-time and repeating blocks can sit in the same week; they can overlap without one hiding the other.
 
-- [ ] **3.5 Started and done**
-  A circle on each lesson, from a pinned folder or added by hand, with three states: not started, started and done. Clicking moves it on; `startedAt` and `doneAt` are recorded. A started lesson still counts as open until it's done.
-  *Done when:* a lesson can go from not started to started to done and back to not started; the state survives a restart; going back clears the recorded times; the three states are easy to tell apart.
+- [ ] **3.5 Schedules and days off**
+  A block can have a schedule: chosen weekdays (Art class once a week) or every N days, from a start date until an end date (Art class for 4 months). Each date it falls on is one class of that block. Days off are customisable: you pick exactly which weekdays are off, or none, and the default is Saturday and Sunday. For "every N days" only working days are counted, so every 3 days from a Monday gives Mon, Thu, Tue, Fri.
+  *Done when:* once a week for 4 months shows in every week of that period and none after it; every 3 days from a Monday, weekends off, gives Mon, Thu, Tue, Fri; with no days off it lands on weekends too; changing the days off moves the classes straight away.
 
-- [ ] **3.6 Goals**
-  Several goals, such as finals, matura or holidays, each with a title and a date, and any of them can be marked high priority. Add, edit and delete them. The Calendar shows the time left to the nearest goal, and to each high-priority goal. Passed goals move out of the way. Stored in `goals.json`.
-  *Done when:* with goals 10 and 200 days away it shows "10 days left" for the nearest; a high-priority goal shows its own count even when it isn't the nearest; a passed goal no longer counts as nearest and never shows a negative number; goals survive a restart; deleting asks for confirmation.
+- [ ] **3.6 Topics per class**
+  Each class of a block can have its own topic, shown on the block ("History: Mini test 1"). Open a class, type a topic, and choose how many of the classes after it get the same topic. Turning on numbering counts them for you: "Mini test" for 9 classes gives Mini test 1 to Mini test 9. Works on every repeating block. Stored in `classes.json`.
+  *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
-- [ ] **3.7 Repeating lessons and days off**
-  For things outside pinned files, such as a literature class: a lesson added by hand can repeat every N days, from a start date until an end date or a goal. Days off are customisable: you pick exactly which weekdays are off, or none, and the default is Saturday and Sunday. Only working days are counted, so every 3 days from a Monday gives Mon, Thu, Tue, Fri. Each date becomes its own lesson with its own circle.
-  *Done when:* every 3 days from a Monday, weekends off, until the Friday of the next week gives 4 lessons (Mon, Thu, Tue, Fri); daily over the same two weeks gives 10; with no days off, every 3 days lands on weekends too; each lesson can be edited, ticked or deleted on its own.
+- [ ] **3.7 Started and done**
+  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done, and so do lessons added by hand. Clicking moves it on; `startedAt` and `doneAt` are recorded. A started lesson still counts as open until it's done. Class presets count by default, Meal time doesn't. A block that counts needs an end date, so the total number of lessons is known.
+  *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; a block with the switch off has no circles; the three states are easy to tell apart.
 
-- [ ] **3.8 Pinned folders**
-  Pin a folder from the materials: each PDF/PNG/JPG in it becomes a lesson, in file name order with numbers sorted as numbers (2 before 10). You set a start date and a pace (one file every N days, e.g. every 2 days), and the app gives each lesson its date, skipping days off (3.7); any single date can still be changed. Files added later join at the end; a lesson whose file was deleted is marked "File not found". Rows show the sub-folder name above the title, the date, and an arrow that opens the file. Lessons added by hand can also be linked to a file. Pins are stored in `pinned-folders.json`; the original files are only read.
-  *Done when:* pinning a folder of 5 files at one file every 2 days gives 5 lessons 2 days apart in the right order; changing the pace moves the dates of lessons not yet done; clicking the arrow opens the file; ticks survive a restart; the files in the folder are unchanged.
+- [ ] **3.8 Goals**
+  Several goals, such as finals, matura or holidays, each with a title and a date, and any of them can be marked high priority. Add, edit and delete them. The Calendar shows the time left to the nearest goal, and to each high-priority goal. Passed goals move out of the way. A block's schedule can end at a goal instead of a date. Stored in `goals.json`.
+  *Done when:* with goals 10 and 200 days away it shows "10 days left" for the nearest; a high-priority goal shows its own count even when it isn't the nearest; a passed goal no longer counts as nearest and never shows a negative number; a block ending at a goal follows it when the goal's date changes; goals survive a restart; deleting asks for confirmation.
 
-- [ ] **3.9 Progress line and lesson plan**
-  Between the weekly calendar and the lessons: "Day X of Y", a message saying how you're doing (on track, a little behind, far behind), a bar with done lessons and open ones (due by today, not ticked), and the counts. A lesson that isn't ticked stays open; its date doesn't move. The list shows the next few lessons with overdue ones first, and "See more" shows all of them, so lessons from pinned folders and by hand sit in one list.
-  *Done when:* with 3 of 12 lessons done and 5 due by today it shows 3 done, 2 open and 3 / 12, and the bar shows both parts; ticking an overdue lesson updates the message at once; with nothing overdue it says you're on track; with no lessons it shows a short hint instead of an empty bar.
+- [ ] **3.9 Pinned folders**
+  Pin a folder from the materials, in file name order with numbers sorted as numbers (2 before 10). Linked to a block, its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Without a block, each file becomes a lesson dated by a start date and a pace (one file every N days, skipping days off); any single date can still be changed. Files added later join at the end; a lesson whose file was deleted is marked "File not found". Lessons added by hand can also be linked to a file. Pins are stored in `pinned-folders.json`; the original files are only read.
+  *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; pinned with no block at one file every 2 days it gives 5 lessons 2 working days apart; changing the pace moves only lessons not yet done; clicking a class or lesson opens its file; ticks survive a restart; the files in the folder are unchanged.
 
-- [ ] **3.10 Stat pills on Home**
+- [ ] **3.10 Progress line and lesson plan**
+  Between the weekly calendar and the lessons: "Day X of Y", a message saying how you're doing (on track, a little behind, far behind), a bar with done lessons and open ones (due by today, not done), and the counts. A lesson that isn't done stays open; its date doesn't move. The list shows the next few lessons with overdue ones first, and "See more" shows all of them, so classes of blocks, pinned files and lessons added by hand sit in one list.
+  *Done when:* with 3 of 12 lessons done and 5 due by today it shows 3 done, 2 open and 3 / 12, and the bar shows both parts; marking an overdue lesson done updates the message at once; with nothing overdue it says you're on track; a block that doesn't count stays out of it; with no lessons it shows a short hint instead of an empty bar.
+
+- [ ] **3.11 Stat pills on Home**
   "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar. The Calendar button from 3.1 goes away.
   *Done when:* marking a lesson done in the calendar and going back to Home updates the pill without restart.
 
-- [ ] **3.11 Notifications**
-  A Windows notification 5 minutes before a time block starts ("Get ready for Art history"). Only works while the app is open; nothing runs in the background. Can be turned off in Settings, and is on by default. Free time and blocks already under way send nothing.
+- [ ] **3.12 Notifications**
+  A Windows notification 5 minutes before a time block starts ("Get ready for History: Mini test 1"). Only works while the app is open; nothing runs in the background. Can be turned off in Settings, and is on by default. Free time and blocks already under way send nothing.
   *Done when:* with the app open, a block starting in 6 minutes sends one notification about a minute later, and only one; a one-time block on another date sends nothing; turning it off in Settings stops them at once and survives a restart.
 
 **MVP from SPEC.md is reached here.**

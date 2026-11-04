@@ -14,9 +14,9 @@ Screens:
 - Category: list/grid of the files in that subfolder; a file with notes has a second "notes" entry right next to it, which opens it with the notes on top, and an export icon that merges them into a PDF/PNG/JPG
 - Viewer: PDF, PNG or JPG with zoom and scrolling; eye button to hide or show notes; test mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar, top to bottom:
-  - Weekly calendar: a week with a time range I choose, and time blocks with a name, emoji and colour. Blocks repeat every week unless marked as a one-time occasion, and presets make adding them quick; empty time is free time
+  - Weekly calendar: a week with a time range I choose, and time blocks with a name, emoji and colour. Blocks repeat on a schedule (weekdays or every few days, for a set period) unless marked as a one-time occasion, and presets make adding them quick. Each class of a block can have its own topic, such as "History: Mini test 1"; empty time is free time
   - Progress: how far ahead or behind I am, lessons done and open, days left to the nearest goal and to each high-priority goal
-  - Lesson plan: lessons from pinned folders (one per file, dated by a pace such as one file every 2 days) and lessons added by hand, which can repeat every few days, each with a circle for started and done
+  - Lesson plan: classes of blocks that count as lessons, files from pinned folders (linked to a block, or dated by a pace such as one file every 2 days) and lessons added by hand, each with a circle for started and done
 - Settings: interface size, keyboard shortcuts, main folder location, notifications on or off
 - Appearance: themes and colours as described in VISUALS.md
 
@@ -26,8 +26,9 @@ Stored data:
 - Exported copies: a file merged with its notes, made on request and saved in "My notes"
 - Annotation index: original file path, copy file path, last edited date
 - Lessons: id, title, date, date started, done (yes/no), date marked done, linked file (optional)
-- Pinned folders: folder path, start date, pace
-- Time blocks: name, emoji, colour, weekday, start and end time, date if it's a one-time occasion; plus saved presets
+- Pinned folders: folder path, linked block, or start date and pace
+- Time blocks: name, emoji, colour, start and end time, schedule, whether it counts as a lesson, date if it's a one-time occasion; plus saved presets
+- Classes: what's set on one class of a block: topic, linked file, date started, date done
 - Goals: title, date, high priority (yes/no)
 
 ## 3. Definition of done (MVP)
