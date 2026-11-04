@@ -167,8 +167,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Calendar screen, opened with a Calendar button on Home until the stat pills arrive (3.5). The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
 
-- [ ] **3.2 Weekly calendar grid**
-  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time.
+- [x] **3.2 Weekly calendar grid**
+  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time. The range is picked with From and To lists above the grid, which only offer a valid range. In a narrow window the grid scrolls sideways inside its card.
   *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 
 - [ ] **3.3 Time blocks and presets**

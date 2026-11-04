@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
+import type { TimeRange } from '../calendar/WeekGrid'
 import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
@@ -74,6 +75,12 @@ export function App() {
     setSettings(await window.api.updateSettings({ pdfSidebar }))
   }
 
+  async function setCalendarRange({ start, end }: TimeRange) {
+    const patch = { calendarStart: start, calendarEnd: end }
+    setSettings((s) => s && { ...s, ...patch })
+    setSettings(await window.api.updateSettings(patch))
+  }
+
   function openCategory(category: Category) {
     categoryScroll.current = 0
     setScreen({ name: 'category', category })
@@ -124,7 +131,7 @@ export function App() {
                 }
               />
             ) : current.name === 'calendar' ? (
-              <CalendarScreen />
+              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

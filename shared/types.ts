@@ -5,12 +5,17 @@ export interface Settings {
   categoryView: CategoryView
   /** Page thumbnails sidebar in the PDF viewer is shown. */
   pdfSidebar: boolean
+  /** First and last hour the weekly calendar shows. */
+  calendarStart: number
+  calendarEnd: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   mainFolder: null,
   categoryView: 'list',
-  pdfSidebar: true
+  pdfSidebar: true,
+  calendarStart: 10,
+  calendarEnd: 22
 }
 
 /** One lesson of the study plan. */

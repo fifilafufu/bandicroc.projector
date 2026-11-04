@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { dayKey, dayLabel, lessonsByDay, newLesson } from '../../shared/lessons'
 import type { Lesson } from '../../shared/types'
+import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
 import { Dialog } from '../components/Dialog'
 import { PencilIcon, TrashIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 
-/** The lessons, with adding, editing and deleting. */
-export function CalendarScreen() {
+/** The weekly calendar, and the lessons with adding, editing and deleting. */
+export function CalendarScreen({ range, onRangeChange }: { range: TimeRange; onRangeChange: (range: TimeRange) => void }) {
   const [lessons, setLessons] = useState<Lesson[] | null>(null)
   const [editing, setEditing] = useState<Lesson | null>(null)
   const [deleting, setDeleting] = useState<Lesson | null>(null)
@@ -27,6 +28,7 @@ export function CalendarScreen() {
 
   return (
     <>
+      <WeekGrid range={range} onRangeChange={onRangeChange} />
       <AddLesson onAdd={(title, date) => change([...lessons, newLesson(crypto.randomUUID(), title, date)])} />
       {lessons.length === 0 ? (
         <section className="card">
