@@ -49,7 +49,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
 - `blocks.json` — time blocks and presets: `{ id, title, emoji, colour, start, end, countsAsLesson, schedule, date? }[]` (`date` only on one-time blocks; `schedule` is the weekdays or every N days, with start and end)
-- `classes.json` — what's set on one class of a block: `{ blockId, date, topic?, filePath?, startedAt, doneAt }[]`
+- `classes.json` — what's set on one class of a block: `{ blockId, date, topic?, filePath?, startedAt, doneAt, cancelled?, movedTo? }[]`
 - `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
 
@@ -180,8 +180,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* a one-time block shows in its own week and not in the next; a repeating block shows in both; one-time and repeating blocks can sit in the same week; they can overlap without one hiding the other.
 
 - [ ] **3.5 Schedules and days off**
-  A block can have a schedule: chosen weekdays (Art class once a week) or every N days, from a start date until an end date (Art class for 4 months). Each date it falls on is one class of that block. Days off are customisable: you pick exactly which weekdays are off, or none, and the default is Saturday and Sunday. For "every N days" only working days are counted, so every 3 days from a Monday gives Mon, Thu, Tue, Fri.
-  *Done when:* once a week for 4 months shows in every week of that period and none after it; every 3 days from a Monday, weekends off, gives Mon, Thu, Tue, Fri; with no days off it lands on weekends too; changing the days off moves the classes straight away.
+  A block can have a schedule: chosen weekdays (Art class once a week) or every N days, from a start date until an end date (Art class for 4 months). Each date it falls on is one class of that block. Days off are customisable: you pick exactly which weekdays are off, or none, and the default is Saturday and Sunday. For "every N days" only working days are counted, so every 3 days from a Monday gives Mon, Thu, Tue, Fri. A single class can be cancelled (it stays visible as cancelled and never counts as overdue) or moved to another date and time, without changing the rest of the series.
+  *Done when:* once a week for 4 months shows in every week of that period and none after it; every 3 days from a Monday, weekends off, gives Mon, Thu, Tue, Fri; with no days off it lands on weekends too; changing the days off moves the classes straight away; a cancelled class shows as cancelled and can be brought back; a moved class shows on its new date only, and the classes after it stay where they were.
 
 - [ ] **3.6 Topics per class**
   Each class of a block can have its own topic, shown on the block ("History: Mini test 1"). Open a class, type a topic, and choose how many of the classes after it get the same topic. Turning on numbering counts them for you: "Mini test" for 9 classes gives Mini test 1 to Mini test 9. Works on every repeating block. Stored in `classes.json`.
