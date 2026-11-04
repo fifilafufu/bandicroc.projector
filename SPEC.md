@@ -15,25 +15,25 @@ Screens:
 - Viewer: PDF, PNG or JPG with zoom and scrolling; eye button to hide or show notes; test mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar, top to bottom:
   - Weekly calendar: a week with a time range I choose, and time blocks with a name, emoji and colour. Blocks repeat every week unless marked as a one-time occasion, and presets make adding them quick; empty time is free time
-  - Progress: how far ahead or behind I am, lessons done and open, days left to the goal
-  - Lesson plan: lessons from pinned folders (one per file, dated by a pace such as one file every 2 days) and lessons added by hand, each with a circle to mark it done
-- Settings: interface size, keyboard shortcuts, main folder location
+  - Progress: how far ahead or behind I am, lessons done and open, days left to the nearest goal and to each high-priority goal
+  - Lesson plan: lessons from pinned folders (one per file, dated by a pace such as one file every 2 days) and lessons added by hand, which can repeat every few days, each with a circle for started and done
+- Settings: interface size, keyboard shortcuts, main folder location, notifications on or off
 - Appearance: themes and colours as described in VISUALS.md
 
 Stored data:
-- Settings: main folder path, theme, UI scale, keyboard shortcuts, calendar time range
+- Settings: main folder path, theme, UI scale, keyboard shortcuts, calendar time range, days off, notifications on or off
 - Notes: the marks of each file, kept as a small file in a "My notes" folder that mirrors the category structure, so they stay editable and take almost no space; the original files are never modified
 - Exported copies: a file merged with its notes, made on request and saved in "My notes"
 - Annotation index: original file path, copy file path, last edited date
-- Lessons: id, title, date, done (yes/no), date marked done, linked file (optional)
+- Lessons: id, title, date, date started, done (yes/no), date marked done, linked file (optional)
 - Pinned folders: folder path, start date, pace
 - Time blocks: name, emoji, colour, weekday, start and end time, date if it's a one-time occasion; plus saved presets
-- Goal: title, target date
+- Goals: title, date, high priority (yes/no)
 
 ## 3. Definition of done (MVP)
 I can open the app and get to any file in my class materials in 2 clicks, without the folder being asked for again after the first run.
 I can open any PDF, PNG or JPG inside the app, annotate it in test mode, save the notes, and export it as a copy in "My notes" while the original stays unchanged.
-I can plan my week in time blocks, pin a folder or add lessons by hand, mark them done, and see how far behind I am, how many days are left to my goal and how many lessons I've finished.
+I can plan my week in time blocks, pin a folder or add lessons by hand, mark them started and done, and see how far behind I am, how many days are left to my nearest and most important goals, and how many lessons I've finished.
 
 ## 4. What we don't do
 - No editing or overwriting original files
@@ -42,4 +42,4 @@ I can plan my week in time blocks, pin a folder or add lessons by hand, mark the
 - No cloud sync, accounts or sharing
 - No mobile, Mac or Linux version
 - No OCR or text recognition on scanned files
-- No reminders or notifications
+- No notifications while the app is closed; nothing runs in the background
