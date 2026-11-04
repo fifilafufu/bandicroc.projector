@@ -3,3 +3,13 @@ Copyright 2026 Bandicroc
 
 This product includes software developed by Bandicroc
 (https://github.com/fifilafufu).
+
+This product includes third-party software:
+- pdf.js (Mozilla), Apache License 2.0: shows PDFs
+- pdf-lib and @pdf-lib/fontkit, MIT License: writes exported PDFs
+- React, MIT License: user interface
+- Electron, MIT License: desktop app shell
+- Inter font (The Inter Project Authors), SIL Open Font License 1.1: text boxes
+
+Their licences are in THIRD-PARTY-LICENSES.txt. Electron's own licences are
+in the LICENSE.electron.txt and LICENSES.chromium.html files next to the app.

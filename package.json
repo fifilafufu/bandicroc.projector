@@ -29,7 +29,8 @@
     ],
     "extraFiles": [
       "LICENSE",
-      "NOTICE"
+      "NOTICE",
+      "THIRD-PARTY-LICENSES.txt"
     ],
     "win": {
       "target": "nsis"
