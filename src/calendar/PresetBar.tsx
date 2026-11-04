@@ -43,7 +43,7 @@ export function PresetBar({
         ))}
       </div>
       <p className="helper">
-        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar, or click it and then click the calendar. Drag on an empty spot to make your own block.'}
+        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar, or click it and then click the calendar. Drag on an empty spot to make your own block. Click a block to select it, double-click to edit it.'}
       </p>
     </div>
   )

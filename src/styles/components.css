@@ -1356,6 +1356,24 @@ button.home-calendar {
 .block.cancelled .block-title {
   text-decoration: line-through;
 }
+.block.selected {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.block-actions {
+  position: absolute;
+  left: calc((var(--block-day) + var(--block-width)) * 100% / 7 - 4px);
+  top: calc(var(--block-top) * var(--week-row-height) + 3px);
+  transform: translateX(-100%);
+  display: flex;
+  gap: 2px;
+  z-index: 2;
+  pointer-events: auto;
+}
+.block-actions .icon-btn {
+  background: var(--surface);
+}
 .block.dragging {
   cursor: grabbing;
   opacity: 0.85;
