@@ -7,6 +7,7 @@ The app is still being built. This README describes what works today. Everything
 ## Features
 
 - Pick your class materials folder once, with a folder picker or by dragging it onto the window. The app remembers it.
+- The folder path stays hidden as dots until you click the eye next to it, so it is not visible when you share your screen.
 - Home screen shows each subfolder as a category tile with its number of PDF, PNG and JPG files.
 - Category screen lists the files in a list or a grid. Folders inside a category show as their own sections.
 - Only `.pdf`, `.png`, `.jpg` and `.jpeg` files are shown. Other files and empty folders are hidden.
@@ -17,24 +18,33 @@ The app is still being built. This README describes what works today. Everything
 - PDF viewer: draws pages only when they are near the screen, so long PDFs open fast. Zoom from 25% to 400%, selectable and copyable text, page number box to jump to a page.
 - Page thumbnails sidebar in the PDF viewer. You can show or hide it, and the app remembers your choice.
 - Damaged, missing or password-protected files show a message instead of a blank screen.
-- Test mode (started): a floating toolbar with a pen in 5 colours and 3 sizes. Strokes stay on the same spot at every zoom level. Hold Space to move the page while the pen is active.
+- Test mode: draw and write on any PDF, PNG or JPG with a pen, a highlighter and text boxes. Marks stay on the same spot at every zoom level.
+- Highlighter that snaps to the selected text on PDFs, and draws freehand on images and scanned pages. Text under a highlight stays readable.
+- Eraser in 3 sizes, undo and redo, and an Edit marks tool to recolour, move or delete a mark you already made.
+- Notes are saved as a small file of a few KB, not as a second copy of the file. The original is never changed.
+- A file with notes shows a "notes" entry right next to it in the list, and your marks stay editable.
+- An eye button in the viewer hides or shows the notes.
+- Export merges the notes with the file into a new PDF, PNG or JPG in the `My notes` folder.
+- The app warns you before you leave a file or close the app with unsaved marks.
+- Windows installer with a Start-menu entry and a desktop shortcut.
 - Follows the Windows light or dark app mode, also while the app is running.
 
 ### Planned features
 
 These are in the plan but not built yet:
 
-- Highlighter, text boxes, eraser, and undo/redo in test mode.
-- Saving an annotated copy into a "My notes" folder, with a "has notes" marker in the file list.
 - Calendar with daily lessons that you can mark as done.
 - A goal with a target date, days left, lessons done and a progress bar.
 - Settings for interface size and keyboard shortcuts.
 - Appearance settings with extra themes, colours and fonts.
-- A Windows installer with a Start-menu entry.
+- The app's own icon.
 
 ## Requirements
 
-- Windows 10 or Windows 11.
+To use the app you only need Windows 10 or Windows 11.
+
+To build it from the source code you also need:
+
 - [Node.js](https://nodejs.org/) 22.13 or newer. The app is tested with Node.js 24.22.0 and npm 11.19.1.
 - [Git](https://git-scm.com/) to download the code.
 - About 600 MB of free disk space for the dependencies and Electron.
@@ -50,13 +60,22 @@ These are in the plan but not built yet:
 | react, react-dom | ^19.3.1 | User interface |
 | typescript | ^7.0.2 | Type checking |
 | pdfjs-dist | 6.4.299 | PDF viewer |
+| pdf-lib, @pdf-lib/fontkit | ^1.17.1, ^1.1.1 | Exporting PDFs with notes |
+| @expo-google-fonts/inter | ^0.4.2 | Font of the text boxes |
+| electron-builder | ^26.18.0 | Windows installer |
 | vitest | ^5.0.5 | Tests |
 
 ## Installation
 
-There is no installer yet. You build and start the app from the source code.
+### With the installer
 
-### Recommended route
+1. Download `Bandicroc Projector Setup <version>.exe` from the [Releases page](https://github.com/fifilafufu/bandicroc.projector/releases).
+2. Double-click it. It installs for your Windows user only, so it needs no admin rights, and adds a Start-menu entry and a desktop shortcut.
+3. The installer is not code-signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+
+To update, run the installer of the newer version. Your settings and notes stay. Uninstalling the app also keeps them.
+
+### From the source code
 
 1. Open PowerShell (on Windows 11 you can also use Windows Terminal).
 
@@ -86,7 +105,7 @@ cd bandicroc.projector
 npm install
 ```
 
-5. Build the app and put a "Bandicroc Projector" shortcut on your desktop:
+5. Build the app and put a "Bandicroc Projector (dev)" shortcut on your desktop:
 
 ```powershell
 npm run build
@@ -96,7 +115,7 @@ npm run build
 npm run shortcut
 ```
 
-6. Double-click **Bandicroc Projector** on your desktop to start the app.
+6. Double-click **Bandicroc Projector (dev)** on your desktop to start the app.
 
 The shortcut starts the app from the project folder, so keep that folder where it is. After you download a newer version of the code, run `npm install` and `npm run build` again.
 
@@ -129,13 +148,21 @@ Run the tests:
 npm test
 ```
 
+Build the installer into the `release` folder:
+
+```powershell
+npm run dist
+```
+
+Some antivirus programs lock the files this makes and stop the build. ESET does, for example. If that happens, pause the antivirus or exclude the `release` folder, then run it again.
+
 ## Usage
 
 ### First run: pick your materials folder
 
 The first time you start the app, it asks for your main class materials folder. Click **Choose folder** to open the folder picker, or drag the folder onto the window. If you drop a single file instead of a folder, the app tells you and waits.
 
-The app remembers the folder. You can change it later with **Change folder** on the Home screen or in **Settings** (gear icon, top right).
+The app remembers the folder. You can change it later with **Change folder** on the Home screen or in **Settings** (gear icon, top right). The folder path shows as dots until you click the eye next to it.
 
 ### Browse categories
 
@@ -156,12 +183,29 @@ The toolbar at the bottom fades after a moment without mouse movement and comes 
 
 Click the pencil button at the left of the viewer toolbar to start test mode. A second toolbar appears at the top of the document.
 
-- **Pen:** draw on the page. Pick one of 5 colours and one of 3 sizes.
-- **Scroll and select:** stop drawing so you can scroll, move the image or select PDF text. Your strokes stay visible.
-- **Hold Space** while the pen is active to move the page instead of drawing. Let go of Space to draw again.
+- **Scroll and select:** stop drawing so you can scroll, move the image or select PDF text. Your marks stay visible.
+- **Pen:** draw on the page. Pick a colour and one of 3 sizes.
+- **Highlighter:** on a PDF with real text, select text and the highlight covers exactly those lines. On images and scanned pages it draws freehand. Pick one of 5 colours. The 3 sizes are for freehand drawing.
+- **Text box:** click to place a box and type. Drag to move it and double-click to edit it while this tool is picked. Press **Esc** or click elsewhere to finish.
+- **Eraser:** click a mark to remove it, or drag to remove everything you pass over. It comes in 3 sizes.
+- **Edit marks:** click a mark to select it. Then pick a colour, drag to move it, press **Delete** to remove it, or double-click text to edit it.
+- **Undo and redo:** use the toolbar buttons, **Ctrl+Z** and **Ctrl+Y**. One eraser drag counts as one step.
+- **Hold Space** while a drawing tool is active to move the page instead of drawing.
 - Click the **X** on the top toolbar, or the pencil button again, to leave test mode.
 
-Planned: highlighter, text boxes, eraser, undo/redo and saving a copy to "My notes". Right now your strokes are not saved. They are gone when you go back to the file list.
+### Notes
+
+Click the save button in the test-mode toolbar or press **Ctrl+S** to save your marks. They go into a small file of a few KB in the `My notes` folder, so notes do not double the space a file takes. If you try to leave with unsaved marks, the app asks whether to save, discard or cancel.
+
+A file with notes shows two entries side by side in the list: the original on the left and its **notes** version on the right. The notes version opens the original with your marks on top, and you can keep editing them. The original entry opens the clean file. If you save from there, the app first asks whether to replace your notes.
+
+Click the **eye** in the bottom toolbar to hide or show the notes on the page. It only shows when the file has marks.
+
+Click the **export** icon on the far right of a notes pair to merge the notes with the file. The result is a normal PDF, PNG or JPG in `My notes` that any program can open. Exporting again replaces it. An export is a snapshot, so later edits need a new export.
+
+Notes are matched to a file by its name and location. If you rename or move a file, it no longer finds its notes.
+
+Copies saved by an earlier version have their marks baked in. They stay in a `.base` file, and those old marks can't be edited, but new marks go on top and stay editable.
 
 ### Calendar and goal
 
@@ -185,14 +229,19 @@ Planned. Not built yet.
 | Enter | PDF page number box | Jump to the typed page |
 | Ctrl+C | PDF viewer | Copy selected text |
 | Space (hold) | Test mode | Move the page instead of drawing |
+| Ctrl+Z | Test mode | Undo |
+| Ctrl+Y or Ctrl+Shift+Z | Test mode | Redo |
+| Ctrl+S | Test mode | Save your notes |
+| Delete or Backspace | Edit marks tool | Remove the selected mark |
+| Esc | Text box | Finish typing |
 
 Editable shortcuts are planned.
 
 ## Where data is stored
 
 - **Settings:** `%APPDATA%\BandicrocProjector\settings.json`. It holds the main folder path, list or grid view, and whether the PDF thumbnails sidebar is shown. If you delete this file, the app starts again with the first-run screen.
-- **"My notes" folder (planned):** annotated copies will be saved in a `My notes` folder next to your main folder, not inside it, with the same category structure.
-- **Annotation index (planned):** `%APPDATA%\BandicrocProjector\notes-index.json`, listing each original file, its copy and the last edit date.
+- **"My notes" folder:** a folder next to your main folder, not inside it, with the same category structure. Your notes are in `<file name>.marks.json` files, and exports use the same name as the original. Older copies with baked-in marks also have a `.base` file. You can delete an export, but keep the `.marks.json` and `.base` files, because they are your notes.
+- **Annotation index:** `%APPDATA%\BandicrocProjector\notes-index.json`, listing each original file, its notes and the last edit date.
 - **Lessons and goal (planned):** `%APPDATA%\BandicrocProjector\lessons.json` and `%APPDATA%\BandicrocProjector\goal.json`.
 
 The app never changes, moves or deletes your original files. It only reads PDF, PNG and JPG files inside your main folder, and refuses any other file.
@@ -206,7 +255,8 @@ bandicroc.projector/
     preload.ts              Safe bridge that gives the UI a small set of functions
     files.ts                Lists categories and PDF/PNG/JPG files in the main folder
     watch.ts                Watches the main folder for changes
-    store.ts                Reads and writes settings.json safely
+    store.ts                Reads and writes settings.json and the notes index safely
+    notes.ts                Saves notes and exports into "My notes" only
   shared/                   Types used by both the main process and the UI
     api.ts                  The functions the UI can call
     types.ts                Settings, categories and file entries
@@ -216,8 +266,8 @@ bandicroc.projector/
     app/                    Screen switching and folder refresh
     screens/                First run, Home, Category and Viewer screens
     viewer/                 Image viewer, PDF viewer, thumbnails, zoom maths
-    annotate/               Test mode: toolbar, pen, marks
-    components/             Top bar, dialog and icons
+    annotate/               Test mode: toolbar, tools, undo, saving and exporting notes
+    components/             Top bar, dialog, toast, hidden path and icons
     dialogs/                Settings dialog
     styles/                 Base and component styles
     theme/                  Colour tokens for light and dark
@@ -231,6 +281,7 @@ bandicroc.projector/
   PLAN.md                   Build steps and their status
   LICENSE                   Apache License 2.0
   NOTICE                    Copyright and attribution
+  THIRD-PARTY-LICENSES.txt  Licences of the bundled libraries and font
 ```
 
 ## Limitations
@@ -255,4 +306,4 @@ Open an issue at [github.com/fifilafufu/bandicroc.projector/issues](https://gith
 
 ## License
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled libraries and the Inter font keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
