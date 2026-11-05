@@ -185,6 +185,61 @@ export function shiftBlock(block: TimeBlock, days: number, start: number, end: n
   return schedule ? { ...moved, schedule: { ...schedule, weekdays: schedule.weekdays.map(shiftWeekday) } } : moved
 }
 
+/** Whether two blocks are parts of one block that was split. */
+export const sameSeries = (a: TimeBlock, b: TimeBlock): boolean => (a.series ?? a.id) === (b.series ?? b.id)
+
+/**
+ * Moves the classes of a block from `cut` on, on all its days or only on `weekdays`, and leaves the ones before it.
+ * The block is split where it has to be: the parts are a series. What's set on a class stays on it.
+ */
+export function moveFrom(
+  block: TimeBlock,
+  records: ClassRecord[],
+  daysOff: number[],
+  cut: string,
+  { days, start, end }: { days: number; start: number; end: number },
+  weekdays: number[] | undefined,
+  newId: () => string
+): { blocks: TimeBlock[]; moved: TimeBlock; records: ClassRecord[] } {
+  if (block.date) {
+    const moved = shiftBlock(block, days, start, end)
+    return { blocks: [moved], moved, records }
+  }
+
+  const schedule: BlockSchedule = block.schedule ?? { kind: 'weekdays', weekdays: [block.weekday] }
+  const series = block.series ?? block.id
+  const parts: TimeBlock[] = []
+
+  const hasEarlier = !schedule.from || classDates(block, daysOff, schedule.from, addDays(cut, -1)).length > 0
+  if (hasEarlier) {
+    const { untilGoal: _goal, ...untilCut } = schedule
+    parts.push({ ...block, series, schedule: { ...untilCut, until: addDays(cut, -1) } })
+  }
+
+  // "Every few" schedules count from their start, so the later part starts on a class to keep the rhythm.
+  const first = schedule.kind === 'weekdays' ? cut : (classDates(block, daysOff, cut, addDays(cut, MAX_LOOK_AHEAD_DAYS))[0] ?? cut)
+  let mover: TimeBlock = { ...block, id: hasEarlier ? newId() : block.id, series, schedule: { ...schedule, from: first } }
+
+  // The days that stay go on as a part of their own.
+  let staying: TimeBlock | undefined
+  if (schedule.kind === 'weekdays' && weekdays) {
+    const rest = schedule.weekdays.filter((day) => !weekdays.includes(day))
+    if (rest.length > 0) {
+      staying = { ...mover, weekday: rest[0], schedule: { ...schedule, from: first, weekdays: rest } }
+      mover = { ...mover, id: newId(), weekday: weekdays[0], schedule: { ...schedule, from: first, weekdays } }
+      parts.push(staying)
+    }
+  }
+
+  const owner = (date: string) => (staying && !weekdays!.includes(weekdayOf(date)) ? staying.id : mover.id)
+  const owned = records.map((r) => (r.blockId === block.id && r.date >= cut ? { ...r, blockId: owner(r.date) } : r))
+
+  const shifted = shiftBlock(mover, days, start, end)
+  // A weekly schedule keeps its period, but this part has to start where its first class went.
+  const moved = shifted.schedule?.kind === 'weekdays' ? { ...shifted, schedule: { ...shifted.schedule, from: addDays(first, days) } } : shifted
+  return { blocks: [...parts, moved], moved, records: shiftRecords(owned, mover, moved, daysOff, days) }
+}
+
 /** Records that stay on their classes when `before` became `after`, which is `days` later. A class moved on its own stays where it went. */
 export function shiftRecords(records: ClassRecord[], before: TimeBlock, after: TimeBlock, daysOff: number[], days: number): ClassRecord[] {
   const mine = records.filter((r) => r.blockId === before.id)

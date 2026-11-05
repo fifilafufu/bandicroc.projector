@@ -66,6 +66,8 @@ export interface TimeBlock extends BlockLook {
   /** A one-time occasion: it shows on this date only (2026-11-04). */
   date?: string
   schedule?: BlockSchedule
+  /** The original block's id, on the parts a block was split into by moving it from a date on. */
+  series?: string
   /** Minutes from midnight. */
   start: number
   end: number

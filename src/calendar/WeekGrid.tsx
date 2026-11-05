@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
-import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, shiftBlock, shiftRecords, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, moveFrom, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsToShow, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, MovedClass, TimeBlock } from '../../shared/types'
-import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
+import { addWeeks, hourLabel, hourMarks, weekDays, weekdayOf, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { BackIcon, ForwardIcon, PencilIcon, TrashIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
@@ -24,6 +24,13 @@ const ALL_HOURS = hourMarks(0, 24)
 /** Further than this and a press is a drag, not a click. */
 const DRAG_PIXELS = 4
 const NEW_BLOCK_MINUTES = 60
+
+/** What dragging or resizing a class of a repeating block changes. A right-click goes to the next one. */
+const MOVE_MODES = [
+  { mode: 'class', name: 'Only this class', text: 'The other classes stay where they are.' },
+  { mode: 'weekday', name: 'This day from now on', text: 'This weekday moves, in this week and the next ones. The other days and earlier weeks stay.' },
+  { mode: 'all', name: 'All days from now on', text: 'Every day of the block moves. Classes that already happened stay.' }
+] as const
 
 export interface TimeRange {
   start: number
@@ -110,6 +117,8 @@ export function WeekGrid({
   const [editMode, setEditMode] = useState(false)
   /** The class open to read. */
   const [details, setDetails] = useState<CalendarClass | null>(null)
+  const [moveMode, setMoveMode] = useState(0)
+  const { mode } = MOVE_MODES[moveMode]
   const [clearing, setClearing] = useState(false)
   const [deleting, setDeleting] = useState<CalendarClass | null>(null)
   const [deletingMany, setDeletingMany] = useState<CalendarClass[] | null>(null)
@@ -297,24 +306,34 @@ export function WeekGrid({
       return moveClass(next, c.block, c.date, { date: weekDates[weekday], start, end })
     }, classes)
     let blocks = data!.blocks
+    const keys = new Map(alone.map((c) => [c.key, c.key]))
     // Several classes of one block can be selected: the block moves once.
     for (const block of new Set(together.map((c) => c.block))) {
-      const item = together.find((c) => c.block === block)!
-      const { weekday, start, end } = spanOf(item)
-      const days = weekday - item.weekday
-      const moved = shiftBlock(block, days, start, end)
-      blocks = blocks.map((b) => (b.id === block.id ? moved : b))
-      records = shiftRecords(records, block, moved, daysOff, days)
+      const items = together.filter((c) => c.block === block)
+      const { weekday, start, end } = spanOf(items[0])
+      const cut = items.map(moveStart).sort()[0]
+      const weekdays = mode === 'weekday' ? items.map((c) => weekdayOf(c.date)) : undefined
+      const result = moveFrom(block, records, daysOff, cut, { days: weekday - items[0].weekday, start, end }, weekdays, () => crypto.randomUUID())
+      blocks = blocks.flatMap((b) => (b.id === block.id ? result.blocks : [b]))
+      records = result.records
+      for (const c of items) keys.set(c.key, block.date ? c.key : `${result.moved.id}:${weekDates[spanOf(c).weekday]}`)
     }
     if (records !== classes) changeClasses(records)
     if (together.length) change({ ...data!, blocks })
-    // A weekly block is on another date now, so its key is too. The selection stays on it.
-    if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => (together.includes(c) && !c.block.date ? `${c.block.id}:${weekDates[spanOf(c).weekday]}` : c.key)))
+    // The classes have other keys now. The selection stays on them.
+    if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => keys.get(c.key) ?? c.key))
   }
 
-  /** Dragging a class moves its whole block, in every week. A class moved on its own is the exception: it moves alone. */
+  /** A class moved on its own stays the exception, in every mode: it moves alone. */
   function movesAlone({ block, moved }: CalendarClass): boolean {
-    return !block.date && moved
+    return !block.date && (mode === 'class' || moved)
+  }
+
+  /** From which date a move of this class changes things. With all days, what already happened stays, but never the class in hand. */
+  function moveStart({ date }: CalendarClass): string {
+    if (mode === 'weekday') return date
+    const first = weekDates[0] > today ? weekDates[0] : today
+    return date < first ? date : first
   }
 
   function dropPreset({ preset, moved, over, span }: Drag) {
@@ -364,6 +383,13 @@ export function WeekGrid({
     else change({ ...data!, blocks: data!.blocks.map((b) => (b.title === tag.title ? { ...b, color } : b)) })
   }
 
+  /** Removes the blocks of these classes, with every part they were split into. */
+  function deleteSeries(items: CalendarClass[]) {
+    const gone = new Set(data!.blocks.filter((b) => items.some((c) => sameSeries(b, c.block))).map((b) => b.id))
+    change({ ...data!, blocks: data!.blocks.filter((b) => !gone.has(b.id)) })
+    changeClasses(classes.filter((c) => !gone.has(c.blockId)))
+  }
+
   /** Saves a goal, and the blocks ending at it follow its date. */
   function saveGoal(goal: Goal) {
     changeGoals(withGoal(goals, goal))
@@ -384,7 +410,7 @@ export function WeekGrid({
 
   // Classes as they look right now, with the one being dragged where the mouse has it.
   const beingDragged = (c: CalendarClass) =>
-    drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (d.block.id === c.block.id && !movesAlone(d) && !movesAlone(c)))
+    drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (mode === 'all' && d.block.id === c.block.id && !movesAlone(c) && c.date >= moveStart(d)))
   const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => {
     if (!beingDragged(c)) return c
     return { ...c, ...(drag!.group ? shifted(c, drag!) : { start: drag!.span.start, end: drag!.span.end }) }
@@ -414,7 +440,14 @@ export function WeekGrid({
     }) as React.CSSProperties
 
   return (
-    <section className="card week-card">
+    <section
+      className="card week-card"
+      onContextMenu={(e) => {
+        if (!editMode || (e.target as Element).closest('.dialog-backdrop')) return
+        e.preventDefault()
+        setMoveMode((moveMode + 1) % MOVE_MODES.length)
+      }}
+    >
       <div className="week-head">
         <div className="week-nav">
           <button className="icon-btn" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
@@ -589,6 +622,15 @@ export function WeekGrid({
           {drag.preset!.emoji} {drag.preset!.title}
         </span>
       )}
+      {editMode && (
+        <p className="week-mode" role="status">
+          <strong>
+            {moveMode + 1}. {MOVE_MODES[moveMode].name}
+          </strong>
+          <span>{MOVE_MODES[moveMode].text}</span>
+          <span className="week-mode-hint">Right-click to switch</span>
+        </p>
+      )}
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
@@ -657,8 +699,7 @@ export function WeekGrid({
                 }
           }
           onDelete={() => {
-            change({ ...data, blocks: data.blocks.filter((b) => b.id !== deleting.block.id) })
-            changeClasses(classes.filter((c) => c.blockId !== deleting.block.id))
+            deleteSeries([deleting])
             setDeleting(null)
             setSelected([])
           }}
@@ -698,9 +739,7 @@ export function WeekGrid({
               : undefined
           }
           onDelete={() => {
-            const gone = new Set(deletingMany.map((c) => c.block.id))
-            change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
-            changeClasses(classes.filter((c) => !gone.has(c.blockId)))
+            deleteSeries(deletingMany)
             setDeletingMany(null)
             setSelected([])
           }}

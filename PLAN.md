@@ -48,7 +48,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, countsAsLesson? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, where `untilGoal` is a goal's id and `until` is kept at its date) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, series?, countsAsLesson? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, where `untilGoal` is a goal's id and `until` is kept at its date) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
@@ -217,10 +217,19 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - [x] **3.8d Dragging moves the whole series (added)**
   Dragging or resizing a class changes its whole block, in every week, like the original of an array: a block on Mon and Thu dragged a day later is on Tue and Fri. This replaces "dragging a class of a schedule changes that class only" from 3.5, and works the same for several selected blocks. Topics, marks and cancels stay on their classes, also the ones already past. A schedule keeps its start and end dates, except that "every few days" starts that many days later. "Move this class" in the block editor still moves one class, and a class moved that way is the exception: it stays where it went when its block moves, and dragging it moves it alone.
   *Done when:* three selected blocks, one of them on two weekdays, dragged a day later and an hour later show there in every week; a topic stays on its class; Move this class still moves one class only.
+  Changed by 3.8f: moving the whole series, past included, was replaced by the three move modes.
 
 - [x] **3.8e Every few weeks (added)**
   A third way to repeat, next to Weekly and Every few days: every N weeks from a start date, optional end. Days off don't move it. For a class that's every 4 weeks with one 5-week gap, "Extra weeks after this class" in the block editor adds weeks to that one gap: every class after it moves along and keeps its topic and marks, and the 4 weeks carry on from there. 0 takes it off. An end date stays where it is, so a last class can fall past it. Preset lengths also got 2h 30 minutes.
   *Done when:* every 4 weeks shows in the right weeks only; 1 extra week after one class gives one 5-week gap and 4-week gaps after it; a topic on a later class stays on it; setting it back to 0 restores the dates; dragging keeps the gap.
+
+- [x] **3.8f Move modes (added)**
+  In Edit calendar a right-click anywhere on the calendar goes through three modes, and a line at the bottom of the card says which one is on. It starts on 1 each time the Calendar opens. They decide what dragging or resizing a class of a repeating block changes, also for several selected blocks:
+  1. Only this class: the same as Move this class.
+  2. This day from now on: this class and its weekday in later weeks. The block's other days and earlier weeks stay. On "every few" schedules, which have no weekdays, it's this class and all later ones.
+  3. All days from now on: all days of the block, from today or from the week on screen if that's later. Classes that already happened stay, unless one of them is the class being dragged, which then starts the move.
+  Modes 2 and 3 split a block at the date: the parts carry the same `series`, so "All classes" deletes them together. Editing a part in the block editor changes that part only. A block with nothing before the date isn't split. Topics, marks and cancels stay on their classes. A class moved on its own still moves alone, and one-time blocks just move.
+  *Done when:* with a block on Mon, Tue and Wed, mode 2 on Wed changes Wed in this and later weeks only; mode 3 leaves classes before today and moves every day after; mode 1 moves one class; a right-click changes the line at the bottom; deleting all classes removes every part.
 
 - [ ] **3.9 Pinned folders**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.
