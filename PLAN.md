@@ -214,6 +214,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   The orange accent is gone. The palette in the Colours panel sets the accent of the whole app: a neutral grey with a palette of all colours, and the complementary colour with a palette of one family (Light pink teal, Bubblegum mint, Sage dusty rose, Peach sky blue). Each has a version for dark and light mode.
   *Done when:* with Classic the now line, today's column and primary buttons are grey; picking Sage changes them to rose straight away, and it survives a restart; every accent reads well in dark and light mode.
 
+- [x] **3.8d Dragging moves the whole series (added)**
+  Dragging or resizing a class changes its whole block, in every week, like the original of an array: a block on Mon and Thu dragged a day later is on Tue and Fri. This replaces "dragging a class of a schedule changes that class only" from 3.5, and works the same for several selected blocks. Topics, marks and cancels stay on their classes, also the ones already past. A schedule keeps its start and end dates, except that "every few days" starts that many days later. "Move this class" in the block editor still moves one class, and a class moved that way is the exception: it stays where it went when its block moves, and dragging it moves it alone.
+  *Done when:* three selected blocks, one of them on two weekdays, dragged a day later and an hour later show there in every week; a topic stays on its class; Move this class still moves one class only.
+
 - [ ] **3.9 Pinned folders**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.
   *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; a class opens its file; marks survive a restart; the files in the folder are unchanged.

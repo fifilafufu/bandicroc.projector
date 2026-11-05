@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
-import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, shiftBlock, shiftRecords, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsToShow, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, MovedClass, TimeBlock } from '../../shared/types'
@@ -292,35 +292,29 @@ export function WeekGrid({
     const spanOf = (c: CalendarClass) => (drag.group ? shifted(c, drag) : drag.span)
     const alone = group.filter(movesAlone)
     const together = group.filter((c) => !movesAlone(c))
-    if (alone.length) {
-      changeClasses(
-        alone.reduce((records, c) => {
-          const { weekday, start, end } = spanOf(c)
-          return moveClass(records, c.block, c.date, { date: weekDates[weekday], start, end })
-        }, classes)
-      )
+    let records = alone.reduce((next, c) => {
+      const { weekday, start, end } = spanOf(c)
+      return moveClass(next, c.block, c.date, { date: weekDates[weekday], start, end })
+    }, classes)
+    let blocks = data!.blocks
+    // Several classes of one block can be selected: the block moves once.
+    for (const block of new Set(together.map((c) => c.block))) {
+      const item = together.find((c) => c.block === block)!
+      const { weekday, start, end } = spanOf(item)
+      const days = weekday - item.weekday
+      const moved = shiftBlock(block, days, start, end)
+      blocks = blocks.map((b) => (b.id === block.id ? moved : b))
+      records = shiftRecords(records, block, moved, daysOff, days)
     }
-    if (together.length) {
-      change({
-        ...data!,
-        blocks: data!.blocks.map((b) => {
-          const moved = together.find((c) => c.block.id === b.id)
-          return moved ? movedTo(b, spanOf(moved)) : b
-        })
-      })
-    }
+    if (records !== classes) changeClasses(records)
+    if (together.length) change({ ...data!, blocks })
     // A weekly block is on another date now, so its key is too. The selection stays on it.
     if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => (together.includes(c) && !c.block.date ? `${c.block.id}:${weekDates[spanOf(c).weekday]}` : c.key)))
   }
 
-  /** Dragging a class of a schedule moves that class only. A plain weekly block moves in every week. */
+  /** Dragging a class moves its whole block, in every week. A class moved on its own is the exception: it moves alone. */
   function movesAlone({ block, moved }: CalendarClass): boolean {
-    return !block.date && (block.schedule !== undefined || moved)
-  }
-
-  /** A one-time block dragged to another day takes that day's date. */
-  function movedTo(block: TimeBlock, span: Span): TimeBlock {
-    return { ...block, ...span, ...(block.date && { date: weekDates[span.weekday] }) }
+    return !block.date && moved
   }
 
   function dropPreset({ preset, moved, over, span }: Drag) {
@@ -387,8 +381,12 @@ export function WeekGrid({
   const loose = data.blocks.filter((b, i) => !presetColors.has(b.title) && data.blocks.findIndex((o) => o.title === b.title) === i)
 
   // Classes as they look right now, with the one being dragged where the mouse has it.
-  const beingDragged = (c: CalendarClass) => drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key)
-  const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => (beingDragged(c) ? { ...c, ...(drag!.group ? shifted(c, drag!) : drag!.span) } : c))
+  const beingDragged = (c: CalendarClass) =>
+    drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (d.block.id === c.block.id && !movesAlone(d) && !movesAlone(c)))
+  const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => {
+    if (!beingDragged(c)) return c
+    return { ...c, ...(drag!.group ? shifted(c, drag!) : { start: drag!.span.start, end: drag!.span.end }) }
+  })
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = items.filter(inRange)
   const hidden = items.length - shown.length
@@ -740,7 +738,8 @@ export function WeekGrid({
 /** Where a class ends up when the block being dragged has gone where `span` says. */
 function shifted(c: CalendarClass, { item, span }: Drag): Span {
   const minutes = span.start - item!.start
-  return { weekday: c.weekday + span.weekday - item!.weekday, start: c.start + minutes, end: c.end + minutes }
+  // Another class of a moved block can go past the end of the week: it comes back at the start.
+  return { weekday: (c.weekday + span.weekday - item!.weekday + 7) % 7, start: c.start + minutes, end: c.end + minutes }
 }
 
 function deleteText({ block, shownOn, cancelled }: CalendarClass, now: Date): string {

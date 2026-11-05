@@ -158,6 +158,32 @@ export function moveClass(records: ClassRecord[], block: TimeBlock, date: string
   return changeClass(records, block.id, date, { movedTo: home ? undefined : to })
 }
 
+/** A block with every class `days` later, at this time. A schedule keeps its period. */
+export function shiftBlock(block: TimeBlock, days: number, start: number, end: number): TimeBlock {
+  const shiftWeekday = (weekday: number) => (((weekday + days) % 7) + 7) % 7
+  const moved = { ...block, weekday: shiftWeekday(block.weekday), start, end }
+  const { schedule } = block
+  if (block.date) return { ...moved, date: addDays(block.date, days) }
+  if (schedule?.kind === 'every') return { ...moved, schedule: { ...schedule, from: addDays(schedule.from, days) } }
+  return schedule ? { ...moved, schedule: { ...schedule, weekdays: schedule.weekdays.map(shiftWeekday) } } : moved
+}
+
+/** Records that stay on their classes when `before` became `after`, which is `days` later. A class moved on its own stays where it went. */
+export function shiftRecords(records: ClassRecord[], before: TimeBlock, after: TimeBlock, daysOff: number[], days: number): ClassRecord[] {
+  const mine = records.filter((r) => r.blockId === before.id)
+  if (days === 0 || before.date || mine.length === 0) return records
+
+  // Days off make "every few days" uneven, so there the first class stays the first, the second the second.
+  let shifted = (date: string) => addDays(date, days)
+  if (before.schedule?.kind === 'every' && after.schedule?.kind === 'every') {
+    const last = mine.map((r) => r.date).sort().pop()!
+    const old = classDates(before, daysOff, before.schedule.from, last)
+    const next = classDates(after, daysOff, after.schedule.from, addDays(last, MAX_LOOK_AHEAD_DAYS))
+    shifted = (date) => next[old.indexOf(date)] ?? date
+  }
+  return records.map((r) => (r.blockId === before.id ? { ...r, date: shifted(r.date) } : r))
+}
+
 const longDate = (date: string): string => {
   const [year, month, day] = date.split('-').map(Number)
   return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
