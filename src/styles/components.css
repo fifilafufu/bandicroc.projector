@@ -1350,9 +1350,7 @@ button.home-calendar {
   width: calc(var(--block-width) * 100% / 7 - 3px);
   top: calc(var(--block-top) * var(--week-row-height) + 1px);
   height: calc(var(--block-height) * var(--week-row-height) - 2px);
-  min-height: 20px;
   container-type: size;
-  padding: 2px 5px;
   overflow: hidden;
   font-size: 12px;
   line-height: 1.2;
@@ -1368,8 +1366,19 @@ button.home-calendar {
   filter: brightness(1.07);
 }
 .block.one-time {
-  padding: 0 4px;
+  border-left: 0;
+}
+/* Drawn over the block, so a short block keeps its height for the text. */
+.block.one-time .block-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   border: 3px dashed color-mix(in srgb, var(--block-ink) 60%, var(--block-color));
+  border-radius: inherit;
+  pointer-events: none;
+}
+.block.one-time.past .block-body::after {
+  border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
 }
 /* Over, but it happened: still solid, only quieter. */
 .block.past {
@@ -1473,6 +1482,7 @@ button.home-calendar {
 }
 .block-body {
   height: 100%;
+  padding: 2px 5px;
   display: flex;
   flex-direction: column;
   /* What doesn't fit whole moves to a next column, out of sight, instead of showing half. */
@@ -1496,12 +1506,20 @@ button.home-calendar {
   overflow-wrap: anywhere;
 }
 /* Too low for two lines: the name gives way so the time stays on the same line. */
-@container (max-height: 27.9px) {
+@container (max-height: 31.9px) {
   .block-body {
+    padding: 0 5px;
     flex-direction: row;
     flex-wrap: nowrap;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
+    line-height: 14px;
+  }
+  .block.one-time .block-body::after {
+    border-width: 2px;
+  }
+  .block .block-edge {
+    height: 3px;
   }
   .block-title {
     width: auto;
