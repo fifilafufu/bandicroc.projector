@@ -48,6 +48,12 @@ const earlier = (a: string, b?: string): string => (b && b < a ? b : a)
 
 /** The dates from `from` to `to` that have a class of this block. */
 export function classDates(block: TimeBlock, daysOff: number[], from: string, to: string): string[] {
+  const dates = scheduledDates(block, daysOff, from, to)
+  const { until, untilStart } = block.schedule ?? {}
+  return untilStart !== undefined && block.end > untilStart ? dates.filter((date) => date !== until) : dates
+}
+
+function scheduledDates(block: TimeBlock, daysOff: number[], from: string, to: string): string[] {
   if (block.date) return block.date >= from && block.date <= to ? [block.date] : []
   const schedule = block.schedule
   const dates: string[] = []
@@ -212,7 +218,7 @@ export function moveFrom(
 
   const hasEarlier = !schedule.from || classDates(block, daysOff, schedule.from, addDays(cut, -1)).length > 0
   if (hasEarlier) {
-    const { untilGoal: _goal, ...untilCut } = schedule
+    const { untilGoal: _goal, untilStart: _start, ...untilCut } = schedule
     parts.push({ ...block, series, schedule: { ...untilCut, until: addDays(cut, -1) } })
   }
 
@@ -278,7 +284,7 @@ const longDate = (date: string): string => {
 }
 
 /** "Every Mon and Thu until 28 February 2027: 34 classes." */
-export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: string): string {
+export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: string, blockEnd = 0): string {
   const repeats =
     schedule.kind === 'weeks'
       ? `${schedule.weeks === 1 ? 'Every week' : `Every ${schedule.weeks} weeks`} from ${longDate(schedule.from)}`
@@ -286,7 +292,7 @@ export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: 
       ? `${schedule.days === 1 ? 'Every working day' : `Every ${schedule.days} working days`} from ${longDate(schedule.from)}`
       : `Every ${joined([...schedule.weekdays].sort().map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
   if (!schedule.until) return `${repeats}.`
-  const block = { schedule, weekday: 0 } as TimeBlock
+  const block = { schedule, weekday: 0, end: blockEnd } as TimeBlock
   const count = classDates(block, daysOff, schedule.from ?? today, schedule.until).length
   return `${repeats} until ${longDate(schedule.until)}: ${count === 1 ? '1 class' : `${count} classes`}.`
 }

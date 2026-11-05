@@ -9,7 +9,7 @@ const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', st
 export function ClassDetails({ item, title, daysOff, marked, onClose }: { item: CalendarClass; title: string; daysOff: number[]; marked: boolean; onClose: () => void }) {
   const { block } = item
   const now = new Date()
-  const repeats = block.date ? 'One time' : block.schedule ? scheduleText(block.schedule, daysOff, dayKey(now)) : 'Every week'
+  const repeats = block.date ? 'One time' : block.schedule ? scheduleText(block.schedule, daysOff, dayKey(now), block.end) : 'Every week'
   const note = item.cancelled ? 'Cancelled' : item.moved ? `Moved from ${dayLabel(item.date, now)}` : null
 
   return (

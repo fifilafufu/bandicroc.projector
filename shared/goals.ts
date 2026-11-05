@@ -1,4 +1,5 @@
 import { timeLabel } from './blocks'
+import { addDays } from './classes'
 import type { Goal, TimeBlock } from './types'
 import { weekdayOf } from './week'
 
@@ -49,16 +50,21 @@ export function withGoal(goals: Goal[], goal: Goal): Goal[] {
   return goals.some((g) => g.id === goal.id) ? goals.map((g) => (g.id === goal.id ? goal : g)) : [...goals, goal]
 }
 
-/** Blocks ending at this goal take its date. */
+/** Blocks ending at this goal take its date and its start. */
 export function followGoal(blocks: TimeBlock[], goal: Goal): TimeBlock[] {
-  return blocks.map((b) => (b.schedule?.untilGoal === goal.id ? { ...b, schedule: { ...b.schedule, until: goal.date } } : b))
+  return blocks.map((b) => {
+    if (b.schedule?.untilGoal !== goal.id) return b
+    const { untilStart: _start, ...schedule } = b.schedule
+    return { ...b, schedule: { ...schedule, until: goal.date, ...(goal.start !== undefined && { untilStart: goal.start }) } }
+  })
 }
 
-/** Blocks ending at a deleted goal keep ending on its date. */
+/** Blocks ending at a deleted goal keep the classes they had, so they keep ending on its date or the day before. */
 export function releaseGoal(blocks: TimeBlock[], goalId: string): TimeBlock[] {
   return blocks.map((b) => {
     if (b.schedule?.untilGoal !== goalId) return b
-    const { untilGoal: _goal, ...schedule } = b.schedule
-    return { ...b, schedule }
+    const { untilGoal: _goal, untilStart, ...schedule } = b.schedule
+    const lastDayGone = untilStart !== undefined && b.end > untilStart && schedule.until !== undefined
+    return { ...b, schedule: { ...schedule, ...(lastDayGone && { until: addDays(schedule.until!, -1) }) } }
   })
 }

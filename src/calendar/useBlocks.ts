@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { followGoal } from '../../shared/goals'
 import type { CalendarBlocks, ClassRecord, Goal } from '../../shared/types'
 
 /** The time blocks, saved presets, what was set on single classes, and the goals. Every change is saved straight away. */
@@ -12,7 +13,8 @@ export function useBlocks() {
     Promise.all([window.api.getBlocks(), window.api.getClasses(), window.api.getGoals()]).then(([blocks, saved, savedGoals]) => {
       setClasses(saved)
       setGoals(savedGoals)
-      setData(blocks)
+      // Blocks saved before they followed the time of their goal catch up.
+      setData({ ...blocks, blocks: savedGoals.reduce(followGoal, blocks.blocks) })
     })
   }, [])
 

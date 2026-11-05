@@ -48,6 +48,8 @@ export interface Goal {
 interface ScheduleEnd {
   until?: string
   untilGoal?: string
+  /** When that goal starts, in minutes from midnight: on its date, only a class over by then still happens. */
+  untilStart?: number
 }
 
 /** More time than usual after one class of an "every few weeks" schedule. */

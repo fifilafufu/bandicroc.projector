@@ -85,7 +85,8 @@ export function BlockDialog({
   /** These need a start to count from. */
   const counted = repeat === 'every' || repeat === 'weeks'
   const gapShown = item !== undefined && saved?.kind === 'weeks' && repeat === 'weeks'
-  const period = { ...(until && { until }), ...(endGoal && { untilGoal: endGoal }) }
+  const goalStart = goals.find((g) => g.id === endGoal)?.start
+  const period = { ...(until && { until }), ...(endGoal && { untilGoal: endGoal }), ...(goalStart !== undefined && { untilStart: goalStart }) }
   const schedule: BlockSchedule | undefined =
     repeat === 'every'
       ? { kind: 'every', days: everyDays, from: startDate, ...period }
@@ -124,7 +125,7 @@ export function BlockDialog({
     if (repeat === 'once') return 'Shows on this date only.'
     if (!whenOk) return 'Pick at least one day.'
     if (!periodOk) return 'The end must be after the start.'
-    return schedule ? scheduleText(schedule, daysOff, dayKey(new Date())) : 'Repeats every week.'
+    return schedule ? scheduleText(schedule, daysOff, dayKey(new Date()), block.end) : 'Repeats every week.'
   }
 
   return (
