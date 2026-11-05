@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { dayKey, dayLabel, lessonsByDay, newLesson } from '../../shared/lessons'
+import { advanceLesson, dayKey, dayLabel, lessonsByDay, newLesson } from '../../shared/lessons'
 import type { Lesson } from '../../shared/types'
+import { ProgressCircle } from '../calendar/ProgressCircle'
 import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
 import { Dialog } from '../components/Dialog'
 import { PencilIcon, TrashIcon } from '../components/icons'
@@ -55,7 +56,8 @@ export function CalendarScreen({
             <h3 className="section-title">{dayLabel(day.date, today)}</h3>
             <div className="file-list">
               {day.lessons.map((lesson) => (
-                <div key={lesson.id} className="lesson-row">
+                <div key={lesson.id} className={`lesson-row${lesson.done ? ' done' : ''}`}>
+                  <ProgressCircle progress={lesson} name={lesson.title} onClick={() => change(lessons.map((l) => (l.id === lesson.id ? advanceLesson(l, new Date().toISOString()) : l)))} />
                   <span className="lesson-title" title={lesson.title}>
                     {lesson.title}
                   </span>

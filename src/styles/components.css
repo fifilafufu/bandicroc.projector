@@ -1138,9 +1138,22 @@ button.home-calendar {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 6px 4px 12px;
+  padding: 4px 6px 4px 8px;
   background: var(--surface-2);
   border-radius: var(--radius-sm);
+}
+.lesson-row .progress-circle {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  color: var(--muted);
+}
+.lesson-row .progress-circle.started,
+.lesson-row .progress-circle.done {
+  color: var(--accent);
+}
+.lesson-row.done .lesson-title {
+  color: var(--muted);
 }
 .lesson-title {
   flex: 1;
@@ -1148,6 +1161,22 @@ button.home-calendar {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Calendar: the circle for started and done. Shape tells the states apart, not only colour. */
+.progress-circle {
+  flex: none;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.progress-circle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Calendar: weekly grid */
@@ -1536,6 +1565,24 @@ button.home-calendar {
   }
   .block-note {
     display: none;
+  }
+}
+/* On the left: the edit and delete buttons of a selected block sit on the right. */
+.block .progress-circle {
+  position: absolute;
+  z-index: 1;
+  left: 3px;
+  top: 2px;
+  width: min(15px, 100cqh);
+  height: min(15px, 100cqh);
+}
+.block.has-circle .block-body {
+  padding-left: 21px;
+}
+@container (max-height: 31.9px) {
+  .block .progress-circle {
+    top: 50%;
+    transform: translateY(-50%);
   }
 }
 .block-edge {

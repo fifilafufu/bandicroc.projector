@@ -15,6 +15,7 @@ export function PresetDialog({ preset, palette, onClose, onSave }: { preset?: Bl
   const [emoji, setEmoji] = useState(preset?.emoji ?? '')
   const [color, setColor] = useState(preset?.color ?? DEFAULT_BLOCK_COLOR)
   const [minutes, setMinutes] = useState(preset?.minutes ?? 60)
+  const [counts, setCounts] = useState(preset?.countsAsLesson !== false)
   const name = title.trim()
 
   return (
@@ -23,7 +24,7 @@ export function PresetDialog({ preset, palette, onClose, onSave }: { preset?: Bl
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (name) onSave({ id: preset?.id ?? crypto.randomUUID(), title: name, emoji, color, minutes })
+          if (name) onSave({ id: preset?.id ?? crypto.randomUUID(), title: name, emoji, color, minutes, countsAsLesson: counts })
         }}
       >
         <div className="block-fields">
@@ -48,7 +49,11 @@ export function PresetDialog({ preset, palette, onClose, onSave }: { preset?: Bl
         </div>
         <EmojiChooser value={emoji} onChange={setEmoji} />
         <ColorChooser value={color} palette={palette} onChange={setColor} />
-        {preset && <p className="helper">Blocks named {preset.title} change with it. The length only applies to blocks you place from now on.</p>}
+        <label className="check-row">
+          <input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} />
+          Counts as a lesson
+        </label>
+        {preset && <p className="helper">Blocks named {preset.title} change with it. The length and “Counts as a lesson” only apply to blocks you place from now on.</p>}
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

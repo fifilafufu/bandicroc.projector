@@ -1,4 +1,4 @@
-import { dayKey } from './lessons'
+import { dayKey, nextProgress } from './lessons'
 import type { BlockSchedule, ClassRecord, MovedClass, TimeBlock } from './types'
 import { weekdayOf } from './week'
 
@@ -19,6 +19,8 @@ export interface CalendarClass {
   cancelled: boolean
   moved: boolean
   topic?: string
+  startedAt?: string
+  doneAt?: string
 }
 
 /** A topic typed on one class. */
@@ -29,6 +31,9 @@ export interface TopicEdit {
   /** Counts the classes: Mini test 1, Mini test 2. */
   numbered: boolean
 }
+
+/** What a one-time block's record is kept under: its date changes when it's dragged to another day. */
+const ONE_TIME_RECORD = 'once'
 
 /** How far ahead to look for classes: a block without an end has no last one. */
 const MAX_LOOK_AHEAD_DAYS = 4000
@@ -82,6 +87,7 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
 
   const show = (block: TimeBlock, date: string, record?: ClassRecord): CalendarClass => {
     const at = record?.movedTo ?? { date, start: block.start, end: block.end }
+    const progress = block.date ? records.find((r) => sameClass(r, block.id, ONE_TIME_RECORD)) : record
     return {
       key: block.date ? block.id : `${block.id}:${date}`,
       block,
@@ -92,7 +98,9 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       end: at.end,
       cancelled: record?.cancelled === true,
       moved: record?.movedTo !== undefined,
-      topic: record?.topic
+      topic: record?.topic,
+      startedAt: progress?.startedAt,
+      doneAt: progress?.doneAt
     }
   }
 
@@ -118,6 +126,17 @@ export function changeClass(records: ClassRecord[], blockId: string, date: strin
   const others = records.filter((r) => !sameClass(r, blockId, date))
   const { blockId: _block, date: _date, ...rest } = next
   return Object.values(rest).some((value) => value !== undefined && value !== false) ? [...others, next] : others
+}
+
+/** Whether a block's classes are lessons. Without an end the total isn't known, so a repeating block needs one. */
+export function countsAsLesson(block: TimeBlock): boolean {
+  return block.countsAsLesson === true && (block.date !== undefined || block.schedule?.until !== undefined)
+}
+
+/** Records with one click on the circle of a class. */
+export function advanceClass(records: ClassRecord[], { block, date, startedAt, doneAt }: CalendarClass, now: string): ClassRecord[] {
+  const next = nextProgress({ startedAt, doneAt }, now)
+  return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: next.startedAt ?? undefined, doneAt: next.doneAt ?? undefined })
 }
 
 /** The dates of `count` classes, `date` first. Cancelled classes after it don't take a place. */

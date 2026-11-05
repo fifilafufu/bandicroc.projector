@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
-import { changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { advanceClass, changeClass, classesFrom, classesInWeek, countsAsLesson, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, MovedClass, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
@@ -14,6 +14,7 @@ import { MoveClassDialog } from './MoveClassDialog'
 import { PaletteDialog, type ColorTag } from './PaletteDialog'
 import { PresetBar } from './PresetBar'
 import { PresetDialog } from './PresetDialog'
+import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 
 const ALL_HOURS = hourMarks(0, 24)
@@ -310,7 +311,7 @@ export function WeekGrid({
 
   function dropPreset({ preset, moved, over, span }: Drag) {
     skipClick.current = moved
-    if (moved && over) add({ title: preset!.title, emoji: preset!.emoji, color: preset!.color, ...span })
+    if (moved && over) add({ ...fromPreset(preset!), ...span })
   }
 
   /** A click on empty time makes a block of the usual length. */
@@ -321,7 +322,7 @@ export function WeekGrid({
     const length = picked?.minutes ?? NEW_BLOCK_MINUTES
     const start = clamp(span.start, first, last - length)
     const at = { weekday: span.weekday, start, end: Math.min(start + length, last) }
-    if (picked) add({ title: picked.title, emoji: picked.emoji, color: picked.color, ...at })
+    if (picked) add({ ...fromPreset(picked), ...at })
     else setEditing({ draft: { title: '', emoji: '', color: DEFAULT_BLOCK_COLOR, ...at } })
   }
 
@@ -335,7 +336,7 @@ export function WeekGrid({
     // The name and emoji belong to every block of that name.
     const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
     const same = allPresets(data!.presets).find((p) => p.title === block.title)
-    const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start }
+    const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
     change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
     if (topic) changeClasses(setTopics(classes, block, daysOff, editing!.item!.date, topic))
     setEditing(null)
@@ -474,10 +475,11 @@ export function WeekGrid({
               const { block } = item
               const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
               const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
+              const circle = !item.cancelled && countsAsLesson(block)
               return (
                 <div
                   key={item.key}
-                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
+                  className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
                   data-key={item.key}
                   role="button"
@@ -496,6 +498,7 @@ export function WeekGrid({
                     </span>
                   </div>
                   {!item.cancelled && <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, item, 'resize-end')} />}
+                  {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
                 </div>
               )
             })}
@@ -691,6 +694,11 @@ function deleteManyText(items: CalendarClass[]): string {
   if (items.every((c) => c.block.date || c.cancelled)) return all
   const once = items.some((c) => c.block.date) ? ' One-time blocks among them are removed.' : ''
   return `Only these classes cancels the selected classes: they stay crossed out and can be brought back.${once} ${all}`
+}
+
+/** What a block placed from a preset starts with. */
+function fromPreset({ title, emoji, color, countsAsLesson }: BlockPreset) {
+  return { title, emoji, color, countsAsLesson: countsAsLesson !== false }
 }
 
 /** History: Mini test 1 */

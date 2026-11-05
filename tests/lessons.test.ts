@@ -10,7 +10,7 @@ describe('dayKey', () => {
 
 describe('newLesson', () => {
   it('starts not done, with the title trimmed', () => {
-    expect(newLesson('a', '  Maths ', '2026-11-04')).toEqual({ id: 'a', title: 'Maths', date: '2026-11-04', done: false, doneAt: null })
+    expect(newLesson('a', '  Maths ', '2026-11-04')).toEqual({ id: 'a', title: 'Maths', date: '2026-11-04', startedAt: null, done: false, doneAt: null })
   })
 })
 

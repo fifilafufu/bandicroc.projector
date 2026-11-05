@@ -30,6 +30,8 @@ export interface Lesson {
   title: string
   /** Local date: 2026-11-04. */
   date: string
+  /** ISO date and time it was started. */
+  startedAt: string | null
   done: boolean
   /** ISO date and time it was marked done. */
   doneAt: string | null
@@ -57,6 +59,8 @@ export interface TimeBlock extends BlockLook {
   /** Minutes from midnight. */
   start: number
   end: number
+  /** Its classes are lessons, with a circle for started and done. It needs an end date for that. */
+  countsAsLesson?: boolean
 }
 
 /** Where one class went. */
@@ -74,12 +78,17 @@ export interface ClassRecord {
   movedTo?: MovedClass
   /** What this class is about, such as Mini test 1. */
   topic?: string
+  /** ISO date and time it was started and marked done. */
+  startedAt?: string
+  doneAt?: string
 }
 
 /** A ready block, placed with one click. */
 export interface BlockPreset extends BlockLook {
   id: string
   minutes: number
+  /** Whether blocks placed from it count as lessons. They do, unless this is false. */
+  countsAsLesson?: boolean
 }
 
 export interface CalendarBlocks {

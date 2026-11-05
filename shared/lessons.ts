@@ -8,7 +8,36 @@ export function dayKey(date: Date): string {
 }
 
 export function newLesson(id: string, title: string, date: string): Lesson {
-  return { id, title: title.trim(), date, done: false, doneAt: null }
+  return { id, title: title.trim(), date, startedAt: null, done: false, doneAt: null }
+}
+
+/** The recorded times of a lesson or a class. */
+export interface Progress {
+  startedAt?: string | null
+  doneAt?: string | null
+}
+
+export type ProgressState = 'not-started' | 'started' | 'done'
+
+export function progressState({ startedAt, doneAt }: Progress): ProgressState {
+  return doneAt ? 'done' : startedAt ? 'started' : 'not-started'
+}
+
+/** One click on a circle: not started, started, done, and back to the start, which clears the times. */
+export function nextProgress(progress: Progress, now: string): { startedAt: string | null; doneAt: string | null } {
+  switch (progressState(progress)) {
+    case 'not-started':
+      return { startedAt: now, doneAt: null }
+    case 'started':
+      return { startedAt: progress.startedAt!, doneAt: now }
+    case 'done':
+      return { startedAt: null, doneAt: null }
+  }
+}
+
+export function advanceLesson(lesson: Lesson, now: string): Lesson {
+  const next = nextProgress(lesson, now)
+  return { ...lesson, ...next, done: next.doneAt !== null }
 }
 
 export interface LessonDay {

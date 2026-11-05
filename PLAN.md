@@ -48,8 +48,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`; 3.7 adds `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
-- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic? }[]` (3.7 and 3.9 add `startedAt`, `doneAt` and `filePath`). A class with nothing set has no entry
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`; `countsAsLesson?` says its classes are lessons) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
+- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
 
@@ -194,8 +194,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   The fields are at the top of the block editor: "Topic of this class", "Also the next" and "Number them", which says how far it will reach. Cancelled classes after the opened one are skipped and don't get a number. An empty topic takes it off the same classes. Topics are kept under the date of the class, so like cancels and moves they stop showing if that date stops being a class.
   *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
-- [ ] **3.7 Started and done**
+- [x] **3.7 Started and done**
   A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done, and so do lessons added by hand. Clicking moves it on; `startedAt` and `doneAt` are recorded. A started lesson still counts as open until it's done. Presets count by default, except Meal and Shower. A block that counts needs an end date, so the total number of lessons is known.
+  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block and of a lesson row. A third click goes back to not started and clears both times. "Counts as a lesson" is in the block editor and the preset dialog; a preset's switch only applies to blocks placed from then on. A new block with no preset starts with it off, and so do blocks made before this step. Placing a preset stays two clicks: the block has the switch on, but shows no circle until it has an end date, and its editor won't save until it has one or the switch is off. One-time blocks count without an end date, and cancelled classes have no circle but keep their state.
   *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; a block with the switch off has no circles; the three states are easy to tell apart.
 
 - [ ] **3.8 Goals**
