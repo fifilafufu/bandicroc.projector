@@ -1,27 +1,33 @@
-import { BLOCK_PALETTES } from '../../shared/blocks'
+import { blockColor, colorTag, HUES, SHADES, tagOf } from '../../shared/colors'
 
-/** Every palette, side by side. */
-export function ColorChooser({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+/** Every colour as a tag, in light, mid and dark, as the palette in use shows it. */
+export function ColorChooser({ value, palette, onChange }: { value: string; palette: string; onChange: (tag: string) => void }) {
+  const picked = tagOf(value)
   return (
-    <div className="palette-grid">
-      {BLOCK_PALETTES.map(({ name, colors }) => (
-        <div key={name} className="lesson-field">
-          <span className="field-label">{name}</span>
-          <div className="color-row">
-            {colors.map((color) => (
-              <button
-                key={color}
-                type="button"
-                className={`color-btn${value === color ? ' picked' : ''}`}
-                style={{ background: color }}
-                onClick={() => onChange(color)}
-                aria-label={`${name} colour ${color}`}
-                aria-pressed={value === color}
-              />
-            ))}
+    <div className="lesson-field">
+      <span className="field-label">Colour</span>
+      <div className="shade-grid">
+        {SHADES.map((shade) => (
+          <div key={shade} className="shade-row">
+            <span className="shade-name">{shade}</span>
+            {HUES.map((hue) => {
+              const tag = colorTag(hue, shade)
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  className={`color-btn${picked === tag ? ' picked' : ''}`}
+                  style={{ background: blockColor(tag, palette) }}
+                  onClick={() => onChange(tag)}
+                  title={`${shade} ${hue}`}
+                  aria-label={`${shade} ${hue}`}
+                  aria-pressed={picked === tag}
+                />
+              )
+            })}
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }

@@ -10,6 +10,8 @@ export interface Settings {
   calendarEnd: number
   /** Weekdays that aren't counted by "every few days", 0 is Monday. */
   daysOff: number[]
+  /** The name of the palette that colours the calendar. */
+  blockPalette: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,7 +20,8 @@ export const DEFAULT_SETTINGS: Settings = {
   pdfSidebar: true,
   calendarStart: 10,
   calendarEnd: 22,
-  daysOff: [5, 6]
+  daysOff: [5, 6],
+  blockPalette: 'Classic'
 }
 
 /** One lesson of the study plan. */

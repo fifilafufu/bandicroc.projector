@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clamp, DEFAULT_BLOCK_COLOR, layoutDay, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { blockColor, blockInk } from '../../shared/colors'
 import { changeClass, classesInWeek, hasPassed, moveClass, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, MovedClass, TimeBlock } from '../../shared/types'
@@ -10,6 +11,7 @@ import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { DaysOffDialog } from './DaysOffDialog'
 import { MoveClassDialog } from './MoveClassDialog'
+import { PaletteDialog } from './PaletteDialog'
 import { PresetBar } from './PresetBar'
 import { PresetDialog } from './PresetDialog'
 import { useBlocks } from './useBlocks'
@@ -72,12 +74,16 @@ export function WeekGrid({
   range,
   onRangeChange,
   daysOff,
-  onDaysOffChange
+  onDaysOffChange,
+  palette,
+  onPaletteChange
 }: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
   daysOff: number[]
   onDaysOffChange: (daysOff: number[]) => void
+  palette: string
+  onPaletteChange: (palette: string) => void
 }) {
   const { data, change, classes, changeClasses, failed } = useBlocks()
   const [picked, setPicked] = useState<BlockPreset | null>(null)
@@ -92,6 +98,7 @@ export function WeekGrid({
   const [editing, setEditing] = useState<{ draft: BlockDraft; item?: CalendarClass } | null>(null)
   const [moving, setMoving] = useState<CalendarClass | null>(null)
   const [settingDaysOff, setSettingDaysOff] = useState(false)
+  const [choosingPalette, setChoosingPalette] = useState(false)
   const [deleting, setDeleting] = useState<CalendarClass | null>(null)
   /** The key of the class that was clicked. */
   const [selected, setSelected] = useState<string | null>(null)
@@ -274,7 +281,12 @@ export function WeekGrid({
   const chosen = shown.find((c) => c.key === selected)
   selectedItem.current = chosen
   const ghost = drag?.moved && (drag.kind === 'create' || (drag.kind === 'preset' && drag.over)) ? drag.span : null
-  const ghostColor = drag?.preset?.color ?? picked?.color ?? 'var(--accent)'
+  const ghostColor = drag?.preset?.color ?? picked?.color
+  /** A saved colour as it looks in the palette in use. */
+  const colored = (color: string) => {
+    const shown = blockColor(color, palette)
+    return { '--block-color': shown, '--block-ink': blockInk(shown) }
+  }
   const lanes = WEEKDAYS.map((_, weekday) => layoutDay(shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end }))))
 
   const position = (b: Span, lane = 0, count = 1) =>
@@ -314,6 +326,9 @@ export function WeekGrid({
             <span className="field-label">To</span>
             <HourSelect value={range.end} hours={ALL_HOURS.filter((h) => h > range.start)} onChange={(end) => onRangeChange({ ...range, end })} />
           </label>
+          <button className="btn week-days-off" onClick={() => setChoosingPalette(true)}>
+            Colours
+          </button>
           <button className="btn week-days-off" onClick={() => setSettingDaysOff(true)}>
             Days off
           </button>
@@ -366,7 +381,7 @@ export function WeekGrid({
                 <div
                   key={item.key}
                   className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${item.key === selected ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
-                  style={{ ...position(item, lane, count), '--block-color': block.color } as React.CSSProperties}
+                  style={{ ...position(item, lane, count), ...colored(block.color) } as React.CSSProperties}
                   role="button"
                   tabIndex={0}
                   title={`${block.title}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
@@ -401,7 +416,7 @@ export function WeekGrid({
               </div>
             )}
             {ghost && (
-              <div className="block block-ghost" style={{ ...position(ghost), '--block-color': ghostColor } as React.CSSProperties}>
+              <div className="block block-ghost" style={{ ...position(ghost), ...(ghostColor ? colored(ghostColor) : { '--block-color': 'var(--accent)', '--block-ink': 'var(--accent-ink)' }) } as React.CSSProperties}>
                 {drag?.preset && (
                   <span className="block-title">{blockName(drag.preset)}</span>
                 )}
@@ -422,6 +437,7 @@ export function WeekGrid({
           item={editing.item}
           weekDates={weekDates}
           daysOff={daysOff}
+          palette={palette}
           onClose={() => setEditing(null)}
           onSave={save}
           onDelete={() => {
@@ -475,8 +491,10 @@ export function WeekGrid({
           }}
         />
       )}
+      {choosingPalette && <PaletteDialog palette={palette} onChange={onPaletteChange} onClose={() => setChoosingPalette(false)} />}
       {addingPreset && (
         <PresetDialog
+          palette={palette}
           onClose={() => setAddingPreset(false)}
           onSave={(preset) => {
             change({ ...data, presets: [...data.presets.filter((p) => p.title !== preset.title), preset] })

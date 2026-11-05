@@ -1,0 +1,84 @@
+/** A block keeps a colour tag such as purple-mid. The palette in use says what that looks like. */
+export const HUES = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'] as const
+export const SHADES = ['light', 'mid', 'dark'] as const
+
+export type Hue = (typeof HUES)[number]
+export type Shade = (typeof SHADES)[number]
+
+/** Each palette's own mid shade of every hue, in the order of HUES. */
+export const BLOCK_PALETTES: { name: string; mids: string[] }[] = [
+  { name: 'Classic', mids: ['#e06c6c', '#e0a458', '#e3c84f', '#6fbf73', '#4fc4b0', '#5f9fe8', '#a97be8', '#e887b8'] },
+  { name: 'Neon', mids: ['#ff5a5f', '#ff9f1c', '#ffd93d', '#3ddc84', '#1fd6c4', '#3a9bff', '#a45cff', '#ff5fa8'] },
+  { name: 'Preppy pink', mids: ['#e8788f', '#f2a27e', '#f5d27a', '#9fd8a0', '#86d3c8', '#8fb8ee', '#c09be8', '#f08fc0'] },
+  { name: 'Midnight', mids: ['#d9606f', '#d98a4f', '#d6b84a', '#4fb88c', '#3fb4c4', '#5b7be0', '#7f6be8', '#c05fb8'] },
+  { name: 'Sage', mids: ['#c46a5a', '#cf9450', '#c9b45c', '#6f9f6f', '#6fa89a', '#6f93a8', '#8f80a8', '#b87f98'] },
+  { name: 'Sunset', mids: ['#e8694a', '#f08a3d', '#f2b15c', '#b5a84f', '#4f9f9a', '#6a5a9a', '#a8558f', '#d9577f'] },
+  { name: 'Muted', mids: ['#a87878', '#a8917a', '#a8a07a', '#7f9488', '#7a9a98', '#7d8ea3', '#9587a3', '#a38a98'] }
+]
+
+export const DEFAULT_PALETTE = BLOCK_PALETTES[0].name
+
+const LIGHT_MIX = 0.35
+const DARK_MIX = 0.28
+/** How close the text of a block has to be to black or white at least. It never gets there. */
+const INK_MIX = 0.78
+const INK_MAX = 0.98
+const INK_CONTRAST = 4.5
+
+export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
+
+const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+/** `color` moved a part of the way to `target`. */
+function mix(color: string, target: string, amount: number): string {
+  const to = channels(target)
+  const mixed = channels(color).map((c, i) => Math.round(c + (to[i] - c) * amount))
+  return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`
+}
+
+function shaded(mid: string, shade: Shade): string {
+  if (shade === 'light') return mix(mid, '#ffffff', LIGHT_MIX)
+  return shade === 'dark' ? mix(mid, '#000000', DARK_MIX) : mid
+}
+
+const isTag = (value: string): boolean => {
+  const [hue, shade] = value.split('-')
+  return HUES.includes(hue as Hue) && SHADES.includes(shade as Shade)
+}
+
+/** The tag of a saved colour. Blocks saved before tags have a plain colour: they get the closest tag of the first palette. */
+export function tagOf(value: string): string {
+  if (isTag(value) || !/^#[0-9a-f]{6}$/i.test(value)) return isTag(value) ? value : colorTag('blue', 'mid')
+  const from = channels(value)
+  const distance = (hex: string) => channels(hex).reduce((sum, c, i) => sum + (c - from[i]) ** 2, 0)
+  const tags = HUES.flatMap((hue, i) => SHADES.map((shade) => ({ tag: colorTag(hue, shade), hex: shaded(BLOCK_PALETTES[0].mids[i], shade) })))
+  return tags.reduce((best, next) => (distance(next.hex) < distance(best.hex) ? next : best)).tag
+}
+
+/** What a tag, or a colour saved before tags, looks like in a palette. */
+export function blockColor(value: string, paletteName: string): string {
+  const [hue, shade] = tagOf(value).split('-') as [Hue, Shade]
+  const palette = BLOCK_PALETTES.find((p) => p.name === paletteName) ?? BLOCK_PALETTES[0]
+  return shaded(palette.mids[HUES.indexOf(hue)], shade)
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = channels(hex).map((c) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+export function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+/** Text for a block: a very dark or very light tint of its own colour, whichever reads better. */
+export function blockInk(color: string): string {
+  const target = contrast(color, '#000000') >= contrast(color, '#ffffff') ? '#000000' : '#ffffff'
+  let amount = INK_MIX
+  while (amount < INK_MAX && contrast(color, mix(color, target, amount)) < INK_CONTRAST) amount += 0.02
+  return mix(color, target, amount)
+}

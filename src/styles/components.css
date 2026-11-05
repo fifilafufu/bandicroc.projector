@@ -1341,32 +1341,29 @@ button.home-calendar {
   overflow: hidden;
   font-size: 12px;
   line-height: 1.2;
-  color: var(--text);
-  background: color-mix(in srgb, var(--block-color) 38%, var(--surface));
-  border-left: 3px solid var(--block-color);
+  color: var(--block-ink);
+  background: var(--block-color);
+  border-left: 3px solid color-mix(in srgb, var(--block-color) 65%, #000);
   border-radius: var(--radius-xs);
   cursor: grab;
   pointer-events: auto;
   touch-action: none;
 }
 .block:hover {
-  background: color-mix(in srgb, var(--block-color) 50%, var(--surface));
+  filter: brightness(1.07);
 }
 .block.one-time {
   padding: 0 4px;
-  border: 3px dashed var(--block-color);
+  border: 3px dashed color-mix(in srgb, var(--block-ink) 60%, var(--block-color));
 }
 /* Over, but it happened: still solid, only quieter. */
 .block.past {
-  color: var(--text-2);
-  background: color-mix(in srgb, var(--block-color) 30%, var(--surface));
-  border-color: color-mix(in srgb, var(--block-color) 70%, var(--surface));
-}
-.block.past:hover {
-  background: color-mix(in srgb, var(--block-color) 40%, var(--surface));
+  color: color-mix(in srgb, var(--block-color) 25%, var(--text));
+  background: color-mix(in srgb, var(--block-color) 45%, var(--surface));
+  border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
 }
 .block.past .block-time {
-  color: var(--muted);
+  color: color-mix(in srgb, var(--block-color) 25%, var(--text-2));
 }
 /* Didn't happen: only a trace of its colour, crossed out. */
 .block.cancelled {
@@ -1376,6 +1373,7 @@ button.home-calendar {
   border-left-color: color-mix(in srgb, var(--block-color) 10%, transparent);
 }
 .block.cancelled:hover {
+  filter: none;
   background: color-mix(in srgb, var(--block-color) 16%, transparent);
 }
 .block.cancelled .block-title {
@@ -1461,7 +1459,7 @@ button.home-calendar {
 }
 .block-time {
   font-size: 11px;
-  color: var(--text-2);
+  color: color-mix(in srgb, var(--block-ink) 85%, var(--block-color));
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -1529,10 +1527,55 @@ button.home-calendar {
   overflow-x: hidden;
   overflow-y: auto;
 }
-.palette-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px 16px;
+.shade-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.shade-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.shade-name {
+  width: 40px;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+.palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.palette-option {
+  font: inherit;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.palette-option:hover {
+  border-color: var(--muted);
+}
+.palette-option.picked {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+}
+.palette-swatches {
+  display: flex;
+  gap: 4px;
+}
+.palette-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
 }
 .emoji-btn {
   font-size: 16px;

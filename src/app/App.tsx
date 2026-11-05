@@ -81,6 +81,11 @@ export function App() {
     setSettings(await window.api.updateSettings(patch))
   }
 
+  async function setBlockPalette(blockPalette: string) {
+    setSettings((s) => s && { ...s, blockPalette })
+    setSettings(await window.api.updateSettings({ blockPalette }))
+  }
+
   async function setDaysOff(daysOff: number[]) {
     setSettings((s) => s && { ...s, daysOff })
     setSettings(await window.api.updateSettings({ daysOff }))
@@ -136,7 +141,7 @@ export function App() {
                 }
               />
             ) : current.name === 'calendar' ? (
-              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} />
+              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

@@ -14,14 +14,14 @@ Screens:
 - Category: list/grid of the files in that subfolder; a file with notes has a second "notes" entry right next to it, which opens it with the notes on top, and an export icon that merges them into a PDF/PNG/JPG
 - Viewer: PDF, PNG or JPG with zoom and scrolling; eye button to hide or show notes; test mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar, top to bottom:
-  - Weekly calendar: a week with a time range I choose, and time blocks with a name, emoji and colour. Blocks repeat on a schedule (weekdays or every few days, for a set period) unless marked as a one-time occasion, and presets make adding them quick; a plus button makes a new preset with any name, emoji and colour. A line across the week shows the time right now, and what has passed is dimmed. Each class of a block can have its own topic, such as "History: Mini test 1"; empty time is free time
+  - Weekly calendar: a week with a time range I choose, and time blocks with a name, emoji and colour. Blocks repeat on a schedule (weekdays or every few days, for a set period) unless marked as a one-time occasion, and presets make adding them quick; a plus button makes a new preset with any name, emoji and colour. A block's colour is a tag such as mid purple, and the palette chosen with the Colours button decides what every tag looks like. A line across the week shows the time right now, and what has passed is dimmed. Each class of a block can have its own topic, such as "History: Mini test 1"; empty time is free time
   - Progress: how far ahead or behind I am, lessons done and open, days left to the nearest goal and to each high-priority goal
   - Lesson plan: classes of blocks that count as lessons, files from pinned folders (linked to a block, or dated by a pace such as one file every 2 days) and lessons added by hand, each with a circle for started and done
 - Settings: interface size, keyboard shortcuts, main folder location, notifications on or off
 - Appearance: themes and colours as described in VISUALS.md
 
 Stored data:
-- Settings: main folder path, theme, UI scale, keyboard shortcuts, calendar time range, days off, notifications on or off
+- Settings: main folder path, theme, UI scale, keyboard shortcuts, calendar time range, days off, block palette, notifications on or off
 - Notes: the marks of each file, kept as a small file in a "My notes" folder that mirrors the category structure, so they stay editable and take almost no space; the original files are never modified
 - Exported copies: a file merged with its notes, made on request and saved in "My notes"
 - Annotation index: original file path, copy file path, last edited date

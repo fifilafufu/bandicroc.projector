@@ -10,7 +10,7 @@ const LENGTHS = [15, 30, 45, 60, 90, 120, 180]
 const lengthLabel = (minutes: number) => (minutes < 60 ? `${minutes} minutes` : minutes === 60 ? '1 hour' : `${minutes / 60} hours`)
 
 /** Makes a new preset of your own, such as Astronomy. */
-export function PresetDialog({ onClose, onSave }: { onClose: () => void; onSave: (preset: BlockPreset) => void }) {
+export function PresetDialog({ palette, onClose, onSave }: { palette: string; onClose: () => void; onSave: (preset: BlockPreset) => void }) {
   const [title, setTitle] = useState('')
   const [emoji, setEmoji] = useState('')
   const [color, setColor] = useState(DEFAULT_BLOCK_COLOR)
@@ -47,7 +47,7 @@ export function PresetDialog({ onClose, onSave }: { onClose: () => void; onSave:
           </label>
         </div>
         <EmojiChooser value={emoji} onChange={setEmoji} />
-        <ColorChooser value={color} onChange={setColor} />
+        <ColorChooser value={color} palette={palette} onChange={setColor} />
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

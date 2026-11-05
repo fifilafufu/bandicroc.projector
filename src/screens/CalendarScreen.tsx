@@ -11,12 +11,16 @@ export function CalendarScreen({
   range,
   onRangeChange,
   daysOff,
-  onDaysOffChange
+  onDaysOffChange,
+  palette,
+  onPaletteChange
 }: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
   daysOff: number[]
   onDaysOffChange: (daysOff: number[]) => void
+  palette: string
+  onPaletteChange: (palette: string) => void
 }) {
   const [lessons, setLessons] = useState<Lesson[] | null>(null)
   const [editing, setEditing] = useState<Lesson | null>(null)
@@ -38,7 +42,7 @@ export function CalendarScreen({
 
   return (
     <>
-      <WeekGrid range={range} onRangeChange={onRangeChange} daysOff={daysOff} onDaysOffChange={onDaysOffChange} />
+      <WeekGrid range={range} onRangeChange={onRangeChange} daysOff={daysOff} onDaysOffChange={onDaysOffChange} palette={palette} onPaletteChange={onPaletteChange} />
       <AddLesson onAdd={(title, date) => change([...lessons, newLesson(crypto.randomUUID(), title, date)])} />
       {lessons.length === 0 ? (
         <section className="card">

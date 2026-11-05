@@ -6,21 +6,7 @@ export const DAY_MINUTES = 24 * 60
 
 export const EMPTY_CALENDAR: CalendarBlocks = { blocks: [], presets: [] }
 
-const CLASSIC = ['#e06c6c', '#e0a458', '#e3c84f', '#6fbf73', '#5f9fe8', '#a97be8', '#e887b8']
-const MUTED = ['#8a8b92', '#9a8f80', '#7f9488', '#7d8ea3', '#9587a3', '#a38a8f']
-
-/** Colours that go together, at least 6 in each. */
-export const BLOCK_PALETTES: { name: string; colors: string[] }[] = [
-  { name: 'Classic', colors: CLASSIC },
-  { name: 'Muted', colors: MUTED },
-  { name: 'Preppy pink', colors: ['#ad4a74', '#d9668f', '#f4a6bf', '#e8a08f', '#c493d6', '#8cc4bd'] },
-  { name: 'Midnight', colors: ['#7fa7ff', '#5b7be0', '#8e7be8', '#b58fe8', '#58b4d8', '#4fc4b0'] },
-  { name: 'Sage', colors: ['#3d7651', '#6f9f6f', '#9db36b', '#c2b280', '#7fa89a', '#a0866b'] },
-  { name: 'Sunset', colors: ['#e8694a', '#f08a5d', '#f2b15c', '#d9577f', '#a8558f', '#6a5a9a'] }
-]
-
-const [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE, PINK] = CLASSIC
-const [, , MUTED_GREEN, MUTED_BLUE] = MUTED
+const [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE, PINK] = ['red-mid', 'orange-mid', 'yellow-mid', 'green-mid', 'blue-mid', 'purple-mid', 'pink-mid']
 
 export const DEFAULT_BLOCK_COLOR = BLUE
 
@@ -39,8 +25,8 @@ export const BUILT_IN_PRESETS: BlockPreset[] = [
   preset('Weekly Art class', '🖼️', PINK),
   preset('Weekly vibecoding class', '💻', BLUE),
   preset('Vibecoding', '⌨️', PURPLE),
-  preset('Meal', '🍎', MUTED_GREEN, 30),
-  preset('Shower', '🚿', MUTED_BLUE, 30)
+  preset('Meal', '🍎', 'green-light', 30),
+  preset('Shower', '🚿', 'teal-light', 30)
 ]
 
 export const snapMinutes = (minutes: number): number => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES
