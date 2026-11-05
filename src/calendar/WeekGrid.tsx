@@ -99,6 +99,7 @@ export function WeekGrid({
   const [moving, setMoving] = useState<CalendarClass | null>(null)
   const [settingDaysOff, setSettingDaysOff] = useState(false)
   const [choosingPalette, setChoosingPalette] = useState(false)
+  const [clearing, setClearing] = useState(false)
   const [deleting, setDeleting] = useState<CalendarClass | null>(null)
   const [deletingMany, setDeletingMany] = useState<CalendarClass[] | null>(null)
   /** The keys of the classes that were clicked or dragged over. */
@@ -365,6 +366,9 @@ export function WeekGrid({
             <span className="field-label">To</span>
             <HourSelect value={range.end} hours={ALL_HOURS.filter((h) => h > range.start)} onChange={(end) => onRangeChange({ ...range, end })} />
           </label>
+          <button className="btn week-days-off" onClick={() => setClearing(true)} disabled={data.blocks.length === 0}>
+            Clear
+          </button>
           <button className="btn week-days-off" onClick={() => setChoosingPalette(true)}>
             Colours
           </button>
@@ -539,6 +543,20 @@ export function WeekGrid({
             change({ ...data, blocks: data.blocks.filter((b) => b.id !== deleting.block.id) })
             changeClasses(classes.filter((c) => c.blockId !== deleting.block.id))
             setDeleting(null)
+            setSelected([])
+          }}
+        />
+      )}
+      {clearing && (
+        <ConfirmDelete
+          title="Clear the whole calendar?"
+          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved classes. Your presets and lessons stay. This can’t be undone.`}
+          deleteLabel="Clear calendar"
+          onClose={() => setClearing(false)}
+          onDelete={() => {
+            change({ ...data, blocks: [] })
+            changeClasses([])
+            setClearing(false)
             setSelected([])
           }}
         />
