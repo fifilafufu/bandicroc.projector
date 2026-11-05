@@ -5,7 +5,6 @@ import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
-import { ColorChooser } from './ColorChooser'
 import { EmojiChooser } from './EmojiChooser'
 import { WeekdayPicker } from './WeekdayPicker'
 
@@ -30,7 +29,6 @@ export function BlockDialog({
   item,
   weekDates,
   daysOff,
-  palette,
   onClose,
   onSave,
   onDelete,
@@ -44,7 +42,6 @@ export function BlockDialog({
   /** The dates of the week on screen, Monday first. */
   weekDates: string[]
   daysOff: number[]
-  palette: string
   onClose: () => void
   onSave: (block: BlockDraft, asPreset: boolean) => void
   onDelete: () => void
@@ -135,7 +132,6 @@ export function BlockDialog({
           </label>
         </div>
         <EmojiChooser value={block.emoji} onChange={(emoji) => set({ emoji })} />
-        <ColorChooser value={block.color} palette={palette} onChange={(color) => set({ color })} />
         <div className="lesson-field">
           <span className="field-label">Repeats</span>
           <div>

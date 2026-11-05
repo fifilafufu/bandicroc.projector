@@ -1,21 +1,22 @@
-import { BUILT_IN_PRESETS } from '../../shared/blocks'
 import type { BlockPreset } from '../../shared/types'
 import { CloseIcon, PlusIcon } from '../components/icons'
 
 /** Drag a preset onto the calendar, or pick it and click the calendar, as often as you like. */
 export function PresetBar({
-  saved,
+  presets,
   picked,
   onPick,
   onPress,
   onAdd,
+  onEdit,
   onDelete
 }: {
-  saved: BlockPreset[]
+  presets: BlockPreset[]
   picked: BlockPreset | null
   onPick: (preset: BlockPreset | null) => void
   onPress: (e: React.PointerEvent, preset: BlockPreset) => void
   onAdd: () => void
+  onEdit: (preset: BlockPreset) => void
   onDelete: (preset: BlockPreset) => void
 }) {
   const chip = (preset: BlockPreset) => (
@@ -24,6 +25,7 @@ export function PresetBar({
       className={`preset-chip${picked?.id === preset.id ? ' picked' : ''}`}
       onPointerDown={(e) => onPress(e, preset)}
       onClick={() => onPick(picked?.id === preset.id ? null : preset)}
+      onDoubleClick={() => onEdit(preset)}
       aria-pressed={picked?.id === preset.id}
     >
       {preset.emoji && <span aria-hidden="true">{preset.emoji}</span>}
@@ -34,21 +36,24 @@ export function PresetBar({
   return (
     <div className="preset-bar">
       <div className="preset-list">
-        {BUILT_IN_PRESETS.map(chip)}
-        {saved.map((preset) => (
-          <span key={preset.id} className="preset-saved">
-            {chip(preset)}
-            <button className="preset-delete" onClick={() => onDelete(preset)} title="Delete this preset" aria-label={`Delete preset ${preset.title}`}>
-              <CloseIcon />
-            </button>
-          </span>
-        ))}
+        {presets.map((preset) =>
+          preset.id.startsWith('built-in:') ? (
+            chip(preset)
+          ) : (
+            <span key={preset.id} className="preset-saved">
+              {chip(preset)}
+              <button className="preset-delete" onClick={() => onDelete(preset)} title="Delete this preset" aria-label={`Delete preset ${preset.title}`}>
+                <CloseIcon />
+              </button>
+            </span>
+          )
+        )}
         <button className="preset-chip preset-add" onClick={onAdd} title="Add a preset" aria-label="Add a preset">
           <PlusIcon />
         </button>
       </div>
       <p className="helper">
-        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar, or click it and then click the calendar. Drag on an empty spot to make your own block. Click a block to select it, double-click to edit it.'}
+        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar, or click it and then click the calendar. Drag on an empty spot to make your own block. Click a block to select it, double-click to edit it. Double-click a preset to edit it.'}
       </p>
     </div>
   )

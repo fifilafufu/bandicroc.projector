@@ -1544,8 +1544,8 @@ button.home-calendar {
   text-transform: capitalize;
 }
 .palette-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 6px;
 }
 .palette-option {
@@ -1554,8 +1554,8 @@ button.home-calendar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 8px 12px;
+  gap: 10px;
+  padding: 6px 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1570,12 +1570,33 @@ button.home-calendar {
 }
 .palette-swatches {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 .palette-swatch {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
   border-radius: 999px;
+}
+.color-tag {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.color-tag:hover {
+  border-color: var(--muted);
+}
+.color-tag.picked {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
 }
 .emoji-btn {
   font-size: 16px;

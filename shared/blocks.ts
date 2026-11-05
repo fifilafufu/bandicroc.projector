@@ -1,4 +1,4 @@
-import type { BlockPreset, CalendarBlocks } from './types'
+import type { BlockPreset, CalendarBlocks, TimeBlock } from './types'
 
 /** Blocks snap to this many minutes. */
 export const SNAP_MINUTES = 15
@@ -28,6 +28,22 @@ export const BUILT_IN_PRESETS: BlockPreset[] = [
   preset('Meal', '🍎', 'green-light', 30),
   preset('Shower', '🚿', 'teal-light', 30)
 ]
+
+/** The presets to show: the built-in ones, with any changes made to them, then your own. */
+export function allPresets(saved: BlockPreset[]): BlockPreset[] {
+  const builtIn = new Set(BUILT_IN_PRESETS.map((p) => p.id))
+  return [...BUILT_IN_PRESETS.map((p) => saved.find((s) => s.id === p.id) ?? p), ...saved.filter((p) => !builtIn.has(p.id))]
+}
+
+/** The saved presets with this one added, or changed where it was. */
+export function withPreset(saved: BlockPreset[], preset: BlockPreset): BlockPreset[] {
+  return saved.some((p) => p.id === preset.id) ? saved.map((p) => (p.id === preset.id ? preset : p)) : [...saved, preset]
+}
+
+/** Blocks belong to the preset with their name, so they follow its new name and emoji. */
+export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emoji }: BlockPreset): TimeBlock[] {
+  return blocks.map((b) => (b.title === oldTitle ? { ...b, title, emoji } : b))
+}
 
 export const snapMinutes = (minutes: number): number => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES
 

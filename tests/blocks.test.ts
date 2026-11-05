@@ -1,10 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { BUILT_IN_PRESETS, clamp, firstCharacter, layoutDay, parseTime, snapMinutes, timeLabel } from '../shared/blocks'
+import { allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, layoutDay, parseTime, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
     expect(BUILT_IN_PRESETS).toHaveLength(13)
     expect(new Set(BUILT_IN_PRESETS.map((p) => p.id)).size).toBe(13)
+  })
+})
+
+describe('editing presets', () => {
+  const maths = BUILT_IN_PRESETS.find((p) => p.title === 'Maths')!
+  const changed = { ...maths, title: 'Algebra', color: 'pink-dark' }
+  const own = { id: 'x', title: 'Astronomy', emoji: '', color: 'blue-mid', minutes: 60 }
+
+  it('shows a changed built-in preset in its own place, once', () => {
+    const presets = allPresets([own, changed])
+    expect(presets).toHaveLength(14)
+    expect(presets[BUILT_IN_PRESETS.indexOf(maths)]).toEqual(changed)
+    expect(presets[13]).toEqual(own)
+  })
+  it('changes a saved preset where it is', () => {
+    expect(withPreset([changed, own], { ...own, title: 'Stars' }).map((p) => p.title)).toEqual(['Algebra', 'Stars'])
+    expect(withPreset([own], changed)).toHaveLength(2)
+  })
+  it('renames only the blocks of that preset', () => {
+    const block = (title: string) => ({ id: title, title, emoji: 'a', color: 'red-mid', weekday: 0, start: 0, end: 60 })
+    const blocks = followPreset([block('Maths'), block('Art')], 'Maths', { ...changed, emoji: '🧮' })
+    expect(blocks.map((b) => b.title + b.emoji)).toEqual(['Algebra🧮', 'Arta'])
   })
 })
 

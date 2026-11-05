@@ -5,8 +5,8 @@ export const SHADES = ['light', 'mid', 'dark'] as const
 export type Hue = (typeof HUES)[number]
 export type Shade = (typeof SHADES)[number]
 
-/** Each palette's own mid shade of every hue, in the order of HUES. The last three stay in one colour family, so there a hue only stands for a shade of that family. */
-export const BLOCK_PALETTES: { name: string; mids: string[] }[] = [
+/** Each palette's own mid shade of every hue, in the order of HUES. In a palette of one family, a hue only stands for a shade of that family. */
+export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean }[] = [
   { name: 'Classic', mids: ['#e06c6c', '#e0a458', '#e3c84f', '#6fbf73', '#4fc4b0', '#5f9fe8', '#a97be8', '#e887b8'] },
   { name: 'Neon', mids: ['#ff5a5f', '#ff9f1c', '#ffd93d', '#3ddc84', '#1fd6c4', '#3a9bff', '#a45cff', '#ff5fa8'] },
   { name: 'Preppy pink', mids: ['#e8788f', '#f2a27e', '#f5d27a', '#9fd8a0', '#86d3c8', '#8fb8ee', '#c09be8', '#f08fc0'] },
@@ -14,9 +14,10 @@ export const BLOCK_PALETTES: { name: string; mids: string[] }[] = [
   { name: 'Meadow', mids: ['#c46a5a', '#cf9450', '#c9b45c', '#6f9f6f', '#6fa89a', '#6f93a8', '#8f80a8', '#b87f98'] },
   { name: 'Sunset', mids: ['#e8694a', '#f08a3d', '#f2b15c', '#b5a84f', '#4f9f9a', '#6a5a9a', '#a8558f', '#d9577f'] },
   { name: 'Muted', mids: ['#c9797a', '#d49a6a', '#d9c27e', '#8fae8b', '#7fb0a8', '#85a3c4', '#a890c4', '#d498b0'] },
-  { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'] },
-  { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'] },
-  { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'] }
+  { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'], family: true },
+  { name: 'Bubblegum', mids: ['#ff5c9e', '#ff7eb0', '#ffa3c7', '#ff8fd0', '#f76fc0', '#d97ae8', '#e85fd0', '#ff94c2'], family: true },
+  { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'], family: true },
+  { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'], family: true }
 ]
 
 export const DEFAULT_PALETTE = BLOCK_PALETTES[0].name

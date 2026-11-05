@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { clamp, DEFAULT_BLOCK_COLOR, layoutDay, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
 import { changeClass, classesInWeek, hasPassed, moveClass, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -11,7 +11,7 @@ import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { DaysOffDialog } from './DaysOffDialog'
 import { MoveClassDialog } from './MoveClassDialog'
-import { PaletteDialog } from './PaletteDialog'
+import { PaletteDialog, type ColorTag } from './PaletteDialog'
 import { PresetBar } from './PresetBar'
 import { PresetDialog } from './PresetDialog'
 import { useBlocks } from './useBlocks'
@@ -105,7 +105,8 @@ export function WeekGrid({
   // The selected class if it's on screen, for the keyboard.
   const selectedItem = useRef<CalendarClass | undefined>(undefined)
   const [deletingPreset, setDeletingPreset] = useState<BlockPreset | null>(null)
-  const [addingPreset, setAddingPreset] = useState(false)
+  /** The preset in its dialog: null for a new one. */
+  const [editingPreset, setEditingPreset] = useState<BlockPreset | null | undefined>(undefined)
   const now = useNow()
   const week = useRef<HTMLDivElement>(null)
   // A drag that started on a preset ends in a click on it, which must not pick it.
@@ -266,12 +267,30 @@ export function WeekGrid({
   function save(draft: BlockDraft, asPreset: boolean) {
     const block = { ...draft, id: draft.id ?? crypto.randomUUID() }
     const blocks = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
-    const preset = { id: crypto.randomUUID(), title: block.title, emoji: block.emoji, color: block.color, minutes: block.end - block.start }
-    change({ blocks, presets: asPreset ? [...data!.presets.filter((p) => p.title !== block.title), preset] : data!.presets })
+    const same = allPresets(data!.presets).find((p) => p.title === block.title)
+    const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start }
+    change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
     setEditing(null)
   }
 
+  /** Saves a preset, and the blocks that had its old name follow it. */
+  function savePreset(preset: BlockPreset, oldTitle: string) {
+    change({ blocks: followPreset(data!.blocks, oldTitle, preset), presets: withPreset(data!.presets, preset) })
+  }
+
+  /** A preset colours the blocks with its name. Blocks of a name with no preset keep a colour of their own. */
+  function setTagColor(tag: ColorTag, color: string) {
+    const preset = allPresets(data!.presets).find((p) => p.title === tag.title)
+    if (preset) savePreset({ ...preset, color }, preset.title)
+    else change({ ...data!, blocks: data!.blocks.map((b) => (b.title === tag.title ? { ...b, color } : b)) })
+  }
+
   if (!data) return null
+
+  const presets = allPresets(data.presets)
+  const presetColors = new Map(presets.map((p) => [p.title, p.color]))
+  const colorOf = (block: TimeBlock) => presetColors.get(block.title) ?? block.color
+  const loose = data.blocks.filter((b, i) => !presetColors.has(b.title) && data.blocks.findIndex((o) => o.title === b.title) === i)
 
   // Classes as they look right now, with the one being dragged where the mouse has it.
   const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => (drag?.moved && drag.item?.key === c.key ? { ...c, ...drag.span } : c))
@@ -335,14 +354,18 @@ export function WeekGrid({
         </div>
       </div>
       <PresetBar
-        saved={data.presets}
+        presets={presets}
         picked={picked}
         onPick={(preset) => {
           if (!skipClick.current) setPicked(preset)
           skipClick.current = false
         }}
         onPress={pressPreset}
-        onAdd={() => setAddingPreset(true)}
+        onAdd={() => setEditingPreset(null)}
+        onEdit={(preset) => {
+          setPicked(null)
+          setEditingPreset(preset)
+        }}
         onDelete={setDeletingPreset}
       />
       <div className="week-scroll">
@@ -381,7 +404,7 @@ export function WeekGrid({
                 <div
                   key={item.key}
                   className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${item.key === selected ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
-                  style={{ ...position(item, lane, count), ...colored(block.color) } as React.CSSProperties}
+                  style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
                   role="button"
                   tabIndex={0}
                   title={`${block.title}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
@@ -437,7 +460,6 @@ export function WeekGrid({
           item={editing.item}
           weekDates={weekDates}
           daysOff={daysOff}
-          palette={palette}
           onClose={() => setEditing(null)}
           onSave={save}
           onDelete={() => {
@@ -491,14 +513,16 @@ export function WeekGrid({
           }}
         />
       )}
-      {choosingPalette && <PaletteDialog palette={palette} onChange={onPaletteChange} onClose={() => setChoosingPalette(false)} />}
-      {addingPreset && (
+      {choosingPalette && <PaletteDialog palette={palette} tags={[...presets, ...loose]} onChange={onPaletteChange} onTagColor={setTagColor} onClose={() => setChoosingPalette(false)} />}
+      {editingPreset !== undefined && (
         <PresetDialog
+          preset={editingPreset ?? undefined}
           palette={palette}
-          onClose={() => setAddingPreset(false)}
+          onClose={() => setEditingPreset(undefined)}
           onSave={(preset) => {
-            change({ ...data, presets: [...data.presets.filter((p) => p.title !== preset.title), preset] })
-            setAddingPreset(false)
+            const same = presets.find((p) => p.title === preset.title)
+            savePreset(editingPreset ? preset : { ...preset, id: same?.id ?? preset.id }, editingPreset?.title ?? preset.title)
+            setEditingPreset(undefined)
           }}
         />
       )}
@@ -508,7 +532,8 @@ export function WeekGrid({
           text={`The preset “${deletingPreset.title}” will be removed. Blocks already on the calendar stay.`}
           onClose={() => setDeletingPreset(null)}
           onDelete={() => {
-            change({ ...data, presets: data.presets.filter((p) => p.id !== deletingPreset.id) })
+            // Its blocks keep the colour it gave them.
+            change({ blocks: data.blocks.map((b) => (b.title === deletingPreset.title ? { ...b, color: deletingPreset.color } : b)), presets: data.presets.filter((p) => p.id !== deletingPreset.id) })
             if (picked?.id === deletingPreset.id) setPicked(null)
             setDeletingPreset(null)
           }}
