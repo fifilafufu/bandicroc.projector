@@ -51,7 +51,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, series?, countsAsLesson? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, where `untilGoal` is a goal's id and `until` is kept at its date) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId }[]`
-- `goals.json` — `{ id, title, date, highPriority }[]`
+- `goals.json` — `{ id, title, date, highPriority, start?, end? }[]` (minutes from midnight)
 
 ---
 
@@ -230,6 +230,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   3. All days from now on: all days of the block, from today or from the week on screen if that's later. Classes that already happened stay, unless one of them is the class being dragged, which then starts the move.
   Modes 2 and 3 split a block at the date: the parts carry the same `series`, so "All classes" deletes them together. Editing a part in the block editor changes that part only. A block with nothing before the date isn't split. Topics, marks and cancels stay on their classes. A class moved on its own still moves alone, and one-time blocks just move.
   *Done when:* with a block on Mon, Tue and Wed, mode 2 on Wed changes Wed in this and later weeks only; mode 3 leaves classes before today and moves every day after; mode 1 moves one class; a right-click changes the line at the bottom; deleting all classes removes every part.
+
+- [x] **3.8g Goals on the calendar (added)**
+  A goal can have a From and To time, both or neither. With times it shows on its date in the week, dashed like a one-time occasion, with "!" before its name, in the palette's mid red (the complement in a palette of one family). It sits beside blocks at the same time. It can't be dragged: clicking it opens the goals, to read or, while editing, to change. Passed ones dim like other blocks.
+  *Done when:* a goal with times shows at the right time on its date only, in the alert colour; without times it doesn't show; only one time set can't be saved; changing the palette recolours it; editing the goal moves it; times survive a restart.
 
 - [ ] **3.9 Pinned folders**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.

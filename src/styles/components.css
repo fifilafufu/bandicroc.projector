@@ -1469,6 +1469,12 @@ button.home-calendar {
 .block.one-time {
   border-left: 0;
 }
+/* A goal is fixed to its date: it's only opened, never dragged. */
+.block.goal,
+.week.viewing .block.goal {
+  z-index: 1;
+  cursor: pointer;
+}
 /* Drawn over the block, so a short block keeps its height for the text. */
 .block.one-time .block-body::after {
   content: '';

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { daysLeftText, passedGoals, upcomingGoals } from '../../shared/goals'
+import { DAY_MINUTES, parseTime, timeLabel } from '../../shared/blocks'
+import { daysLeftText, goalTimeText, passedGoals, upcomingGoals } from '../../shared/goals'
 import { dayLabel } from '../../shared/lessons'
 import type { Goal } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
@@ -65,6 +66,7 @@ export function GoalsDialog({
         </span>
         <span className="helper">
           {dayLabel(goal.date, new Date())}
+          {goal.start !== undefined && ` · ${goalTimeText(goal)}`}
           {goal.highPriority && ' · High priority'}
         </span>
       </div>
@@ -112,11 +114,20 @@ export function GoalsDialog({
   )
 }
 
+/** The value of a time box: it has no 24:00. */
+const timeValue = (minutes?: number) => (minutes === undefined ? '' : timeLabel(minutes % DAY_MINUTES))
+
 function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () => void; onSave: (goal: Goal) => void }) {
   const [title, setTitle] = useState(goal?.title ?? '')
   const [date, setDate] = useState(goal?.date ?? '')
   const [highPriority, setHighPriority] = useState(goal?.highPriority ?? false)
-  const ready = title.trim() !== '' && date !== ''
+  const [from, setFrom] = useState(timeValue(goal?.start))
+  const [to, setTo] = useState(timeValue(goal?.end))
+  // A time box has no 24:00, so 00:00 at the end is the end of the day.
+  const start = parseTime(from)
+  const end = parseTime(to) || (to ? DAY_MINUTES : null)
+  const timesOk = from === '' && to === '' ? true : start !== null && end !== null && end > start
+  const ready = title.trim() !== '' && date !== '' && timesOk
 
   return (
     <form
@@ -124,10 +135,12 @@ function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () 
       onSubmit={(e) => {
         e.preventDefault()
         if (!ready) return
-        onSave({ id: goal?.id ?? crypto.randomUUID(), title: title.trim(), date, highPriority })
+        onSave({ id: goal?.id ?? crypto.randomUUID(), title: title.trim(), date, highPriority, ...(start !== null && end !== null && { start, end }) })
         setTitle('')
         setDate('')
         setHighPriority(false)
+        setFrom('')
+        setTo('')
       }}
     >
       <div className="block-fields">
@@ -140,6 +153,17 @@ function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () 
           <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
       </div>
+      <div className="block-fields">
+        <label className="lesson-field">
+          <span className="field-label">From (optional)</span>
+          <input className="input" type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="lesson-field">
+          <span className="field-label">To (optional)</span>
+          <input className="input" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+        </label>
+      </div>
+      <p className="helper">{timesOk ? 'With times, it shows on the calendar as an alert.' : 'Set both times, with the end after the start, or neither.'}</p>
       <div className="goal-form-end">
         <label className="check-row">
           <input type="checkbox" checked={highPriority} onChange={(e) => setHighPriority(e.target.checked)} />

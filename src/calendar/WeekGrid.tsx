@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
-import { blockColor, blockInk } from '../../shared/colors'
+import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, moveFrom, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
-import { daysLeftText, followGoal, goalsToShow, releaseGoal, withGoal } from '../../shared/goals'
+import { daysLeftText, followGoal, goalsInWeek, goalsToShow, goalTimeText, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, MovedClass, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekdayOf, weekLabel, weekTitle } from '../../shared/week'
@@ -417,7 +417,9 @@ export function WeekGrid({
   })
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = items.filter(inRange)
-  const hidden = items.length - shown.length
+  const weekGoals = goalsInWeek(goals, weekDates)
+  const shownGoals = weekGoals.filter(inRange)
+  const hidden = items.length - shown.length + weekGoals.length - shownGoals.length
   const chosenItems = shown.filter((c) => selected.includes(c.key))
   selectedItems.current = chosenItems
   // The buttons sit on the last one of the selected blocks.
@@ -429,7 +431,15 @@ export function WeekGrid({
     const shown = blockColor(color, palette)
     return { '--block-color': shown, '--block-ink': blockInk(shown) }
   }
-  const lanes = WEEKDAYS.map((_, weekday) => layoutDay(shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end }))))
+  const goalKey = (id: string) => `goal:${id}`
+  const lanes = WEEKDAYS.map((_, weekday) =>
+    layoutDay([
+      ...shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end })),
+      ...shownGoals.filter((g) => g.weekday === weekday).map((g) => ({ id: goalKey(g.goal.id), start: g.start, end: g.end }))
+    ])
+  )
+  const alertColor = goalColor(palette)
+  const alertStyle = { '--block-color': alertColor, '--block-ink': blockInk(alertColor) }
 
   const position = (b: Span, lane = 0, count = 1) =>
     ({
@@ -469,7 +479,7 @@ export function WeekGrid({
         {goalsToShow(goals, today).length > 0 && (
           <div className="week-goals">
             {goalsToShow(goals, today).map((goal) => (
-              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => setSettingGoals(true)} title={dayLabel(goal.date, now)}>
+              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => setSettingGoals(true)} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
                 {goal.title}
                 <strong>{daysLeftText(goal.date, today)}</strong>
               </button>
@@ -580,6 +590,27 @@ export function WeekGrid({
                   </div>
                   {editMode && !item.cancelled && <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, item, 'resize-end')} />}
                   {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+                </div>
+              )
+            })}
+            {shownGoals.map((span) => {
+              const { goal } = span
+              const { lane, lanes: count } = lanes[span.weekday].get(goalKey(goal.id)) ?? { lane: 0, lanes: 1 }
+              return (
+                <div
+                  key={goal.id}
+                  className={`block one-time goal${hasPassed(goal.date, span.end, today, minuteNow) ? ' past' : ''}`}
+                  style={{ ...position(span, lane, count), ...alertStyle } as React.CSSProperties}
+                  role="button"
+                  tabIndex={0}
+                  title={`${goal.title}, ${goalTimeText(goal)}, ${daysLeftText(goal.date, today)}`}
+                  onClick={() => setSettingGoals(true)}
+                  onKeyDown={(e) => e.key === 'Enter' && setSettingGoals(true)}
+                >
+                  <div className="block-body">
+                    <span className="block-title">! {goal.title}</span>
+                    <span className="block-time">{goalTimeText(goal)}</span>
+                  </div>
                 </div>
               )
             })}

@@ -97,6 +97,11 @@ export function paletteAccent(paletteName: string) {
   }
 }
 
+/** The colour of a goal on the calendar: it has to stand out, so the palette's red, or in one family the complement. */
+export function goalColor(paletteName: string): string {
+  return BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement ?? blockColor('red-mid', paletteName)
+}
+
 /** Text for a block: a very dark or very light tint of its own colour, whichever reads better. */
 export function blockInk(color: string): string {
   const target = contrast(color, '#000000') >= contrast(color, '#ffffff') ? '#000000' : '#ffffff'

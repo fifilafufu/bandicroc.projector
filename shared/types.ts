@@ -39,6 +39,9 @@ export interface Goal {
   /** Local date: 2026-11-04. */
   date: string
   highPriority: boolean
+  /** When it happens, in minutes from midnight. Only with these does it show on the calendar. */
+  start?: number
+  end?: number
 }
 
 /** Where a schedule ends. With `untilGoal`, `until` is that goal's date and changes with it. */

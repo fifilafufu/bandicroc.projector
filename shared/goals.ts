@@ -1,4 +1,6 @@
+import { timeLabel } from './blocks'
 import type { Goal, TimeBlock } from './types'
+import { weekdayOf } from './week'
 
 const utcDay = (date: string): number => {
   const [year, month, day] = date.split('-').map(Number)
@@ -27,6 +29,19 @@ export function passedGoals(goals: Goal[], today: string): Goal[] {
 export function goalsToShow(goals: Goal[], today: string): Goal[] {
   const [nearest, ...others] = upcomingGoals(goals, today)
   return nearest ? [nearest, ...others.filter((g) => g.highPriority)] : []
+}
+
+/** 09:00–12:00, or nothing for a goal without times. */
+export function goalTimeText({ start, end }: Goal): string {
+  return start === undefined || end === undefined ? '' : `${timeLabel(start)}–${timeLabel(end)}`
+}
+
+/** The goals with times in a week, as the calendar shows them. */
+export function goalsInWeek(goals: Goal[], weekDates: string[]): { goal: Goal; weekday: number; start: number; end: number }[] {
+  return goals.flatMap((goal) => {
+    const { start, end } = goal
+    return weekDates.includes(goal.date) && start !== undefined && end !== undefined ? [{ goal, weekday: weekdayOf(goal.date), start, end }] : []
+  })
 }
 
 /** The goals with this one added, or changed where it was. */
