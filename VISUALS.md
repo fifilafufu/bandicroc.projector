@@ -85,7 +85,7 @@ Separate body font and heading font settings.
 - Time blocks: background = block colour 38% on surface, 3px left edge in the block colour.
   Colours come from palettes of at least 6 that go together: Classic, Muted, Preppy pink,
   Midnight, Sage, Sunset (`BLOCK_PALETTES` in `shared/blocks.ts`)
-- Passed block: still solid, colour 20% on surface, left edge 45%, text-2
+- Passed block: still solid, colour 30% on surface, left edge 70%, text-2
 - Cancelled block: colour at 10%, also on the left edge, muted crossed-out name, "cancelled" after the time
 - Now line: 2px accent line across the week, accent time label in the hours column, 8px dot on today.
   Passed time: bg at 45% over the grid

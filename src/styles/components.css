@@ -1359,11 +1359,11 @@ button.home-calendar {
 /* Over, but it happened: still solid, only quieter. */
 .block.past {
   color: var(--text-2);
-  background: color-mix(in srgb, var(--block-color) 20%, var(--surface));
-  border-color: color-mix(in srgb, var(--block-color) 45%, var(--surface));
+  background: color-mix(in srgb, var(--block-color) 30%, var(--surface));
+  border-color: color-mix(in srgb, var(--block-color) 70%, var(--surface));
 }
 .block.past:hover {
-  background: color-mix(in srgb, var(--block-color) 28%, var(--surface));
+  background: color-mix(in srgb, var(--block-color) 40%, var(--surface));
 }
 .block.past .block-time {
   color: var(--muted);
