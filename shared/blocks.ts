@@ -25,26 +25,19 @@ export const BUILT_IN_PRESETS: BlockPreset[] = [
   preset('Weekly Art class', '🖼️', PINK),
   preset('Weekly vibecoding class', '💻', BLUE),
   preset('Vibecoding', '⌨️', PURPLE),
-  { ...preset('Meal', '🍎', 'green-light', 30), countsAsLesson: false },
-  { ...preset('Shower', '🚿', 'teal-light', 30), countsAsLesson: false }
+  preset('Meal', '🍎', 'green-light', 30),
+  preset('Shower', '🚿', 'teal-light', 30)
 ]
 
 /** The presets to show: the built-in ones, with any changes made to them, then your own. */
 export function allPresets(saved: BlockPreset[]): BlockPreset[] {
   const builtIn = new Set(BUILT_IN_PRESETS.map((p) => p.id))
-  return [...BUILT_IN_PRESETS.map((p) => ({ ...p, ...saved.find((s) => s.id === p.id) })), ...saved.filter((p) => !builtIn.has(p.id))]
+  return [...BUILT_IN_PRESETS.map((p) => saved.find((s) => s.id === p.id) ?? p), ...saved.filter((p) => !builtIn.has(p.id))]
 }
 
 /** The saved presets with this one added, or changed where it was. */
 export function withPreset(saved: BlockPreset[], preset: BlockPreset): BlockPreset[] {
   return saved.some((p) => p.id === preset.id) ? saved.map((p) => (p.id === preset.id ? preset : p)) : [...saved, preset]
-}
-
-/** Whether a block's classes get a circle. A block from before the switch follows the preset with its name. */
-export function countsAsLesson(block: { title: string; countsAsLesson?: boolean }, presets: BlockPreset[]): boolean {
-  if (block.countsAsLesson !== undefined) return block.countsAsLesson
-  const preset = presets.find((p) => p.title === block.title)
-  return preset !== undefined && preset.countsAsLesson !== false
 }
 
 /** Blocks of one name share a tag, so they all follow its new name and emoji. */

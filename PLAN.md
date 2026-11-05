@@ -48,7 +48,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`; `countsAsLesson?` says its classes are lessons) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`) and your own presets `{ id, title, emoji, color, minutes }[]`
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
@@ -196,10 +196,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
 - [x] **3.7 Started and done**
-  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done. Clicking moves it on; `startedAt` and `doneAt` are recorded. Presets count by default, except Meal and Shower.
-  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block. A third click goes back to not started and clears both times. "Counts as a lesson" is in the block editor and the preset dialog; a preset's switch only applies to blocks placed from then on. A new block with no preset starts with it off. Blocks made before this step follow the preset with their name. Cancelled classes have no circle but keep their state.
-  Changed after 3.7: marking happens only on the blocks. Hand-added lessons are gone (see 3.1), and a block no longer needs an end date to count, because nothing needs the total any more.
-  *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; a block with the switch off has no circles; the three states are easy to tell apart.
+  Every class of every block gets a circle with three states: not started, started and done. Clicking moves it on; `startedAt` and `doneAt` are recorded.
+  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block. A third click goes back to not started and clears both times. Cancelled classes have no circle but keep their state.
+  Changed after 3.7: marking happens only on the blocks, and hand-added lessons are gone (see 3.1). The "Counts as a lesson" switch and the end date it needed are gone too, because nothing counts lessons any more.
+  *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; every block has a circle, except cancelled classes; the three states are easy to tell apart.
 
 - [ ] **3.8 Goals**
   Several goals, such as finals, matura or holidays, each with a title and a date, and any of them can be marked high priority. Add, edit and delete them. The Calendar shows the time left to the nearest goal, and to each high-priority goal. Passed goals move out of the way. A block's schedule can end at a goal instead of a date. Stored in `goals.json`.

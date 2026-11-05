@@ -1542,7 +1542,7 @@ button.home-calendar {
   width: min(15px, 100cqh);
   height: min(15px, 100cqh);
 }
-.block.has-circle .block-body {
+.block:not(.cancelled) .block-body {
   padding-left: 21px;
 }
 @container (max-height: 31.9px) {

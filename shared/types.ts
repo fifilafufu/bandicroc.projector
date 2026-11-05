@@ -46,8 +46,6 @@ export interface TimeBlock extends BlockLook {
   /** Minutes from midnight. */
   start: number
   end: number
-  /** Its classes have a circle for started and done. Not set on older blocks, which follow their preset. */
-  countsAsLesson?: boolean
 }
 
 /** Where one class went. */
@@ -74,8 +72,6 @@ export interface ClassRecord {
 export interface BlockPreset extends BlockLook {
   id: string
   minutes: number
-  /** Whether blocks placed from it count as lessons. They do, unless this is false. */
-  countsAsLesson?: boolean
 }
 
 export interface CalendarBlocks {
