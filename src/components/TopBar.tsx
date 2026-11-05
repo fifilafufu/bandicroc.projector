@@ -3,11 +3,14 @@ import { BackIcon, GearIcon } from './icons'
 export function TopBar({
   title = 'Bandicroc Projector',
   back,
+  stat,
   onOpenSettings
 }: {
   title?: string
   /** Shows a back button on the left, e.g. { label: 'Home', onClick }. */
   back?: { label: string; onClick: () => void }
+  /** Shown next to the settings gear. */
+  stat?: React.ReactNode
   onOpenSettings: () => void
 }) {
   return (
@@ -24,6 +27,7 @@ export function TopBar({
         {title}
       </h1>
       <div className="topbar-right">
+        {stat}
         <button className="icon-btn" aria-label="Settings" title="Settings" onClick={onOpenSettings}>
           <GearIcon />
         </button>

@@ -10,13 +10,12 @@ The user is me, a student who downloads class materials as one folder with 4 sub
 
 Screens:
 - First run: pick the main materials folder (folder picker or drag and drop)
-- Home: subfolders as category tiles, a big Calendar button under them, a stat pill (days left to the nearest goal)
+- Home: subfolders as category tiles, a big Calendar button under them, a stat pill (days left to the nearest goal, which opens the Calendar)
 - Category: list/grid of the files in that subfolder; a file with notes has a second "notes" entry right next to it, which opens it with the notes on top, and an export icon that merges them into a PDF/PNG/JPG
 - Viewer: PDF, PNG or JPG with zoom and scrolling; eye button to hide or show notes; test mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar: opens to look at. Clicking a block shows its topic and when it is, clicking a goal shows all goals with their days left, and the circles work. Everything that changes the calendar (presets, time range, Clear, Colours, Days off, editing goals, adding, dragging and editing blocks) only shows after clicking Edit calendar, until Done editing. Top to bottom:
   - Weekly calendar: a week with a time range I choose, and time blocks with a name, emoji and colour. Blocks repeat on a schedule (weekdays, every few days or every few weeks, for a set period; one gap of an "every few weeks" block can be longer, and the classes after it follow) unless marked as a one-time occasion, and presets make adding them quick; a plus button makes a new preset with any name, emoji and colour, and double-clicking a preset edits it. Colours are only set on a preset or in the Colours panel, never on a single block: blocks take the colour of the preset with their name, and its name and emoji can only be changed on the preset, which changes every block of that name. The week takes the whole window and its hours share the height, so the whole time range shows at once; only a long range in a low window scrolls inside the grid. Clicking empty time makes a block; dragging selects several, and dragging one of the selected blocks moves them all. While editing, a right-click switches what dragging or resizing a class of a repeating block changes, and the bottom of the calendar says which one is on: only this class, this weekday from now on, or all days from now on, where classes that already happened stay. Classes keep their topics and marks. A Clear button empties the whole calendar after asking, and keeps the presets. A colour is a tag such as mid purple, and the palette chosen in the Colours panel decides what every tag looks like. It also sets the accent colour of the whole app: neutral with a palette of all colours, complementary with a palette of one family. A line across the week shows the time right now, and what has passed is dimmed. Each class of a block can have its own topic, such as "History: Mini test 1". Classes of a block that counts as a lesson have a circle on the block, and clicking it marks them not started, started or done; empty time is free time
   - Goals: a Goals button in Edit calendar adds, changes and deletes them; above the week, a pill shows the days left to the nearest goal and to each high-priority goal, and passed goals stop counting. A goal can have a start and end time: it then shows on the calendar on its date, dashed like a one-time occasion, in an alert colour. A block's schedule can end at a goal, and moves with it: on the goal's day, only a class that's over when the goal starts still happens
-  - Pinned folders: a folder linked to a block gives its classes their topics and files
 - Settings: interface size, keyboard shortcuts, main folder location, notifications on or off
 - Appearance: themes and colours as described in VISUALS.md
 
@@ -25,15 +24,14 @@ Stored data:
 - Notes: the marks of each file, kept as a small file in a "My notes" folder that mirrors the category structure, so they stay editable and take almost no space; the original files are never modified
 - Exported copies: a file merged with its notes, made on request and saved in "My notes"
 - Annotation index: original file path, copy file path, last edited date
-- Pinned folders: folder path, linked block
 - Time blocks: name, emoji, colour, start and end time, schedule, whether it counts as a lesson, date if it's a one-time occasion; plus saved presets
-- Classes: what's set on one class of a block: topic, linked file, date started, date done, cancelled, moved to another date and time
+- Classes: what's set on one class of a block: topic, date started, date done, cancelled, moved to another date and time
 - Goals: title, date, high priority (yes/no), start and end time (optional)
 
 ## 3. Definition of done (MVP)
 I can open the app and get to any file in my class materials in 2 clicks, without the folder being asked for again after the first run.
 I can open any PDF, PNG or JPG inside the app, annotate it in test mode, save the notes, and export it as a copy in "My notes" while the original stays unchanged.
-I can plan my week in time blocks, pin a folder to a block, mark classes started and done on the calendar, and see how many days are left to my nearest and most important goals.
+I can plan my week in time blocks, mark classes started and done on the calendar, and see how many days are left to my nearest and most important goals.
 
 ## 4. What we don't do
 - No editing or overwriting original files

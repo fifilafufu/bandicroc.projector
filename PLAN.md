@@ -49,8 +49,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
 - `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, series?, countsAsLesson? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, where `untilGoal` is a goal's id, and `until` and `untilStart` are kept at its date and start) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
-- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
-- `pinned-folders.json` — `{ path, blockId }[]`
+- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (Pinned folders, in Extras, would add `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `goals.json` — `{ id, title, date, highPriority, start?, end? }[]` (minutes from midnight)
 
 ---
@@ -236,12 +235,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Added after 3.8g: a block ending at a goal with times stops at the goal's start. On the goal's day, a class that overlaps the goal or comes after it doesn't happen; one that's over when the goal starts still does. This follows changes to the goal's time and the block's time, also for blocks saved before this. A goal without times keeps that day's classes. If the goal is deleted, the block keeps the classes it had.
   *Done when:* a goal with times shows at the right time on its date only, in the alert colour; without times it doesn't show; only one time set can't be saved; changing the palette recolours it; editing the goal moves it; times survive a restart.
 
-- [ ] **3.9 Pinned folders**
-  Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.
-  *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; a class opens its file; marks survive a restart; the files in the folder are unchanged.
-
-- [ ] **3.11 Stat pill on Home**
+- [x] **3.11 Stat pill on Home**
   A "Days left" pill in the top bar with the days left to the nearest goal; clicking it opens the Calendar, like the big Calendar button under the tiles. No lesson counts.
+  It looks like the goal pills in the Calendar: the goal's name and days left, with an accent border when it's high priority. Goals are read each time Home opens. It only shows on Home.
   *Done when:* changing the nearest goal's date in the calendar and going back to Home updates the pill without restart; with no goals the pill isn't shown.
 
 - [ ] **3.12 Notifications**
@@ -282,3 +278,11 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - [ ] **5.1 Final installer**
   The installer itself was built early as 2.4b. Here: give the app its own icon, set the version to 1.0.0, and build the installer for the finished app.
   *Done when:* installing the new `.exe` over an older install keeps all data and shows every feature; the Start-menu entry and the app window show the app's own icon.
+
+## Extras
+
+Not part of the MVP. Picked up only when asked for.
+
+- [ ] **Pinned folders (was 3.9, moved here)**
+  Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json` as `{ path, blockId }[]`, and the file of a class as `filePath` in `classes.json`; the original files are only read.
+  *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; a class opens its file; marks survive a restart; the files in the folder are unchanged.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import type { TimeRange } from '../calendar/WeekGrid'
+import { DaysLeftPill } from '../components/DaysLeftPill'
 import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
@@ -116,6 +117,7 @@ export function App() {
 
   const topBar = (
     <TopBar
+      stat={!showFirstRun && screen.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} /> : undefined}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         current.name === 'category' || current.name === 'calendar'

@@ -1181,6 +1181,15 @@ button.home-calendar {
 .goal-pill.high {
   border-color: var(--accent);
 }
+.goal-pill-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-right .goal-pill {
+  max-width: 240px;
+}
 .goal-pill strong {
   flex: none;
   font-weight: 600;
