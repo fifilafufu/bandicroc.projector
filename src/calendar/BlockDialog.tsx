@@ -262,6 +262,10 @@ export function BlockDialog({
           {repeatsText()}
           {block.end <= block.start ? ' The block must end after it starts.' : ''}
         </p>
+        <label className="check-row">
+          <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
+          Counts as a lesson
+        </label>
         {!tagged && (
           <label className="check-row">
             <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />

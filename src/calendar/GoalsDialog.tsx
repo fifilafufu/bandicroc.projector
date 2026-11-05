@@ -5,10 +5,11 @@ import type { Goal } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { PencilIcon, TrashIcon } from '../components/icons'
 
-/** Adds, changes and deletes goals. Changes apply straight away. */
+/** The goals with their days left. Unless `readOnly`, adds, changes and deletes them, which applies straight away. */
 export function GoalsDialog({
   goals,
   today,
+  readOnly,
   blocksEndingAt,
   onSave,
   onDelete,
@@ -16,6 +17,7 @@ export function GoalsDialog({
 }: {
   goals: Goal[]
   today: string
+  readOnly: boolean
   /** How many blocks end at a goal. */
   blocksEndingAt: (goal: Goal) => number
   onSave: (goal: Goal) => void
@@ -67,26 +69,32 @@ export function GoalsDialog({
         </span>
       </div>
       {countdown && <span className="goal-days">{daysLeftText(goal.date, today)}</span>}
-      <button className="icon-btn icon-btn-small" onClick={() => setEditing(goal)} title="Edit goal" aria-label={`Edit ${goal.title}`}>
-        <PencilIcon />
-      </button>
-      <button className="icon-btn icon-btn-small" onClick={() => setDeleting(goal)} title="Delete goal" aria-label={`Delete ${goal.title}`}>
-        <TrashIcon />
-      </button>
+      {!readOnly && (
+        <>
+          <button className="icon-btn icon-btn-small" onClick={() => setEditing(goal)} title="Edit goal" aria-label={`Edit ${goal.title}`}>
+            <PencilIcon />
+          </button>
+          <button className="icon-btn icon-btn-small" onClick={() => setDeleting(goal)} title="Delete goal" aria-label={`Delete ${goal.title}`}>
+            <TrashIcon />
+          </button>
+        </>
+      )}
     </div>
   )
 
   return (
     <Dialog title="Goals" onClose={onClose}>
-      <GoalForm
-        key={editing?.id ?? 'new'}
-        goal={editing}
-        onCancel={() => setEditing(null)}
-        onSave={(goal) => {
-          onSave(goal)
-          setEditing(null)
-        }}
-      />
+      {!readOnly && (
+        <GoalForm
+          key={editing?.id ?? 'new'}
+          goal={editing}
+          onCancel={() => setEditing(null)}
+          onSave={(goal) => {
+            onSave(goal)
+            setEditing(null)
+          }}
+        />
+      )}
       {goals.length === 0 && <p className="helper">Add finals, matura or holidays to see the days left above the calendar.</p>}
       {upcoming.length > 0 && <div className="goal-list">{upcoming.map((goal) => row(goal, true))}</div>}
       {passed.length > 0 && (

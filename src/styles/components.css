@@ -1130,6 +1130,12 @@ button.home-calendar {
   margin-top: 4px;
 }
 
+.class-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 /* Calendar: goals */
 .week-goals {
   flex: 1 1 200px;
@@ -1408,6 +1414,12 @@ button.home-calendar {
 .week-column {
   cursor: cell;
 }
+.week.viewing .week-column {
+  cursor: default;
+}
+.week.viewing .block {
+  cursor: pointer;
+}
 .week.placing .week-column {
   cursor: copy;
 }
@@ -1620,7 +1632,7 @@ button.home-calendar {
   width: min(15px, 100cqh);
   height: min(15px, 100cqh);
 }
-.block:not(.cancelled) .block-body {
+.block.has-circle .block-body {
   padding-left: 21px;
 }
 @container (max-height: 31.9px) {

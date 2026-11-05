@@ -23,8 +23,11 @@ export function ProgressCircle({ progress, name, onClick }: { progress: Progress
       className={`progress-circle ${state}`}
       title={text}
       aria-label={`${name}: ${text}`}
-      onClick={onClick}
-      // On a block, a press here isn't a drag and a double click doesn't open the editor.
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      // On a block, a press here isn't a drag, and clicks don't open the block.
       onPointerDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}

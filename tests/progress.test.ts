@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { allPresets, BUILT_IN_PRESETS, countsAsLesson } from '../shared/blocks'
 import { advanceClass, changeClass, classesInWeek, type CalendarClass } from '../shared/classes'
 import { nextProgress, progressState } from '../shared/lessons'
 import type { ClassRecord, TimeBlock } from '../shared/types'
@@ -17,6 +18,7 @@ const weekly: TimeBlock = {
   weekday: 0,
   start: 600,
   end: 660,
+  countsAsLesson: true,
   schedule: { kind: 'weekdays', weekdays: [0], until: '2026-12-31' }
 }
 const once: TimeBlock = { ...weekly, id: 'o', schedule: undefined, date: '2026-11-04', weekday: 2 }
@@ -65,5 +67,37 @@ describe('advanceClass', () => {
     const records = advanceClass([], classOf(once, []), ONE)
     expect(classOf(once, records).startedAt).toBe(ONE)
     expect(classOf({ ...once, date: WEEK[4], weekday: 4 }, records).startedAt).toBe(ONE)
+  })
+})
+
+describe('countsAsLesson', () => {
+  const presets = allPresets([])
+  it('goes by the switch, with or without an end date', () => {
+    expect(countsAsLesson({ title: 'Nap', countsAsLesson: true }, presets)).toBe(true)
+    expect(countsAsLesson({ ...weekly, countsAsLesson: false }, presets)).toBe(false)
+  })
+  it('a block from before the switch follows its preset', () => {
+    expect(countsAsLesson({ title: 'History' }, presets)).toBe(true)
+    expect(countsAsLesson({ title: 'Meal' }, presets)).toBe(false)
+  })
+  it('a block from before the switch with no preset stays out', () => {
+    expect(countsAsLesson({ title: 'Nap' }, presets)).toBe(false)
+  })
+})
+
+describe('presets', () => {
+  const counting = (title: string, saved = allPresets([])) => saved.find((p) => p.title === title)!.countsAsLesson !== false
+  const meal = BUILT_IN_PRESETS.find((p) => p.title === 'Meal')!
+
+  it('count by default, except Meal and Shower', () => {
+    expect(BUILT_IN_PRESETS.filter((p) => p.countsAsLesson === false).map((p) => p.title)).toEqual(['Meal', 'Shower'])
+    expect(counting('Maths')).toBe(true)
+  })
+  it('Meal stays out when it was edited before the switch existed', () => {
+    const { countsAsLesson: _gone, ...edited } = { ...meal, emoji: '🍕' }
+    expect(counting('Meal', allPresets([edited]))).toBe(false)
+  })
+  it('an edit can change it', () => {
+    expect(counting('Meal', allPresets([{ ...meal, countsAsLesson: true }]))).toBe(true)
   })
 })

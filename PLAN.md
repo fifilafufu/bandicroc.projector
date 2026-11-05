@@ -48,7 +48,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }`, where `untilGoal` is a goal's id and `until` is kept at its date) and your own presets `{ id, title, emoji, color, minutes }[]`
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, countsAsLesson? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }`, where `untilGoal` is a goal's id and `until` is kept at its date) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
@@ -196,15 +196,19 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
 - [x] **3.7 Started and done**
-  Every class of every block gets a circle with three states: not started, started and done. Clicking moves it on; `startedAt` and `doneAt` are recorded.
-  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block. A third click goes back to not started and clears both times. Cancelled classes have no circle but keep their state.
-  Changed after 3.7: marking happens only on the blocks, and hand-added lessons are gone (see 3.1). The "Counts as a lesson" switch and the end date it needed are gone too, because nothing counts lessons any more.
-  *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; every block has a circle, except cancelled classes; the three states are easy to tell apart.
+  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done. Clicking moves it on; `startedAt` and `doneAt` are recorded. Presets count by default, except Meal and Shower.
+  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block. A third click goes back to not started and clears both times. "Counts as a lesson" is in the block editor and the preset dialog; a preset's switch only applies to blocks placed from then on. A new block with no preset starts with it off. Blocks made before this step follow the preset with their name. Cancelled classes have no circle but keep their state.
+  Changed after 3.7: marking happens only on the blocks. Hand-added lessons are gone (see 3.1), and a block no longer needs an end date to count, because nothing needs the total any more.
+  *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; a block with the switch off has no circles; the three states are easy to tell apart.
 
 - [x] **3.8 Goals**
   Several goals, such as finals, matura or holidays, each with a title and a date, and any of them can be marked high priority. Add, edit and delete them. The Calendar shows the time left to the nearest goal, and to each high-priority goal. Passed goals move out of the way. A block's schedule can end at a goal instead of a date. Stored in `goals.json`.
   The Goals button next to Days off opens one dialog that adds, edits and deletes goals, with passed ones in their own list at the bottom. Above the week, a pill shows each countdown (the nearest goal, then the other high-priority ones, which have an accent border); clicking a pill opens the dialog. A goal counts through its own day, which shows "Today". The block editor has "Or end at a goal" next to the end date. Moving a goal moves the end of its blocks; deleting it leaves them ending on that date.
   *Done when:* with goals 10 and 200 days away it shows "10 days left" for the nearest; a high-priority goal shows its own count even when it isn't the nearest; a passed goal no longer counts as nearest and never shows a negative number; a block ending at a goal follows it when the goal's date changes; goals survive a restart; deleting asks for confirmation.
+
+- [x] **3.8b View and edit modes (added)**
+  The Calendar opens to look at: week arrows, goal pills, the blocks and their circles. Clicking a block opens a read-only card with its topic, date, time and how it repeats; clicking a goal pill opens a read-only list of all goals with their days left. The Edit calendar button shows the presets, From and To, Clear, Colours, Days off and Goals, and turns on adding, selecting, dragging, resizing and the block editor, until Done editing. It always opens in view mode.
+  *Done when:* on opening, none of the editing controls show; dragging or clicking in the grid changes nothing; clicking a block shows its details; a circle still works and doesn't open the card; Edit calendar brings back everything as it was, and Done editing hides it again.
 
 - [ ] **3.9 Pinned folders**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
 import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsToShow, releaseGoal, withGoal } from '../../shared/goals'
@@ -10,6 +10,7 @@ import { Dialog } from '../components/Dialog'
 import { BackIcon, ForwardIcon, PencilIcon, TrashIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
+import { ClassDetails } from './ClassDetails'
 import { DaysOffDialog } from './DaysOffDialog'
 import { GoalsDialog } from './GoalsDialog'
 import { MoveClassDialog } from './MoveClassDialog'
@@ -105,6 +106,10 @@ export function WeekGrid({
   const [settingDaysOff, setSettingDaysOff] = useState(false)
   const [choosingPalette, setChoosingPalette] = useState(false)
   const [settingGoals, setSettingGoals] = useState(false)
+  /** Off, the calendar is only to look at: everything that changes it is hidden. */
+  const [editMode, setEditMode] = useState(false)
+  /** The class open to read. */
+  const [details, setDetails] = useState<CalendarClass | null>(null)
   const [clearing, setClearing] = useState(false)
   const [deleting, setDeleting] = useState<CalendarClass | null>(null)
   const [deletingMany, setDeletingMany] = useState<CalendarClass[] | null>(null)
@@ -167,6 +172,12 @@ export function WeekGrid({
   function askDelete(items: CalendarClass[]) {
     if (items.length === 1) setDeleting(items[0])
     else setDeletingMany(items)
+  }
+
+  function toggleEditMode() {
+    setEditMode(!editMode)
+    setSelected([])
+    setPicked(null)
   }
 
   function goToWeek(weeks: number) {
@@ -314,7 +325,7 @@ export function WeekGrid({
 
   function dropPreset({ preset, moved, over, span }: Drag) {
     skipClick.current = moved
-    if (moved && over) add({ title: preset!.title, emoji: preset!.emoji, color: preset!.color, ...span })
+    if (moved && over) add({ ...fromPreset(preset!), ...span })
   }
 
   /** A click on empty time makes a block of the usual length. */
@@ -325,7 +336,7 @@ export function WeekGrid({
     const length = picked?.minutes ?? NEW_BLOCK_MINUTES
     const start = clamp(span.start, first, last - length)
     const at = { weekday: span.weekday, start, end: Math.min(start + length, last) }
-    if (picked) add({ title: picked.title, emoji: picked.emoji, color: picked.color, ...at })
+    if (picked) add({ ...fromPreset(picked), ...at })
     else setEditing({ draft: { title: '', emoji: '', color: DEFAULT_BLOCK_COLOR, ...at } })
   }
 
@@ -339,7 +350,7 @@ export function WeekGrid({
     // The name and emoji belong to every block of that name.
     const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
     const same = allPresets(data!.presets).find((p) => p.title === block.title)
-    const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start }
+    const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
     change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
     if (topic) changeClasses(setTopics(classes, block, daysOff, editing!.item!.date, topic))
     setEditing(null)
@@ -433,47 +444,56 @@ export function WeekGrid({
           </div>
         )}
         <div className="week-range">
-          <label className="lesson-field">
-            <span className="field-label">From</span>
-            <HourSelect value={range.start} hours={ALL_HOURS.filter((h) => h < range.end)} onChange={(start) => onRangeChange({ ...range, start })} />
-          </label>
-          <label className="lesson-field">
-            <span className="field-label">To</span>
-            <HourSelect value={range.end} hours={ALL_HOURS.filter((h) => h > range.start)} onChange={(end) => onRangeChange({ ...range, end })} />
-          </label>
-          <button className="btn week-days-off" onClick={() => setClearing(true)} disabled={data.blocks.length === 0}>
-            Clear
-          </button>
-          <button className="btn week-days-off" onClick={() => setChoosingPalette(true)}>
-            Colours
-          </button>
-          <button className="btn week-days-off" onClick={() => setSettingDaysOff(true)}>
-            Days off
-          </button>
-          <button className="btn week-days-off" onClick={() => setSettingGoals(true)}>
-            Goals
+          {editMode && (
+            <>
+              <label className="lesson-field">
+                <span className="field-label">From</span>
+                <HourSelect value={range.start} hours={ALL_HOURS.filter((h) => h < range.end)} onChange={(start) => onRangeChange({ ...range, start })} />
+              </label>
+              <label className="lesson-field">
+                <span className="field-label">To</span>
+                <HourSelect value={range.end} hours={ALL_HOURS.filter((h) => h > range.start)} onChange={(end) => onRangeChange({ ...range, end })} />
+              </label>
+              <button className="btn week-days-off" onClick={() => setClearing(true)} disabled={data.blocks.length === 0}>
+                Clear
+              </button>
+              <button className="btn week-days-off" onClick={() => setChoosingPalette(true)}>
+                Colours
+              </button>
+              <button className="btn week-days-off" onClick={() => setSettingDaysOff(true)}>
+                Days off
+              </button>
+              <button className="btn week-days-off" onClick={() => setSettingGoals(true)}>
+                Goals
+              </button>
+            </>
+          )}
+          <button className={`btn week-days-off${editMode ? ' btn-primary' : ''}`} onClick={toggleEditMode}>
+            {editMode ? 'Done editing' : 'Edit calendar'}
           </button>
         </div>
       </div>
-      <PresetBar
-        presets={presets}
-        picked={picked}
-        onPick={(preset) => {
-          if (!skipClick.current) setPicked(preset)
-          skipClick.current = false
-        }}
-        onPress={pressPreset}
-        onAdd={() => setEditingPreset(null)}
-        onEdit={(preset) => {
-          setPicked(null)
-          setEditingPreset(preset)
-        }}
-        onDelete={setDeletingPreset}
-      />
+      {editMode && (
+        <PresetBar
+          presets={presets}
+          picked={picked}
+          onPick={(preset) => {
+            if (!skipClick.current) setPicked(preset)
+            skipClick.current = false
+          }}
+          onPress={pressPreset}
+          onAdd={() => setEditingPreset(null)}
+          onEdit={(preset) => {
+            setPicked(null)
+            setEditingPreset(preset)
+          }}
+          onDelete={setDeletingPreset}
+        />
+      )}
       <div className="week-scroll">
         <div
           ref={week}
-          className={`week${picked ? ' placing' : ''}`}
+          className={`week${picked ? ' placing' : ''}${editMode ? '' : ' viewing'}`}
           style={{ '--week-hours': hours.length - 1 } as React.CSSProperties}
         >
           <span className="week-corner" />
@@ -491,7 +511,7 @@ export function WeekGrid({
             ))}
           </div>
           {days.map((day, weekday) => (
-            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: weekday + 2 }} onPointerDown={(e) => pressColumn(e, weekday)} />
+            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: weekday + 2 }} onPointerDown={editMode ? (e) => pressColumn(e, weekday) : undefined} />
           ))}
           <div className="week-blocks">
             {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
@@ -502,20 +522,22 @@ export function WeekGrid({
               const { block } = item
               const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
               const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
+              const circle = !item.cancelled && countsAsLesson(block, presets)
               return (
                 <div
                   key={item.key}
-                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
+                  className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
                   data-key={item.key}
                   role="button"
                   tabIndex={0}
                   title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
-                  onPointerDown={(e) => pressBlock(e, item, 'move')}
-                  onDoubleClick={() => setEditing({ draft: block, item })}
-                  onKeyDown={(e) => e.key === 'Enter' && setEditing({ draft: block, item })}
+                  onPointerDown={editMode ? (e) => pressBlock(e, item, 'move') : undefined}
+                  onClick={editMode ? undefined : () => setDetails(item)}
+                  onDoubleClick={editMode ? () => setEditing({ draft: block, item }) : undefined}
+                  onKeyDown={(e) => e.key === 'Enter' && (editMode ? setEditing({ draft: block, item }) : setDetails(item))}
                 >
-                  {!item.cancelled && <span className="block-edge block-edge-start" onPointerDown={(e) => pressBlock(e, item, 'resize-start')} />}
+                  {editMode && !item.cancelled && <span className="block-edge block-edge-start" onPointerDown={(e) => pressBlock(e, item, 'resize-start')} />}
                   <div className="block-body">
                     <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
                     <span className="block-time">
@@ -523,8 +545,8 @@ export function WeekGrid({
                       {note && <span className="block-note"> · {note}</span>}
                     </span>
                   </div>
-                  {!item.cancelled && <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, item, 'resize-end')} />}
-                  {!item.cancelled && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+                  {editMode && !item.cancelled && <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, item, 'resize-end')} />}
+                  {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
                 </div>
               )
             })}
@@ -570,7 +592,7 @@ export function WeekGrid({
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
-          draft={editing.draft}
+          draft={{ ...editing.draft, countsAsLesson: countsAsLesson(editing.draft, presets) }}
           item={editing.item}
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
@@ -608,10 +630,12 @@ export function WeekGrid({
         />
       )}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
+      {details && <ClassDetails item={details} title={blockName(details.block)} daysOff={daysOff} marked={countsAsLesson(details.block, presets)} onClose={() => setDetails(null)} />}
       {settingGoals && (
         <GoalsDialog
           goals={goals}
           today={today}
+          readOnly={!editMode}
           blocksEndingAt={(goal) => data.blocks.filter((b) => b.schedule?.untilGoal === goal.id).length}
           onSave={saveGoal}
           onDelete={deleteGoal}
@@ -731,6 +755,11 @@ function deleteManyText(items: CalendarClass[]): string {
   if (items.every((c) => c.block.date || c.cancelled)) return all
   const once = items.some((c) => c.block.date) ? ' One-time blocks among them are removed.' : ''
   return `Only these classes cancels the selected classes: they stay crossed out and can be brought back.${once} ${all}`
+}
+
+/** What a block placed from a preset starts with. */
+function fromPreset({ title, emoji, color, countsAsLesson }: BlockPreset) {
+  return { title, emoji, color, countsAsLesson: countsAsLesson !== false }
 }
 
 /** History: Mini test 1 */
