@@ -34,7 +34,7 @@ interface Span {
 
 /** What a press on the grid is doing. `span` is where the block would end up. */
 interface Drag {
-  kind: 'create' | 'move' | 'resize-start' | 'resize-end' | 'preset'
+  kind: 'select' | 'move' | 'resize-start' | 'resize-end' | 'preset'
   /** The class being moved or resized. */
   item?: CalendarClass
   /** The preset being dragged onto the grid. */
@@ -44,7 +44,7 @@ interface Drag {
   /** Where the mouse is now. */
   mouseX?: number
   mouseY?: number
-  /** Where the press began: the minute, for 'create'; how far into the block, for 'move'. */
+  /** How far into the block the press began, for 'move'. */
   anchor: number
   x: number
   y: number
@@ -100,10 +100,11 @@ export function WeekGrid({
   const [settingDaysOff, setSettingDaysOff] = useState(false)
   const [choosingPalette, setChoosingPalette] = useState(false)
   const [deleting, setDeleting] = useState<CalendarClass | null>(null)
-  /** The key of the class that was clicked. */
-  const [selected, setSelected] = useState<string | null>(null)
-  // The selected class if it's on screen, for the keyboard.
-  const selectedItem = useRef<CalendarClass | undefined>(undefined)
+  const [deletingMany, setDeletingMany] = useState<CalendarClass[] | null>(null)
+  /** The keys of the classes that were clicked or dragged over. */
+  const [selected, setSelected] = useState<string[]>([])
+  // The selected classes on screen, for the keyboard.
+  const selectedItems = useRef<CalendarClass[]>([])
   const [deletingPreset, setDeletingPreset] = useState<BlockPreset | null>(null)
   /** The preset in its dialog: null for a new one. */
   const [editingPreset, setEditingPreset] = useState<BlockPreset | null | undefined>(undefined)
@@ -127,22 +128,38 @@ export function WeekGrid({
   // Del deletes the selected block, Esc only lets go of it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const item = selectedItem.current
+      const items = selectedItems.current
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement
-      if (!item || typing || document.querySelector('.dialog-backdrop')) return
-      if (e.key === 'Delete') setDeleting(item)
+      if (!items.length || typing || document.querySelector('.dialog-backdrop')) return
+      if (e.key === 'Delete') askDelete(items)
       if (e.key === 'Escape') {
         e.stopPropagation()
-        setSelected(null)
+        setSelected([])
       }
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
+  function askDelete(items: CalendarClass[]) {
+    if (items.length === 1) setDeleting(items[0])
+    else setDeletingMany(items)
+  }
+
   function goToWeek(weeks: number) {
     setWeeksFromNow(weeks)
-    setSelected(null)
+    setSelected([])
+  }
+
+  /** The keys of the blocks that touch the box between two points of the screen. */
+  function blocksIn(x1: number, y1: number, x2: number, y2: number): string[] {
+    const blocks = [...week.current!.querySelectorAll<HTMLElement>('.block[data-key]')]
+    return blocks
+      .filter((block) => {
+        const r = block.getBoundingClientRect()
+        return r.left < Math.max(x1, x2) && r.right > Math.min(x1, x2) && r.top < Math.max(y1, y2) && r.bottom > Math.min(y1, y2)
+      })
+      .map((block) => block.dataset.key!)
   }
 
   const days = weekDays(addWeeks(now, weeksFromNow))
@@ -175,7 +192,7 @@ export function WeekGrid({
 
   function pressColumn(e: React.PointerEvent, weekday: number) {
     const minute = clamp(Math.floor(pointAt(e).minute / SNAP_MINUTES) * SNAP_MINUTES, first, last - SNAP_MINUTES)
-    press(e, { kind: 'create', anchor: minute, span: { weekday, start: minute, end: minute + SNAP_MINUTES } })
+    press(e, { kind: 'select', anchor: 0, span: { weekday, start: minute, end: minute + SNAP_MINUTES } })
   }
 
   function pressBlock(e: React.PointerEvent, item: CalendarClass, kind: Drag['kind']) {
@@ -198,11 +215,8 @@ export function WeekGrid({
     const length = span.end - span.start
     const next = (): Span => {
       switch (drag.kind) {
-        case 'create': {
-          const at = clamp(snapMinutes(minute), first, last)
-          const start = Math.min(anchor, at)
-          return { ...span, start, end: Math.max(anchor, at, start + SNAP_MINUTES) }
-        }
+        case 'select':
+          return span
         case 'move': {
           const start = clamp(snapMinutes(minute - anchor), first, last - length)
           return { weekday, start, end: start + length }
@@ -220,6 +234,7 @@ export function WeekGrid({
       }
     }
     setDrag({ ...drag, moved, over, mouseX: e.clientX, mouseY: e.clientY, span: next() })
+    if (drag.kind === 'select') setSelected(blocksIn(drag.x, drag.y, e.clientX, e.clientY))
   }
 
   function onPointerUp() {
@@ -227,8 +242,9 @@ export function WeekGrid({
     if (!drag || !data) return
     setDrag(null)
     if (drag.kind === 'preset') dropPreset(drag)
-    else if (drag.kind === 'create') place(drag)
-    else if (!drag.moved) setSelected(drag.item!.key)
+    else if (drag.kind === 'select') {
+      if (!drag.moved) place(drag)
+    } else if (!drag.moved) setSelected([drag.item!.key])
     else if (movesAlone(drag.item!)) changeClasses(moveClass(classes, drag.item!.block, drag.item!.date, { date: weekDates[drag.span.weekday], start: drag.span.start, end: drag.span.end }))
     else change({ ...data, blocks: data.blocks.map((b) => (b.id === drag.item!.block.id ? movedTo(b, drag.span) : b)) })
   }
@@ -248,14 +264,14 @@ export function WeekGrid({
     if (moved && over) add({ title: preset!.title, emoji: preset!.emoji, color: preset!.color, ...span })
   }
 
-  /** A click makes a block of the usual length; a drag makes one of the length dragged. */
-  function place({ moved, span }: Drag) {
+  /** A click on empty time makes a block of the usual length. */
+  function place({ span }: Drag) {
     // With a block selected, a click on empty time only lets go of it.
-    setSelected(null)
-    if (selected && !moved && !picked) return
+    setSelected([])
+    if (selected.length && !picked) return
     const length = picked?.minutes ?? NEW_BLOCK_MINUTES
-    const start = moved ? span.start : clamp(span.start, first, last - length)
-    const at = { weekday: span.weekday, start, end: moved ? span.end : Math.min(start + length, last) }
+    const start = clamp(span.start, first, last - length)
+    const at = { weekday: span.weekday, start, end: Math.min(start + length, last) }
     if (picked) add({ title: picked.title, emoji: picked.emoji, color: picked.color, ...at })
     else setEditing({ draft: { title: '', emoji: '', color: DEFAULT_BLOCK_COLOR, ...at } })
   }
@@ -266,7 +282,9 @@ export function WeekGrid({
 
   function save(draft: BlockDraft, asPreset: boolean) {
     const block = { ...draft, id: draft.id ?? crypto.randomUUID() }
-    const blocks = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
+    const changed = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
+    // The name and emoji belong to every block of that name.
+    const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
     const same = allPresets(data!.presets).find((p) => p.title === block.title)
     const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start }
     change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
@@ -297,9 +315,11 @@ export function WeekGrid({
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = items.filter(inRange)
   const hidden = items.length - shown.length
-  const chosen = shown.find((c) => c.key === selected)
-  selectedItem.current = chosen
-  const ghost = drag?.moved && (drag.kind === 'create' || (drag.kind === 'preset' && drag.over)) ? drag.span : null
+  const chosenItems = shown.filter((c) => selected.includes(c.key))
+  selectedItems.current = chosenItems
+  // The buttons sit on the last one of the selected blocks.
+  const chosen = chosenItems[chosenItems.length - 1]
+  const ghost = drag?.moved && drag.kind === 'preset' && drag.over ? drag.span : null
   const ghostColor = drag?.preset?.color ?? picked?.color
   /** A saved colour as it looks in the palette in use. */
   const colored = (color: string) => {
@@ -403,8 +423,9 @@ export function WeekGrid({
               return (
                 <div
                   key={item.key}
-                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${item.key === selected ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
+                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
+                  data-key={item.key}
                   role="button"
                   tabIndex={0}
                   title={`${block.title}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
@@ -430,10 +451,12 @@ export function WeekGrid({
             )}
             {chosen && !drag?.moved && (
               <div className="block-actions" style={position(chosen, lanes[chosen.weekday].get(chosen.key)?.lane, lanes[chosen.weekday].get(chosen.key)?.lanes)}>
-                <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
-                  <PencilIcon />
-                </button>
-                <button className="icon-btn icon-btn-small" onClick={() => setDeleting(chosen)} title="Delete (Del)" aria-label={`Delete ${chosen.block.title}`}>
+                {chosenItems.length === 1 && (
+                  <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
+                    <PencilIcon />
+                  </button>
+                )}
+                <button className="icon-btn icon-btn-small" onClick={() => askDelete(chosenItems)} title="Delete (Del)" aria-label={chosenItems.length === 1 ? `Delete ${chosen.block.title}` : `Delete ${chosenItems.length} blocks`}>
                   <TrashIcon />
                 </button>
               </div>
@@ -448,6 +471,12 @@ export function WeekGrid({
           </div>
         </div>
       </div>
+      {drag?.kind === 'select' && drag.moved && (
+        <div
+          className="week-marquee"
+          style={{ left: Math.min(drag.x, drag.mouseX!), top: Math.min(drag.y, drag.mouseY!), width: Math.abs(drag.mouseX! - drag.x), height: Math.abs(drag.mouseY! - drag.y) }}
+        />
+      )}
       {drag?.kind === 'preset' && drag.moved && !drag.over && (
         <span className="preset-chip preset-floating" style={{ left: drag.mouseX, top: drag.mouseY }}>
           {drag.preset!.emoji} {drag.preset!.title}
@@ -458,6 +487,7 @@ export function WeekGrid({
         <BlockDialog
           draft={editing.draft}
           item={editing.item}
+          tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
           daysOff={daysOff}
           onClose={() => setEditing(null)}
@@ -509,7 +539,35 @@ export function WeekGrid({
             change({ ...data, blocks: data.blocks.filter((b) => b.id !== deleting.block.id) })
             changeClasses(classes.filter((c) => c.blockId !== deleting.block.id))
             setDeleting(null)
-            setSelected(null)
+            setSelected([])
+          }}
+        />
+      )}
+      {deletingMany && (
+        <ConfirmDelete
+          title={`Delete ${deletingMany.length} blocks?`}
+          text={deleteManyText(deletingMany)}
+          deleteLabel={deletingMany.some((c) => !c.block.date) ? 'All classes' : 'Delete'}
+          onlyLabel="Only these classes"
+          onClose={() => setDeletingMany(null)}
+          onOnlyThis={
+            deletingMany.some((c) => !c.block.date && !c.cancelled)
+              ? () => {
+                  const gone = new Set(deletingMany.filter((c) => c.block.date).map((c) => c.block.id))
+                  const cancelled = deletingMany.filter((c) => !c.block.date).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: true }), classes)
+                  change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
+                  changeClasses(cancelled.filter((c) => !gone.has(c.blockId)))
+                  setDeletingMany(null)
+                  setSelected([])
+                }
+              : undefined
+          }
+          onDelete={() => {
+            const gone = new Set(deletingMany.map((c) => c.block.id))
+            change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
+            changeClasses(classes.filter((c) => !gone.has(c.blockId)))
+            setDeletingMany(null)
+            setSelected([])
           }}
         />
       )}
@@ -550,6 +608,14 @@ function deleteText({ block, shownOn, cancelled }: CalendarClass, now: Date): st
   return cancelled ? all : `Only this class cancels ${dayLabel(shownOn, now)}: it stays crossed out and can be brought back. ${all}`
 }
 
+function deleteManyText(items: CalendarClass[]): string {
+  if (items.every((c) => c.block.date)) return 'These one-time blocks will be removed. This can’t be undone.'
+  const all = 'All classes removes these blocks from every week, and can’t be undone.'
+  if (items.every((c) => c.block.date || c.cancelled)) return all
+  const once = items.some((c) => c.block.date) ? ' One-time blocks among them are removed.' : ''
+  return `Only these classes cancels the selected classes: they stay crossed out and can be brought back.${once} ${all}`
+}
+
 /** The emoji stays on the same line as the start of the name. */
 function blockName({ emoji, title }: { emoji: string; title: string }): string {
   return emoji ? `${emoji} ${title}` : title
@@ -559,6 +625,7 @@ function ConfirmDelete({
   title,
   text,
   deleteLabel = 'Delete',
+  onlyLabel = 'Only this class',
   onClose,
   onOnlyThis,
   onDelete
@@ -566,6 +633,7 @@ function ConfirmDelete({
   title: string
   text: string
   deleteLabel?: string
+  onlyLabel?: string
   onClose: () => void
   /** Offers the smaller choice, which Enter then picks. */
   onOnlyThis?: () => void
@@ -580,7 +648,7 @@ function ConfirmDelete({
         </button>
         {onOnlyThis && (
           <button className="btn" onClick={onOnlyThis} autoFocus>
-            Only this class
+            {onlyLabel}
           </button>
         )}
         <button className="btn btn-primary" onClick={onDelete} autoFocus={deleteLabel === 'Delete'}>

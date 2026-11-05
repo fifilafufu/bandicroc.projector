@@ -34,6 +34,9 @@ export function EmojiChooser({ value, onChange }: { value: string; onChange: (em
         <button type="button" className="btn btn-small emoji-more" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? 'Fewer emojis' : 'All emojis'}
         </button>
+        <button type="button" className="btn btn-small emoji-clear" onClick={() => choose('')} disabled={!value}>
+          Clear
+        </button>
       </div>
       {open && <EmojiPanel button={button} onChoose={choose} />}
     </>

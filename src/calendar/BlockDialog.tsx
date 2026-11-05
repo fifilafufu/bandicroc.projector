@@ -27,6 +27,7 @@ const REPEATS: { value: Repeat; label: string }[] = [
 export function BlockDialog({
   draft,
   item,
+  tagged,
   weekDates,
   daysOff,
   onClose,
@@ -39,6 +40,8 @@ export function BlockDialog({
   draft: BlockDraft
   /** The class that was clicked to get here. */
   item?: CalendarClass
+  /** The block has a preset, which holds its name and emoji. */
+  tagged: boolean
   /** The dates of the week on screen, Monday first. */
   weekDates: string[]
   daysOff: number[]
@@ -121,17 +124,29 @@ export function BlockDialog({
             </div>
           </div>
         )}
-        <div className="block-fields">
-          <label className="lesson-field block-emoji">
-            <span className="field-label">Emoji</span>
-            <input className="input" value={block.emoji} onChange={(e) => set({ emoji: firstCharacter(e.target.value) })} aria-label="Emoji" />
-          </label>
-          <label className="lesson-field lesson-field-title">
-            <span className="field-label">Name</span>
-            <input className="input" value={block.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!draft.id} />
-          </label>
-        </div>
-        <EmojiChooser value={block.emoji} onChange={(emoji) => set({ emoji })} />
+        {tagged ? (
+          <div>
+            <p className="block-tag">
+              {block.emoji} {block.title}
+            </p>
+            <p className="helper">Double-click this preset above the calendar to change its name, emoji or colour.</p>
+          </div>
+        ) : (
+          <>
+            <div className="block-fields">
+              <label className="lesson-field block-emoji">
+                <span className="field-label">Emoji</span>
+                <input className="input" value={block.emoji} onChange={(e) => set({ emoji: firstCharacter(e.target.value) })} aria-label="Emoji" />
+              </label>
+              <label className="lesson-field lesson-field-title">
+                <span className="field-label">Name</span>
+                <input className="input" value={block.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!draft.id} />
+              </label>
+            </div>
+            <EmojiChooser value={block.emoji} onChange={(emoji) => set({ emoji })} />
+            {draft.id && <p className="helper">Changing these changes every block named {draft.title}.</p>}
+          </>
+        )}
         <div className="lesson-field">
           <span className="field-label">Repeats</span>
           <div>
@@ -183,10 +198,12 @@ export function BlockDialog({
           {repeatsText()}
           {block.end <= block.start ? ' The block must end after it starts.' : ''}
         </p>
-        <label className="check-row">
-          <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
-          Also save as a preset
-        </label>
+        {!tagged && (
+          <label className="check-row">
+            <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
+            Also save as a preset
+          </label>
+        )}
         <div className="dialog-actions">
           {draft.id && (
             <button className="btn dialog-action-left" type="button" onClick={onDelete}>

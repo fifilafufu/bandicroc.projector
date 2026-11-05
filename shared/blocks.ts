@@ -40,8 +40,8 @@ export function withPreset(saved: BlockPreset[], preset: BlockPreset): BlockPres
   return saved.some((p) => p.id === preset.id) ? saved.map((p) => (p.id === preset.id ? preset : p)) : [...saved, preset]
 }
 
-/** Blocks belong to the preset with their name, so they follow its new name and emoji. */
-export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emoji }: BlockPreset): TimeBlock[] {
+/** Blocks of one name share a tag, so they all follow its new name and emoji. */
+export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emoji }: { title: string; emoji: string }): TimeBlock[] {
   return blocks.map((b) => (b.title === oldTitle ? { ...b, title, emoji } : b))
 }
 

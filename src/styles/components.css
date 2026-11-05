@@ -1382,6 +1382,14 @@ button.home-calendar {
 .block.cancelled .block-time {
   color: var(--muted);
 }
+.week-marquee {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-xs);
+}
 .week-past {
   position: absolute;
   left: calc(var(--block-day) * 100% / 7);
@@ -1503,6 +1511,13 @@ button.home-calendar {
 .emoji-more {
   align-self: center;
   margin-left: 4px;
+}
+.emoji-clear {
+  align-self: center;
+}
+.block-tag {
+  font-size: 15px;
+  font-weight: 600;
 }
 .emoji-panel {
   display: flex;
