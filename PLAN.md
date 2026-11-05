@@ -48,7 +48,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`) and your own presets `{ id, title, emoji, color, minutes }[]`
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }`, where `untilGoal` is a goal's id and `until` is kept at its date) and your own presets `{ id, title, emoji, color, minutes }[]`
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
@@ -201,8 +201,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Changed after 3.7: marking happens only on the blocks, and hand-added lessons are gone (see 3.1). The "Counts as a lesson" switch and the end date it needed are gone too, because nothing counts lessons any more.
   *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; every block has a circle, except cancelled classes; the three states are easy to tell apart.
 
-- [ ] **3.8 Goals**
+- [x] **3.8 Goals**
   Several goals, such as finals, matura or holidays, each with a title and a date, and any of them can be marked high priority. Add, edit and delete them. The Calendar shows the time left to the nearest goal, and to each high-priority goal. Passed goals move out of the way. A block's schedule can end at a goal instead of a date. Stored in `goals.json`.
+  The Goals button next to Days off opens one dialog that adds, edits and deletes goals, with passed ones in their own list at the bottom. Above the week, a pill shows each countdown (the nearest goal, then the other high-priority ones, which have an accent border); clicking a pill opens the dialog. A goal counts through its own day, which shows "Today". The block editor has "Or end at a goal" next to the end date. Moving a goal moves the end of its blocks; deleting it leaves them ending on that date.
   *Done when:* with goals 10 and 200 days away it shows "10 days left" for the nearest; a high-priority goal shows its own count even when it isn't the nearest; a passed goal no longer counts as nearest and never shows a negative number; a block ending at a goal follows it when the goal's date changes; goals survive a restart; deleting asks for confirmation.
 
 - [ ] **3.9 Pinned folders**

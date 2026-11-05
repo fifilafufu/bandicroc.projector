@@ -32,8 +32,23 @@ interface BlockLook {
   color: string
 }
 
+/** Something to work towards, such as finals. */
+export interface Goal {
+  id: string
+  title: string
+  /** Local date: 2026-11-04. */
+  date: string
+  highPriority: boolean
+}
+
+/** Where a schedule ends. With `untilGoal`, `until` is that goal's date and changes with it. */
+interface ScheduleEnd {
+  until?: string
+  untilGoal?: string
+}
+
 /** When a block's classes are: on chosen weekdays, or every so many working days. Dates are inclusive. */
-export type BlockSchedule = { kind: 'weekdays'; weekdays: number[]; from?: string; until?: string } | { kind: 'every'; days: number; from: string; until?: string }
+export type BlockSchedule = ({ kind: 'weekdays'; weekdays: number[]; from?: string } | { kind: 'every'; days: number; from: string }) & ScheduleEnd
 
 /** A block of time on the weekly calendar. Repeats every week on `weekday`, unless it has a schedule or a date. */
 export interface TimeBlock extends BlockLook {

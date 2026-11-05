@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
-import type { CalendarBlocks, ClassRecord } from '../../shared/types'
+import type { CalendarBlocks, ClassRecord, Goal } from '../../shared/types'
 
-/** The time blocks, saved presets and what was set on single classes. Every change is saved straight away. */
+/** The time blocks, saved presets, what was set on single classes, and the goals. Every change is saved straight away. */
 export function useBlocks() {
   const [data, setData] = useState<CalendarBlocks | null>(null)
   const [classes, setClasses] = useState<ClassRecord[]>([])
+  const [goals, setGoals] = useState<Goal[]>([])
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    Promise.all([window.api.getBlocks(), window.api.getClasses()]).then(([blocks, saved]) => {
+    Promise.all([window.api.getBlocks(), window.api.getClasses(), window.api.getGoals()]).then(([blocks, saved, savedGoals]) => {
       setClasses(saved)
+      setGoals(savedGoals)
       setData(blocks)
     })
   }, [])
@@ -24,5 +26,10 @@ export function useBlocks() {
     window.api.saveClasses(next).then(() => setFailed(false), () => setFailed(true))
   }
 
-  return { data, change, classes, changeClasses, failed }
+  function changeGoals(next: Goal[]) {
+    setGoals(next)
+    window.api.saveGoals(next).then(() => setFailed(false), () => setFailed(true))
+  }
+
+  return { data, change, classes, changeClasses, goals, changeGoals, failed }
 }

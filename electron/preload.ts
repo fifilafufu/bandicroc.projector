@@ -17,6 +17,8 @@ const api: Api = {
   saveBlocks: (data) => ipcRenderer.invoke('blocks:save', data),
   getClasses: () => ipcRenderer.invoke('classes:get'),
   saveClasses: (classes) => ipcRenderer.invoke('classes:save', classes),
+  getGoals: () => ipcRenderer.invoke('goals:get'),
+  saveGoals: (goals) => ipcRenderer.invoke('goals:save', goals),
   watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
   onFolderChanged: (listener) => {
     const handler = () => listener()

@@ -1,0 +1,151 @@
+import { useState } from 'react'
+import { daysLeftText, passedGoals, upcomingGoals } from '../../shared/goals'
+import { dayLabel } from '../../shared/lessons'
+import type { Goal } from '../../shared/types'
+import { Dialog } from '../components/Dialog'
+import { PencilIcon, TrashIcon } from '../components/icons'
+
+/** Adds, changes and deletes goals. Changes apply straight away. */
+export function GoalsDialog({
+  goals,
+  today,
+  blocksEndingAt,
+  onSave,
+  onDelete,
+  onClose
+}: {
+  goals: Goal[]
+  today: string
+  /** How many blocks end at a goal. */
+  blocksEndingAt: (goal: Goal) => number
+  onSave: (goal: Goal) => void
+  onDelete: (goal: Goal) => void
+  onClose: () => void
+}) {
+  const [editing, setEditing] = useState<Goal | null>(null)
+  const [deleting, setDeleting] = useState<Goal | null>(null)
+  const upcoming = upcomingGoals(goals, today)
+  const passed = passedGoals(goals, today)
+
+  if (deleting) {
+    const ending = blocksEndingAt(deleting)
+    return (
+      <Dialog title="Delete this goal?" onClose={() => setDeleting(null)}>
+        <p className="helper">
+          “{deleting.title}” will be removed. This can’t be undone.
+          {ending > 0 && ` ${ending === 1 ? '1 block ends' : `${ending} blocks end`} at this goal and will keep ending on its date.`}
+        </p>
+        <div className="dialog-actions">
+          <button className="btn" onClick={() => setDeleting(null)}>
+            Cancel
+          </button>
+          <button
+            className="btn btn-primary"
+            autoFocus
+            onClick={() => {
+              onDelete(deleting)
+              if (editing?.id === deleting.id) setEditing(null)
+              setDeleting(null)
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      </Dialog>
+    )
+  }
+
+  const row = (goal: Goal, countdown: boolean) => (
+    <div key={goal.id} className={`goal-row${countdown ? '' : ' passed'}`}>
+      <div className="goal-text">
+        <span className="goal-title" title={goal.title}>
+          {goal.title}
+        </span>
+        <span className="helper">
+          {dayLabel(goal.date, new Date())}
+          {goal.highPriority && ' · High priority'}
+        </span>
+      </div>
+      {countdown && <span className="goal-days">{daysLeftText(goal.date, today)}</span>}
+      <button className="icon-btn icon-btn-small" onClick={() => setEditing(goal)} title="Edit goal" aria-label={`Edit ${goal.title}`}>
+        <PencilIcon />
+      </button>
+      <button className="icon-btn icon-btn-small" onClick={() => setDeleting(goal)} title="Delete goal" aria-label={`Delete ${goal.title}`}>
+        <TrashIcon />
+      </button>
+    </div>
+  )
+
+  return (
+    <Dialog title="Goals" onClose={onClose}>
+      <GoalForm
+        key={editing?.id ?? 'new'}
+        goal={editing}
+        onCancel={() => setEditing(null)}
+        onSave={(goal) => {
+          onSave(goal)
+          setEditing(null)
+        }}
+      />
+      {goals.length === 0 && <p className="helper">Add finals, matura or holidays to see the days left above the calendar.</p>}
+      {upcoming.length > 0 && <div className="goal-list">{upcoming.map((goal) => row(goal, true))}</div>}
+      {passed.length > 0 && (
+        <>
+          <span className="field-label">Passed</span>
+          <div className="goal-list">{passed.map((goal) => row(goal, false))}</div>
+        </>
+      )}
+      <div className="dialog-actions">
+        <button className="btn btn-primary" onClick={onClose}>
+          Done
+        </button>
+      </div>
+    </Dialog>
+  )
+}
+
+function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () => void; onSave: (goal: Goal) => void }) {
+  const [title, setTitle] = useState(goal?.title ?? '')
+  const [date, setDate] = useState(goal?.date ?? '')
+  const [highPriority, setHighPriority] = useState(goal?.highPriority ?? false)
+  const ready = title.trim() !== '' && date !== ''
+
+  return (
+    <form
+      className="lesson-edit"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!ready) return
+        onSave({ id: goal?.id ?? crypto.randomUUID(), title: title.trim(), date, highPriority })
+        setTitle('')
+        setDate('')
+        setHighPriority(false)
+      }}
+    >
+      <div className="block-fields">
+        <label className="lesson-field lesson-field-title">
+          <span className="field-label">Goal</span>
+          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Such as Matura" />
+        </label>
+        <label className="lesson-field">
+          <span className="field-label">Date</span>
+          <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+      </div>
+      <div className="goal-form-end">
+        <label className="check-row">
+          <input type="checkbox" checked={highPriority} onChange={(e) => setHighPriority(e.target.checked)} />
+          High priority
+        </label>
+        {goal && (
+          <button className="btn" type="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+        <button className="btn btn-primary" type="submit" disabled={!ready}>
+          {goal ? 'Save goal' : 'Add goal'}
+        </button>
+      </div>
+    </form>
+  )
+}

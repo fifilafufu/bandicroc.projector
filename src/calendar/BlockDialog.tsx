@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
 import { scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockSchedule, TimeBlock } from '../../shared/types'
+import type { BlockSchedule, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { EmojiChooser } from './EmojiChooser'
@@ -30,6 +31,7 @@ export function BlockDialog({
   tagged,
   weekDates,
   daysOff,
+  goals,
   reach,
   onClose,
   onSave,
@@ -46,6 +48,7 @@ export function BlockDialog({
   /** The dates of the week on screen, Monday first. */
   weekDates: string[]
   daysOff: number[]
+  goals: Goal[]
   /** The dates of this many classes, starting with the one that was clicked. */
   reach: (count: number) => string[]
   onClose: () => void
@@ -70,9 +73,12 @@ export function BlockDialog({
   const [everyDays, setEveryDays] = useState(saved?.kind === 'every' ? saved.days : 2)
   const [from, setFrom] = useState(saved?.from ?? '')
   const [until, setUntil] = useState(saved?.until ?? '')
+  const [endGoal, setEndGoal] = useState(saved?.untilGoal ?? '')
+  // A goal that has passed stays on the list for the block already ending at it.
+  const goalChoices = goals.filter((g) => g.id === endGoal || upcomingGoals(goals, dayKey(new Date())).includes(g))
 
   const startDate = from || clickedDate
-  const period = { ...(until && { until }) }
+  const period = { ...(until && { until }), ...(endGoal && { untilGoal: endGoal }) }
   const schedule: BlockSchedule | undefined =
     repeat === 'every'
       ? { kind: 'every', days: everyDays, from: startDate, ...period }
@@ -211,8 +217,29 @@ export function BlockDialog({
             </label>
             <label className="lesson-field lesson-field-title">
               <span className="field-label">Ends (optional)</span>
-              <input className="input" type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
+              <input className="input" type="date" value={until} disabled={endGoal !== ''} onChange={(e) => setUntil(e.target.value)} />
             </label>
+            {goalChoices.length > 0 && (
+              <label className="lesson-field lesson-field-title">
+                <span className="field-label">Or end at a goal</span>
+                <select
+                  className="input"
+                  value={endGoal}
+                  onChange={(e) => {
+                    setEndGoal(e.target.value)
+                    const goal = goals.find((g) => g.id === e.target.value)
+                    if (goal) setUntil(goal.date)
+                  }}
+                >
+                  <option value="">No goal</option>
+                  {goalChoices.map((goal) => (
+                    <option key={goal.id} value={goal.id}>
+                      {goal.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         )}
         <div className="block-fields">

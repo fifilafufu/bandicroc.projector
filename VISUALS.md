@@ -93,6 +93,8 @@ Separate body font and heading font settings.
 - Cancelled block: colour at 10%, also on the left edge, muted crossed-out name, "cancelled" after the time
 - Lesson circle: 15px on a block, in the block's text colour, top left, because a selected block's
   buttons sit top right. Empty ring = not started, half-full ring = started, full disc with a cut-out check = done, so shape tells them apart, not colour
+- Goal pill: fully rounded, surface-2, name in text-2 and days left in text at weight 600.
+  High priority = accent border
 - Week grid: fills the window's width and height, hour rows share the height (32px at least), day names stay on top when the grid scrolls.
 - Now line: 2px accent line across the week, accent time label in the hours column, 8px dot on today.
   Passed time: bg at 45% over the grid

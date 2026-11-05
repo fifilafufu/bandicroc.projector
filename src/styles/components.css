@@ -1130,6 +1130,84 @@ button.home-calendar {
   margin-top: 4px;
 }
 
+/* Calendar: goals */
+.week-goals {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.goal-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.goal-pill:hover {
+  border-color: var(--muted);
+}
+.goal-pill.high {
+  border-color: var(--accent);
+}
+.goal-pill strong {
+  flex: none;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.goal-form-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.goal-form-end .check-row {
+  flex: 1;
+}
+.goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.goal-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.goal-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.goal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goal-row.passed .goal-title {
+  color: var(--muted);
+}
+.goal-days {
+  flex: none;
+  margin-right: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Calendar: the circle for started and done. Shape tells the states apart, not only colour. */
 .progress-circle {
   padding: 0;

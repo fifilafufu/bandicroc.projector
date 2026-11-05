@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
 import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { daysLeftText, followGoal, goalsToShow, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockPreset, MovedClass, TimeBlock } from '../../shared/types'
+import type { BlockPreset, Goal, MovedClass, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { BackIcon, ForwardIcon, PencilIcon, TrashIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { DaysOffDialog } from './DaysOffDialog'
+import { GoalsDialog } from './GoalsDialog'
 import { MoveClassDialog } from './MoveClassDialog'
 import { PaletteDialog, type ColorTag } from './PaletteDialog'
 import { PresetBar } from './PresetBar'
@@ -88,7 +90,7 @@ export function WeekGrid({
   palette: string
   onPaletteChange: (palette: string) => void
 }) {
-  const { data, change, classes, changeClasses, failed } = useBlocks()
+  const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks()
   const [picked, setPicked] = useState<BlockPreset | null>(null)
   const [weeksFromNow, setWeeksFromNow] = useState(0)
   const [drag, showDrag] = useState<Drag | null>(null)
@@ -102,6 +104,7 @@ export function WeekGrid({
   const [moving, setMoving] = useState<CalendarClass | null>(null)
   const [settingDaysOff, setSettingDaysOff] = useState(false)
   const [choosingPalette, setChoosingPalette] = useState(false)
+  const [settingGoals, setSettingGoals] = useState(false)
   const [clearing, setClearing] = useState(false)
   const [deleting, setDeleting] = useState<CalendarClass | null>(null)
   const [deletingMany, setDeletingMany] = useState<CalendarClass[] | null>(null)
@@ -354,6 +357,17 @@ export function WeekGrid({
     else change({ ...data!, blocks: data!.blocks.map((b) => (b.title === tag.title ? { ...b, color } : b)) })
   }
 
+  /** Saves a goal, and the blocks ending at it follow its date. */
+  function saveGoal(goal: Goal) {
+    changeGoals(withGoal(goals, goal))
+    change({ ...data!, blocks: followGoal(data!.blocks, goal) })
+  }
+
+  function deleteGoal(goal: Goal) {
+    changeGoals(goals.filter((g) => g.id !== goal.id))
+    change({ ...data!, blocks: releaseGoal(data!.blocks, goal.id) })
+  }
+
   if (!data) return null
 
   const presets = allPresets(data.presets)
@@ -408,6 +422,16 @@ export function WeekGrid({
             </button>
           )}
         </div>
+        {goalsToShow(goals, today).length > 0 && (
+          <div className="week-goals">
+            {goalsToShow(goals, today).map((goal) => (
+              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => setSettingGoals(true)} title={dayLabel(goal.date, now)}>
+                {goal.title}
+                <strong>{daysLeftText(goal.date, today)}</strong>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="week-range">
           <label className="lesson-field">
             <span className="field-label">From</span>
@@ -425,6 +449,9 @@ export function WeekGrid({
           </button>
           <button className="btn week-days-off" onClick={() => setSettingDaysOff(true)}>
             Days off
+          </button>
+          <button className="btn week-days-off" onClick={() => setSettingGoals(true)}>
+            Goals
           </button>
         </div>
       </div>
@@ -548,6 +575,7 @@ export function WeekGrid({
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
           daysOff={daysOff}
+          goals={goals}
           reach={(count) => (editing.item ? classesFrom(editing.item.block, classes, daysOff, editing.item.date, count) : [])}
           onClose={() => setEditing(null)}
           onSave={save}
@@ -580,6 +608,16 @@ export function WeekGrid({
         />
       )}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
+      {settingGoals && (
+        <GoalsDialog
+          goals={goals}
+          today={today}
+          blocksEndingAt={(goal) => data.blocks.filter((b) => b.schedule?.untilGoal === goal.id).length}
+          onSave={saveGoal}
+          onDelete={deleteGoal}
+          onClose={() => setSettingGoals(false)}
+        />
+      )}
       {deleting && (
         <ConfirmDelete
           title="Delete this block?"
@@ -605,7 +643,7 @@ export function WeekGrid({
       {clearing && (
         <ConfirmDelete
           title="Clear the whole calendar?"
-          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved classes. Your presets stay. This can’t be undone.`}
+          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved classes. Your presets and goals stay. This can’t be undone.`}
           deleteLabel="Clear calendar"
           onClose={() => setClearing(false)}
           onDelete={() => {
