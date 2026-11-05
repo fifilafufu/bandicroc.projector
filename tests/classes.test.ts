@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, changeClass, classDates, classesInWeek, moveClass, scheduleText, hasPassed } from '../shared/classes'
+import { addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, scheduleText, hasPassed, setTopics } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -131,6 +131,49 @@ describe('scheduleText', () => {
   it('says working days', () => {
     expect(text({ kind: 'every', days: 3, from: MONDAY })).toBe('Every 3 working days from 2 November 2026.')
     expect(text({ kind: 'every', days: 1, from: MONDAY, until: MONDAY })).toBe('Every working day from 2 November 2026 until 2 November 2026: 1 class.')
+  })
+})
+
+describe('topics', () => {
+  const daily = block({ schedule: { kind: 'every', days: 1, from: MONDAY, until: '2026-11-13' } })
+  const topicOn = (records: ClassRecord[], date: string) => records.find((r) => r.date === date)?.topic
+
+  it('numbers 9 mini tests and follows them with 3 revisions on a 12-day block', () => {
+    const tests = setTopics([], daily, [], MONDAY, { text: 'Mini test', following: 8, numbered: true })
+    const records = setTopics(tests, daily, [], '2026-11-11', { text: 'Revision', following: 2, numbered: false })
+    const dates = classDates(daily, [], MONDAY, '2026-11-13')
+    expect(dates).toHaveLength(12)
+    expect(dates.map((d) => topicOn(records, d))).toEqual([...Array.from({ length: 9 }, (_, i) => `Mini test ${i + 1}`), 'Revision', 'Revision', 'Revision'])
+  })
+  it('reaches exactly 3 classes of a weekly block', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { text: 'Sculpting', following: 2, numbered: false })
+    expect(records.map((r) => r.date).sort()).toEqual(['2026-11-05', '2026-11-12', '2026-11-19'])
+  })
+  it('leaves the others alone when one is changed afterwards', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { text: 'Sculpting', following: 2, numbered: false })
+    const changed = setTopics(records, block(), WEEKENDS, '2026-11-12', { text: 'Clay', following: 0, numbered: false })
+    expect(['2026-11-05', '2026-11-12', '2026-11-19'].map((d) => topicOn(changed, d))).toEqual(['Sculpting', 'Clay', 'Sculpting'])
+  })
+  it('skips a cancelled class', () => {
+    const cancelled = changeClass([], 'b', '2026-11-12', { cancelled: true })
+    const records = setTopics(cancelled, block(), WEEKENDS, '2026-11-05', { text: 'Clay', following: 1, numbered: true })
+    expect(topicOn(records, '2026-11-12')).toBeUndefined()
+    expect(topicOn(records, '2026-11-19')).toBe('Clay 2')
+  })
+  it('stops where the schedule ends', () => {
+    expect(classesFrom(daily, [], [], '2026-11-12', 5)).toEqual(['2026-11-12', '2026-11-13'])
+  })
+  it('finds classes far ahead on a block with no end', () => {
+    expect(classesFrom(block(), [], WEEKENDS, '2026-11-05', 30)).toHaveLength(30)
+  })
+  it('takes an empty topic away and leaves no record behind', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { text: 'Clay', following: 1, numbered: false })
+    expect(setTopics(records, block(), WEEKENDS, '2026-11-05', { text: ' ', following: 1, numbered: false })).toEqual([])
+  })
+  it('shows on the class in the week', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { text: 'Clay', following: 0, numbered: false })
+    expect(classesInWeek([block()], records, WEEKENDS, THIS_WEEK)[0].topic).toBe('Clay')
+    expect(classesInWeek([block()], records, WEEKENDS, NEXT_WEEK)[0].topic).toBeUndefined()
   })
 })
 

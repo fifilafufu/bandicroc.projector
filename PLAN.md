@@ -49,7 +49,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
 - `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`; 3.7 adds `countsAsLesson`) and your own presets `{ id, title, emoji, color, minutes }[]`
-- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end } }[]` (3.6, 3.7 and 3.9 add `topic`, `startedAt`, `doneAt` and `filePath`). A class with nothing set has no entry
+- `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic? }[]` (3.7 and 3.9 add `startedAt`, `doneAt` and `filePath`). A class with nothing set has no entry
 - `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
 
@@ -189,8 +189,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   The block editor picks how it repeats: Weekly (weekdays, optional start and end), Every few days (start, optional end) or One time, and says how many classes that gives. One weekday with no dates is a plain weekly block, like before. Chosen weekdays stay even on a day off; only "every few days" skips days off. Clicking a class offers cancel, bring back, move and put back at the top of the editor. Dragging or resizing a class of a schedule changes that class only, while a plain weekly block still moves in every week. The Days off button sits next to the time range, days off are slightly dimmer on the grid, and at least one day has to stay a working day. Changing the days off or a schedule can leave a class's cancel or move on a date that's no longer a class: it then has no effect, and comes back if that date does.
   *Done when:* once a week for 4 months shows in every week of that period and none after it; every 3 days from a Monday, weekends off, gives Mon, Thu, Tue, Fri; with no days off it lands on weekends too; changing the days off moves the classes straight away; a cancelled class shows as cancelled and can be brought back; a moved class shows on its new date only, and the classes after it stay where they were.
 
-- [ ] **3.6 Topics per class**
+- [x] **3.6 Topics per class**
   Each class of a block can have its own topic, shown on the block ("History: Mini test 1"). Open a class, type a topic, and choose how many of the classes after it get the same topic. Turning on numbering counts them for you: "Mini test" for 9 classes gives Mini test 1 to Mini test 9. Works on every repeating block. Stored in `classes.json`.
+  The fields are at the top of the block editor: "Topic of this class", "Also the next" and "Number them", which says how far it will reach. Cancelled classes after the opened one are skipped and don't get a number. An empty topic takes it off the same classes. Topics are kept under the date of the class, so like cancels and moves they stop showing if that date stops being a class.
   *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
 - [ ] **3.7 Started and done**

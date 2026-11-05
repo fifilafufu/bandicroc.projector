@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
-import { changeClass, classesInWeek, hasPassed, moveClass, type CalendarClass } from '../../shared/classes'
+import { changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, MovedClass, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
@@ -281,7 +281,7 @@ export function WeekGrid({
     change({ ...data!, blocks: [...data!.blocks, { ...block, id: crypto.randomUUID() }] })
   }
 
-  function save(draft: BlockDraft, asPreset: boolean) {
+  function save(draft: BlockDraft, asPreset: boolean, topic?: TopicEdit) {
     const block = { ...draft, id: draft.id ?? crypto.randomUUID() }
     const changed = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
     // The name and emoji belong to every block of that name.
@@ -289,6 +289,7 @@ export function WeekGrid({
     const same = allPresets(data!.presets).find((p) => p.title === block.title)
     const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start }
     change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
+    if (topic) changeClasses(setTopics(classes, block, daysOff, editing!.item!.date, topic))
     setEditing(null)
   }
 
@@ -432,13 +433,13 @@ export function WeekGrid({
                   data-key={item.key}
                   role="button"
                   tabIndex={0}
-                  title={`${block.title}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+                  title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
                   onPointerDown={(e) => pressBlock(e, item, 'move')}
                   onDoubleClick={() => setEditing({ draft: block, item })}
                   onKeyDown={(e) => e.key === 'Enter' && setEditing({ draft: block, item })}
                 >
                   {!item.cancelled && <span className="block-edge block-edge-start" onPointerDown={(e) => pressBlock(e, item, 'resize-start')} />}
-                  <span className="block-title">{blockName(block)}</span>
+                  <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
                   <span className="block-time">
                     {timeLabel(item.start)}–{timeLabel(item.end)}
                     {note && ` · ${note}`}
@@ -494,6 +495,7 @@ export function WeekGrid({
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
           daysOff={daysOff}
+          reach={(count) => (editing.item ? classesFrom(editing.item.block, classes, daysOff, editing.item.date, count) : [])}
           onClose={() => setEditing(null)}
           onSave={save}
           onDelete={() => {
@@ -633,6 +635,9 @@ function deleteManyText(items: CalendarClass[]): string {
   const once = items.some((c) => c.block.date) ? ' One-time blocks among them are removed.' : ''
   return `Only these classes cancels the selected classes: they stay crossed out and can be brought back.${once} ${all}`
 }
+
+/** History: Mini test 1 */
+const classTitle = (name: string, topic?: string): string => (topic ? `${name}: ${topic}` : name)
 
 /** The emoji stays on the same line as the start of the name. */
 function blockName({ emoji, title }: { emoji: string; title: string }): string {

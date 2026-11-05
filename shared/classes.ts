@@ -18,7 +18,20 @@ export interface CalendarClass {
   end: number
   cancelled: boolean
   moved: boolean
+  topic?: string
 }
+
+/** A topic typed on one class. */
+export interface TopicEdit {
+  text: string
+  /** How many of the classes after it get it too. */
+  following: number
+  /** Counts the classes: Mini test 1, Mini test 2. */
+  numbered: boolean
+}
+
+/** How far ahead to look for classes: a block without an end has no last one. */
+const MAX_LOOK_AHEAD_DAYS = 4000
 
 export function addDays(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number)
@@ -78,7 +91,8 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       start: at.start,
       end: at.end,
       cancelled: record?.cancelled === true,
-      moved: record?.movedTo !== undefined
+      moved: record?.movedTo !== undefined,
+      topic: record?.topic
     }
   }
 
@@ -104,6 +118,24 @@ export function changeClass(records: ClassRecord[], blockId: string, date: strin
   const others = records.filter((r) => !sameClass(r, blockId, date))
   const { blockId: _block, date: _date, ...rest } = next
   return Object.values(rest).some((value) => value !== undefined && value !== false) ? [...others, next] : others
+}
+
+/** The dates of `count` classes, `date` first. Cancelled classes after it don't take a place. */
+export function classesFrom(block: TimeBlock, records: ClassRecord[], daysOff: number[], date: string, count: number): string[] {
+  const open = (d: string) => d === date || !records.some((r) => sameClass(r, block.id, d) && r.cancelled)
+  for (let days = 32; ; days *= 2) {
+    const dates = classDates(block, daysOff, date, addDays(date, days)).filter(open)
+    if (dates.length >= count || days >= MAX_LOOK_AHEAD_DAYS) return dates.slice(0, count)
+  }
+}
+
+/** Records with a topic on one class and the ones after it. An empty topic takes it away. */
+export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, following, numbered }: TopicEdit): ClassRecord[] {
+  const topic = text.trim()
+  return classesFrom(block, records, daysOff, date, following + 1).reduce(
+    (next, classDate, i) => changeClass(next, block.id, classDate, { topic: !topic ? undefined : numbered ? `${topic} ${i + 1}` : topic }),
+    records
+  )
 }
 
 /** Moves one class. Moving it back to where the schedule has it leaves it not moved. */

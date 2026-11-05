@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
-import { scheduleText, type CalendarClass } from '../../shared/classes'
+import { scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
@@ -30,6 +30,7 @@ export function BlockDialog({
   tagged,
   weekDates,
   daysOff,
+  reach,
   onClose,
   onSave,
   onDelete,
@@ -45,8 +46,10 @@ export function BlockDialog({
   /** The dates of the week on screen, Monday first. */
   weekDates: string[]
   daysOff: number[]
+  /** The dates of this many classes, starting with the one that was clicked. */
+  reach: (count: number) => string[]
   onClose: () => void
-  onSave: (block: BlockDraft, asPreset: boolean) => void
+  onSave: (block: BlockDraft, asPreset: boolean, topic?: TopicEdit) => void
   onDelete: () => void
   onCancelClass: (cancelled: boolean) => void
   onMoveClass: () => void
@@ -54,6 +57,9 @@ export function BlockDialog({
 }) {
   const [block, setBlock] = useState(draft)
   const [asPreset, setAsPreset] = useState(false)
+  const [topic, setTopic] = useState(item?.topic ?? '')
+  const [following, setFollowing] = useState(0)
+  const [numbered, setNumbered] = useState(false)
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
 
   const saved = draft.schedule
@@ -87,6 +93,18 @@ export function BlockDialog({
     return { ...rest, title, weekday, ...(schedule && { schedule }) }
   }
 
+  function topicText(): string {
+    const dates = reach(following + 1)
+    const last = dayLabel(dates[dates.length - 1], new Date())
+    const left = dates.length <= following ? ` That’s all that’s left of this block.` : ''
+    const name = topic.trim()
+    if (!name) return `Takes the topic off ${dates.length} classes, up to ${last}.${left}`
+    return `${numbered ? `${name} 1 to ${name} ${dates.length}` : name} on ${dates.length} classes, up to ${last}.${left}`
+  }
+
+  /** What was done to the topic, if anything. */
+  const topicEdit = (): TopicEdit | undefined => (item && (topic.trim() !== (item.topic ?? '') || following > 0) ? { text: topic, following, numbered: numbered && following > 0 } : undefined)
+
   function repeatsText(): string {
     if (repeat === 'once') return 'Shows on this date only.'
     if (!whenOk) return 'Pick at least one day.'
@@ -100,7 +118,7 @@ export function BlockDialog({
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave(result(), asPreset)
+          if (ready) onSave(result(), asPreset, topicEdit())
         }}
       >
         {item && !item.block.date && (
@@ -122,6 +140,25 @@ export function BlockDialog({
                 </button>
               )}
             </div>
+            <div className="block-fields">
+              <label className="lesson-field lesson-field-title">
+                <span className="field-label">Topic of this class</span>
+                <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
+              </label>
+              <label className="lesson-field">
+                <span className="field-label">Also the next</span>
+                <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many of the next classes get this topic" />
+              </label>
+            </div>
+            {following > 0 && (
+              <>
+                <label className="check-row">
+                  <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
+                  Number them
+                </label>
+                <p className="helper">{topicText()}</p>
+              </>
+            )}
           </div>
         )}
         {tagged ? (

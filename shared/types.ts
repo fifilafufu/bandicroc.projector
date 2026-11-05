@@ -72,6 +72,8 @@ export interface ClassRecord {
   date: string
   cancelled?: boolean
   movedTo?: MovedClass
+  /** What this class is about, such as Mini test 1. */
+  topic?: string
 }
 
 /** A ready block, placed with one click. */
