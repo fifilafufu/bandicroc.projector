@@ -105,12 +105,12 @@ export function layoutDay(blocks: { id: string; start: number; end: number }[]):
 }
 
 /** How far blocks moved together can really go: they stop as one at the edge of the week and the time range. */
-export function shiftInside(blocks: { weekday: number; start: number; end: number }[], days: number, minutes: number, first: number, last: number): { days: number; minutes: number } {
+export function shiftInside(blocks: { weekday: number; start: number; end: number }[], days: number, minutes: number, first: number, last: number, firstDay = 0): { days: number; minutes: number } {
   const weekdays = blocks.map((b) => b.weekday)
   const earliest = Math.min(...blocks.map((b) => b.start))
   const latest = Math.max(...blocks.map((b) => b.end))
   return {
-    days: clamp(days, -Math.min(...weekdays), 6 - Math.max(...weekdays)),
+    days: clamp(days, Math.min(0, firstDay - Math.min(...weekdays)), 6 - Math.max(...weekdays)),
     // A block already over the edge of the range doesn't stop the others.
     minutes: clamp(minutes, Math.min(0, first - earliest), Math.max(0, last - latest))
   }

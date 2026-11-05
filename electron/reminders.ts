@@ -26,10 +26,10 @@ function show(title: string, body: string): void {
 }
 
 async function check(): Promise<void> {
-  const { notifications, daysOff } = await loadSettings()
+  const { notifications, daysOff, calendarBeginsOn } = await loadSettings()
   if (!notifications || !Notification.isSupported()) return
   const [{ blocks, presets }, classes, goals] = await Promise.all([loadBlocks(), loadClasses(), loadGoals()])
-  for (const { key, title, body } of dueReminders(goals.reduce(followGoal, blocks), presets, classes, daysOff, new Date())) {
+  for (const { key, title, body } of dueReminders(goals.reduce(followGoal, blocks), presets, classes, daysOff, new Date(), calendarBeginsOn)) {
     if (sent.has(key)) continue
     sent.add(key)
     show(title, body)

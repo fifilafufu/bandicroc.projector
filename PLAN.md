@@ -44,7 +44,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar time range, days off, block palette, notifications on/off
+- `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
@@ -244,6 +244,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   A Windows notification 5 minutes before a time block starts ("Get ready for History: Mini test 1"). Only works while the app is open; nothing runs in the background. Can be turned off in Settings, and is on by default. Free time and blocks already under way send nothing.
   Only classes of blocks that count as lessons send one, so Meal and Shower stay quiet, and cancelled classes send nothing. The check runs every 20 seconds in the main process (`electron/reminders.ts`), and a class opened in the last 5 minutes before it starts still sends one. Clicking the notification brings the app to the front. Also here: the big Calendar button on Home moved above the tiles.
   *Done when:* with the app open, a block starting in 6 minutes sends one notification about a minute later, and only one; a one-time block on another date sends nothing; turning it off in Settings stops them at once and survives a restart.
+
+- [x] **3.12b Calendar start date (added)**
+  "Calendar starts" in Edit calendar sets the date the calendar begins; empty shows everything, and that's the default. Days before it are a quiet striped blank area with no hour lines, with a dashed line where it starts and a short note. Earlier weeks can still be opened, and look the same. Blocks and goals there stay saved but don't show, send no notification, and new ones can't be placed or dragged there.
+  *Done when:* with a start on a Friday, Monday to Thursday of that week are blank and Friday on looks normal; earlier weeks are fully blank; clicking or dropping a preset in the blank area does nothing; emptying the date brings everything back; it survives a restart.
 
 **MVP from SPEC.md is reached here.**
 

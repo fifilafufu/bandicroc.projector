@@ -89,6 +89,11 @@ export function App() {
     setSettings(await window.api.updateSettings(patch))
   }
 
+  async function setCalendarBeginsOn(calendarBeginsOn: string | null) {
+    setSettings((s) => s && { ...s, calendarBeginsOn })
+    setSettings(await window.api.updateSettings({ calendarBeginsOn }))
+  }
+
   async function setNotifications(notifications: boolean) {
     setSettings((s) => s && { ...s, notifications })
     setSettings(await window.api.updateSettings({ notifications }))
@@ -155,7 +160,7 @@ export function App() {
                 }
               />
             ) : current.name === 'calendar' ? (
-              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} />
+              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

@@ -4,6 +4,8 @@ import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
 export function CalendarScreen(props: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
+  beginsOn: string | null
+  onBeginsOnChange: (date: string | null) => void
   daysOff: number[]
   onDaysOffChange: (daysOff: number[]) => void
   palette: string

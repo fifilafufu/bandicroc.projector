@@ -110,3 +110,13 @@ describe('layoutDay', () => {
     expect(lanes.get('b')?.lane).toBe(lanes.get('c')?.lane)
   })
 })
+
+describe('shiftInside with a blank start of the week', () => {
+  const friday = [{ weekday: 4, start: 600, end: 660 }]
+  it('stops at the first day of the calendar', () => {
+    expect(shiftInside(friday, -3, 0, 480, 1200, 3).days).toBe(-1)
+  })
+  it('doesn’t push a block already there', () => {
+    expect(shiftInside([{ weekday: 1, start: 600, end: 660 }], -1, 0, 480, 1200, 3).days).toBe(0)
+  })
+})

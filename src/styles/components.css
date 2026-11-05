@@ -1538,6 +1538,34 @@ button.home-calendar {
   height: calc(var(--block-height) * var(--week-row-height));
   background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
+/* Before the calendar starts: nothing there yet, so no hours either. Over the now line too. */
+.week-before {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: calc(var(--block-width) * 100% / 7);
+  height: calc(var(--block-height) * var(--week-row-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 9%, transparent) 0 1px, transparent 1px 11px),
+    var(--surface);
+  border-radius: var(--radius-sm);
+}
+.week-before.edge {
+  border-right: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.week-day.blank {
+  opacity: 0.4;
+}
 .week-now {
   position: absolute;
   left: 0;

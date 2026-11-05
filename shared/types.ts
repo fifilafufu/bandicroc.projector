@@ -8,6 +8,8 @@ export interface Settings {
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
+  /** The date the calendar starts on: before it, it's blank. Null shows everything. */
+  calendarBeginsOn: string | null
   /** Weekdays that aren't counted by "every few days", 0 is Monday. */
   daysOff: number[]
   /** The name of the palette that colours the calendar. */
@@ -22,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pdfSidebar: true,
   calendarStart: 10,
   calendarEnd: 22,
+  calendarBeginsOn: null,
   daysOff: [5, 6],
   blockPalette: 'Classic',
   notifications: true

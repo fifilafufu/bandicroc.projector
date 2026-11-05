@@ -97,6 +97,8 @@ Separate body font and heading font settings.
 - Cancelled block: colour at 10%, also on the left edge, muted crossed-out name, "cancelled" after the time
 - Lesson circle: 15px on a block, in the block's text colour, top left, because a selected block's
   buttons sit top right. Empty ring = not started, half-full ring = started, full disc with a cut-out check = done, so shape tells them apart, not colour
+- Before the calendar starts: surface with faint diagonal lines (muted 9%, every 11px), no hour lines, day names
+  at 40%, a dashed accent line where it starts, and a small muted note when it's 2 days or wider
 - Goal on the calendar: looks like a one-time block (dashed edge), filled with the palette's mid red, or with
   the complement in a palette of one family, and "!" before its name
 - Goal pill: fully rounded, surface-2, name in text-2 and days left in text at weight 600.

@@ -51,6 +51,10 @@ describe('dueReminders', () => {
     expect(due([{ ...history, title: 'Shower' }], at(11, 57))).toEqual([])
     expect(due([{ ...history, countsAsLesson: false }], at(11, 57))).toEqual([])
   })
+  it('sends nothing before the calendar starts', () => {
+    expect(dueReminders([history], [], [], [], at(11, 57), '2026-11-06')).toEqual([])
+    expect(dueReminders([history], [], [], [], at(11, 57), '2026-11-05')).toHaveLength(1)
+  })
   it('sends for a class just after midnight', () => {
     expect(due([{ ...history, weekday: 4, start: 1, end: 60 }], at(23, 58))).toHaveLength(1)
   })

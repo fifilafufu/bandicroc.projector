@@ -13,8 +13,8 @@ export interface Reminder {
   body: string
 }
 
-/** The notifications that are due at `now`: classes that count as lessons and start within a few minutes. */
-export function dueReminders(blocks: TimeBlock[], presets: BlockPreset[], records: ClassRecord[], daysOff: number[], now: Date): Reminder[] {
+/** The notifications that are due at `now`: classes that count as lessons and start within a few minutes. Nothing before the calendar starts. */
+export function dueReminders(blocks: TimeBlock[], presets: BlockPreset[], records: ClassRecord[], daysOff: number[], now: Date, beginsOn: string | null = null): Reminder[] {
   const today = dayKey(now)
   const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60
   const known = allPresets(presets)
@@ -23,7 +23,8 @@ export function dueReminders(blocks: TimeBlock[], presets: BlockPreset[], record
   return classesInWeek(blocks, records, daysOff, [today, addDays(today, 1)])
     .filter((c) => {
       const minutesLeft = c.start + (c.shownOn === today ? 0 : DAY_MINUTES) - minute
-      return !c.cancelled && countsAsLesson(c.block, known) && minutesLeft > 0 && minutesLeft <= REMINDER_MINUTES
+      const started = !beginsOn || c.shownOn >= beginsOn
+      return started && !c.cancelled && countsAsLesson(c.block, known) && minutesLeft > 0 && minutesLeft <= REMINDER_MINUTES
     })
     .map((c) => ({
       key: `${c.key}:${c.shownOn}:${c.start}`,

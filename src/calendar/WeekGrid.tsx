@@ -86,6 +86,8 @@ function useNow(): Date {
 export function WeekGrid({
   range,
   onRangeChange,
+  beginsOn,
+  onBeginsOnChange,
   daysOff,
   onDaysOffChange,
   palette,
@@ -93,6 +95,8 @@ export function WeekGrid({
 }: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
+  beginsOn: string | null
+  onBeginsOnChange: (date: string | null) => void
   daysOff: number[]
   onDaysOffChange: (daysOff: number[]) => void
   palette: string
@@ -214,6 +218,8 @@ export function WeekGrid({
   const minuteNow = now.getHours() * 60 + now.getMinutes()
   const pastDays = weekDates.filter((date) => date < today).length
   const todayShown = weekDates.includes(today)
+  /** How many days of this week are before the calendar starts: those stay blank. */
+  const blankDays = beginsOn ? weekDates.filter((date) => date < beginsOn).length : 0
   const nowShown = todayShown && minuteNow >= first && minuteNow <= last
 
   /** The day and minute under the mouse. */
@@ -222,7 +228,7 @@ export function WeekGrid({
     const found = columns.findIndex((c) => e.clientX < c.right)
     const weekday = found < 0 ? columns.length - 1 : found
     const { top, height, bottom } = columns[weekday]
-    const over = e.clientX >= columns[0].left && e.clientX <= columns[columns.length - 1].right && e.clientY >= top && e.clientY <= bottom
+    const over = weekday >= blankDays && e.clientX >= columns[0].left && e.clientX <= columns[columns.length - 1].right && e.clientY >= top && e.clientY <= bottom
     return { weekday, over, minute: first + ((e.clientY - top) / height) * (last - first) }
   }
 
@@ -263,7 +269,7 @@ export function WeekGrid({
         case 'select':
           return span
         case 'move': {
-          const { days, minutes } = shiftInside(drag.group!, weekday - drag.item!.weekday, snapMinutes(minute - anchor) - drag.item!.start, first, last)
+          const { days, minutes } = shiftInside(drag.group!, weekday - drag.item!.weekday, snapMinutes(minute - anchor) - drag.item!.start, first, last, blankDays)
           return { weekday: drag.item!.weekday + days, start: drag.item!.start + minutes, end: drag.item!.end + minutes }
         }
         case 'resize-start':
@@ -411,13 +417,13 @@ export function WeekGrid({
   // Classes as they look right now, with the one being dragged where the mouse has it.
   const beingDragged = (c: CalendarClass) =>
     drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (mode === 'all' && d.block.id === c.block.id && !movesAlone(c) && c.date >= moveStart(d)))
-  const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => {
+  const items = classesInWeek(data.blocks, classes, daysOff, weekDates).filter((c) => !beginsOn || c.shownOn >= beginsOn).map((c) => {
     if (!beingDragged(c)) return c
     return { ...c, ...(drag!.group ? shifted(c, drag!) : { start: drag!.span.start, end: drag!.span.end }) }
   })
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = items.filter(inRange)
-  const weekGoals = goalsInWeek(goals, weekDates)
+  const weekGoals = goalsInWeek(goals, weekDates).filter((g) => !beginsOn || g.goal.date >= beginsOn)
   const shownGoals = weekGoals.filter(inRange)
   const hidden = items.length - shown.length + weekGoals.length - shownGoals.length
   const chosenItems = shown.filter((c) => selected.includes(c.key))
@@ -490,6 +496,10 @@ export function WeekGrid({
           {editMode && (
             <>
               <label className="lesson-field">
+                <span className="field-label">Calendar starts</span>
+                <input className="input" type="date" value={beginsOn ?? ''} onChange={(e) => onBeginsOnChange(e.target.value || null)} />
+              </label>
+              <label className="lesson-field">
                 <span className="field-label">From</span>
                 <HourSelect value={range.start} hours={ALL_HOURS.filter((h) => h < range.end)} onChange={(start) => onRangeChange({ ...range, start })} />
               </label>
@@ -541,7 +551,7 @@ export function WeekGrid({
         >
           <span className="week-corner" />
           {days.map((day) => (
-            <div key={dayKey(day)} className={`week-day${dayKey(day) === today ? ' today' : ''}`}>
+            <div key={dayKey(day)} className={`week-day${dayKey(day) === today ? ' today' : ''}${beginsOn && dayKey(day) < beginsOn ? ' blank' : ''}`}>
               <span className="week-day-name">{day.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
               <span className="week-day-number">{day.getDate()}</span>
             </div>
@@ -554,12 +564,17 @@ export function WeekGrid({
             ))}
           </div>
           {days.map((day, weekday) => (
-            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: weekday + 2 }} onPointerDown={editMode ? (e) => pressColumn(e, weekday) : undefined} />
+            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: weekday + 2 }} onPointerDown={editMode && weekday >= blankDays ? (e) => pressColumn(e, weekday) : undefined} />
           ))}
           <div className="week-blocks">
             {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
             {todayShown && minuteNow > first && (
               <div className="week-past" style={{ '--block-day': pastDays, '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
+            )}
+            {blankDays > 0 && (
+              <div className={`week-before${blankDays < 7 ? ' edge' : ''}`} style={{ '--block-width': blankDays, '--block-height': hours.length - 1 } as React.CSSProperties}>
+                {blankDays > 1 && <span>Your calendar starts on {dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}</span>}
+              </div>
             )}
             {shown.map((item) => {
               const { block } = item
