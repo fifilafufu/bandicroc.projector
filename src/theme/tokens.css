@@ -9,9 +9,14 @@
   --text: #ececee;
   --text-2: #b4b5bb;
   --muted: #8a8b92;
-  --accent: #e0a458;
-  --accent-ink: #1d1407;
-  --accent-text: #e0a458;
+  /* The calendar palette sets these (src/theme/accent.ts). */
+  --accent-on-dark: #c9cad0;
+  --accent-ink-on-dark: #1b1a1f;
+  --accent-on-light: #55565c;
+  --accent-ink-on-light: #ffffff;
+  --accent: var(--accent-on-dark);
+  --accent-ink: var(--accent-ink-on-dark);
+  --accent-text: var(--accent);
   --danger: #e06c6c;
   --heat-0: #2b2c31;
   --heat-1: #5c4426;
@@ -47,9 +52,8 @@
     --text: #1c1c1e;
     --text-2: #45464b;
     --muted: #74757b;
-    --accent: #b86e14;
-    --accent-ink: #ffffff;
-    --accent-text: #b86e14;
+    --accent: var(--accent-on-light);
+    --accent-ink: var(--accent-ink-on-light);
     --heat-0: #ebe9e4;
     --heat-1: #f3d7ae;
     --heat-2: #e4ae67;

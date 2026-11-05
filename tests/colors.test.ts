@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BUILT_IN_PRESETS } from '../shared/blocks'
-import { BLOCK_PALETTES, blockColor, blockInk, colorTag, contrast, HUES, SHADES, tagOf } from '../shared/colors'
+import { BLOCK_PALETTES, blockColor, blockInk, colorTag, contrast, HUES, paletteAccent, SHADES, tagOf } from '../shared/colors'
 
 const tags = HUES.flatMap((hue) => SHADES.map((shade) => colorTag(hue, shade)))
 
@@ -21,6 +21,43 @@ describe('palettes', () => {
   })
   it('tags every built-in preset', () => {
     for (const { color } of BUILT_IN_PRESETS) expect(tagOf(color)).toBe(color)
+  })
+})
+
+describe('paletteAccent', () => {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const spread = (hex: string) => Math.max(...channels(hex)) - Math.min(...channels(hex))
+
+  it('is neutral with every palette of all colours', () => {
+    for (const { name, family } of BLOCK_PALETTES) {
+      if (family) continue
+      expect(spread(paletteAccent(name).dark.accent), name).toBeLessThan(10)
+      expect(spread(paletteAccent(name).light.accent), name).toBeLessThan(10)
+    }
+  })
+  it('stands out from every palette of one family', () => {
+    const hue = (hex: string) => {
+      const [r, g, b] = channels(hex)
+      return (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI
+    }
+    for (const { name, family, mids } of BLOCK_PALETTES) {
+      if (!family) continue
+      const accent = hue(paletteAccent(name).dark.accent)
+      const apart = (mid: string) => Math.abs(((hue(mid) - accent + 540) % 360) - 180)
+      expect(Math.min(...mids.map(apart)), name).toBeGreaterThan(60)
+    }
+  })
+  it('reads well on the dark and the light theme', () => {
+    for (const { name } of BLOCK_PALETTES) {
+      const { dark, light } = paletteAccent(name)
+      expect(contrast(dark.accent, '#222327'), name).toBeGreaterThanOrEqual(3)
+      expect(contrast(light.accent, '#ffffff'), name).toBeGreaterThanOrEqual(3)
+      expect(contrast(dark.accent, dark.ink), name).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(light.accent, light.ink), name).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+  it('is neutral for an unknown palette', () => {
+    expect(paletteAccent('Gone')).toEqual(paletteAccent('Classic'))
   })
 })
 

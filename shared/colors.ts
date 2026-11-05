@@ -6,7 +6,7 @@ export type Hue = (typeof HUES)[number]
 export type Shade = (typeof SHADES)[number]
 
 /** Each palette's own mid shade of every hue, in the order of HUES. In a palette of one family, a hue only stands for a shade of that family. */
-export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean }[] = [
+export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; complement?: string }[] = [
   { name: 'Classic', mids: ['#e06c6c', '#e0a458', '#e3c84f', '#6fbf73', '#4fc4b0', '#5f9fe8', '#a97be8', '#e887b8'] },
   { name: 'Neon', mids: ['#ff5a5f', '#ff9f1c', '#ffd93d', '#3ddc84', '#1fd6c4', '#3a9bff', '#a45cff', '#ff5fa8'] },
   { name: 'Preppy pink', mids: ['#e8788f', '#f2a27e', '#f5d27a', '#9fd8a0', '#86d3c8', '#8fb8ee', '#c09be8', '#f08fc0'] },
@@ -14,13 +14,20 @@ export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean }[
   { name: 'Meadow', mids: ['#c46a5a', '#cf9450', '#c9b45c', '#6f9f6f', '#6fa89a', '#6f93a8', '#8f80a8', '#b87f98'] },
   { name: 'Sunset', mids: ['#e8694a', '#f08a3d', '#f2b15c', '#b5a84f', '#4f9f9a', '#6a5a9a', '#a8558f', '#d9577f'] },
   { name: 'Muted', mids: ['#c9797a', '#d49a6a', '#d9c27e', '#8fae8b', '#7fb0a8', '#85a3c4', '#a890c4', '#d498b0'] },
-  { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'], family: true },
-  { name: 'Bubblegum', mids: ['#ff5c9e', '#ff7eb0', '#ffa3c7', '#ff8fd0', '#f76fc0', '#d97ae8', '#e85fd0', '#ff94c2'], family: true },
-  { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'], family: true },
-  { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'], family: true }
+  { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'], family: true, complement: '#5cc8b0' },
+  { name: 'Bubblegum', mids: ['#ff5c9e', '#ff7eb0', '#ffa3c7', '#ff8fd0', '#f76fc0', '#d97ae8', '#e85fd0', '#ff94c2'], family: true, complement: '#3fd6a0' },
+  { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'], family: true, complement: '#c48aa8' },
+  { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'], family: true, complement: '#6aa8e8' }
 ]
 
 export const DEFAULT_PALETTE = BLOCK_PALETTES[0].name
+
+/** The accent of a palette with all colours: it stays out of their way. */
+const NEUTRAL_ON_DARK = '#c9cad0'
+const NEUTRAL_ON_LIGHT = '#55565c'
+/** A complement is made for a dark background. On a light one it's this much darker, to stay readable. */
+const COMPLEMENT_ON_LIGHT_MIX = 0.4
+const ACCENT_DARK_INK = '#1b1a1f'
 
 const LIGHT_MIX = 0.35
 const DARK_MIX = 0.28
@@ -77,6 +84,17 @@ function luminance(hex: string): number {
 export function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (light + 0.05) / (dark + 0.05)
+}
+
+const withInk = (accent: string) => ({ accent, ink: contrast(accent, ACCENT_DARK_INK) >= contrast(accent, '#ffffff') ? ACCENT_DARK_INK : '#ffffff' })
+
+/** The accent of the app with a palette, on a dark and a light background: neutral, or the opposite of a colour family. */
+export function paletteAccent(paletteName: string) {
+  const complement = BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement
+  return {
+    dark: withInk(complement ?? NEUTRAL_ON_DARK),
+    light: withInk(complement ? mix(complement, '#000000', COMPLEMENT_ON_LIGHT_MIX) : NEUTRAL_ON_LIGHT)
+  }
 }
 
 /** Text for a block: a very dark or very light tint of its own colour, whichever reads better. */

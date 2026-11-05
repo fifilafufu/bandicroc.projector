@@ -5,8 +5,9 @@ Build the UI with this visual system and settings model.
 ## Overall feel
 Calm, compact desktop tool. Flat surfaces with 1px borders, no heavy shadows or
 gradients. Rounded cards on a slightly darker background. Small type (14px base,
-line-height 1.45). One warm accent colour, used only for primary buttons,
-selected states, focus rings and progress. Numbers always use tabular figures.
+line-height 1.45). One accent colour, used only for primary buttons,
+selected states, focus rings and progress. It follows the calendar palette: neutral grey with a
+palette of all colours, the complementary colour with a palette of one family. Numbers always use tabular figures.
 UI chrome is not text-selectable (user-select: none); PDF text in the viewer stays
 selectable so highlighting works.
 
@@ -16,13 +17,13 @@ Default is dark. Follow prefers-color-scheme for light.
 Classic dark:
   --bg #18191c   --surface #222327   --surface-2 #2b2c31   --border #36373d
   --text #ececee --text-2 #b4b5bb    --muted #8a8b92
-  --accent #e0a458  --accent-ink #1d1407 (label on accent)  --danger #e06c6c
+  --accent #c9cad0  --accent-ink #1b1a1f (label on accent)  --danger #e06c6c
   heat ramp (for the study calendar): #2b2c31 #5c4426 #8a6330 #b8823d #f0b465
 
 Classic light:
   --bg #f3f2ef   --surface #ffffff   --surface-2 #f0efeb   --border #dcdad4
   --text #1c1c1e --text-2 #45464b    --muted #74757b
-  --accent #b86e14  --accent-ink #ffffff
+  --accent #55565c  --accent-ink #ffffff
   heat: #ebe9e4 #f3d7ae #e4ae67 #c47f26 #8a530e
 
 Extra presets:
@@ -31,6 +32,9 @@ Extra presets:
     body font Nunito, heading font Playfair Display, radius 16
   Midnight (dark): bg #0e1320, panel #161d2d, text #e7eaf3, accent #7fa7ff, font Inter, radius 10
   Sage (light): bg #f1f4ee, panel #fff, text #1d2820, accent #3d7651, body Inter, headings Lora, radius 12
+
+Accent per palette of one family (dark background; 40% toward black on a light one):
+  Light pink #5cc8b0 (teal)   Bubblegum #3fd6a0 (mint)   Sage #c48aa8 (dusty rose)   Peach #6aa8e8 (sky blue)
 
 ## Theme engine
 A theme is 4 main colours (bg, panel, text, accent) plus font, radius and overlay

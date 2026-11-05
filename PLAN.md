@@ -210,6 +210,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   The Calendar opens to look at: week arrows, goal pills, the blocks and their circles. Clicking a block opens a read-only card with its topic, date, time and how it repeats; clicking a goal pill opens a read-only list of all goals with their days left. The Edit calendar button shows the presets, From and To, Clear, Colours, Days off and Goals, and turns on adding, selecting, dragging, resizing and the block editor, until Done editing. It always opens in view mode.
   *Done when:* on opening, none of the editing controls show; dragging or clicking in the grid changes nothing; clicking a block shows its details; a circle still works and doesn't open the card; Edit calendar brings back everything as it was, and Done editing hides it again.
 
+- [x] **3.8c Accent follows the palette (added)**
+  The orange accent is gone. The palette in the Colours panel sets the accent of the whole app: a neutral grey with a palette of all colours, and the complementary colour with a palette of one family (Light pink teal, Bubblegum mint, Sage dusty rose, Peach sky blue). Each has a version for dark and light mode.
+  *Done when:* with Classic the now line, today's column and primary buttons are grey; picking Sage changes them to rose straight away, and it survives a restart; every accent reads well in dark and light mode.
+
 - [ ] **3.9 Pinned folders**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.
   *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; a class opens its file; marks survive a restart; the files in the folder are unchanged.
@@ -244,6 +248,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [ ] **4.5 Appearance dialog**
   Mode (System/Light/Dark), theme preview grid (Classic, Preppy pink, Midnight, Sage), edit fields, live preview, Save / Save as new / Reset to saved / Reset to default. Applied before first paint.
+  Decide here how a theme's own accent works with the accent from the calendar palette (3.8c).
   *Done when:* editing the accent updates the app live; "Save as new theme" adds a card to the grid; restarting with a custom theme shows no flash of the default colours.
 
 - [ ] **4.6 Start screen background + theme import/export**

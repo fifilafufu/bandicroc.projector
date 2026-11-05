@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import type { TimeRange } from '../calendar/WeekGrid'
@@ -10,6 +10,7 @@ import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
+import { applyAccent } from '../theme/accent'
 
 type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
 
@@ -25,6 +26,12 @@ export function App() {
   const leaveGuard = useRef<LeaveGuard | null>(null)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const onFolderMissing = useCallback(() => setFolderMissing(true), [])
+
+  // Before the first paint, so the app never shows another accent first.
+  const palette = settings?.blockPalette
+  useLayoutEffect(() => {
+    if (palette) applyAccent(palette)
+  }, [palette])
 
   useEffect(() => {
     window.api.getSettings().then(async (s) => {
