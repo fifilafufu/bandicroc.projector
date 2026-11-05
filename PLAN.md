@@ -15,7 +15,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 | PDF viewing | **pdfjs-dist** (Mozilla pdf.js) | Same engine as Firefox; renders pages lazily and has a selectable text layer. |
 | Saving annotated PDFs | **pdf-lib** | Writes a new PDF copy with the marks drawn in; never touches the original. |
 | Drawing | HTML canvas per page, strokes stored as vector data (in page coordinates) | Marks stay sharp and aligned at every zoom level; undo/redo is just a list. |
-| Data storage | JSON files in `%APPDATA%\BandicrocProjector\` | Data is tiny (settings, lessons, one goal, index). Readable, easy to back up. No database. |
+| Data storage | JSON files in `%APPDATA%\BandicrocProjector\` | Data is tiny (settings, blocks, goals, index). Readable, easy to back up. No database. |
 | Tests | **Vitest** (logic: theme maths, dates, index) + **Playwright for Electron** (a few click-through tests) | |
 | Installer | **electron-builder** (NSIS `.exe` installer) | Start-menu shortcut, normal uninstall. |
 | Fonts | `@fontsource/*` woff2 files copied into the app | Bundled locally, works offline. All are OFL-licensed. |
@@ -37,7 +37,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
   annotate/        tools (pen, highlighter, text, eraser), history (undo/redo), toolbar
   theme/           tokens, theme engine (derive + contrast fix), presets, fonts
   components/      Button, Card, Pill, Tabs, Dialog, Tooltip, Toast, Spinner...
-/shared            types used by both sides (Settings, Lesson, Goal, NoteIndexEntry)
+/shared            types used by both sides (Settings, Goal, NoteIndexEntry)
 /tests             vitest + playwright
 ```
 
@@ -47,10 +47,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar time range, days off, block palette, notifications on/off
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
-- `lessons.json` — `{ id, title, date, startedAt, done, doneAt, filePath? }[]`
+- `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
 - `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until? }` or `{ kind: every, days, from, until? }`; `countsAsLesson?` says its classes are lessons) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, startedAt?, doneAt? }[]` (3.9 adds `filePath`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
-- `pinned-folders.json` — `{ path, blockId?, startDate?, everyDays? }[]`
+- `pinned-folders.json` — `{ path, blockId }[]`
 - `goals.json` — `{ id, title, date, highPriority }[]`
 
 ---
@@ -166,9 +166,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Add / rename / delete lessons with a title and date; several lessons per day allowed. Stored in `lessons.json`.
   Calendar screen, opened with a big Calendar button under the tiles on Home. The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
+  Removed after 3.7: the list and its form were too much clutter, so classes are marked on the blocks instead. The Calendar screen and its button on Home stay.
 
 - [x] **3.2 Weekly calendar grid**
-  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time. The range is picked with From and To lists above the grid, which only offer a valid range. In a narrow window the grid scrolls sideways inside its card. The card fills the window and the hours share its height (at least 32px each), so the whole range shows without scrolling; a longer range scrolls inside the grid under the day names. Lessons are under the card, reached by scrolling the page.
+  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time. The range is picked with From and To lists above the grid, which only offer a valid range. In a narrow window the grid scrolls sideways inside its card. The card fills the window and the hours share its height (at least 32px each), so the whole range shows without scrolling; a longer range scrolls inside the grid under the day names.
   Added after 3.5: on the week with today in it, a line across all seven days shows the time right now, with the time in the hours column and a dot on today. It moves every minute and only shows inside the time range. Time that has passed is slightly darker, and classes that have ended are dimmed (in earlier weeks, all of them).
   *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 
@@ -177,7 +178,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Blocks snap to 15 minutes. A preset can be dragged straight onto the grid, or clicked and then placed with a click. A picked preset stays picked, so it can be placed on several days; Esc or clicking it again puts it down. Clicking the grid with no preset opens the block editor with one hour filled in, and dragging fills in the dragged time. Your own presets are saved with "Also save as a preset" in the editor and have a delete button. Overlapping blocks sit side by side. Blocks outside the time range stay saved, and a line under the grid says how many there are.
   Changed after 3.5: one click selects a block (white outline, edit and delete buttons on it), a double-click opens the editor. Del or the delete button deletes the selected block, Esc or a click on empty time lets go of it. On a repeating block, delete asks "Only this class" (cancels it, Enter picks this) or "All classes".
   Added after 3.5: a plus button after the presets makes a new preset with a name, emoji, colour and length. The editor and this dialog share "All emojis", which has search and groups, and the colour picker: 8 colours in light, mid and dark. A block saves a colour tag (`purple-mid`), not a colour. The Colours button next to Days off picks the palette (Classic, Neon, Preppy pink, Midnight, Meadow, Sunset, Muted, and the one-family palettes Light pink, Bubblegum, Sage and Peach), which has its own version of every tag, so changing it recolours every block at once. Blocks saved before tags keep their saved value and show as the closest tag until they're edited. Blocks are filled with their full colour, with text in a dark or light tint of it. Colours are set only in the preset dialog and the Colours panel, not in the block editor. Double-clicking any preset edits it, built-in ones too (changes to those are saved in `presets` under the built-in id). A block takes the colour of the preset with its name and follows that preset's renames and new emoji; blocks of a name with no preset keep their own colour, which the Colours panel can change for all blocks of that name. The emoji list comes from `unicode-emoji-json`. It leaves out country flags (Windows shows them as letters), emojis newer than version 12.1 and combined emojis that Windows draws in pieces, because Windows 10 can't draw those. Skin tones are not offered.
-  Changed after 3.5: dragging on the grid no longer makes a block. It draws a box that selects every block it touches, and Del or the delete button then deletes them ("Only these classes" or "All classes"); dragging a block still moves that block alone. A click on empty time makes a block. The block editor only shows name and emoji for a block with no preset, and changing them there changes every block of that name; a block with a preset shows them as text. The Clear button next to Colours removes every block and class after asking; presets and lessons stay, and Enter doesn't confirm it.
+  Changed after 3.5: dragging on the grid no longer makes a block. It draws a box that selects every block it touches, and Del or the delete button then deletes them ("Only these classes" or "All classes"); dragging a block still moves that block alone. A click on empty time makes a block. The block editor only shows name and emoji for a block with no preset, and changing them there changes every block of that name; a block with a preset shows them as text. The Clear button next to Colours removes every block and class after asking; presets stay, and Enter doesn't confirm it.
   *Done when:* a preset block can be placed in two clicks; a block can be moved, resized, renamed, recoloured and given another emoji; blocks survive a restart and show up in every week; deleting asks for confirmation.
 
 - [x] **3.4 One-time blocks**
@@ -195,8 +196,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* on a daily 12-day block, 9 numbered mini tests followed by "Revision" for 3 classes shows the right topic on each day; "Sculpting" set on one weekly class for the next 2 reaches exactly 3 classes; changing one class afterwards leaves the others alone; topics survive a restart.
 
 - [x] **3.7 Started and done**
-  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done, and so do lessons added by hand. Clicking moves it on; `startedAt` and `doneAt` are recorded. A started lesson still counts as open until it's done. Presets count by default, except Meal and Shower. A block that counts needs an end date, so the total number of lessons is known.
-  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block and of a lesson row. A third click goes back to not started and clears both times. "Counts as a lesson" is in the block editor and the preset dialog; a preset's switch only applies to blocks placed from then on. A new block with no preset starts with it off, and so do blocks made before this step. Placing a preset stays two clicks: the block has the switch on, but shows no circle until it has an end date, and its editor won't save until it has one or the switch is off. One-time blocks count without an end date, and cancelled classes have no circle but keep their state.
+  A switch when setting up a block says whether it counts as a lesson. Classes of a block that counts get a circle with three states: not started, started and done. Clicking moves it on; `startedAt` and `doneAt` are recorded. Presets count by default, except Meal and Shower.
+  The circle is an empty ring, a half-full ring or a full disc with a check, on the left of the block. A third click goes back to not started and clears both times. "Counts as a lesson" is in the block editor and the preset dialog; a preset's switch only applies to blocks placed from then on. A new block with no preset starts with it off. Blocks made before this step follow the preset with their name. Cancelled classes have no circle but keep their state.
+  Changed after 3.7: marking happens only on the blocks. Hand-added lessons are gone (see 3.1), and a block no longer needs an end date to count, because nothing needs the total any more.
   *Done when:* a class can go from not started to started to done and back; the state survives a restart; going back clears the recorded times; a block with the switch off has no circles; the three states are easy to tell apart.
 
 - [ ] **3.8 Goals**
@@ -204,16 +206,12 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* with goals 10 and 200 days away it shows "10 days left" for the nearest; a high-priority goal shows its own count even when it isn't the nearest; a passed goal no longer counts as nearest and never shows a negative number; a block ending at a goal follows it when the goal's date changes; goals survive a restart; deleting asks for confirmation.
 
 - [ ] **3.9 Pinned folders**
-  Pin a folder from the materials, in file name order with numbers sorted as numbers (2 before 10). Linked to a block, its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Without a block, each file becomes a lesson dated by a start date and a pace (one file every N days, skipping days off); any single date can still be changed. Files added later join at the end; a lesson whose file was deleted is marked "File not found". Lessons added by hand can also be linked to a file. Pins are stored in `pinned-folders.json`; the original files are only read.
-  *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; pinned with no block at one file every 2 days it gives 5 lessons 2 working days apart; changing the pace moves only lessons not yet done; clicking a class or lesson opens its file; ticks survive a restart; the files in the folder are unchanged.
+  Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json`; the original files are only read.
+  *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; a class opens its file; marks survive a restart; the files in the folder are unchanged.
 
-- [ ] **3.10 Progress line and lesson plan**
-  Between the weekly calendar and the lessons: "Day X of Y", a message saying how you're doing (on track, a little behind, far behind), a bar with done lessons and open ones (due by today, not done), and the counts. A lesson that isn't done stays open; its date doesn't move. The list shows the next few lessons with overdue ones first, and "See more" shows all of them, so classes of blocks, pinned files and lessons added by hand sit in one list.
-  *Done when:* with 3 of 12 lessons done and 5 due by today it shows 3 done, 2 open and 3 / 12, and the bar shows both parts; marking an overdue lesson done updates the message at once; with nothing overdue it says you're on track; a block that doesn't count stays out of it; with no lessons it shows a short hint instead of an empty bar.
-
-- [ ] **3.11 Stat pills on Home**
-  "Days left", "Lessons done" and "Lessons left" pills in the top bar; clicking them opens the Calendar, like the big Calendar button under the tiles.
-  *Done when:* marking a lesson done in the calendar and going back to Home updates the pill without restart.
+- [ ] **3.11 Stat pill on Home**
+  A "Days left" pill in the top bar with the days left to the nearest goal; clicking it opens the Calendar, like the big Calendar button under the tiles. No lesson counts.
+  *Done when:* changing the nearest goal's date in the calendar and going back to Home updates the pill without restart; with no goals the pill isn't shown.
 
 - [ ] **3.12 Notifications**
   A Windows notification 5 minutes before a time block starts ("Get ready for History: Mini test 1"). Only works while the app is open; nothing runs in the background. Can be turned off in Settings, and is on by default. Free time and blocks already under way send nothing.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { allPresets, BUILT_IN_PRESETS } from '../shared/blocks'
-import { advanceClass, changeClass, classesInWeek, countsAsLesson, type CalendarClass } from '../shared/classes'
-import { advanceLesson, newLesson, nextProgress, progressState } from '../shared/lessons'
+import { allPresets, BUILT_IN_PRESETS, countsAsLesson } from '../shared/blocks'
+import { advanceClass, changeClass, classesInWeek, type CalendarClass } from '../shared/classes'
+import { nextProgress, progressState } from '../shared/lessons'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 const ONE = '2026-11-05T10:00:00.000Z'
@@ -28,28 +28,14 @@ const classOf = (block: TimeBlock, records: ClassRecord[], dates = WEEK): Calend
 describe('nextProgress', () => {
   it('goes from not started to started to done, and back with the times cleared', () => {
     const started = nextProgress({}, ONE)
-    expect(started).toEqual({ startedAt: ONE, doneAt: null })
+    expect(started).toEqual({ startedAt: ONE })
     expect(progressState(started)).toBe('started')
     const done = nextProgress(started, TWO)
     expect(done).toEqual({ startedAt: ONE, doneAt: TWO })
     expect(progressState(done)).toBe('done')
     const back = nextProgress(done, TWO)
-    expect(back).toEqual({ startedAt: null, doneAt: null })
+    expect(back).toEqual({})
     expect(progressState(back)).toBe('not-started')
-  })
-})
-
-describe('advanceLesson', () => {
-  it('keeps done in step with the circle', () => {
-    const started = advanceLesson(newLesson('a', 'Maths', WEEK[0]), ONE)
-    expect(started).toMatchObject({ startedAt: ONE, done: false, doneAt: null })
-    const done = advanceLesson(started, TWO)
-    expect(done).toMatchObject({ startedAt: ONE, done: true, doneAt: TWO })
-    expect(advanceLesson(done, TWO)).toMatchObject({ startedAt: null, done: false, doneAt: null })
-  })
-  it('works on a lesson saved before it had a start time', () => {
-    const { startedAt: _gone, ...old } = newLesson('a', 'Maths', WEEK[0])
-    expect(advanceLesson(old as ReturnType<typeof newLesson>, ONE).startedAt).toBe(ONE)
   })
 })
 
@@ -85,15 +71,17 @@ describe('advanceClass', () => {
 })
 
 describe('countsAsLesson', () => {
-  it('needs the switch on', () => {
-    expect(countsAsLesson(weekly)).toBe(true)
-    expect(countsAsLesson({ ...weekly, countsAsLesson: false })).toBe(false)
-    expect(countsAsLesson({ ...weekly, countsAsLesson: undefined })).toBe(false)
+  const presets = allPresets([])
+  it('goes by the switch, with or without an end date', () => {
+    expect(countsAsLesson({ title: 'Nap', countsAsLesson: true }, presets)).toBe(true)
+    expect(countsAsLesson({ ...weekly, countsAsLesson: false }, presets)).toBe(false)
   })
-  it('needs an end date on a repeating block, not on a one-time one', () => {
-    expect(countsAsLesson({ ...weekly, schedule: undefined })).toBe(false)
-    expect(countsAsLesson({ ...weekly, schedule: { kind: 'every', days: 2, from: WEEK[0] } })).toBe(false)
-    expect(countsAsLesson(once)).toBe(true)
+  it('a block from before the switch follows its preset', () => {
+    expect(countsAsLesson({ title: 'History' }, presets)).toBe(true)
+    expect(countsAsLesson({ title: 'Meal' }, presets)).toBe(false)
+  })
+  it('a block from before the switch with no preset stays out', () => {
+    expect(countsAsLesson({ title: 'Nap' }, presets)).toBe(false)
   })
 })
 

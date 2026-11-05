@@ -1,4 +1,4 @@
-import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Lesson, NotesOpened, Settings } from './types'
+import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, NotesOpened, Settings } from './types'
 
 export interface Api {
   getSettings(): Promise<Settings>
@@ -19,9 +19,6 @@ export interface Api {
   exportNoteCopy(original: string, bytes: Uint8Array): Promise<string>
   /** What the notes version of `original` opens with. */
   openNotes(original: string): Promise<NotesOpened>
-  getLessons(): Promise<Lesson[]>
-  /** Replaces all saved lessons. */
-  saveLessons(lessons: Lesson[]): Promise<void>
   getBlocks(): Promise<CalendarBlocks>
   /** Replaces all saved blocks and presets. */
   saveBlocks(data: CalendarBlocks): Promise<void>

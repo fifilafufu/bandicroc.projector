@@ -40,6 +40,13 @@ export function withPreset(saved: BlockPreset[], preset: BlockPreset): BlockPres
   return saved.some((p) => p.id === preset.id) ? saved.map((p) => (p.id === preset.id ? preset : p)) : [...saved, preset]
 }
 
+/** Whether a block's classes get a circle. A block from before the switch follows the preset with its name. */
+export function countsAsLesson(block: { title: string; countsAsLesson?: boolean }, presets: BlockPreset[]): boolean {
+  if (block.countsAsLesson !== undefined) return block.countsAsLesson
+  const preset = presets.find((p) => p.title === block.title)
+  return preset !== undefined && preset.countsAsLesson !== false
+}
+
 /** Blocks of one name share a tag, so they all follow its new name and emoji. */
 export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emoji }: { title: string; emoji: string }): TimeBlock[] {
   return blocks.map((b) => (b.title === oldTitle ? { ...b, title, emoji } : b))

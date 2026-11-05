@@ -24,19 +24,6 @@ export const DEFAULT_SETTINGS: Settings = {
   blockPalette: 'Classic'
 }
 
-/** One lesson of the study plan. */
-export interface Lesson {
-  id: string
-  title: string
-  /** Local date: 2026-11-04. */
-  date: string
-  /** ISO date and time it was started. */
-  startedAt: string | null
-  done: boolean
-  /** ISO date and time it was marked done. */
-  doneAt: string | null
-}
-
 /** How a block looks. */
 interface BlockLook {
   title: string
@@ -59,7 +46,7 @@ export interface TimeBlock extends BlockLook {
   /** Minutes from midnight. */
   start: number
   end: number
-  /** Its classes are lessons, with a circle for started and done. It needs an end date for that. */
+  /** Its classes have a circle for started and done. Not set on older blocks, which follow their preset. */
   countsAsLesson?: boolean
 }
 

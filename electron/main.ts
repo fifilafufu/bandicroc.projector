@@ -2,10 +2,10 @@ import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol } from 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { CalendarBlocks, ClassRecord, Lesson, Settings } from '../shared/types'
+import type { CalendarBlocks, ClassRecord, Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
-import { loadBlocks, loadClasses, loadLessons, loadSettings, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveLessons, updateSettings } from './store'
+import { loadBlocks, loadClasses, loadSettings, migrateOldDataDir, recordNote, saveBlocks, saveClasses, updateSettings } from './store'
 import { watchMainFolder } from './watch'
 
 const DARK_BG = '#18191c'
@@ -106,8 +106,6 @@ function registerIpc(): void {
     if (!target) throw new Error('This file has no notes.')
     return openNotes(target)
   })
-  ipcMain.handle('lessons:get', () => loadLessons())
-  ipcMain.handle('lessons:save', (_e, lessons: Lesson[]) => saveLessons(lessons))
   ipcMain.handle('blocks:get', () => loadBlocks())
   ipcMain.handle('blocks:save', (_e, data: CalendarBlocks) => saveBlocks(data))
   ipcMain.handle('classes:get', () => loadClasses())

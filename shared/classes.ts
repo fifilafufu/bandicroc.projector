@@ -128,15 +128,10 @@ export function changeClass(records: ClassRecord[], blockId: string, date: strin
   return Object.values(rest).some((value) => value !== undefined && value !== false) ? [...others, next] : others
 }
 
-/** Whether a block's classes are lessons. Without an end the total isn't known, so a repeating block needs one. */
-export function countsAsLesson(block: TimeBlock): boolean {
-  return block.countsAsLesson === true && (block.date !== undefined || block.schedule?.until !== undefined)
-}
-
 /** Records with one click on the circle of a class. */
 export function advanceClass(records: ClassRecord[], { block, date, startedAt, doneAt }: CalendarClass, now: string): ClassRecord[] {
   const next = nextProgress({ startedAt, doneAt }, now)
-  return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: next.startedAt ?? undefined, doneAt: next.doneAt ?? undefined })
+  return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: next.startedAt, doneAt: next.doneAt })
 }
 
 /** The dates of `count` classes, `date` first. Cancelled classes after it don't take a place. */

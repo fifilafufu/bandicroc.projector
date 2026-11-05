@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
-import { advanceClass, changeClass, classesFrom, classesInWeek, countsAsLesson, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, MovedClass, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
@@ -475,7 +475,7 @@ export function WeekGrid({
               const { block } = item
               const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
               const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
-              const circle = !item.cancelled && countsAsLesson(block)
+              const circle = !item.cancelled && countsAsLesson(block, presets)
               return (
                 <div
                   key={item.key}
@@ -544,7 +544,7 @@ export function WeekGrid({
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
-          draft={editing.draft}
+          draft={{ ...editing.draft, countsAsLesson: countsAsLesson(editing.draft, presets) }}
           item={editing.item}
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
@@ -606,7 +606,7 @@ export function WeekGrid({
       {clearing && (
         <ConfirmDelete
           title="Clear the whole calendar?"
-          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved classes. Your presets and lessons stay. This can’t be undone.`}
+          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved classes. Your presets stay. This can’t be undone.`}
           deleteLabel="Clear calendar"
           onClose={() => setClearing(false)}
           onDelete={() => {

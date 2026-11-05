@@ -82,8 +82,7 @@ export function BlockDialog({
 
   const periodOk = repeat === 'once' || !until || until >= (repeat === 'every' ? startDate : from)
   const whenOk = repeat === 'once' ? date !== '' : repeat === 'every' ? everyDays >= 1 : weekdays.length > 0
-  const countsOk = block.countsAsLesson !== true || repeat === 'once' || until !== ''
-  const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk && countsOk
+  const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
@@ -211,7 +210,7 @@ export function BlockDialog({
               <input className="input" type="date" value={repeat === 'every' ? startDate : from} onChange={(e) => setFrom(e.target.value)} />
             </label>
             <label className="lesson-field lesson-field-title">
-              <span className="field-label">{block.countsAsLesson ? 'Ends' : 'Ends (optional)'}</span>
+              <span className="field-label">Ends (optional)</span>
               <input className="input" type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
             </label>
           </div>
@@ -240,7 +239,6 @@ export function BlockDialog({
           <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
           Counts as a lesson
         </label>
-        {!countsOk && <p className="helper">Set an end date so the total number of lessons is known, or turn this off.</p>}
         {!tagged && (
           <label className="check-row">
             <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />

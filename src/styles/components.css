@@ -1111,12 +1111,7 @@ button.home-calendar {
   height: 30px;
 }
 
-/* Calendar: lessons */
-.lesson-add {
-  flex-direction: row;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
+/* Calendar: dialog fields */
 .lesson-field {
   display: flex;
   flex-direction: column;
@@ -1134,38 +1129,9 @@ button.home-calendar {
 .lesson-edit .dialog-actions {
   margin-top: 4px;
 }
-.lesson-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px 4px 8px;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
-}
-.lesson-row .progress-circle {
-  width: 20px;
-  height: 20px;
-  margin-right: 4px;
-  color: var(--muted);
-}
-.lesson-row .progress-circle.started,
-.lesson-row .progress-circle.done {
-  color: var(--accent);
-}
-.lesson-row.done .lesson-title {
-  color: var(--muted);
-}
-.lesson-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* Calendar: the circle for started and done. Shape tells the states apart, not only colour. */
 .progress-circle {
-  flex: none;
   padding: 0;
   color: inherit;
   background: none;

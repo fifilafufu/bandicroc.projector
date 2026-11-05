@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR } from '../shared/blocks'
-import { DEFAULT_SETTINGS, type CalendarBlocks, type ClassRecord, type Lesson, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, type CalendarBlocks, type ClassRecord, type Settings } from '../shared/types'
 
 export const dataDir = (): string => join(app.getPath('appData'), 'BandicrocProjector')
 /** Data folder from before the app was renamed from Class Materials. */
@@ -48,11 +48,6 @@ export async function recordNote(originalPath: string, copyPath: string): Promis
   await writeJson('notes-index.json', [...others, { originalPath, copyPath, lastEdited: new Date().toISOString() }])
 }
 
-export async function loadLessons(): Promise<Lesson[]> {
-  const lessons = await readJson<Lesson[]>('lessons.json', [])
-  return Array.isArray(lessons) ? lessons : []
-}
-
 // One write at a time: two at once would share the temp file.
 let lastWrite: Promise<unknown> = Promise.resolve()
 
@@ -60,10 +55,6 @@ function writeInTurn(name: string, value: unknown): Promise<void> {
   const write = lastWrite.catch(() => undefined).then(() => writeJson(name, value))
   lastWrite = write
   return write
-}
-
-export function saveLessons(lessons: Lesson[]): Promise<void> {
-  return writeInTurn('lessons.json', lessons)
 }
 
 export async function loadBlocks(): Promise<CalendarBlocks> {
