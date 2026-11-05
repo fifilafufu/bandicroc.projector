@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, changeClass, classDates, classesInWeek, moveClass, scheduleText } from '../shared/classes'
+import { addDays, changeClass, classDates, classesInWeek, moveClass, scheduleText, hasPassed } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -131,5 +131,16 @@ describe('scheduleText', () => {
   it('says working days', () => {
     expect(text({ kind: 'every', days: 3, from: MONDAY })).toBe('Every 3 working days from 2 November 2026.')
     expect(text({ kind: 'every', days: 1, from: MONDAY, until: MONDAY })).toBe('Every working day from 2 November 2026 until 2 November 2026: 1 class.')
+  })
+})
+
+describe('hasPassed', () => {
+  it('is true for earlier days, and today once it has ended', () => {
+    expect(hasPassed('2026-11-04', 1000, '2026-11-05', 600)).toBe(true)
+    expect(hasPassed('2026-11-05', 600, '2026-11-05', 600)).toBe(true)
+  })
+  it('is false for what is under way or still to come', () => {
+    expect(hasPassed('2026-11-05', 601, '2026-11-05', 600)).toBe(false)
+    expect(hasPassed('2026-11-06', 0, '2026-11-05', 600)).toBe(false)
   })
 })

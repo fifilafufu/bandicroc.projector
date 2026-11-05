@@ -1,6 +1,6 @@
 import { BUILT_IN_PRESETS } from '../../shared/blocks'
 import type { BlockPreset } from '../../shared/types'
-import { CloseIcon } from '../components/icons'
+import { CloseIcon, PlusIcon } from '../components/icons'
 
 /** Drag a preset onto the calendar, or pick it and click the calendar, as often as you like. */
 export function PresetBar({
@@ -8,12 +8,14 @@ export function PresetBar({
   picked,
   onPick,
   onPress,
+  onAdd,
   onDelete
 }: {
   saved: BlockPreset[]
   picked: BlockPreset | null
   onPick: (preset: BlockPreset | null) => void
   onPress: (e: React.PointerEvent, preset: BlockPreset) => void
+  onAdd: () => void
   onDelete: (preset: BlockPreset) => void
 }) {
   const chip = (preset: BlockPreset) => (
@@ -41,6 +43,9 @@ export function PresetBar({
             </button>
           </span>
         ))}
+        <button className="preset-chip preset-add" onClick={onAdd} title="Add a preset" aria-label="Add a preset">
+          <PlusIcon />
+        </button>
       </div>
       <p className="helper">
         {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar, or click it and then click the calendar. Drag on an empty spot to make your own block. Click a block to select it, double-click to edit it.'}

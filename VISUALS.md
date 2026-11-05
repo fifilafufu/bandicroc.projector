@@ -82,6 +82,13 @@ Separate body font and heading font settings.
 - Spinner: 16px ring, border colour, accent top, 0.8s spin
 - Tooltip: inverted (text colour as bg, bg colour as text), radius-xs, 12px
 - Lists: rows on surface-2, radius-sm, 4 to 6px gap; striped alternate rows for key lists
+- Time blocks: background = block colour 38% on surface, 3px left edge in the block colour.
+  Colours come from palettes of at least 6 that go together: Classic, Muted, Preppy pink,
+  Midnight, Sage, Sunset (`BLOCK_PALETTES` in `shared/blocks.ts`)
+- Passed block: still solid, colour 20% on surface, left edge 45%, text-2
+- Cancelled block: colour at 10%, also on the left edge, muted crossed-out name, "cancelled" after the time
+- Now line: 2px accent line across the week, accent time label in the hours column, 8px dot on today.
+  Passed time: bg at 45% over the grid
 - Study calendar: 20px squares, 4px gap, heat levels for completed lessons,
   future days = outlined only, today marked with a small triangle under the cell
 - Progress bar toward the goal: thin 3px accent bar

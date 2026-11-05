@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { BUILT_IN_PRESETS, clamp, firstCharacter, layoutDay, parseTime, snapMinutes, timeLabel } from '../shared/blocks'
+import { BLOCK_PALETTES, BUILT_IN_PRESETS, clamp, firstCharacter, layoutDay, parseTime, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
     expect(BUILT_IN_PRESETS).toHaveLength(13)
     expect(new Set(BUILT_IN_PRESETS.map((p) => p.id)).size).toBe(13)
+  })
+})
+
+describe('palettes', () => {
+  it('each has at least 6 different colours', () => {
+    for (const { colors } of BLOCK_PALETTES) {
+      expect(colors.length).toBeGreaterThanOrEqual(6)
+      expect(new Set(colors).size).toBe(colors.length)
+    }
+  })
+  it('still has the colour of every built-in preset', () => {
+    const all = BLOCK_PALETTES.flatMap((p) => p.colors)
+    for (const { color } of BUILT_IN_PRESETS) expect(all).toContain(color)
   })
 })
 

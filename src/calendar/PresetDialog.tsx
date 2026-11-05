@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { DEFAULT_BLOCK_COLOR, firstCharacter } from '../../shared/blocks'
+import type { BlockPreset } from '../../shared/types'
+import { Dialog } from '../components/Dialog'
+import { ColorChooser } from './ColorChooser'
+import { EmojiChooser } from './EmojiChooser'
+
+const LENGTHS = [15, 30, 45, 60, 90, 120, 180]
+
+const lengthLabel = (minutes: number) => (minutes < 60 ? `${minutes} minutes` : minutes === 60 ? '1 hour' : `${minutes / 60} hours`)
+
+/** Makes a new preset of your own, such as Astronomy. */
+export function PresetDialog({ onClose, onSave }: { onClose: () => void; onSave: (preset: BlockPreset) => void }) {
+  const [title, setTitle] = useState('')
+  const [emoji, setEmoji] = useState('')
+  const [color, setColor] = useState(DEFAULT_BLOCK_COLOR)
+  const [minutes, setMinutes] = useState(60)
+  const name = title.trim()
+
+  return (
+    <Dialog title="New preset" onClose={onClose}>
+      <form
+        className="lesson-edit"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (name) onSave({ id: crypto.randomUUID(), title: name, emoji, color, minutes })
+        }}
+      >
+        <div className="block-fields">
+          <label className="lesson-field block-emoji">
+            <span className="field-label">Emoji</span>
+            <input className="input" value={emoji} onChange={(e) => setEmoji(firstCharacter(e.target.value))} aria-label="Emoji" />
+          </label>
+          <label className="lesson-field lesson-field-title">
+            <span className="field-label">Name</span>
+            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+          </label>
+          <label className="lesson-field">
+            <span className="field-label">Length</span>
+            <select className="input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+              {LENGTHS.map((length) => (
+                <option key={length} value={length}>
+                  {lengthLabel(length)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <EmojiChooser value={emoji} onChange={setEmoji} />
+        <ColorChooser value={color} onChange={setColor} />
+        <div className="dialog-actions">
+          <button className="btn" type="button" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" type="submit" disabled={!name}>
+            Add preset
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}

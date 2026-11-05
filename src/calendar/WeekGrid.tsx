@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { BLOCK_COLORS, clamp, layoutDay, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
-import { changeClass, classesInWeek, moveClass, type CalendarClass } from '../../shared/classes'
+import { clamp, DEFAULT_BLOCK_COLOR, layoutDay, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { changeClass, classesInWeek, hasPassed, moveClass, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, MovedClass, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle } from '../../shared/week'
@@ -11,6 +11,7 @@ import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { DaysOffDialog } from './DaysOffDialog'
 import { MoveClassDialog } from './MoveClassDialog'
 import { PresetBar } from './PresetBar'
+import { PresetDialog } from './PresetDialog'
 import { useBlocks } from './useBlocks'
 
 const ALL_HOURS = hourMarks(0, 24)
@@ -49,6 +50,23 @@ interface Drag {
   span: Span
 }
 
+/** The time, updated as each minute starts. */
+function useNow(): Date {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const wait = () => {
+      timer = setTimeout(() => {
+        setNow(new Date())
+        wait()
+      }, 60000 - (Date.now() % 60000))
+    }
+    wait()
+    return () => clearTimeout(timer)
+  }, [])
+  return now
+}
+
 /** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
 export function WeekGrid({
   range,
@@ -80,6 +98,8 @@ export function WeekGrid({
   // The selected class if it's on screen, for the keyboard.
   const selectedItem = useRef<CalendarClass | undefined>(undefined)
   const [deletingPreset, setDeletingPreset] = useState<BlockPreset | null>(null)
+  const [addingPreset, setAddingPreset] = useState(false)
+  const now = useNow()
   const week = useRef<HTMLDivElement>(null)
   // A drag that started on a preset ends in a click on it, which must not pick it.
   const skipClick = useRef(false)
@@ -117,13 +137,16 @@ export function WeekGrid({
     setSelected(null)
   }
 
-  const now = new Date()
   const days = weekDays(addWeeks(now, weeksFromNow))
   const weekDates = days.map(dayKey)
   const today = dayKey(now)
   const hours = hourMarks(range.start, range.end)
   const first = range.start * 60
   const last = range.end * 60
+  const minuteNow = now.getHours() * 60 + now.getMinutes()
+  const pastDays = weekDates.filter((date) => date < today).length
+  const todayShown = weekDates.includes(today)
+  const nowShown = todayShown && minuteNow >= first && minuteNow <= last
 
   /** The day and minute under the mouse. */
   function pointAt(e: React.PointerEvent) {
@@ -226,7 +249,7 @@ export function WeekGrid({
     const start = moved ? span.start : clamp(span.start, first, last - length)
     const at = { weekday: span.weekday, start, end: moved ? span.end : Math.min(start + length, last) }
     if (picked) add({ title: picked.title, emoji: picked.emoji, color: picked.color, ...at })
-    else setEditing({ draft: { title: '', emoji: '', color: BLOCK_COLORS.colourful[4], ...at } })
+    else setEditing({ draft: { title: '', emoji: '', color: DEFAULT_BLOCK_COLOR, ...at } })
   }
 
   function add(block: Omit<TimeBlock, 'id'>) {
@@ -304,6 +327,7 @@ export function WeekGrid({
           skipClick.current = false
         }}
         onPress={pressPreset}
+        onAdd={() => setAddingPreset(true)}
         onDelete={setDeletingPreset}
       />
       <div className="week-scroll">
@@ -330,6 +354,10 @@ export function WeekGrid({
             <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: weekday + 2 }} onPointerDown={(e) => pressColumn(e, weekday)} />
           ))}
           <div className="week-blocks">
+            {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
+            {todayShown && minuteNow > first && (
+              <div className="week-past" style={{ '--block-day': pastDays, '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
+            )}
             {shown.map((item) => {
               const { block } = item
               const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
@@ -337,7 +365,7 @@ export function WeekGrid({
               return (
                 <div
                   key={item.key}
-                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : ''}${item.key === selected ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
+                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${item.key === selected ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), '--block-color': block.color } as React.CSSProperties}
                   role="button"
                   tabIndex={0}
@@ -356,6 +384,12 @@ export function WeekGrid({
                 </div>
               )
             })}
+            {nowShown && (
+              <div className="week-now" style={{ '--block-day': pastDays, '--block-top': (minuteNow - first) / 60 } as React.CSSProperties}>
+                <span className="week-now-time">{timeLabel(minuteNow)}</span>
+                <span className="week-now-dot" />
+              </div>
+            )}
             {chosen && !drag?.moved && (
               <div className="block-actions" style={position(chosen, lanes[chosen.weekday].get(chosen.key)?.lane, lanes[chosen.weekday].get(chosen.key)?.lanes)}>
                 <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
@@ -438,6 +472,15 @@ export function WeekGrid({
             changeClasses(classes.filter((c) => c.blockId !== deleting.block.id))
             setDeleting(null)
             setSelected(null)
+          }}
+        />
+      )}
+      {addingPreset && (
+        <PresetDialog
+          onClose={() => setAddingPreset(false)}
+          onSave={(preset) => {
+            change({ ...data, presets: [...data.presets.filter((p) => p.title !== preset.title), preset] })
+            setAddingPreset(false)
           }}
         />
       )}

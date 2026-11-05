@@ -57,6 +57,11 @@ export function classDates(block: TimeBlock, daysOff: number[], from: string, to
 
 const sameClass = (record: ClassRecord, blockId: string, date: string) => record.blockId === blockId && record.date === date
 
+/** Whether something on `date` that ends at minute `end` is over. */
+export function hasPassed(date: string, end: number, today: string, minuteNow: number): boolean {
+  return date < today || (date === today && end <= minuteNow)
+}
+
 /** Every class to show in a week, with cancelled and moved ones as they were set. */
 export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], weekDates: string[]): CalendarClass[] {
   const first = weekDates[0]
