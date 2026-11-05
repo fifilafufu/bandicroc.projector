@@ -12,6 +12,8 @@ export interface Settings {
   daysOff: number[]
   /** The name of the palette that colours the calendar. */
   blockPalette: string
+  /** A Windows notification before a class, while the app is open. */
+  notifications: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,7 +23,8 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarStart: 10,
   calendarEnd: 22,
   daysOff: [5, 6],
-  blockPalette: 'Classic'
+  blockPalette: 'Classic',
+  notifications: true
 }
 
 /** How a block looks. */

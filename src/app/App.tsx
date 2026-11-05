@@ -89,6 +89,11 @@ export function App() {
     setSettings(await window.api.updateSettings(patch))
   }
 
+  async function setNotifications(notifications: boolean) {
+    setSettings((s) => s && { ...s, notifications })
+    setSettings(await window.api.updateSettings({ notifications }))
+  }
+
   async function setBlockPalette(blockPalette: string) {
     setSettings((s) => s && { ...s, blockPalette })
     setSettings(await window.api.updateSettings({ blockPalette }))
@@ -168,7 +173,7 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} onChangeFolder={changeFolder} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onClose={closeSettings} />}
     </div>
   )
 }

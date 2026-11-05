@@ -6,6 +6,7 @@ import type { CalendarBlocks, ClassRecord, Goal, Settings } from '../shared/type
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, updateSettings } from './store'
+import { startReminders } from './reminders'
 import { watchMainFolder } from './watch'
 
 const DARK_BG = '#18191c'
@@ -121,12 +122,16 @@ function registerIpc(): void {
   })
 }
 
+// Windows shows notifications under this name. It's the installer's, so a dev run keeps the default.
+if (app.isPackaged) app.setAppUserModelId('com.fifilafufu.bandicrocprojector')
+
 app.whenReady().then(async () => {
   // A failed move just means starting with the first-run screen, so it must not stop the app.
   await migrateOldDataDir().catch(() => {})
   registerIpc()
   registerFileProtocol()
   createWindow()
+  startReminders()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })

@@ -163,7 +163,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [x] **3.1 Lessons data + list**
   Add / rename / delete lessons with a title and date; several lessons per day allowed. Stored in `lessons.json`.
-  Calendar screen, opened with a big Calendar button under the tiles on Home. The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
+  Calendar screen, opened with a big Calendar button on Home (above the tiles since 3.12). The form above the list adds a lesson and keeps its date, so several lessons of one day go quickly. Lessons are grouped by day, oldest first; each has an edit button (title and date) and a delete button.
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
   Removed after 3.7: the list and its form were too much clutter, so classes are marked on the blocks instead. The Calendar screen and its button on Home stay.
 
@@ -236,12 +236,13 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* a goal with times shows at the right time on its date only, in the alert colour; without times it doesn't show; only one time set can't be saved; changing the palette recolours it; editing the goal moves it; times survive a restart.
 
 - [x] **3.11 Stat pill on Home**
-  A "Days left" pill in the top bar with the days left to the nearest goal; clicking it opens the Calendar, like the big Calendar button under the tiles. No lesson counts.
+  A "Days left" pill in the top bar with the days left to the nearest goal; clicking it opens the Calendar, like the big Calendar button. No lesson counts.
   It looks like the goal pills in the Calendar: the goal's name and days left, with an accent border when it's high priority. Goals are read each time Home opens. It only shows on Home.
   *Done when:* changing the nearest goal's date in the calendar and going back to Home updates the pill without restart; with no goals the pill isn't shown.
 
-- [ ] **3.12 Notifications**
+- [x] **3.12 Notifications**
   A Windows notification 5 minutes before a time block starts ("Get ready for History: Mini test 1"). Only works while the app is open; nothing runs in the background. Can be turned off in Settings, and is on by default. Free time and blocks already under way send nothing.
+  Only classes of blocks that count as lessons send one, so Meal and Shower stay quiet, and cancelled classes send nothing. The check runs every 20 seconds in the main process (`electron/reminders.ts`), and a class opened in the last 5 minutes before it starts still sends one. Clicking the notification brings the app to the front. Also here: the big Calendar button on Home moved above the tiles.
   *Done when:* with the app open, a block starting in 6 minutes sends one notification about a minute later, and only one; a one-time block on another date sends nothing; turning it off in Settings stops them at once and survives a restart.
 
 **MVP from SPEC.md is reached here.**

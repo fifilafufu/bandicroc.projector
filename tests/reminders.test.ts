@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { changeClass } from '../shared/classes'
+import { dueReminders } from '../shared/reminders'
+import type { ClassRecord, TimeBlock } from '../shared/types'
+
+// Thursday 5 November 2026.
+const at = (hour: number, minute: number, second = 0) => new Date(2026, 10, 5, hour, minute, second)
+const history: TimeBlock = { id: 'h', title: 'History', emoji: '🏛️', color: 'blue-mid', weekday: 3, start: 720, end: 780 }
+const due = (blocks: TimeBlock[], now: Date, records: ClassRecord[] = []) => dueReminders(blocks, [], records, [], now)
+
+describe('dueReminders', () => {
+  it('sends nothing 6 minutes before', () => {
+    expect(due([history], at(11, 54))).toEqual([])
+  })
+  it('sends 5 minutes before, and until it starts', () => {
+    expect(due([history], at(11, 55))).toHaveLength(1)
+    expect(due([history], at(11, 59, 50))).toHaveLength(1)
+  })
+  it('sends nothing for a class under way or over', () => {
+    expect(due([history], at(12, 0))).toEqual([])
+    expect(due([history], at(12, 30))).toEqual([])
+  })
+  it('says what to get ready for', () => {
+    expect(due([history], at(11, 57))[0]).toMatchObject({ title: 'Get ready for History', body: 'Starts at 12:00' })
+  })
+  it('names the topic', () => {
+    const records = changeClass([], 'h', '2026-11-05', { topic: 'Mini test 1' })
+    expect(due([history], at(11, 57), records)[0].title).toBe('Get ready for History: Mini test 1')
+  })
+  it('keeps the same key for one class, so it goes out once', () => {
+    expect(due([history], at(11, 56))[0].key).toBe(due([history], at(11, 58))[0].key)
+  })
+  it('sends nothing for a cancelled class', () => {
+    expect(due([history], at(11, 57), changeClass([], 'h', '2026-11-05', { cancelled: true }))).toEqual([])
+  })
+  it('sends nothing for a class on another weekday', () => {
+    expect(due([{ ...history, weekday: 2 }], at(11, 57))).toEqual([])
+  })
+  it('sends nothing for a one-time block on another date', () => {
+    expect(due([{ ...history, date: '2026-11-12' }], at(11, 57))).toEqual([])
+  })
+  it('sends for a one-time block today', () => {
+    expect(due([{ ...history, date: '2026-11-05', countsAsLesson: true }], at(11, 57))).toHaveLength(1)
+  })
+  it('goes by where a moved class is now', () => {
+    const records = changeClass([], 'h', '2026-11-05', { movedTo: { date: '2026-11-05', start: 900, end: 960 } })
+    expect(due([history], at(11, 57), records)).toEqual([])
+    expect(due([history], at(14, 57), records)[0].body).toBe('Starts at 15:00')
+  })
+  it('sends nothing for what doesn’t count as a lesson', () => {
+    expect(due([{ ...history, title: 'Shower' }], at(11, 57))).toEqual([])
+    expect(due([{ ...history, countsAsLesson: false }], at(11, 57))).toEqual([])
+  })
+  it('sends for a class just after midnight', () => {
+    expect(due([{ ...history, weekday: 4, start: 1, end: 60 }], at(23, 58))).toHaveLength(1)
+  })
+})

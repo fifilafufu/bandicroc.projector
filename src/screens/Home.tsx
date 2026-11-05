@@ -38,29 +38,30 @@ export function Home({
 
   const calendar = (
     <>
-      <hr className="home-divider" />
       <button className="card card-clickable home-calendar" onClick={onOpenCalendar}>
         <CalendarIcon />
         Calendar
       </button>
+      <hr className="home-divider" />
     </>
   )
 
   if (categories.length === 0) {
     return (
       <>
+        {calendar}
         {folderBar}
         <section className="card">
           <h2>No categories yet</h2>
           <p className="helper">This folder has no subfolders. Add a folder for each subject or type of material, and it will show up here.</p>
         </section>
-        {calendar}
       </>
     )
   }
 
   return (
     <>
+      {calendar}
       {folderBar}
       <div className="tile-grid">
         {categories.map((c) => (
@@ -73,7 +74,6 @@ export function Home({
           </button>
         ))}
       </div>
-      {calendar}
     </>
   )
 }

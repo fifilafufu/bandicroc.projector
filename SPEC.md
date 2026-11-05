@@ -10,7 +10,7 @@ The user is me, a student who downloads class materials as one folder with 4 sub
 
 Screens:
 - First run: pick the main materials folder (folder picker or drag and drop)
-- Home: subfolders as category tiles, a big Calendar button under them, a stat pill (days left to the nearest goal, which opens the Calendar)
+- Home: subfolders as category tiles, a big Calendar button above them, a stat pill (days left to the nearest goal, which opens the Calendar)
 - Category: list/grid of the files in that subfolder; a file with notes has a second "notes" entry right next to it, which opens it with the notes on top, and an export icon that merges them into a PDF/PNG/JPG
 - Viewer: PDF, PNG or JPG with zoom and scrolling; eye button to hide or show notes; test mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar: opens to look at. Clicking a block shows its topic and when it is, clicking a goal shows all goals with their days left, and the circles work. Everything that changes the calendar (presets, time range, Clear, Colours, Days off, editing goals, adding, dragging and editing blocks) only shows after clicking Edit calendar, until Done editing. Top to bottom:
