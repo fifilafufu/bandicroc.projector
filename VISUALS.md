@@ -85,8 +85,9 @@ Separate body font and heading font settings.
 - Time blocks: filled with their full colour, 3px darker left edge. Text is a very dark or very
   light tint of the block's own colour (at least 4.5:1), never pure black or white.
   A block has a colour tag: one of 8 hues (red, orange, yellow, green, teal, blue, purple, pink)
-  in light, mid or dark. The palette in use (Classic, Neon, Preppy pink, Midnight, Sage, Sunset,
-  Muted; `shared/colors.ts`) has its own version of each tag, so changing it recolours every block.
+  in light, mid or dark. The palette in use (`shared/colors.ts`) has its own version of each tag, so changing it recolours
+  every block. Classic, Neon, Preppy pink, Midnight, Meadow, Sunset and Muted have all 8 hues. Light pink,
+  Sage and Peach stay in one colour family: every tag is a different shade of that family.
   Light = mid 35% toward white, dark = mid 28% toward black
 - Passed block: colour 45% on surface, left edge 75%, text tinted with the block colour
 - Cancelled block: colour at 10%, also on the left edge, muted crossed-out name, "cancelled" after the time
