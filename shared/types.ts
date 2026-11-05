@@ -47,8 +47,16 @@ interface ScheduleEnd {
   untilGoal?: string
 }
 
-/** When a block's classes are: on chosen weekdays, or every so many working days. Dates are inclusive. */
-export type BlockSchedule = ({ kind: 'weekdays'; weekdays: number[]; from?: string } | { kind: 'every'; days: number; from: string }) & ScheduleEnd
+/** More time than usual after one class of an "every few weeks" schedule. */
+export interface LongGap {
+  /** The date of the class before the gap. */
+  after: string
+  /** How many weeks on top of the usual gap. */
+  weeks: number
+}
+
+/** When a block's classes are: on chosen weekdays, every so many working days, or every so many weeks. Dates are inclusive. */
+export type BlockSchedule = ({ kind: 'weekdays'; weekdays: number[]; from?: string } | { kind: 'every'; days: number; from: string } | { kind: 'weeks'; weeks: number; from: string; gaps?: LongGap[] }) & ScheduleEnd
 
 /** A block of time on the weekly calendar. Repeats every week on `weekday`, unless it has a schedule or a date. */
 export interface TimeBlock extends BlockLook {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
-import { scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { addDays, extraWeeks, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, Goal, TimeBlock } from '../../shared/types'
@@ -17,11 +17,12 @@ export type BlockDraft = Omit<TimeBlock, 'id'> & { id?: string }
 /** The value of a time box: it has no 24:00, so the end of the day is 00:00. */
 const timeValue = (minutes: number) => timeLabel(minutes % DAY_MINUTES)
 
-type Repeat = 'weekly' | 'every' | 'once'
+type Repeat = 'weekly' | 'every' | 'weeks' | 'once'
 
 const REPEATS: { value: Repeat; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'every', label: 'Every few days' },
+  { value: 'weeks', label: 'Every few weeks' },
   { value: 'once', label: 'One time' }
 ]
 
@@ -52,7 +53,8 @@ export function BlockDialog({
   /** The dates of this many classes, starting with the one that was clicked. */
   reach: (count: number) => string[]
   onClose: () => void
-  onSave: (block: BlockDraft, asPreset: boolean, topic?: TopicEdit) => void
+  /** `gap`: the weeks on top of the usual gap after this class, if there's a choice. */
+  onSave: (block: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number) => void
   onDelete: () => void
   onCancelClass: (cancelled: boolean) => void
   onMoveClass: () => void
@@ -67,10 +69,12 @@ export function BlockDialog({
 
   const saved = draft.schedule
   const clickedDate = item?.shownOn ?? weekDates[draft.weekday]
-  const [repeat, setRepeat] = useState<Repeat>(draft.date ? 'once' : saved?.kind === 'every' ? 'every' : 'weekly')
+  const [repeat, setRepeat] = useState<Repeat>(draft.date ? 'once' : saved?.kind === 'every' || saved?.kind === 'weeks' ? saved.kind : 'weekly')
   const [date, setDate] = useState(draft.date ?? clickedDate)
   const [weekdays, setWeekdays] = useState(saved?.kind === 'weekdays' ? saved.weekdays : [draft.weekday])
   const [everyDays, setEveryDays] = useState(saved?.kind === 'every' ? saved.days : 2)
+  const [everyWeeks, setEveryWeeks] = useState(saved?.kind === 'weeks' ? saved.weeks : 4)
+  const [gap, setGap] = useState(saved && item ? extraWeeks(saved, item.date) : 0)
   const [from, setFrom] = useState(saved?.from ?? '')
   const [until, setUntil] = useState(saved?.until ?? '')
   const [endGoal, setEndGoal] = useState(saved?.untilGoal ?? '')
@@ -78,16 +82,21 @@ export function BlockDialog({
   const goalChoices = goals.filter((g) => g.id === endGoal || upcomingGoals(goals, dayKey(new Date())).includes(g))
 
   const startDate = from || clickedDate
+  /** These need a start to count from. */
+  const counted = repeat === 'every' || repeat === 'weeks'
+  const gapShown = item !== undefined && saved?.kind === 'weeks' && repeat === 'weeks'
   const period = { ...(until && { until }), ...(endGoal && { untilGoal: endGoal }) }
   const schedule: BlockSchedule | undefined =
     repeat === 'every'
       ? { kind: 'every', days: everyDays, from: startDate, ...period }
+      : repeat === 'weeks'
+      ? { kind: 'weeks', weeks: everyWeeks, from: startDate, ...period, ...(saved?.kind === 'weeks' && saved.gaps && { gaps: saved.gaps }) }
       : repeat === 'weekly' && (weekdays.length !== 1 || from || until)
         ? { kind: 'weekdays', weekdays, ...(from && { from }), ...period }
         : undefined
 
-  const periodOk = repeat === 'once' || !until || until >= (repeat === 'every' ? startDate : from)
-  const whenOk = repeat === 'once' ? date !== '' : repeat === 'every' ? everyDays >= 1 : weekdays.length > 0
+  const periodOk = repeat === 'once' || !until || until >= (counted ? startDate : from)
+  const whenOk = repeat === 'once' ? date !== '' : repeat === 'every' ? everyDays >= 1 : repeat === 'weeks' ? everyWeeks >= 1 : weekdays.length > 0
   const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
@@ -124,7 +133,7 @@ export function BlockDialog({
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave(result(), asPreset, topicEdit())
+          if (ready) onSave(result(), asPreset, topicEdit(), gapShown ? gap : undefined)
         }}
       >
         {item && !item.block.date && (
@@ -156,6 +165,19 @@ export function BlockDialog({
                 <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many of the next classes get this topic" />
               </label>
             </div>
+            {gapShown && (
+              <>
+                <label className="lesson-field">
+                  <span className="field-label">Extra weeks after this class</span>
+                  <input className="input every-days" type="number" min={0} value={gap} onChange={(e) => setGap(Math.max(0, Math.floor(Number(e.target.value))))} />
+                </label>
+                {gap > 0 && (
+                  <p className="helper">
+                    {everyWeeks + gap} weeks until the next class, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), new Date())}. Every class after that moves along.
+                  </p>
+                )}
+              </>
+            )}
             {following > 0 && (
               <>
                 <label className="check-row">
@@ -205,6 +227,12 @@ export function BlockDialog({
         {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
         {repeat !== 'once' && (
           <div className="block-fields">
+            {repeat === 'weeks' && (
+              <label className="lesson-field">
+                <span className="field-label">Every (weeks)</span>
+                <input className="input every-days" type="number" min={1} value={everyWeeks} onChange={(e) => setEveryWeeks(Math.floor(Number(e.target.value)))} />
+              </label>
+            )}
             {repeat === 'every' && (
               <label className="lesson-field">
                 <span className="field-label">Every (days)</span>
@@ -212,8 +240,8 @@ export function BlockDialog({
               </label>
             )}
             <label className="lesson-field lesson-field-title">
-              <span className="field-label">{repeat === 'every' ? 'Starts' : 'Starts (optional)'}</span>
-              <input className="input" type="date" value={repeat === 'every' ? startDate : from} onChange={(e) => setFrom(e.target.value)} />
+              <span className="field-label">{counted ? 'Starts' : 'Starts (optional)'}</span>
+              <input className="input" type="date" value={counted ? startDate : from} onChange={(e) => setFrom(e.target.value)} />
             </label>
             <label className="lesson-field lesson-field-title">
               <span className="field-label">Ends (optional)</span>

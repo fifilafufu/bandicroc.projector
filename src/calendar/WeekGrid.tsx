@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
-import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, shiftBlock, shiftRecords, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, shiftBlock, shiftRecords, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsToShow, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, MovedClass, TimeBlock } from '../../shared/types'
@@ -338,15 +338,17 @@ export function WeekGrid({
     change({ ...data!, blocks: [...data!.blocks, { ...block, id: crypto.randomUUID() }] })
   }
 
-  function save(draft: BlockDraft, asPreset: boolean, topic?: TopicEdit) {
-    const block = { ...draft, id: draft.id ?? crypto.randomUUID() }
+  function save(draft: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number) {
+    const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
+    const withTopics = topic ? setTopics(classes, saved, daysOff, editing!.item!.date, topic) : classes
+    const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing!.item!.date, gap)
     const changed = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
     // The name and emoji belong to every block of that name.
     const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
     const same = allPresets(data!.presets).find((p) => p.title === block.title)
     const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
     change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
-    if (topic) changeClasses(setTopics(classes, block, daysOff, editing!.item!.date, topic))
+    if (records !== classes) changeClasses(records)
     setEditing(null)
   }
 

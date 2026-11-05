@@ -65,12 +65,25 @@ export function classDates(block: TimeBlock, daysOff: number[], from: string, to
     return dates
   }
 
+  if (schedule?.kind === 'weeks') {
+    const end = earlier(to, schedule.until)
+    for (let date = schedule.from; date <= end; date = addDays(date, 7 * (schedule.weeks + extraWeeks(schedule, date)))) {
+      if (date >= from) dates.push(date)
+    }
+    return dates
+  }
+
   const weekdays = schedule?.weekdays ?? [block.weekday]
   const end = earlier(to, schedule?.until)
   for (let date = later(from, schedule?.from); date <= end; date = addDays(date, 1)) {
     if (weekdays.includes(weekdayOf(date))) dates.push(date)
   }
   return dates
+}
+
+/** The weeks on top of the usual gap after the class on `date`. */
+export function extraWeeks(schedule: BlockSchedule, date: string): number {
+  return (schedule.kind === 'weeks' && schedule.gaps?.find((g) => g.after === date)?.weeks) || 0
 }
 
 const sameClass = (record: ClassRecord, blockId: string, date: string) => record.blockId === blockId && record.date === date
@@ -165,6 +178,10 @@ export function shiftBlock(block: TimeBlock, days: number, start: number, end: n
   const { schedule } = block
   if (block.date) return { ...moved, date: addDays(block.date, days) }
   if (schedule?.kind === 'every') return { ...moved, schedule: { ...schedule, from: addDays(schedule.from, days) } }
+  if (schedule?.kind === 'weeks') {
+    const gaps = schedule.gaps?.map((g) => ({ ...g, after: addDays(g.after, days) }))
+    return { ...moved, schedule: { ...schedule, from: addDays(schedule.from, days), ...(gaps && { gaps }) } }
+  }
   return schedule ? { ...moved, schedule: { ...schedule, weekdays: schedule.weekdays.map(shiftWeekday) } } : moved
 }
 
@@ -184,6 +201,22 @@ export function shiftRecords(records: ClassRecord[], before: TimeBlock, after: T
   return records.map((r) => (r.blockId === before.id ? { ...r, date: shifted(r.date) } : r))
 }
 
+/** Sets how many weeks on top of the usual gap come after the class on `date`. Every class after it moves, and keeps what's set on it. */
+export function withLongGap(block: TimeBlock, records: ClassRecord[], date: string, weeks: number): { block: TimeBlock; records: ClassRecord[] } {
+  const { schedule } = block
+  if (schedule?.kind !== 'weeks') return { block, records }
+  const days = 7 * (weeks - extraWeeks(schedule, date))
+  if (days === 0) return { block, records }
+
+  const moved = (d: string) => (d > date ? addDays(d, days) : d)
+  const { gaps: oldGaps = [], ...rest } = schedule
+  const gaps = [...oldGaps.filter((g) => g.after !== date).map((g) => ({ ...g, after: moved(g.after) })), ...(weeks > 0 ? [{ after: date, weeks }] : [])]
+  return {
+    block: { ...block, schedule: { ...rest, ...(gaps.length > 0 && { gaps }) } },
+    records: records.map((r) => (r.blockId === block.id ? { ...r, date: moved(r.date) } : r))
+  }
+}
+
 const longDate = (date: string): string => {
   const [year, month, day] = date.split('-').map(Number)
   return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -192,7 +225,9 @@ const longDate = (date: string): string => {
 /** "Every Mon and Thu until 28 February 2027: 34 classes." */
 export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: string): string {
   const repeats =
-    schedule.kind === 'every'
+    schedule.kind === 'weeks'
+      ? `${schedule.weeks === 1 ? 'Every week' : `Every ${schedule.weeks} weeks`} from ${longDate(schedule.from)}`
+      : schedule.kind === 'every'
       ? `${schedule.days === 1 ? 'Every working day' : `Every ${schedule.days} working days`} from ${longDate(schedule.from)}`
       : `Every ${joined([...schedule.weekdays].sort().map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
   if (!schedule.until) return `${repeats}.`

@@ -5,9 +5,14 @@ import { Dialog } from '../components/Dialog'
 import { ColorChooser } from './ColorChooser'
 import { EmojiChooser } from './EmojiChooser'
 
-const LENGTHS = [15, 30, 45, 60, 90, 120, 180]
+const LENGTHS = [15, 30, 45, 60, 90, 120, 150, 180]
 
-const lengthLabel = (minutes: number) => (minutes < 60 ? `${minutes} minutes` : minutes === 60 ? '1 hour' : `${minutes / 60} hours`)
+function lengthLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  if (hours === 0) return `${minutes} minutes`
+  if (minutes % 60 !== 0) return `${hours}h ${minutes % 60} minutes`
+  return hours === 1 ? '1 hour' : `${hours} hours`
+}
 
 /** Makes a new preset of your own, such as Astronomy, or changes `preset`. */
 export function PresetDialog({ preset, palette, onClose, onSave }: { preset?: BlockPreset; palette: string; onClose: () => void; onSave: (preset: BlockPreset) => void }) {
