@@ -439,11 +439,13 @@ export function WeekGrid({
                   onKeyDown={(e) => e.key === 'Enter' && setEditing({ draft: block, item })}
                 >
                   {!item.cancelled && <span className="block-edge block-edge-start" onPointerDown={(e) => pressBlock(e, item, 'resize-start')} />}
-                  <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
-                  <span className="block-time">
-                    {timeLabel(item.start)}–{timeLabel(item.end)}
-                    {note && ` · ${note}`}
-                  </span>
+                  <div className="block-body">
+                    <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
+                    <span className="block-time">
+                      {timeLabel(item.start)}–{timeLabel(item.end)}
+                      {note && <span className="block-note"> · {note}</span>}
+                    </span>
+                  </div>
                   {!item.cancelled && <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, item, 'resize-end')} />}
                 </div>
               )
