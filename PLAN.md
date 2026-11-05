@@ -168,7 +168,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   *Done when:* added lessons survive a restart; two lessons on the same day both show; deleting asks for confirmation.
 
 - [x] **3.2 Weekly calendar grid**
-  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time. The range is picked with From and To lists above the grid, which only offer a valid range. In a narrow window the grid scrolls sideways inside its card.
+  At the top of the Calendar screen: Mon–Sun columns, one row per hour, today's column marked, and the current week shown. The time range is a setting on this screen (default 10:00–22:00) and is remembered. Empty time is free time. The range is picked with From and To lists above the grid, which only offer a valid range. In a narrow window the grid scrolls sideways inside its card. The card fills the window and the hours share its height (at least 32px each), so the whole range shows without scrolling; a longer range scrolls inside the grid under the day names. Lessons are under the card, reached by scrolling the page.
   Added after 3.5: on the week with today in it, a line across all seven days shows the time right now, with the time in the hours column and a dot on today. It moves every minute and only shows inside the time range. Time that has passed is slightly darker, and classes that have ended are dimmed (in earlier weeks, all of them).
   *Done when:* the grid shows the current week with today marked; changing the range to 8:00–20:00 redraws it and survives a restart; it stays readable in a narrow window.
 

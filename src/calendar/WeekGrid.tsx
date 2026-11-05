@@ -339,7 +339,7 @@ export function WeekGrid({
     }) as React.CSSProperties
 
   return (
-    <section className="card" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
+    <section className="card week-card" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
       <div className="week-head">
         <div className="week-nav">
           <button className="icon-btn" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
@@ -399,7 +399,7 @@ export function WeekGrid({
           className={`week${picked ? ' placing' : ''}`}
           style={{ '--week-hours': hours.length - 1 } as React.CSSProperties}
         >
-          <span />
+          <span className="week-corner" />
           {days.map((day) => (
             <div key={dayKey(day)} className={`week-day${dayKey(day) === today ? ' today' : ''}`}>
               <span className="week-day-name">{day.toLocaleDateString('en-GB', { weekday: 'short' })}</span>

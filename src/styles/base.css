@@ -84,6 +84,21 @@ code {
   gap: 16px;
 }
 
+/* The calendar takes the whole window, and what's under it is reached by scrolling. */
+.shell-calendar {
+  max-width: none;
+  height: 100%;
+}
+.shell-calendar > :is(.card, .file-section) {
+  width: 100%;
+  max-width: 1100px;
+  align-self: center;
+}
+.shell-calendar::after {
+  content: '';
+  flex: 0 0 2px;
+}
+
 /* Spans the full window so the right-hand controls sit in the corner. */
 .topbar {
   display: grid;

@@ -91,6 +91,7 @@ Separate body font and heading font settings.
   Light = mid 35% toward white, dark = mid 28% toward black
 - Passed block: colour 45% on surface, left edge 75%, text tinted with the block colour
 - Cancelled block: colour at 10%, also on the left edge, muted crossed-out name, "cancelled" after the time
+- Week grid: fills the window's width and height, hour rows share the height (32px at least), day names stay on top when the grid scrolls.
 - Now line: 2px accent line across the week, accent time label in the hours column, 8px dot on today.
   Passed time: bg at 45% over the grid
 - Study calendar: 20px squares, 4px gap, heat levels for completed lessons,
