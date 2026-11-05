@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, layoutDay, parseTime, snapMinutes, timeLabel } from '../shared/blocks'
+import { allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
@@ -55,6 +55,28 @@ describe('times', () => {
   it('reads a time', () => {
     expect(parseTime('09:05')).toBe(545)
     expect(parseTime('')).toBeNull()
+  })
+})
+
+describe('shiftInside', () => {
+  const blocks = [
+    { weekday: 1, start: 600, end: 660 },
+    { weekday: 4, start: 720, end: 780 }
+  ]
+  it('leaves a move that fits alone', () => {
+    expect(shiftInside(blocks, 1, 60, 480, 1320)).toEqual({ days: 1, minutes: 60 })
+  })
+  it('stops all of them at the edge of the week', () => {
+    expect(shiftInside(blocks, 5, 0, 480, 1320).days).toBe(2)
+    expect(shiftInside(blocks, -5, 0, 480, 1320).days).toBe(-1)
+  })
+  it('stops all of them at the edge of the time range', () => {
+    expect(shiftInside(blocks, 0, -300, 480, 1320).minutes).toBe(-120)
+    expect(shiftInside(blocks, 0, 900, 480, 1320).minutes).toBe(540)
+  })
+  it('is not held back by a block already outside the range', () => {
+    expect(shiftInside([{ weekday: 0, start: 420, end: 540 }], 0, 30, 480, 1320).minutes).toBe(30)
+    expect(shiftInside([{ weekday: 0, start: 420, end: 540 }], 0, -30, 480, 1320).minutes).toBe(0)
   })
 })
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { allPresets, clamp, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk } from '../../shared/colors'
 import { changeClass, classesFrom, classesInWeek, hasPassed, moveClass, setTopics, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -37,6 +37,8 @@ interface Drag {
   kind: 'select' | 'move' | 'resize-start' | 'resize-end' | 'preset'
   /** The class being moved or resized. */
   item?: CalendarClass
+  /** Every class moving with it, itself included, for 'move'. */
+  group?: CalendarClass[]
   /** The preset being dragged onto the grid. */
   preset?: BlockPreset
   /** The mouse is over the grid. */
@@ -113,6 +115,22 @@ export function WeekGrid({
   const week = useRef<HTMLDivElement>(null)
   // A drag that started on a preset ends in a click on it, which must not pick it.
   const skipClick = useRef(false)
+  // A drag can end anywhere in the window, so the window listens. This keeps it on the newest handlers.
+  const dragging = useRef({ move: (_: PointerEvent) => {}, end: () => {} })
+
+  useEffect(() => {
+    const move = (e: PointerEvent) => dragging.current.move(e)
+    const end = () => dragging.current.end()
+    const cancel = () => setDrag(null)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', cancel)
+    }
+  }, [])
 
   // Esc puts the picked preset down instead of leaving the screen.
   useEffect(() => {
@@ -175,7 +193,7 @@ export function WeekGrid({
   const nowShown = todayShown && minuteNow >= first && minuteNow <= last
 
   /** The day and minute under the mouse. */
-  function pointAt(e: React.PointerEvent) {
+  function pointAt(e: { clientX: number; clientY: number }) {
     const columns = [...week.current!.querySelectorAll('.week-column')].map((c) => c.getBoundingClientRect())
     const found = columns.findIndex((c) => e.clientX < c.right)
     const weekday = found < 0 ? columns.length - 1 : found
@@ -184,7 +202,7 @@ export function WeekGrid({
     return { weekday, over, minute: first + ((e.clientY - top) / height) * (last - first) }
   }
 
-  function press(e: React.PointerEvent, next: Pick<Drag, 'kind' | 'item' | 'preset' | 'anchor' | 'span'>) {
+  function press(e: React.PointerEvent, next: Pick<Drag, 'kind' | 'item' | 'group' | 'preset' | 'anchor' | 'span'>) {
     if (e.button !== 0) return
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -197,7 +215,9 @@ export function WeekGrid({
   }
 
   function pressBlock(e: React.PointerEvent, item: CalendarClass, kind: Drag['kind']) {
-    press(e, { kind, item, anchor: pointAt(e).minute - item.start, span: { weekday: item.weekday, start: item.start, end: item.end } })
+    // A cancelled class stays where it is, so it doesn't move with the others.
+    const group = kind !== 'move' ? undefined : selected.length > 1 && selected.includes(item.key) ? selectedItems.current.filter((c) => !c.cancelled) : [item]
+    press(e, { kind, item, group, anchor: pointAt(e).minute - item.start, span: { weekday: item.weekday, start: item.start, end: item.end } })
   }
 
   function pressPreset(e: React.PointerEvent, preset: BlockPreset) {
@@ -205,7 +225,7 @@ export function WeekGrid({
     press(e, { kind: 'preset', preset, anchor: 0, span: { weekday: 0, start: first, end: first } })
   }
 
-  function onPointerMove(e: React.PointerEvent) {
+  function onPointerMove(e: PointerEvent) {
     const drag = liveDrag.current
     // A cancelled class stays where it is: it can only be opened.
     if (!drag || drag.item?.cancelled) return
@@ -219,8 +239,8 @@ export function WeekGrid({
         case 'select':
           return span
         case 'move': {
-          const start = clamp(snapMinutes(minute - anchor), first, last - length)
-          return { weekday, start, end: start + length }
+          const { days, minutes } = shiftInside(drag.group!, weekday - drag.item!.weekday, snapMinutes(minute - anchor) - drag.item!.start, first, last)
+          return { weekday: drag.item!.weekday + days, start: drag.item!.start + minutes, end: drag.item!.end + minutes }
         }
         case 'resize-start':
           return { ...span, start: clamp(snapMinutes(minute), first, span.end - SNAP_MINUTES) }
@@ -246,8 +266,36 @@ export function WeekGrid({
     else if (drag.kind === 'select') {
       if (!drag.moved) place(drag)
     } else if (!drag.moved) setSelected([drag.item!.key])
-    else if (movesAlone(drag.item!)) changeClasses(moveClass(classes, drag.item!.block, drag.item!.date, { date: weekDates[drag.span.weekday], start: drag.span.start, end: drag.span.end }))
-    else change({ ...data, blocks: data.blocks.map((b) => (b.id === drag.item!.block.id ? movedTo(b, drag.span) : b)) })
+    else finishMove(drag)
+  }
+
+  dragging.current = { move: onPointerMove, end: onPointerUp }
+
+  /** Puts the blocks where the drag left them. */
+  function finishMove(drag: Drag) {
+    const group = drag.group ?? [drag.item!]
+    const spanOf = (c: CalendarClass) => (drag.group ? shifted(c, drag) : drag.span)
+    const alone = group.filter(movesAlone)
+    const together = group.filter((c) => !movesAlone(c))
+    if (alone.length) {
+      changeClasses(
+        alone.reduce((records, c) => {
+          const { weekday, start, end } = spanOf(c)
+          return moveClass(records, c.block, c.date, { date: weekDates[weekday], start, end })
+        }, classes)
+      )
+    }
+    if (together.length) {
+      change({
+        ...data!,
+        blocks: data!.blocks.map((b) => {
+          const moved = together.find((c) => c.block.id === b.id)
+          return moved ? movedTo(b, spanOf(moved)) : b
+        })
+      })
+    }
+    // A weekly block is on another date now, so its key is too. The selection stays on it.
+    if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => (together.includes(c) && !c.block.date ? `${c.block.id}:${weekDates[spanOf(c).weekday]}` : c.key)))
   }
 
   /** Dragging a class of a schedule moves that class only. A plain weekly block moves in every week. */
@@ -313,7 +361,8 @@ export function WeekGrid({
   const loose = data.blocks.filter((b, i) => !presetColors.has(b.title) && data.blocks.findIndex((o) => o.title === b.title) === i)
 
   // Classes as they look right now, with the one being dragged where the mouse has it.
-  const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => (drag?.moved && drag.item?.key === c.key ? { ...c, ...drag.span } : c))
+  const beingDragged = (c: CalendarClass) => drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key)
+  const items = classesInWeek(data.blocks, classes, daysOff, weekDates).map((c) => (beingDragged(c) ? { ...c, ...(drag!.group ? shifted(c, drag!) : drag!.span) } : c))
   const inRange = (b: Span) => b.start < last && b.end > first
   const shown = items.filter(inRange)
   const hidden = items.length - shown.length
@@ -339,7 +388,7 @@ export function WeekGrid({
     }) as React.CSSProperties
 
   return (
-    <section className="card week-card" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
+    <section className="card week-card">
       <div className="week-head">
         <div className="week-nav">
           <button className="icon-btn" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
@@ -428,7 +477,7 @@ export function WeekGrid({
               return (
                 <div
                   key={item.key}
-                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${drag?.moved && drag.item?.key === item.key ? ' dragging' : ''}`}
+                  className={`block${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
                   data-key={item.key}
                   role="button"
@@ -622,6 +671,12 @@ export function WeekGrid({
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>
   )
+}
+
+/** Where a class ends up when the block being dragged has gone where `span` says. */
+function shifted(c: CalendarClass, { item, span }: Drag): Span {
+  const minutes = span.start - item!.start
+  return { weekday: c.weekday + span.weekday - item!.weekday, start: c.start + minutes, end: c.end + minutes }
 }
 
 function deleteText({ block, shownOn, cancelled }: CalendarClass, now: Date): string {
