@@ -61,6 +61,13 @@ export function timeLabel(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
+/** How long something takes: 45 min, 1h, 2,5h, and 1h 40 min when quarters of an hour don't fit. */
+export function durationLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`
+  if (minutes % 15 === 0) return `${String(minutes / 60).replace('.', ',')}h`
+  return `${Math.floor(minutes / 60)}h ${minutes % 60} min`
+}
+
 /** Minutes of a time box's value (13:05). */
 export function parseTime(value: string): number | null {
   const match = /^(\d{2}):(\d{2})$/.exec(value)

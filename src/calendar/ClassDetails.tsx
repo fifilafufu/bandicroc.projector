@@ -1,4 +1,4 @@
-import { timeLabel } from '../../shared/blocks'
+import { durationLabel, timeLabel } from '../../shared/blocks'
 import { scheduleText, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { Dialog } from '../components/Dialog'
@@ -17,7 +17,7 @@ export function ClassDetails({ item, title, daysOff, marked, onClose }: { item: 
       <div className="class-details">
         {item.topic && <p className="block-tag">{item.topic}</p>}
         <p>
-          {dayLabel(item.shownOn, now)}, {timeLabel(item.start)}–{timeLabel(item.end)}
+          {dayLabel(item.shownOn, now)}, {timeLabel(item.start)}–{timeLabel(item.end)} · {durationLabel(item.end - item.start)}
         </p>
         {note && <p>{note}</p>}
         <p className="helper">{repeats}</p>

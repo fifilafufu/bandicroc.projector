@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
+import { durationLabel, allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
@@ -118,5 +118,20 @@ describe('shiftInside with a blank start of the week', () => {
   })
   it('doesn’t push a block already there', () => {
     expect(shiftInside([{ weekday: 1, start: 600, end: 660 }], -1, 0, 480, 1200, 3).days).toBe(0)
+  })
+})
+
+describe('durationLabel', () => {
+  it('shows minutes under an hour', () => {
+    expect(durationLabel(45)).toBe('45 min')
+  })
+  it('shows hours with a comma', () => {
+    expect(durationLabel(60)).toBe('1h')
+    expect(durationLabel(90)).toBe('1,5h')
+    expect(durationLabel(150)).toBe('2,5h')
+    expect(durationLabel(135)).toBe('2,25h')
+  })
+  it('spells out what isn’t a quarter of an hour', () => {
+    expect(durationLabel(100)).toBe('1h 40 min')
   })
 })
