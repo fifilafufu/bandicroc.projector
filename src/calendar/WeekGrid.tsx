@@ -4,7 +4,7 @@ import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { advanceClass, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, moveFrom, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsInWeek, goalsToShow, goalTimeText, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockPreset, Goal, MovedClass, TimeBlock } from '../../shared/types'
+import type { BlockPreset, Goal, MovedClass, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekdayOf, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { BackIcon, ForwardIcon, PencilIcon, TrashIcon } from '../components/icons'
@@ -15,6 +15,7 @@ import { DaysOffDialog } from './DaysOffDialog'
 import { GoalsDialog } from './GoalsDialog'
 import { MoveClassDialog } from './MoveClassDialog'
 import { PaletteDialog, type ColorTag } from './PaletteDialog'
+import { PlanDialog } from './PlanDialog'
 import { PresetBar } from './PresetBar'
 import { PresetDialog } from './PresetDialog'
 import { ProgressCircle } from './ProgressCircle'
@@ -91,7 +92,8 @@ export function WeekGrid({
   daysOff,
   onDaysOffChange,
   palette,
-  onPaletteChange
+  onPaletteChange,
+  onPlanImported
 }: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
@@ -101,6 +103,7 @@ export function WeekGrid({
   onDaysOffChange: (daysOff: number[]) => void
   palette: string
   onPaletteChange: (palette: string) => void
+  onPlanImported: (settings: Settings) => void
 }) {
   const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks()
   const [picked, setPicked] = useState<BlockPreset | null>(null)
@@ -117,6 +120,7 @@ export function WeekGrid({
   const [settingDaysOff, setSettingDaysOff] = useState(false)
   const [choosingPalette, setChoosingPalette] = useState(false)
   const [settingGoals, setSettingGoals] = useState(false)
+  const [movingPlan, setMovingPlan] = useState(false)
   /** Off, the calendar is only to look at: everything that changes it is hidden. */
   const [editMode, setEditMode] = useState(false)
   /** The class open to read. */
@@ -669,13 +673,18 @@ export function WeekGrid({
         </span>
       )}
       {editMode && (
-        <p className="week-mode" role="status">
-          <strong>
-            {moveMode + 1}. {MOVE_MODES[moveMode].name}
-          </strong>
-          <span>{MOVE_MODES[moveMode].text}</span>
-          <span className="week-mode-hint">Right-click to switch</span>
-        </p>
+        <div className="week-foot">
+          <p className="week-mode" role="status">
+            <strong>
+              {moveMode + 1}. {MOVE_MODES[moveMode].name}
+            </strong>
+            <span>{MOVE_MODES[moveMode].text}</span>
+            <span className="week-mode-hint">Right-click to switch</span>
+          </p>
+          <button className="btn btn-small week-plan" onClick={() => setMovingPlan(true)}>
+            Plan file
+          </button>
+        </div>
       )}
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
@@ -717,6 +726,7 @@ export function WeekGrid({
           }}
         />
       )}
+      {movingPlan && <PlanDialog onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
       {details && <ClassDetails item={details} title={blockName(details.block)} daysOff={daysOff} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
       {settingGoals && (

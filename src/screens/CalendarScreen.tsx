@@ -1,3 +1,4 @@
+import type { Settings } from '../../shared/types'
 import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
 
 /** The weekly calendar. */
@@ -10,6 +11,7 @@ export function CalendarScreen(props: {
   onDaysOffChange: (daysOff: number[]) => void
   palette: string
   onPaletteChange: (palette: string) => void
+  onPlanImported: (settings: Settings) => void
 }) {
   return <WeekGrid {...props} />
 }

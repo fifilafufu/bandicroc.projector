@@ -249,6 +249,11 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   "Calendar starts" in Edit calendar sets the date the calendar begins; empty shows everything, and that's the default. Days before it are a quiet striped blank area with no hour lines, with a dashed line where it starts and a short note. Earlier weeks can still be opened, and look the same. Blocks and goals there stay saved but don't show, send no notification, and new ones can't be placed or dragged there.
   *Done when:* with a start on a Friday, Monday to Thursday of that week are blank and Friday on looks normal; earlier weeks are fully blank; clicking or dropping a preset in the blank area does nothing; emptying the date brings everything back; it survives a restart.
 
+- [x] **3.12c Plan file (added)**
+  "Plan file", at the bottom of Edit calendar next to the move mode, exports the whole calendar as one JSON file the user places anywhere, and imports such a file on another PC, so that PC looks the same. The file (`shared/plan.ts`) has the blocks, presets, classes (topics, done marks, moved and cancelled), goals, palette, time range, start date and days off. The main folder and notifications stay with each PC, and notes on files aren't in it, because they live in "My notes".
+  Import reads the file first, says how many blocks and goals it has and asks before replacing anything. It replaces, it doesn't merge. A file that isn't a plan, is broken or comes from a newer version is refused and nothing changes. No cloud or accounts: the user carries the file.
+  *Done when:* exporting a calendar and importing the file into an empty one brings back blocks, presets, topics, done marks, goals, palette, time range, start date and days off, without a restart; the main folder and notifications stay as they were; a wrong file says so and changes nothing; cancelling at any point changes nothing.
+
 **MVP from SPEC.md is reached here.**
 
 ## Phase 4 — Settings and appearance

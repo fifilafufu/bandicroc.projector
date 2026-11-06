@@ -2,9 +2,11 @@ import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol } from 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import type { PlanFile } from '../shared/plan'
 import type { CalendarBlocks, ClassRecord, Goal, Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
+import { applyPlan, exportPlan, pickPlan } from './plan'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { watchMainFolder } from './watch'
@@ -113,6 +115,9 @@ function registerIpc(): void {
   ipcMain.handle('classes:save', (_e, classes: ClassRecord[]) => saveClasses(classes))
   ipcMain.handle('goals:get', () => loadGoals())
   ipcMain.handle('goals:save', (_e, goals: Goal[]) => saveGoals(goals))
+  ipcMain.handle('plan:export', (e) => exportPlan(BrowserWindow.fromWebContents(e.sender)!))
+  ipcMain.handle('plan:pick', (e) => pickPlan(BrowserWindow.fromWebContents(e.sender)!))
+  ipcMain.handle('plan:apply', (_e, plan: PlanFile) => applyPlan(plan))
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)

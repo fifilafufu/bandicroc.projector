@@ -1136,6 +1136,20 @@ button.home-calendar {
   gap: 6px;
 }
 
+/* The mode line stays centred, whatever sits next to it. */
+.week-foot {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.week-foot .week-mode {
+  grid-column: 2;
+}
+.week-plan {
+  justify-self: end;
+  padding-block: 0;
+}
 .week-mode {
   display: flex;
   flex-wrap: wrap;

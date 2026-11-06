@@ -20,6 +20,8 @@ export function App() {
   const [folderMissing, setFolderMissing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  // Goes up with each imported plan, so the calendar reads it from the start.
+  const [plansImported, setPlansImported] = useState(0)
   const scrollRef = useRef<HTMLElement>(null)
   // Scroll position of the category list, restored when coming back from the viewer.
   const categoryScroll = useRef(0)
@@ -109,6 +111,11 @@ export function App() {
     setSettings(await window.api.updateSettings({ daysOff }))
   }
 
+  function onPlanImported(next: Settings) {
+    setSettings(next)
+    setPlansImported((n) => n + 1)
+  }
+
   function openCategory(category: Category) {
     categoryScroll.current = 0
     setScreen({ name: 'category', category })
@@ -160,7 +167,7 @@ export function App() {
                 }
               />
             ) : current.name === 'calendar' ? (
-              <CalendarScreen range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} />
+              <CalendarScreen key={plansImported} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

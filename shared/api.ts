@@ -1,3 +1,4 @@
+import type { PlanFile } from './plan'
 import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
 
 export interface Api {
@@ -28,6 +29,12 @@ export interface Api {
   getGoals(): Promise<Goal[]>
   /** Replaces all saved goals. */
   saveGoals(goals: Goal[]): Promise<void>
+  /** Saves the whole calendar as a file the user picks. Resolves to its name, or null if cancelled. */
+  exportPlan(): Promise<string | null>
+  /** Reads a plan file the user picks, changing nothing. Null if cancelled. */
+  pickPlan(): Promise<PlanFile | 'unreadable' | null>
+  /** Replaces the whole calendar. Resolves to the settings after it. */
+  applyPlan(plan: PlanFile): Promise<Settings>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */
