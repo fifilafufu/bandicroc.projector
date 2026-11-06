@@ -99,6 +99,11 @@ export function hasPassed(date: string, end: number, today: string, minuteNow: n
   return date < today || (date === today && end <= minuteNow)
 }
 
+/** The minutes left of something under way right now, or null if it isn't. */
+export function minutesLeft(date: string, start: number, end: number, today: string, minuteNow: number): number | null {
+  return date === today && minuteNow >= start && minuteNow < end ? end - minuteNow : null
+}
+
 /** Every class to show in a week, with cancelled and moved ones as they were set. */
 export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], weekDates: string[]): CalendarClass[] {
   const first = weekDates[0]

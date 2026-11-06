@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, scheduleText, hasPassed, setTopics } from '../shared/classes'
+import { minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, scheduleText, hasPassed, setTopics } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -185,5 +185,19 @@ describe('hasPassed', () => {
   it('is false for what is under way or still to come', () => {
     expect(hasPassed('2026-11-05', 601, '2026-11-05', 600)).toBe(false)
     expect(hasPassed('2026-11-06', 0, '2026-11-05', 600)).toBe(false)
+  })
+})
+
+describe('minutesLeft', () => {
+  it('counts down while it is under way', () => {
+    expect(minutesLeft('2026-11-06', 810, 960, '2026-11-06', 810)).toBe(150)
+    expect(minutesLeft('2026-11-06', 810, 960, '2026-11-06', 959)).toBe(1)
+  })
+  it('is null before and after', () => {
+    expect(minutesLeft('2026-11-06', 810, 960, '2026-11-06', 809)).toBeNull()
+    expect(minutesLeft('2026-11-06', 810, 960, '2026-11-06', 960)).toBeNull()
+  })
+  it('is null on another day', () => {
+    expect(minutesLeft('2026-11-07', 810, 960, '2026-11-06', 900)).toBeNull()
   })
 })

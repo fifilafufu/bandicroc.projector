@@ -1,15 +1,15 @@
 import { durationLabel, timeLabel } from '../../shared/blocks'
-import { scheduleText, type CalendarClass } from '../../shared/classes'
+import { minutesLeft, scheduleText, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { Dialog } from '../components/Dialog'
 
 const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', started: 'Started', done: 'Done' }
 
 /** What the calendar knows about one class, to read only. */
-export function ClassDetails({ item, title, daysOff, marked, onClose }: { item: CalendarClass; title: string; daysOff: number[]; marked: boolean; onClose: () => void }) {
+export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { item: CalendarClass; title: string; daysOff: number[]; marked: boolean; now: Date; onClose: () => void }) {
   const { block } = item
-  const now = new Date()
   const repeats = block.date ? 'One time' : block.schedule ? scheduleText(block.schedule, daysOff, dayKey(now), block.end) : 'Every week'
+  const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const note = item.cancelled ? 'Cancelled' : item.moved ? `Moved from ${dayLabel(item.date, now)}` : null
 
   return (
@@ -18,6 +18,7 @@ export function ClassDetails({ item, title, daysOff, marked, onClose }: { item: 
         {item.topic && <p className="block-tag">{item.topic}</p>}
         <p>
           {dayLabel(item.shownOn, now)}, {timeLabel(item.start)}–{timeLabel(item.end)} · {durationLabel(item.end - item.start)}
+          {left !== null && ` · ${durationLabel(left)} left`}
         </p>
         {note && <p>{note}</p>}
         <p className="helper">{repeats}</p>
