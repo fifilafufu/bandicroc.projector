@@ -1,6 +1,6 @@
 # Bandicroc Projector
 
-A Windows 10 and Windows 11 desktop app that shows any folder of PDFs and images (PNG, JPG) as clear categories and opens them in a built-in viewer, made mainly for finding and reading class materials faster than in Windows Explorer and the browser.
+A Windows 10 and Windows 11 desktop app that shows any folder of PDFs and images (PNG, JPG) as clear categories, opens them in a built-in viewer with notes, and plans your week on a calendar. It's made mainly for finding and working on class materials faster than in Windows Explorer and the browser.
 
 The app is still being built. This README describes what works today. Everything else is marked as planned.
 
@@ -26,6 +26,21 @@ The app is still being built. This README describes what works today. Everything
 - An eye button in the viewer hides or shows the notes.
 - Export merges the notes with the file into a new PDF, PNG or JPG in the `My notes` folder.
 - The app warns you before you leave a file or close the app with unsaved marks.
+- Weekly calendar with time blocks that have a name, emoji and colour, in a time range you choose.
+- Blocks repeat on a schedule: on chosen weekdays, every few days or every few weeks, for a set period. One gap of an "every few weeks" block can be longer. A block can also be a one-time occasion.
+- Presets make adding blocks quick: drag one onto the calendar or click it and then click the calendar.
+- The calendar opens to look at. Everything that changes it only shows after you click **Edit calendar**.
+- Drag blocks to move or resize them, and drag across the calendar to select several and move them together.
+- Three move modes, switched with a right-click: only this class, this weekday from now on, or all days from now on.
+- Each class can have its own topic, can be moved to another day or cancelled, and shows how long it takes and how much time is left while it's under way.
+- Blocks that count as lessons have a circle you click to mark them not started, started or done.
+- Goals with a date, shown as pills with the days left, on Home too. A goal with a start and end time also shows on the calendar in an alert colour, and a block's schedule can end at a goal.
+- Colour palettes for the calendar, which also set the accent colour of the whole app.
+- A line across the week shows the time right now, and what has passed is dimmed.
+- Days off, skipped by blocks that repeat every few days.
+- A calendar start date, with a quiet blank area before it.
+- A Windows notification 5 minutes before a lesson while the app is open. You can turn it off in Settings.
+- Plan file: export your whole calendar as one file and import it on another PC.
 - Windows installer with a Start-menu entry and a desktop shortcut.
 - Follows the Windows light or dark app mode, also while the app is running.
 
@@ -33,8 +48,6 @@ The app is still being built. This README describes what works today. Everything
 
 These are in the plan but not built yet:
 
-- Calendar with daily lessons that you can mark as done.
-- A goal with a target date, days left, lessons done and a progress bar.
 - Settings for interface size and keyboard shortcuts.
 - Appearance settings with extra themes, colours and fonts.
 - The app's own icon.
@@ -73,7 +86,7 @@ To build it from the source code you also need:
 2. Double-click it. It installs for your Windows user only, so it needs no admin rights, and adds a Start-menu entry and a desktop shortcut.
 3. The installer is not code-signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
-To update, run the installer of the newer version. Your settings and notes stay. Uninstalling the app also keeps them.
+To update, run the installer of the newer version. Your settings, calendar and notes stay. Uninstalling the app also keeps them.
 
 ### From the source code
 
@@ -166,7 +179,7 @@ The app remembers the folder. You can change it later with **Change folder** on 
 
 ### Browse categories
 
-Each subfolder of your main folder is a category tile on the Home screen. The number on a tile counts all PDF, PNG and JPG files in it, also those in folders inside it.
+Each subfolder of your main folder is a category tile on the Home screen, below the big **Calendar** button. The number on a tile counts all PDF, PNG and JPG files in it, also those in folders inside it.
 
 Click a tile to see its files. Use the list and grid buttons to switch views; the app remembers your choice. Files directly in the category come first, then one section per folder inside it.
 
@@ -207,9 +220,44 @@ Notes are matched to a file by its name and location. If you rename or move a fi
 
 Copies saved by an earlier version have their marks baked in. They stay in a `.base` file, and those old marks can't be edited, but new marks go on top and stay editable.
 
-### Calendar and goal
+### Calendar
 
-Planned. Not built yet.
+Click **Calendar** on the Home screen, or the days-left pill at the top right when you have a goal.
+
+The calendar opens to look at. Click a block to see its topic, when it is, how long it takes and how much time is left while it's under way. Click the circle on a lesson to mark it started, then done, then not started again. Use the arrows to go to other weeks.
+
+Click **Edit calendar** to change things, and **Done editing** when you're finished.
+
+- **Add a block:** click empty time, or drag a preset onto the calendar. You can also click a preset and then click the calendar. Press **Esc** to put the preset down.
+- **Presets:** the **+** makes a new one and double-clicking one edits it. A block takes its colour from the preset with its name, and changing a preset's name or emoji changes every block of that name.
+- **Change a block:** double-click it to set its name, schedule, topic and whether it counts as a lesson, or to move or cancel one class.
+- **Move or resize:** drag a block, or drag its top or bottom edge. Drag across empty time to select several blocks, then drag one of them to move them all.
+- **Move modes:** right-click to switch what dragging a repeating block changes. The line at the bottom says which mode is on: only this class, this weekday from now on, or all days from now on. Classes that already happened stay.
+- **Delete:** select a block and press **Delete**. You can cancel just this class, which stays crossed out and can be brought back, or remove all classes.
+- **Calendar starts:** days before this date stay blank and send no notifications. Nothing is deleted.
+- **From and To:** the hours the calendar shows.
+- **Clear:** removes every block after asking. Presets and goals stay.
+- **Colours:** picks the palette, and the colour of each preset. The palette also sets the accent colour of the app.
+- **Days off:** the weekdays that "every few days" skips.
+
+### Goals
+
+In **Edit calendar**, click **Goals** to add, change or delete one. Above the week, pills show the days left to the nearest goal and to each high-priority goal, and clicking one shows all goals.
+
+A goal with a start and end time also shows on the calendar on its date. A block's schedule can end at a goal, and then moves with it: on the goal's day, only a class that's over when the goal starts still happens.
+
+### Notifications
+
+While the app is open, a Windows notification appears 5 minutes before a lesson, such as "Get ready for History: Mini test 1". Blocks that don't count as lessons and cancelled classes stay quiet. Turn it off in **Settings** (gear icon, top right). Nothing runs when the app is closed.
+
+### Move your calendar to another PC
+
+1. In **Edit calendar**, click **Plan file** at the bottom right, then **Export…**, and choose where to save the file.
+2. Bring the file to your other PC, for example on a USB stick.
+3. There, open **Edit calendar**, click **Plan file**, then **Import…**, and pick the file.
+4. The app says how many blocks and goals the file has. Click **Replace my calendar**.
+
+The file has your blocks, presets, topics, done marks, moved and cancelled classes, goals, palette, time range, start date and days off. Importing replaces everything on the calendar there and can't be undone. Each PC keeps its own main folder and notification setting. Your notes on files aren't in the plan file: copy the `My notes` folder for those.
 
 ## Keyboard shortcuts
 
@@ -234,15 +282,23 @@ Planned. Not built yet.
 | Ctrl+S | Test mode | Save your notes |
 | Delete or Backspace | Edit marks tool | Remove the selected mark |
 | Esc | Text box | Finish typing |
+| Esc | Calendar | Go back, or let go of the selected block or picked preset first |
+| Alt+Left | Calendar | Go back |
+| Delete | Edit calendar | Delete the selected blocks |
+| Enter | Calendar | Open the focused block |
+| Right-click | Edit calendar | Switch the move mode |
 
 Editable shortcuts are planned.
 
 ## Where data is stored
 
-- **Settings:** `%APPDATA%\BandicrocProjector\settings.json`. It holds the main folder path, list or grid view, and whether the PDF thumbnails sidebar is shown. If you delete this file, the app starts again with the first-run screen.
+- **Settings:** `%APPDATA%\BandicrocProjector\settings.json`. It holds the main folder path, list or grid view, whether the PDF thumbnails sidebar is shown, the calendar's time range, start date, days off and palette, and whether notifications are on. If you delete this file, the app starts again with the first-run screen.
 - **"My notes" folder:** a folder next to your main folder, not inside it, with the same category structure. Your notes are in `<file name>.marks.json` files, and exports use the same name as the original. Older copies with baked-in marks also have a `.base` file. You can delete an export, but keep the `.marks.json` and `.base` files, because they are your notes.
 - **Annotation index:** `%APPDATA%\BandicrocProjector\notes-index.json`, listing each original file, its notes and the last edit date.
-- **Lessons and goal (planned):** `%APPDATA%\BandicrocProjector\lessons.json` and `%APPDATA%\BandicrocProjector\goal.json`.
+- **Time blocks and presets:** `%APPDATA%\BandicrocProjector\blocks.json`.
+- **Classes:** `%APPDATA%\BandicrocProjector\classes.json`, with what's set on single classes: topics, started and done marks, moved and cancelled classes.
+- **Goals:** `%APPDATA%\BandicrocProjector\goals.json`.
+- **Plan files:** saved only where you choose when you export. The app doesn't keep them.
 
 The app never changes, moves or deletes your original files. It only reads PDF, PNG and JPG files inside your main folder, and refuses any other file.
 
@@ -255,22 +311,33 @@ bandicroc.projector/
     preload.ts              Safe bridge that gives the UI a small set of functions
     files.ts                Lists categories and PDF/PNG/JPG files in the main folder
     watch.ts                Watches the main folder for changes
-    store.ts                Reads and writes settings.json and the notes index safely
+    store.ts                Reads and writes the settings, calendar and notes index safely
     notes.ts                Saves notes and exports into "My notes" only
+    reminders.ts            Windows notifications before a lesson
+    plan.ts                 Exports and imports plan files
   shared/                   Types used by both the main process and the UI
     api.ts                  The functions the UI can call
-    types.ts                Settings, categories and file entries
+    types.ts                Settings, categories, file entries and calendar data
+    blocks.ts               Time blocks and presets
+    classes.ts              Schedules and single classes
+    colors.ts               Block palettes and accent colours
+    goals.ts                Goals and blocks that end at them
+    lessons.ts              Dates and started and done marks
+    plan.ts                 What a plan file holds, and checking one
+    reminders.ts            Which notifications are due
+    week.ts                 Weeks and hours
   src/                      User interface (React)
     index.html              Page the app window loads
     main.tsx                Starts the React app
     app/                    Screen switching and folder refresh
-    screens/                First run, Home, Category and Viewer screens
+    screens/                First run, Home, Category, Calendar and Viewer screens
+    calendar/               Week grid, block, goal, colour and plan file dialogs
     viewer/                 Image viewer, PDF viewer, thumbnails, zoom maths
     annotate/               Test mode: toolbar, tools, undo, saving and exporting notes
-    components/             Top bar, dialog, toast, hidden path and icons
+    components/             Top bar, dialog, toast, hidden path, days-left pill and icons
     dialogs/                Settings dialog
     styles/                 Base and component styles
-    theme/                  Colour tokens for light and dark
+    theme/                  Colour tokens, and the accent that follows the palette
   tests/                    Unit tests (Vitest)
   scripts/
     make-shortcut.mjs       Creates the desktop shortcut
@@ -291,10 +358,10 @@ The app does not and will not:
 - Edit or overwrite your original files.
 - Open file types other than PDF, PNG and JPG (`.jpg` and `.jpeg`).
 - Download materials from your school website. You add files to the folder yourself.
-- Sync to the cloud, use accounts or share files.
+- Sync to the cloud, use accounts or share files. A plan file you carry to your other PC yourself is the only way to move a calendar.
 - Run on mobile, Mac or Linux.
 - Recognise text in scanned files (no OCR).
-- Send reminders or notifications.
+- Send notifications while it's closed. Nothing runs in the background.
 
 ## Reporting bugs
 
