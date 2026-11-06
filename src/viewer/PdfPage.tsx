@@ -5,6 +5,7 @@ import type { Mark, Pen } from '../annotate/model'
 import type { MarkEdits } from '../annotate/useAnnotations'
 import { MAX_CANVAS_PIXELS } from './pdf'
 import { CSS_UNITS, type PageBox } from './pdfLayout'
+import { usePixelRatio } from './usePixelRatio'
 import type { Size } from './zoom'
 
 /** Wait after a zoom change before re-drawing, so a quick series of zoom steps only draws once. */
@@ -38,8 +39,9 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
   // Whether the page has real (selectable) text; null until the text layer has been read once.
   const [hasText, setHasText] = useState<boolean | null>(null)
   const scale = zoom * CSS_UNITS
+  const pixelRatio = usePixelRatio()
 
-  // Draw the canvas (again after each zoom change).
+  // Draw the canvas (again after each zoom change, and when the interface size changes the screen resolution).
   useEffect(() => {
     const holder = canvasHolder.current!
     if (!active) {
@@ -57,7 +59,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
         if (cancelled) return
         const viewport = page.getViewport({ scale })
         const pixels = viewport.width * viewport.height
-        const out = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / pixels))
+        const out = Math.min(pixelRatio, Math.sqrt(MAX_CANVAS_PIXELS / pixels))
         const canvas = document.createElement('canvas')
         canvas.width = Math.floor(viewport.width * out)
         canvas.height = Math.floor(viewport.height * out)
@@ -77,7 +79,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
       clearTimeout(timer)
       task?.cancel()
     }
-  }, [doc, index, scale, active])
+  }, [doc, index, scale, active, pixelRatio])
 
   // Build the text layer once per activation; zooming only rescales it (see the CSS variables below).
   useEffect(() => {

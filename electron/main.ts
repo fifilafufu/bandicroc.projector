@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
-import type { CalendarBlocks, ClassRecord, Goal, Settings } from '../shared/types'
+import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportPlan, pickPlan } from './plan'
@@ -57,7 +57,13 @@ function createWindow(): void {
     }
   })
 
-  win.once('ready-to-show', () => win.show())
+  // The interface size is set while the window is hidden, so it never shows at another size first.
+  win.once('ready-to-show', () => {
+    loadSettings()
+      .then(({ uiScale }) => win.webContents.setZoomFactor(clampUiScale(uiScale)))
+      .catch(() => {})
+      .finally(() => win.show())
+  })
 
   // Keep the native background in step when Windows switches between light and dark.
   const onThemeChange = (): void => win.setBackgroundColor(themeBackground())
@@ -73,7 +79,11 @@ function createWindow(): void {
 
 function registerIpc(): void {
   ipcMain.handle('settings:get', () => loadSettings())
-  ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => updateSettings(patch))
+  ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
+    const settings = await updateSettings(patch)
+    if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
+    return settings
+  })
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:files', async (_e, categoryPath: string) => {

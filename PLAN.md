@@ -258,7 +258,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 ## Phase 4 — Settings and appearance
 
-- [ ] **4.1 Settings dialog**
+- [x] **4.1 Settings dialog**
   Rows of label + muted description + control. Interface size (UI scale 80–150%), change main folder (the dialog and the main-folder row already exist since 1.2).
   *Done when:* UI scale 125% makes everything bigger and survives restart; changing the main folder shows the new categories immediately.
 

@@ -1,21 +1,39 @@
+import { UI_SCALES } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { HiddenPath } from '../components/HiddenPath'
 
 export function SettingsDialog({
   mainFolder,
   notifications,
+  uiScale,
   onChangeFolder,
   onNotificationsChange,
+  onUiScaleChange,
   onClose
 }: {
   mainFolder: string | null
   notifications: boolean
+  uiScale: number
   onChangeFolder: () => void
   onNotificationsChange: (on: boolean) => void
+  onUiScaleChange: (scale: number) => void
   onClose: () => void
 }) {
   return (
     <Dialog title="Settings" onClose={onClose}>
+      <label className="setting-row">
+        <div className="setting-text">
+          <div className="field-label">Interface size</div>
+          <div className="helper">Makes everything in the app bigger or smaller.</div>
+        </div>
+        <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
+          {UI_SCALES.map((scale) => (
+            <option key={scale} value={scale}>
+              {Math.round(scale * 100)}%
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="setting-row">
         <div className="setting-text">
           <div className="field-label">Main folder</div>
@@ -34,7 +52,7 @@ export function SettingsDialog({
         </div>
         <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
       </label>
-      {/* Interface size, shortcuts and appearance come in PLAN 4.1–4.5. */}
+      {/* Shortcuts and appearance come in PLAN 4.2–4.5. */}
     </Dialog>
   )
 }

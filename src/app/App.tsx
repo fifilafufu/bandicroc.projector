@@ -73,7 +73,11 @@ export function App() {
 
   async function changeFolder() {
     const path = await window.api.pickFolder()
-    if (path && (await window.api.checkFolder(path)) === 'ok') await chooseFolder(path)
+    if (!path || (await window.api.checkFolder(path)) !== 'ok') return
+    // Changing it from the viewer leaves the file, so unsaved marks are asked about first, without Settings in the way.
+    const change = () => void chooseFolder(path)
+    if (leaveGuard.current?.(change)) setSettingsOpen(false)
+    else change()
   }
 
   async function setCategoryView(categoryView: CategoryView) {
@@ -99,6 +103,11 @@ export function App() {
   async function setNotifications(notifications: boolean) {
     setSettings((s) => s && { ...s, notifications })
     setSettings(await window.api.updateSettings({ notifications }))
+  }
+
+  async function setUiScale(uiScale: number) {
+    setSettings((s) => s && { ...s, uiScale })
+    setSettings(await window.api.updateSettings({ uiScale }))
   }
 
   async function setBlockPalette(blockPalette: string) {
@@ -185,7 +194,7 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onClose={closeSettings} />}
     </div>
   )
 }

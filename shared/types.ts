@@ -16,6 +16,17 @@ export interface Settings {
   blockPalette: string
   /** A Windows notification before a class, while the app is open. */
   notifications: boolean
+  /** Interface size: 1 is 100%. */
+  uiScale: number
+}
+
+/** The interface sizes to choose from. */
+export const UI_SCALES = [0.8, 0.9, 1, 1.1, 1.25, 1.5]
+
+/** A size the window can use, whatever is in the settings file. */
+export function clampUiScale(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 1
+  return Math.min(Math.max(value, UI_SCALES[0]), UI_SCALES[UI_SCALES.length - 1])
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,7 +38,8 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarBeginsOn: null,
   daysOff: [5, 6],
   blockPalette: 'Classic',
-  notifications: true
+  notifications: true,
+  uiScale: 1
 }
 
 /** How a block looks. */
