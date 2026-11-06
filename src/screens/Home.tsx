@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Category } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
+import { CalendarButton } from '../components/CalendarButton'
 import { HiddenPath } from '../components/HiddenPath'
-import { CalendarIcon } from '../components/icons'
 
 export function Home({
   mainFolder,
@@ -36,15 +36,7 @@ export function Home({
     </div>
   )
 
-  const calendar = (
-    <>
-      <button className="card card-clickable home-calendar" onClick={onOpenCalendar}>
-        <CalendarIcon />
-        Calendar
-      </button>
-      <hr className="home-divider" />
-    </>
-  )
+  const calendar = <CalendarButton onClick={onOpenCalendar} />
 
   if (categories.length === 0) {
     return (

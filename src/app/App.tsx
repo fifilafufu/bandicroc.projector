@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import type { TimeRange } from '../calendar/WeekGrid'
+import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
 import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
@@ -138,12 +139,14 @@ export function App() {
   // Background colour is already painted; render nothing until settings are read.
   if (!settings) return null
 
-  const showFirstRun = !settings.mainFolder || folderMissing
-  const current: Screen = showFirstRun ? { name: 'home' } : screen
+  // The calendar doesn't use the main folder, so it stays open without one.
+  const needsFolder = !settings.mainFolder || folderMissing
+  const current: Screen = needsFolder && screen.name !== 'calendar' ? { name: 'home' } : screen
+  const showFirstRun = needsFolder && current.name !== 'calendar'
 
   const topBar = (
     <TopBar
-      stat={!showFirstRun && screen.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} /> : undefined}
+      stat={current.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} /> : undefined}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         current.name === 'category' || current.name === 'calendar'
@@ -163,18 +166,21 @@ export function App() {
         <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
       ) : (
         <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
-          <main className={`shell${current.name === 'calendar' && !showFirstRun ? ' shell-calendar' : ''}`}>
+          <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}`}>
             {showFirstRun ? (
-              <FirstRun
-                onChosen={chooseFolder}
-                notice={
-                  folderMissing ? (
-                    <>
-                      Folder not found: <HiddenPath path={settings.mainFolder!} />. It may have been moved or renamed. Pick it again.
-                    </>
-                  ) : undefined
-                }
-              />
+              <>
+                <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />
+                <FirstRun
+                  onChosen={chooseFolder}
+                  notice={
+                    folderMissing ? (
+                      <>
+                        Folder not found: <HiddenPath path={settings.mainFolder!} />. It may have been moved or renamed. Pick it again.
+                      </>
+                    ) : undefined
+                  }
+                />
+              </>
             ) : current.name === 'calendar' ? (
               <CalendarScreen key={plansImported} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
             ) : current.name === 'category' ? (
