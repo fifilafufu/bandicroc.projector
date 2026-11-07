@@ -42,6 +42,73 @@ export function skyBody(minute: number): { body: 'sun' | 'moon'; x: number; y: n
   return { body: sun ? 'sun' : 'moon', x: 0.42 + 0.2 * passed, y: 0.62 - 0.26 * Math.sin(Math.PI * passed) }
 }
 
+/** The part of the lake the koi swim in, as an ellipse in the scene's units. */
+export const KOI_POND = { x: 570, y: 722, rx: 180, ry: 58 }
+
+/** Where each koi sleeps: close together, in the middle of the pond. */
+export const KOI_BEDS = [
+  { x: 520, y: 716 },
+  { x: 590, y: 700 },
+  { x: 640, y: 738 },
+  { x: 560, y: 750 },
+  { x: 470, y: 740 }
+]
+
+const KOI_BEDTIME = 22 * 60
+const KOI_WAKE_UP = 6 * 60
+/** Scene units per second, and radians per second. */
+const KOI_SPEED = 10
+const KOI_TURN = 0.55
+const KOI_SPOT_TRIES = 8
+
+export const koiAsleep = (minute: number): boolean => minute >= KOI_BEDTIME || minute < KOI_WAKE_UP
+
+export interface Koi {
+  x: number
+  y: number
+  /** The way it's facing, in radians. */
+  heading: number
+  speed: number
+}
+
+/** A place somewhere in the pond. `random` gives a number from 0 up to 1. */
+export function koiSpot(random: () => number): { x: number; y: number } {
+  const angle = random() * 2 * Math.PI
+  const reach = Math.sqrt(random())
+  return { x: KOI_POND.x + Math.cos(angle) * reach * KOI_POND.rx, y: KOI_POND.y + Math.sin(angle) * reach * KOI_POND.ry }
+}
+
+/** The same place, or the nearest one on the edge of the pond. */
+function insidePond(x: number, y: number): { x: number; y: number } {
+  const dx = x - KOI_POND.x
+  const dy = y - KOI_POND.y
+  const out = Math.hypot(dx / KOI_POND.rx, dy / KOI_POND.ry)
+  return out <= 1 ? { x, y } : { x: KOI_POND.x + dx / out, y: KOI_POND.y + dy / out }
+}
+
+/** A koi `seconds` later on its way to `target`. It turns gently, and slows down as it gets there. `pace` makes one koi slower than another. */
+export function koiStep(koi: Koi, target: { x: number; y: number }, seconds: number, pace = 1): Koi {
+  const dx = target.x - koi.x
+  const dy = target.y - koi.y
+  const off = Math.atan2(Math.sin(Math.atan2(dy, dx) - koi.heading), Math.cos(Math.atan2(dy, dx) - koi.heading))
+  const most = KOI_TURN * seconds
+  const heading = koi.heading + Math.min(Math.max(off, -most), most)
+  const wanted = Math.min(KOI_SPEED * pace, Math.hypot(dx, dy) * 0.3)
+  const speed = koi.speed + (wanted - koi.speed) * Math.min(1, seconds * 0.8)
+  const next = insidePond(koi.x + Math.cos(heading) * speed * seconds, koi.y + Math.sin(heading) * speed * seconds)
+  // Along the edge it glides at its own speed, instead of being pushed back in with a jerk.
+  const moved = Math.hypot(next.x - koi.x, next.y - koi.y)
+  const part = moved > speed * seconds ? (speed * seconds) / moved : 1
+  return { x: koi.x + (next.x - koi.x) * part, y: koi.y + (next.y - koi.y) * part, heading, speed }
+}
+
+/** A place to swim to that's away from where the others are going, so they don't pile up. */
+export function koiSpotApart(others: { x: number; y: number }[], random: () => number): { x: number; y: number } {
+  const gap = (spot: { x: number; y: number }) => Math.min(...others.map((o) => Math.hypot(o.x - spot.x, o.y - spot.y)))
+  const tries = Array.from({ length: KOI_SPOT_TRIES }, () => koiSpot(random))
+  return tries.reduce((best, spot) => (gap(spot) > gap(best) ? spot : best))
+}
+
 /** The parts of a day that say what's going on. */
 export interface DayItem {
   title: string

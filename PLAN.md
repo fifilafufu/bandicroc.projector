@@ -294,8 +294,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 Not part of the MVP. Picked up only when asked for.
 
 - [x] **Zen view**
-  One day of the calendar next to a quiet scene that follows the time of day, with the clock, what's next, a calm line and a breathing circle. Stored as `calendarView` in `settings.json`; it stays out of the plan file. The logic is in `shared/zen.ts`.
-  *Done when:* Zen shows only one day and is still there after a restart; arrows reach other days; a block opens and its circle marks it; the sky matches the time of day; Week brings the full calendar back.
+  One day of the calendar next to a quiet scene that follows the time of day, with koi that sleep at night, the clock, what's next, a calm line and a breathing circle. Stored as `calendarView` in `settings.json`; it stays out of the plan file. The logic is in `shared/zen.ts`.
+  *Done when:* Zen shows only one day and is still there after a restart; arrows reach other days; a block opens and its circle marks it; the sky matches the time of day; the koi swim by day, go to sleep at 22:00 and wake at 06:00, also while the view stays open; Week brings the full calendar back.
 
 - [ ] **Pinned folders (was 3.9, moved here)**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json` as `{ path, blockId }[]`, and the file of a class as `filePath` in `classes.json`; the original files are only read.

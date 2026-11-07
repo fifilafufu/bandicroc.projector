@@ -1,4 +1,5 @@
-import { skyBody, skyPhase } from '../../shared/zen'
+import { koiAsleep, skyBody, skyPhase } from '../../shared/zen'
+import { ZenKoi } from './ZenKoi'
 
 const WIDTH = 1200
 const HEIGHT = 800
@@ -20,7 +21,7 @@ const PINES = [
 ]
 
 const RIPPLES = [
-  [420, 716, 90], [610, 734, 130], [820, 712, 70], [980, 744, 110], [520, 762, 80], [740, 780, 140], [1080, 772, 90], [900, 790, 70]
+  [420, 676, 90], [610, 694, 130], [820, 672, 70], [980, 704, 110], [520, 762, 80], [740, 780, 140], [1080, 742, 90], [900, 790, 70]
 ]
 
 function Pine({ x, y, scale }: { x: number; y: number; scale: number }) {
@@ -31,7 +32,7 @@ function Pine({ x, y, scale }: { x: number; y: number; scale: number }) {
   )
 }
 
-/** A quiet lake in flat shapes, drawn for the time of day it really is. Only the clouds, stars and water move. */
+/** A quiet lake in flat shapes, drawn for the time of day it really is. Only the clouds, stars, water and koi move. */
 export function ZenScene({ minute }: { minute: number }) {
   const { body, x, y } = skyBody(minute)
   const night = skyPhase(minute) === 'night'
@@ -73,7 +74,8 @@ export function ZenScene({ minute }: { minute: number }) {
       ))}
       <path className="zen-fill-far" d="M0 560 C150 500 300 520 450 545 S760 490 900 520 S1120 560 1200 530 V800 H0 Z" />
       <path className="zen-fill-mid" d="M0 620 C180 570 340 610 520 625 S860 580 1010 610 S1160 640 1200 620 V800 H0 Z" />
-      <rect className="zen-fill-water" y="684" width={WIDTH} height="116" />
+      <rect className="zen-fill-water" y="648" width={WIDTH} height="152" />
+      <ZenKoi asleep={koiAsleep(minute)} />
       <g className="zen-ripples">
         {RIPPLES.map(([x, y, length], i) => (
           <rect key={i} x={x} y={y} width={length} height="3" rx="1.5" style={{ animationDelay: `${-(i % 5) * 1.7}s` }} />

@@ -115,6 +115,7 @@ Separate body font and heading font settings.
 - Scene: flat shapes only, no gradients. Sky, far and mid hills, a lake, a near bank with pines. It fills the card, anchored bottom left
 - Colours come from the time of day, not the theme (`shared/zen.ts`): night, dawn (from 05:00), day (from 07:30), dusk (from 17:30), night (from 20:30). Text on the sky: at least 7:1, secondary text 4.5:1
 - Moving: clouds drift over 3 to 5 minutes, stars and water fade slowly. The sun or moon crosses on a low arc between the text and the day panel, low enough that a wide window doesn't cut it off. With reduced motion turned on in Windows, everything stands still
+- Koi: 5, seen from above, flat colours that stay the same all day (white with red, orange, gold, white with black and red, dark with white). About 50 units long, with a soft shadow, a tail that swings and small fins. They swim at about 10 scene units a second in an ellipse in the open part of the lake. Asleep (22:00 to 06:00): close together, still, 72% opacity, a very slow tail, and small "z"s fading above them
 - Text sits on a plate of the sky colour at 82%, since the sun and moon pass behind it: date 12.5px, clock 64px/650 with tabular figures, status 16px/600, calm line 13px
 - Breathing circle: 96px, only there while it runs, 4 seconds in, 4 hold, 6 out
 - Day panel: surface card, 420px wide at most, 46% of the card. Blocks look the same as in the week, in one column

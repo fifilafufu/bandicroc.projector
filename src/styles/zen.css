@@ -54,6 +54,63 @@
   50% { opacity: 0.32; transform: translateX(10px); }
 }
 
+/* Koi, seen from above. The transition lets them dim slowly as they settle down. */
+.zen-koi {
+  opacity: 1;
+  transition: opacity 20s linear;
+}
+.zen-koi.asleep {
+  opacity: 0.72;
+}
+.zen-koi-shadow {
+  fill: #000;
+  opacity: 0.14;
+}
+.zen-koi-eye {
+  fill: #1b1a1f;
+}
+.zen-koi-tail {
+  animation: zen-koi-tail 2.8s ease-in-out infinite;
+}
+.zen-koi-fin {
+  animation: zen-koi-fin 3.6s ease-in-out infinite;
+}
+@keyframes zen-koi-tail {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes zen-koi-fin {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
+}
+/* Asleep they barely move, only a slow tail. */
+.zen-koi.asleep .zen-koi-tail {
+  animation: zen-koi-tail-sleep 8s ease-in-out infinite;
+}
+.zen-koi.asleep .zen-koi-fin {
+  animation: none;
+}
+@keyframes zen-koi-tail-sleep {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+.zen-koi-zs text {
+  fill: var(--zen-ink2);
+  font-size: 13px;
+  font-weight: 600;
+  animation: zen-koi-z 6s ease-in-out infinite;
+}
+.zen-koi-zs text:nth-child(2) {
+  animation-delay: -2s;
+}
+.zen-koi-zs text:nth-child(3) {
+  animation-delay: -4s;
+}
+@keyframes zen-koi-z {
+  0%, 100% { opacity: 0.15; transform: translateY(4px); }
+  50% { opacity: 0.8; transform: translateY(-4px); }
+}
+
 .zen-side {
   position: relative;
   flex: 1 1 0;
