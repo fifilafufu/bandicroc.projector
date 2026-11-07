@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ShortcutId } from '../../shared/shortcuts'
 import { fileUrl, type FileEntry } from '../../shared/types'
+import { pressed, tip } from '../app/shortcuts'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import type { Annotations } from '../annotate/useAnnotations'
@@ -91,23 +93,25 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
     return () => el.removeEventListener('wheel', onWheel)
   }, [apply, image, stage, zoomBy])
 
-  // Keys: + / − zoom, 0 fit, 1 actual size, arrows pan. Ctrl combos are left to the app menu.
+  // Keys from Settings: zoom in and out, fit, actual size. The arrows always pan.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey || !image) return
+      if (!image) return
       const pan = (dx: number, dy: number) => apply((v) => panBy(v, dx, dy, image, stage))
-      const actions: Record<string, () => void> = {
-        '+': () => zoomBy(ZOOM_STEP),
-        '=': () => zoomBy(ZOOM_STEP),
-        '-': () => zoomBy(1 / ZOOM_STEP),
-        '0': fit,
-        '1': actualSize,
+      const arrows: Record<string, () => void> = {
         ArrowLeft: () => pan(80, 0),
         ArrowRight: () => pan(-80, 0),
         ArrowUp: () => pan(0, 80),
         ArrowDown: () => pan(0, -80)
       }
-      const action = actions[e.key]
+      const keys: [ShortcutId, () => void][] = [
+        ['zoomIn', () => zoomBy(ZOOM_STEP)],
+        ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
+        ['fit', fit],
+        ['actualSize', actualSize]
+      ]
+      const plain = !e.ctrlKey && !e.altKey && !e.metaKey
+      const action = keys.find(([id]) => pressed(e, id))?.[1] ?? (plain ? arrows[e.key] : undefined)
       if (action && !document.querySelector('.dialog-backdrop')) {
         e.preventDefault()
         action()
@@ -198,20 +202,20 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />
           <NotesEyeButton a={a} />
           <span className="overlay-sep" />
-          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title="Zoom out (−)" aria-label="Zoom out">
+          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out">
             <MinusIcon />
           </button>
           <span className="zoom-percent" aria-live="polite">
             {percent}%
           </span>
-          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.scale >= MAX_ZOOM - 0.001} title="Zoom in (+)" aria-label="Zoom in">
+          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.scale >= MAX_ZOOM - 0.001} title={tip('zoomIn', 'Zoom in')} aria-label="Zoom in">
             <PlusIcon />
           </button>
           <span className="overlay-sep" />
-          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={atFit} title="Fit to window (0)">
+          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={atFit} title={tip('fit', 'Fit to window')}>
             Fit
           </button>
-          <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title="Actual size (1)">
+          <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title={tip('actualSize', 'Actual size')}>
             100%
           </button>
         </div>

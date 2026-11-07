@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import type { ShortcutId } from '../../shared/shortcuts'
 import type { FileEntry } from '../../shared/types'
+import { pressed, tip } from '../app/shortcuts'
 import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { mergeLineRects, type Rect } from '../annotate/model'
 import type { Annotations } from '../annotate/useAnnotations'
@@ -183,19 +185,18 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     return () => el.removeEventListener('wheel', onWheel)
   }, [zoomBy])
 
-  // Keys: + / − zoom, 0 fit, 1 actual size. Arrows, Page Up/Down, Home/End scroll natively.
+  // Keys from Settings: zoom in and out, fit, actual size. Arrows, Page Up/Down, Home/End scroll natively.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey || zoom === null) return
+      if (zoom === null) return
       if ((e.target as Element).closest?.('input, textarea')) return
-      const actions: Record<string, () => void> = {
-        '+': () => zoomBy(ZOOM_STEP),
-        '=': () => zoomBy(ZOOM_STEP),
-        '-': () => zoomBy(1 / ZOOM_STEP),
-        '0': fit,
-        '1': () => zoomTo(1)
-      }
-      const action = actions[e.key]
+      const actions: [ShortcutId, () => void][] = [
+        ['zoomIn', () => zoomBy(ZOOM_STEP)],
+        ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
+        ['fit', fit],
+        ['actualSize', () => zoomTo(1)]
+      ]
+      const action = actions.find(([id]) => pressed(e, id))?.[1]
       if (action && !document.querySelector('.dialog-backdrop')) {
         e.preventDefault()
         action()
@@ -351,20 +352,20 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
               <SidebarIcon />
             </button>
             <span className="overlay-sep" />
-            <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title="Zoom out (−)" aria-label="Zoom out">
+            <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out">
               <MinusIcon />
             </button>
             <span className="zoom-percent" aria-live="polite">
               {percent}%
             </span>
-            <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title="Zoom in (+)" aria-label="Zoom in">
+            <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title={tip('zoomIn', 'Zoom in')} aria-label="Zoom in">
               <PlusIcon />
             </button>
             <span className="overlay-sep" />
-            <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title="Fit to window (0)">
+            <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title={tip('fit', 'Fit to window')}>
               Fit
             </button>
-            <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title="Actual size (1)">
+            <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title={tip('actualSize', 'Actual size')}>
               100%
             </button>
             <span className="overlay-sep" />

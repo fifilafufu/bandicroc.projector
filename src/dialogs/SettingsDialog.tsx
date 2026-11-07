@@ -1,22 +1,28 @@
+import type { ShortcutMap } from '../../shared/shortcuts'
 import { UI_SCALES } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { HiddenPath } from '../components/HiddenPath'
+import { ShortcutsEditor } from './ShortcutsEditor'
 
 export function SettingsDialog({
   mainFolder,
   notifications,
   uiScale,
+  shortcuts,
   onChangeFolder,
   onNotificationsChange,
   onUiScaleChange,
+  onShortcutsChange,
   onClose
 }: {
   mainFolder: string | null
   notifications: boolean
   uiScale: number
+  shortcuts: ShortcutMap
   onChangeFolder: () => void
   onNotificationsChange: (on: boolean) => void
   onUiScaleChange: (scale: number) => void
+  onShortcutsChange: (shortcuts: ShortcutMap) => void
   onClose: () => void
 }) {
   return (
@@ -52,7 +58,8 @@ export function SettingsDialog({
         </div>
         <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
       </label>
-      {/* Shortcuts and appearance come in PLAN 4.2–4.5. */}
+      <ShortcutsEditor shortcuts={shortcuts} onChange={onShortcutsChange} />
+      {/* Appearance comes in PLAN 4.3–4.5. */}
     </Dialog>
   )
 }

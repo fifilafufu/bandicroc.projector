@@ -152,3 +152,7 @@ Appearance dialog:
 - Import / export themes as files (including the background image)
 Other settings: interface size (UI scale), editable keyboard shortcuts with conflict
 detection + swap.
+Shortcuts: striped rows of name + where (muted) and the key on a monospace button.
+Clicking it shows "Press a key…" in the selected state; Esc cancels. A taken key shows
+under the row: "Ctrl+S is already used by Save your notes." with Swap (primary) and Cancel.
+A fixed key says why it can't be used. Changed rows get a Reset, and Reset all sits at the top.

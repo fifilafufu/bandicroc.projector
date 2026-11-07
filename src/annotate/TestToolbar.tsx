@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { tip } from '../app/shortcuts'
 import { CloseIcon, CursorIcon, EraserIcon, EyeIcon, EyeOffIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, SelectIcon, TextIcon, UndoIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
 import type { Annotations, Selection, Steps } from './useAnnotations'
@@ -132,14 +133,14 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
         </>
       )}
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={steps.undo} disabled={!steps.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+      <button className="overlay-btn" onClick={steps.undo} disabled={!steps.canUndo} title={tip('undo', 'Undo')} aria-label="Undo">
         <UndoIcon />
       </button>
-      <button className="overlay-btn" onClick={steps.redo} disabled={!steps.canRedo} title="Redo (Ctrl+Y)" aria-label="Redo">
+      <button className="overlay-btn" onClick={steps.redo} disabled={!steps.canRedo} title={tip('redo', 'Redo')} aria-label="Redo">
         <RedoIcon />
       </button>
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={onSave} disabled={saving} title="Save your notes (Ctrl+S)" aria-label="Save to My notes">
+      <button className="overlay-btn" onClick={onSave} disabled={saving} title={tip('save', 'Save your notes')} aria-label="Save to My notes">
         <SaveIcon />
       </button>
       <span className="overlay-sep" />

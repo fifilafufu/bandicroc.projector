@@ -262,8 +262,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Rows of label + muted description + control. Interface size (UI scale 80–150%), change main folder (the dialog and the main-folder row already exist since 1.2).
   *Done when:* UI scale 125% makes everything bigger and survives restart; changing the main folder shows the new categories immediately.
 
-- [ ] **4.2 Keyboard shortcuts editor**
+- [x] **4.2 Keyboard shortcuts editor**
   List of actions with editable keys; conflict detection with an offer to swap.
+  Changeable: go back, zoom in and out, fit, actual size, undo, redo, save notes, move the page (hold). Keys whose job is part of how the app works stay fixed (Esc, Enter, Tab, Delete, Backspace, arrows, Ctrl+C/V/X/A), and so do keys the window itself uses (Ctrl+R, Ctrl+W, Ctrl+0, Ctrl+-, F11 and the like): picking one says why. The old extra keys (= for zoom in, Ctrl+Shift+Z for redo) work while the action has its default. Stored as `shortcuts` in `settings.json`; the logic is in `shared/shortcuts.ts`.
   *Done when:* assigning a key already used by another action shows the conflict and "Swap" swaps both; new shortcuts work immediately and after restart.
 
 - [ ] **4.3 Theme engine (logic only, unit-tested)**

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FileEntry } from '../../shared/types'
+import { pressed } from '../app/shortcuts'
 import type { Annotations } from './useAnnotations'
 
 const TOAST_MS = 3500
@@ -79,10 +80,10 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
     return () => clearTimeout(timer)
   }, [toast])
 
-  // Ctrl+S saves, also while typing in a text box (caught before the box keeps the key to itself).
+  // The save key (Ctrl+S unless changed) saves, also while typing in a text box (caught before the box keeps the key to itself).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.code !== 'KeyS') return
+      if (!pressed(e, 'save')) return
       e.preventDefault()
       save()
     }

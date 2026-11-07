@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { pressed, released } from '../app/shortcuts'
 import {
   addMark,
   ERASER_SIZES,
@@ -131,14 +132,13 @@ function useDeleteKey(selection: Selection | null, edits: MarkEdits) {
   }, [selection, edits])
 }
 
-/** Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. Inside a text box they undo the typing instead. */
+/** The undo and redo keys from Settings (Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z). Inside a text box they undo the typing instead. */
 function useUndoKeys(steps: Steps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!e.ctrlKey || e.altKey || e.metaKey) return
       if ((e.target as Element).closest?.('input, textarea, [contenteditable="true"]')) return
-      const redoKey = e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)
-      if (!redoKey && e.code !== 'KeyZ') return
+      const redoKey = pressed(e, 'redo')
+      if (!redoKey && !pressed(e, 'undo')) return
       e.preventDefault()
       if (redoKey) steps.redo()
       else steps.undo()
@@ -148,19 +148,19 @@ function useUndoKeys(steps: Steps) {
   }, [steps])
 }
 
-/** True while Space is held down (only listened for while `enabled`); Space then no longer scrolls or presses buttons. */
+/** True while the move-the-page key (Space unless changed) is held down, only listened for while `enabled`. It then no longer scrolls or presses buttons. */
 function useSpaceHeld(enabled: boolean): boolean {
   const [held, setHeld] = useState(false)
   useEffect(() => {
     if (!enabled) return
     const typing = (e: KeyboardEvent) => (e.target as Element).closest?.('input, textarea, [contenteditable="true"]')
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || typing(e)) return
+      if (!pressed(e, 'pan') || typing(e)) return
       e.preventDefault()
       setHeld(true)
     }
     const up = (e: KeyboardEvent) => {
-      if (e.code !== 'Space') return
+      if (!released(e, 'pan')) return
       if (!typing(e)) e.preventDefault()
       setHeld(false)
     }

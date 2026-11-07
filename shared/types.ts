@@ -29,6 +29,8 @@ export interface Settings {
   zenZoom: ZenZoom
   /** Seconds of breathing in, holding, breathing out and holding. */
   breath: number[]
+  /** The key of each action that has one, such as { undo: 'Ctrl+Z' }. Actions not in it have their default (shared/shortcuts.ts). */
+  shortcuts: Record<string, string>
 }
 
 /** The interface sizes to choose from. */
@@ -54,7 +56,8 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarView: 'week',
   zenScene: 'forest',
   zenZoom: 'day',
-  breath: [4, 4, 4, 4]
+  breath: [4, 4, 4, 4],
+  shortcuts: {}
 }
 
 /** How a block looks. */

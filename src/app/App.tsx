@@ -13,6 +13,8 @@ import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 import { applyAccent } from '../theme/accent'
+import { cleanShortcuts } from '../../shared/shortcuts'
+import { pressed, setShortcutMap } from './shortcuts'
 
 type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
 
@@ -61,7 +63,7 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       // Esc in a dialog closes that dialog only.
       if (settingsOpen || document.querySelector('.dialog-backdrop')) return
-      if (e.key === 'Escape' || (e.altKey && e.key === 'ArrowLeft')) goBack()
+      if (e.key === 'Escape' || pressed(e, 'back')) goBack()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -150,6 +152,9 @@ export function App() {
 
   // Background colour is already painted; render nothing until settings are read.
   if (!settings) return null
+  // Set while rendering, so tooltips drawn now already show the new keys.
+  const shortcuts = cleanShortcuts(settings.shortcuts)
+  setShortcutMap(shortcuts)
 
   // The calendar doesn't use the main folder, so it stays open without one.
   const needsFolder = !settings.mainFolder || folderMissing
@@ -212,7 +217,7 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onClose={closeSettings} />}
     </div>
   )
 }
