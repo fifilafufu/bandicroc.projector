@@ -54,6 +54,45 @@
   50% { opacity: 0.32; transform: translateX(10px); }
 }
 
+/* The koi pond, seen from above. */
+.zen-fill-deep { fill: var(--zen-deep); opacity: 0.55; }
+.zen-reflection {
+  fill: var(--zen-light);
+  opacity: 0.14;
+}
+.zen-ring {
+  fill: none;
+  stroke: var(--zen-light);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zen-ring 14s ease-out infinite;
+}
+@keyframes zen-ring {
+  0% { opacity: 0; transform: scale(0.15); }
+  12% { opacity: 0.4; }
+  70%, 100% { opacity: 0; transform: scale(1); }
+}
+.zen-pad { fill: var(--zen-pad); }
+.zen-pad-vein {
+  fill: none;
+  stroke: var(--zen-padEdge);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.zen-petal { fill: var(--zen-petal); }
+.zen-petal-inner {
+  fill: color-mix(in srgb, var(--zen-petal) 70%, #fff);
+}
+.zen-heart { fill: var(--zen-heart); }
+.zen-lily {
+  animation: zen-lily 16s ease-in-out infinite;
+}
+@keyframes zen-lily {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
 /* Koi, seen from above. The transition lets them dim slowly as they settle down. */
 .zen-koi {
   opacity: 1;
@@ -96,7 +135,7 @@
 }
 .zen-koi-zs text {
   fill: var(--zen-ink2);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   animation: zen-koi-z 6s ease-in-out infinite;
 }
@@ -122,6 +161,35 @@
 }
 .zen-top {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* Dev only, for testing. Out of the way at the bottom, on its own plate. */
+.zen-dev {
+  margin-top: auto;
+  align-self: flex-start;
+  width: min(100%, 440px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+.zen-dev input {
+  flex: 1 1 auto;
+  min-width: 60px;
+  accent-color: var(--accent);
+}
+/* Dragging the test time shouldn't wait for the slow changes of colour and the sun. */
+.zen.zen-testing .zen-scene *,
+.zen.zen-testing .zen-koi,
+.zen.zen-testing .zen-window * {
+  transition: none;
 }
 /* The sun and moon pass behind it, so the text keeps a quiet plate of sky. */
 .zen-hero {
@@ -179,6 +247,9 @@
   border-radius: 999px;
   transition-property: transform;
   transition-timing-function: ease-in-out;
+}
+.zen-breath-input {
+  width: 72px;
 }
 .zen-orb-label {
   position: relative;
@@ -254,6 +325,44 @@
 .zen-column .block.goal {
   cursor: default;
 }
+/* Zen 2: four hours fill the panel. The now line stays in the middle and the day slides past it. */
+.zen-window-box {
+  flex: 1 1 0;
+  min-height: 200px;
+  overflow: hidden;
+  container-type: size;
+}
+.zen-window {
+  --week-row-height: calc(100cqh / 4);
+  height: 100%;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+.zen-window .week-hours {
+  grid-row: 1;
+}
+.zen-window .week-hour,
+.zen-window .week-hour:first-child {
+  transform: translateY(-50%);
+  transition: top 1s linear;
+}
+.zen-window .zen-column {
+  height: 100%;
+  background-image: none;
+  border-bottom: 0;
+}
+.zen-window .block {
+  font-size: 15px;
+  transition: top 1s linear;
+}
+.zen-hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--week-row) * var(--week-row-height));
+  border-top: 1px solid var(--border);
+  transition: top 1s linear;
+}
 .zen-past {
   position: absolute;
   inset: 0 0 auto;
@@ -309,7 +418,8 @@
 /* The scene stands still. The breathing circle only changes step, without the slow growing. */
 @media (prefers-reduced-motion: reduce) {
   .zen-scene *,
-  .zen-orb {
+  .zen-orb,
+  .zen-window * {
     animation: none;
     transition: none;
   }

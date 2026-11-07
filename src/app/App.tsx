@@ -28,6 +28,7 @@ export function App() {
   const categoryScroll = useRef(0)
   // Set by the viewer, so leaving it can ask about unsaved marks first.
   const leaveGuard = useRef<LeaveGuard | null>(null)
+  const zenSaves = useRef<Promise<unknown>>(Promise.resolve())
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const onFolderMissing = useCallback(() => setFolderMissing(true), [])
 
@@ -111,6 +112,12 @@ export function App() {
     setSettings(await window.api.updateSettings({ calendarView }))
   }
 
+  // Typing in the breathing fields can change this quickly: the saves go one at a time, and a late reply never undoes a newer change.
+  function changeZen(patch: Partial<Settings>) {
+    setSettings((s) => s && { ...s, ...patch })
+    zenSaves.current = zenSaves.current.then(() => window.api.updateSettings(patch)).catch(() => undefined)
+  }
+
   async function setUiScale(uiScale: number) {
     setSettings((s) => s && { ...s, uiScale })
     setSettings(await window.api.updateSettings({ uiScale }))
@@ -187,7 +194,7 @@ export function App() {
                 />
               </>
             ) : current.name === 'calendar' ? (
-              <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
+              <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} zen={settings} onZenChange={changeZen} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

@@ -1,5 +1,9 @@
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
+/** What fills the zen view: the forest lake, or the koi pond seen from above. */
+export type ZenScene = 'forest' | 'koi'
+/** Zen 1 shows the whole day, Zen 2 the two hours on each side of now. */
+export type ZenZoom = 'day' | 'now'
 
 export interface Settings {
   mainFolder: string | null
@@ -21,6 +25,10 @@ export interface Settings {
   uiScale: number
   /** How the Calendar opens: the whole week, or one day in zen view. */
   calendarView: CalendarView
+  zenScene: ZenScene
+  zenZoom: ZenZoom
+  /** Seconds of breathing in, holding, breathing out and holding. */
+  breath: number[]
 }
 
 /** The interface sizes to choose from. */
@@ -43,7 +51,10 @@ export const DEFAULT_SETTINGS: Settings = {
   blockPalette: 'Classic',
   notifications: true,
   uiScale: 1,
-  calendarView: 'week'
+  calendarView: 'week',
+  zenScene: 'forest',
+  zenZoom: 'day',
+  breath: [4, 4, 4, 4]
 }
 
 /** How a block looks. */

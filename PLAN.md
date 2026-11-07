@@ -44,7 +44,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar view (`calendarView`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
+- `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar view (`calendarView`), zen scene and zoom (`zenScene`, `zenZoom`), breathing seconds (`breath`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
@@ -294,8 +294,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 Not part of the MVP. Picked up only when asked for.
 
 - [x] **Zen view**
-  One day of the calendar next to a quiet scene that follows the time of day, with koi that sleep at night, the clock, what's next, a calm line and a breathing circle. Stored as `calendarView` in `settings.json`; it stays out of the plan file. The logic is in `shared/zen.ts`.
-  *Done when:* Zen shows only one day and is still there after a restart; arrows reach other days; a block opens and its circle marks it; the sky matches the time of day; the koi swim by day, go to sleep at 22:00 and wake at 06:00, also while the view stays open; Week brings the full calendar back.
+  The calendar next to a quiet scene that follows the time of day, with the clock, what's next, a calm line and box breathing. Zen 1 shows the day, Zen 2 the four hours around now. Scenes: Forest, and Koi (a pond from above with lilies and koi that sleep at night). A Test time slider shows when running from the project. Stored as `calendarView`, `zenScene`, `zenZoom` and `breath` in `settings.json`; they stay out of the plan file. The logic is in `shared/zen.ts`.
+  *Done when:* Zen is still there after a restart, with the same scene and zoom; Zen 1 shows one day and arrows reach other days; Zen 2 shows two hours each side of now, moves with the time and reaches past midnight; a block opens and its circle marks it; both scenes match the time of day; the koi swim by day, go to sleep at 22:00 and wake at 06:00, also while the view stays open; each side of the breath can be set and is kept; Test time moves the whole view and is gone in the installed app; Week brings the full calendar back.
 
 - [ ] **Pinned folders (was 3.9, moved here)**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json` as `{ path, blockId }[]`, and the file of a class as `filePath` in `classes.json`; the original files are only read.

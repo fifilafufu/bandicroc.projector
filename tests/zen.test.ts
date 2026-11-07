@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contrast } from '../shared/colors'
-import { BREATH_STEPS, calmLine, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, skyBody, skyPhase, SKY_COLORS, type Koi } from '../shared/zen'
+import { DEFAULT_SETTINGS } from '../shared/types'
+import { BOX_BREATH, BREATH_REST, breathSteps, calmLine, cleanBreath, clockHour, dayShift, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, nowWindow, POND_COLORS, skyBody, skyPhase, SKY_COLORS, windowHours, type Koi } from '../shared/zen'
 
 const at = (hour: number, minute = 0) => hour * 60 + minute
 const inPond = ({ x, y }: { x: number; y: number }) => Math.hypot((x - KOI_POND.x) / KOI_POND.rx, (y - KOI_POND.y) / KOI_POND.ry) <= 1.001
@@ -62,7 +63,7 @@ describe('koi', () => {
 
   it('spread out instead of piling up', () => {
     const random = seeded(5)
-    const others = [{ x: 570, y: 722 }, { x: 480, y: 700 }, { x: 660, y: 745 }, { x: 600, y: 680 }]
+    const others = [{ x: 440, y: 600 }, { x: 240, y: 560 }, { x: 640, y: 660 }, { x: 500, y: 480 }]
     const gap = (spot: { x: number; y: number }) => Math.min(...others.map((o) => Math.hypot(o.x - spot.x, o.y - spot.y)))
     let apart = 0
     let anywhere = 0
@@ -183,9 +184,78 @@ describe('calm things', () => {
     for (let day = 1; day <= 28; day++) expect(calmLine(`2026-02-${String(day).padStart(2, '0')}`)).toBeTruthy()
   })
 
-  it('breathes out slower than in', () => {
-    const [breatheIn, , breatheOut] = BREATH_STEPS
-    expect(breatheOut.seconds).toBeGreaterThan(breatheIn.seconds)
-    expect(breatheOut.size).toBeLessThan(breatheIn.size)
+})
+
+describe('box breathing', () => {
+  it('starts with four equal sides', () => {
+    expect(BOX_BREATH).toEqual([4, 4, 4, 4])
+    expect(DEFAULT_SETTINGS.breath).toEqual(BOX_BREATH)
+    expect(breathSteps(BOX_BREATH).map((s) => [s.label, s.seconds])).toEqual([['Breathe in', 4], ['Hold', 4], ['Breathe out', 4], ['Hold', 4]])
+  })
+
+  it('stays full on the first hold and empty on the second', () => {
+    const [, first, , second] = breathSteps(BOX_BREATH)
+    expect(first.size).toBe(1)
+    expect(second.size).toBe(BREATH_REST)
+  })
+
+  it('takes each side on its own', () => {
+    expect(breathSteps([5, 2, 7, 3]).map((s) => s.seconds)).toEqual([5, 2, 7, 3])
+  })
+
+  it('leaves out a hold of 0 seconds', () => {
+    expect(breathSteps([4, 0, 6, 0]).map((s) => s.label)).toEqual(['Breathe in', 'Breathe out'])
+  })
+
+  it('keeps breathing in and out at 1 second at least', () => {
+    expect(cleanBreath([0, 0, 0, 0])).toEqual([1, 0, 1, 0])
+  })
+
+  it('keeps sides at 20 seconds at most, in whole seconds', () => {
+    expect(cleanBreath([99, 4.4, 4.6, 21])).toEqual([20, 4, 5, 20])
+  })
+
+  it('goes back to box breathing when the settings file holds something else', () => {
+    for (const bad of [undefined, null, 'slow', [4, 4], [1, 2, 3, 4, 5]]) expect(cleanBreath(bad)).toEqual(BOX_BREATH)
+    expect(cleanBreath([6, 'x', null, 2])).toEqual([6, 4, 4, 2])
+  })
+})
+
+describe('zen 2 window', () => {
+  it('shows two hours on each side of now', () => {
+    expect(nowWindow(at(12, 30))).toEqual({ start: at(10, 30), end: at(14, 30) })
+  })
+
+  it('lists the whole hours in it', () => {
+    expect(windowHours(nowWindow(at(12, 30)))).toEqual([11, 12, 13, 14])
+    expect(windowHours(nowWindow(at(12)))).toEqual([10, 11, 12, 13, 14])
+  })
+
+  it('goes on past midnight', () => {
+    const hours = windowHours(nowWindow(at(23, 30)))
+    expect(hours).toEqual([22, 23, 24, 25])
+    expect(hours.map(clockHour)).toEqual([22, 23, 0, 1])
+  })
+
+  it('reaches back before midnight', () => {
+    const hours = windowHours(nowWindow(at(0, 30)))
+    expect(hours).toEqual([-1, 0, 1, 2])
+    expect(hours.map(clockHour)).toEqual([23, 0, 1, 2])
+  })
+
+  it('counts yesterday and tomorrow from today', () => {
+    expect(dayShift('2026-11-07', '2026-11-07')).toBe(0)
+    expect(dayShift('2026-11-06', '2026-11-07')).toBe(-1440)
+    expect(dayShift('2026-11-08', '2026-11-07')).toBe(1440)
+    expect(dayShift('2027-01-01', '2026-12-31')).toBe(1440)
+  })
+})
+
+describe('koi pond colours', () => {
+  it('has readable text on the water at every time of day', () => {
+    for (const { sky, ink, ink2 } of Object.values(POND_COLORS)) {
+      expect(contrast(ink, sky)).toBeGreaterThanOrEqual(7)
+      expect(contrast(ink2, sky)).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

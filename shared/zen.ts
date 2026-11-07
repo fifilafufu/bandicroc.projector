@@ -23,6 +23,26 @@ export const SKY_COLORS: Record<SkyPhase, SkyColors> = {
   dusk: { sky: '#4b3a6e', low: '#a0607c', far: '#6b4a78', mid: '#4c3663', near: '#33264a', water: '#6a4a7a', light: '#ffd9a0', cloud: '#75557f', ink: '#f8eef2', ink2: '#e0cfdc' }
 }
 
+/** Flat colours of the koi pond, seen from above. `sky` is the water: the text sits on it, as it does on the sky. */
+export interface PondColors {
+  sky: string
+  deep: string
+  pad: string
+  padEdge: string
+  petal: string
+  heart: string
+  light: string
+  ink: string
+  ink2: string
+}
+
+export const POND_COLORS: Record<SkyPhase, PondColors> = {
+  night: { sky: '#0f2233', deep: '#0b1a29', pad: '#1f4238', padEdge: '#16332c', petal: '#c9b8cf', heart: '#e8dca0', light: '#dfe6e4', ink: '#eaf1f5', ink2: '#b4c4cf' },
+  dawn: { sky: '#e2c9b0', deep: '#d3b59c', pad: '#7d9a6d', padEdge: '#66845a', petal: '#f6b7c1', heart: '#f7df8e', light: '#fff1cf', ink: '#33282a', ink2: '#574448' },
+  day: { sky: '#8fd0cc', deep: '#78c0bd', pad: '#4f9a5f', padEdge: '#3c8250', petal: '#f7b6cc', heart: '#f9dd7a', light: '#eafcf6', ink: '#0f2f2e', ink2: '#1f4a48' },
+  dusk: { sky: '#3e3f6b', deep: '#333359', pad: '#3f6152', padEdge: '#304d42', petal: '#e59aac', heart: '#f2c874', light: '#ffd9a0', ink: '#f5eef2', ink2: '#d6cede' }
+}
+
 const DAWN = 5 * 60
 const MORNING = 7 * 60 + 30
 const EVENING = 17 * 60 + 30
@@ -42,16 +62,16 @@ export function skyBody(minute: number): { body: 'sun' | 'moon'; x: number; y: n
   return { body: sun ? 'sun' : 'moon', x: 0.42 + 0.2 * passed, y: 0.62 - 0.26 * Math.sin(Math.PI * passed) }
 }
 
-/** The part of the lake the koi swim in, as an ellipse in the scene's units. */
-export const KOI_POND = { x: 570, y: 722, rx: 180, ry: 58 }
+/** The part of the pond the koi swim in, as an ellipse in the scene's units: under the text, and left of the day panel. */
+export const KOI_POND = { x: 440, y: 600, rx: 400, ry: 185 }
 
-/** Where each koi sleeps: close together, in the middle of the pond. */
+/** Where each koi sleeps: close together, around the lilies in the middle. */
 export const KOI_BEDS = [
-  { x: 520, y: 716 },
-  { x: 590, y: 700 },
-  { x: 640, y: 738 },
-  { x: 560, y: 750 },
-  { x: 470, y: 740 }
+  { x: 300, y: 610 },
+  { x: 430, y: 545 },
+  { x: 555, y: 625 },
+  { x: 420, y: 700 },
+  { x: 240, y: 715 }
 ]
 
 const KOI_BEDTIME = 22 * 60
@@ -131,12 +151,58 @@ export function dayStatus(items: DayItem[], minuteNow: number | null): string {
   return planned.length ? 'That’s everything for today' : 'Nothing planned today'
 }
 
-/** Breathing in, holding and breathing out. `size` is how full the circle gets. */
-export const BREATH_STEPS = [
-  { label: 'Breathe in', seconds: 4, size: 1 },
-  { label: 'Hold', seconds: 4, size: 1 },
-  { label: 'Breathe out', seconds: 6, size: 0.55 }
+/** Box breathing: four equal sides. */
+export const BOX_BREATH = [4, 4, 4, 4]
+const MOST_BREATH_SECONDS = 20
+/** How full the circle is at its emptiest. */
+export const BREATH_REST = 0.55
+
+/** The four sides of a breath. `size` is how full the circle gets. A hold can be left out, breathing can't. */
+export const BREATH_SIDES = [
+  { label: 'Breathe in', size: 1, least: 1 },
+  { label: 'Hold', size: 1, least: 0 },
+  { label: 'Breathe out', size: BREATH_REST, least: 1 },
+  { label: 'Hold', size: BREATH_REST, least: 0 }
 ]
+
+/** Seconds for each side that can be used, whatever is in the settings file. */
+export function cleanBreath(value: unknown): number[] {
+  if (!Array.isArray(value) || value.length !== BREATH_SIDES.length) return BOX_BREATH
+  return BREATH_SIDES.map(({ least }, i) => {
+    const seconds = value[i]
+    if (typeof seconds !== 'number' || !Number.isFinite(seconds)) return BOX_BREATH[i]
+    return Math.min(Math.max(Math.round(seconds), least), MOST_BREATH_SECONDS)
+  })
+}
+
+/** The steps to go through, without a hold of 0 seconds. */
+export function breathSteps(seconds: number[]) {
+  return BREATH_SIDES.map(({ label, size }, i) => ({ label, size, seconds: seconds[i] })).filter((step) => step.seconds > 0)
+}
+
+/** Zen 2 shows this many minutes on each side of now. */
+const WINDOW_MINUTES = 120
+const DAY_LENGTH = 24 * 60
+
+/** The minutes Zen 2 shows, counted from today's midnight: below 0 is yesterday, from 1440 on is tomorrow. */
+export function nowWindow(minute: number): { start: number; end: number } {
+  return { start: minute - WINDOW_MINUTES, end: minute + WINDOW_MINUTES }
+}
+
+/** The whole hours in a window, counted like the window. */
+export function windowHours({ start, end }: { start: number; end: number }): number[] {
+  const first = Math.ceil(start / 60)
+  return Array.from({ length: Math.floor(end / 60) - first + 1 }, (_, i) => first + i)
+}
+
+/** An hour of a window as the hour on the clock. */
+export const clockHour = (hour: number): number => ((hour % 24) + 24) % 24
+
+/** How many minutes to add to a time on this date to count it from today's midnight. Only for yesterday, today and tomorrow. */
+export function dayShift(date: string, today: string): number {
+  if (date === today) return 0
+  return date < today ? -DAY_LENGTH : DAY_LENGTH
+}
 
 const CALM_LINES = [
   'One thing at a time.',

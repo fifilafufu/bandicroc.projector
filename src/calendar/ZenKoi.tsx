@@ -5,6 +5,9 @@ import { KOI_BEDS, koiSpot, koiSpotApart, koiStep, type Koi } from '../../shared
 const ARRIVED = 18
 /** A long pause, like a window that was hidden, doesn't make them jump. */
 const LONGEST_FRAME = 0.1
+/** Seen up close in the pond, so they're bigger than their drawing, and cover a bit more ground for it. */
+const CLOSE_UP = 1.7
+const CLOSE_UP_PACE = 1.4
 
 const KOI = [
   { body: '#f4efe6', spots: [['#e2572b', 12, -1, 8, 5], ['#e2572b', -8, 2, 7, 4]], size: 1.1, pace: 0.9 },
@@ -14,7 +17,7 @@ const KOI = [
   { body: '#2b2d36', spots: [['#f2f0ea', 9, 0, 6, 4], ['#f2f0ea', -10, 1, 5, 3]], size: 0.9, pace: 1.1 }
 ] as const
 
-const transformOf = ({ x, y, heading }: Koi, size: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((heading * 180) / Math.PI).toFixed(1)}) scale(${size})`
+const transformOf = ({ x, y, heading }: Koi, size: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((heading * 180) / Math.PI).toFixed(1)}) scale(${size * CLOSE_UP})`
 
 function Fish({ body, spots }: { body: string; spots: readonly (readonly [string, number, number, number, number])[] }) {
   return (
@@ -74,7 +77,7 @@ export const ZenKoi = memo(function ZenKoi({ asleep }: { asleep: boolean }) {
       last = time
       koi.current = koi.current.map((k, i) => {
         const target = sleeping.current ? KOI_BEDS[i] : targets.current[i]
-        const next = koiStep(k, target, seconds, KOI[i].pace)
+        const next = koiStep(k, target, seconds, KOI[i].pace * CLOSE_UP_PACE)
         if (!sleeping.current && Math.hypot(target.x - next.x, target.y - next.y) < ARRIVED) targets.current[i] = koiSpotApart(targets.current.filter((_, other) => other !== i), Math.random)
         fish.current[i]?.setAttribute('transform', transformOf(next, KOI[i].size))
         return next
@@ -100,9 +103,9 @@ export const ZenKoi = memo(function ZenKoi({ asleep }: { asleep: boolean }) {
       ))}
       {asleep && (
         <g className="zen-koi-zs">
-          <text x="600" y="672">z</text>
-          <text x="614" y="660" fontSize="17">z</text>
-          <text x="630" y="646" fontSize="22">z</text>
+          <text x="372" y="500">z</text>
+          <text x="392" y="482" style={{ fontSize: 22 }}>z</text>
+          <text x="416" y="460" style={{ fontSize: 28 }}>z</text>
         </g>
       )}
     </g>

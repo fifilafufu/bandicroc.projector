@@ -78,6 +78,7 @@ function createWindow(): void {
 }
 
 function registerIpc(): void {
+  ipcMain.handle('app:is-dev', () => !app.isPackaged)
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)

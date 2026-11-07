@@ -1,15 +1,19 @@
 import type { CalendarView, Settings } from '../../shared/types'
 import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
-import { ZenDay } from '../calendar/ZenDay'
+import { ZenDay, type ZenSettings } from '../calendar/ZenDay'
 
-/** The calendar: the whole week, or one day in zen view. */
+/** The calendar: the whole week, or the zen view. */
 export function CalendarScreen({
   view,
   onViewChange,
+  zen,
+  onZenChange,
   ...props
 }: {
   view: CalendarView
   onViewChange: (view: CalendarView) => void
+  zen: ZenSettings
+  onZenChange: (patch: Partial<ZenSettings>) => void
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
   beginsOn: string | null
@@ -20,6 +24,6 @@ export function CalendarScreen({
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void
 }) {
-  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={() => onViewChange('week')} />
+  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} onZenChange={onZenChange} onShowWeek={() => onViewChange('week')} />
   return <WeekGrid {...props} onShowZen={() => onViewChange('zen')} />
 }

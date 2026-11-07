@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { allPresets, countsAsLesson, layoutDay, timeLabel } from '../../shared/blocks'
 import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { TimeBlock } from '../../shared/types'
+import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
 import { hourLabel, hourMarks, weekDays } from '../../shared/week'
-import { calmLine, dayStatus, skyPhase, SKY_COLORS } from '../../shared/zen'
+import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, POND_COLORS, skyPhase, SKY_COLORS, windowHours } from '../../shared/zen'
 import { BackIcon, ForwardIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
@@ -14,12 +14,24 @@ import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { blockName, classTitle, useNow, type TimeRange } from './WeekGrid'
 import { ZenBreath } from './ZenBreath'
-import { ZenScene } from './ZenScene'
+import { ZenPond } from './ZenPond'
+import { ZenForest } from './ZenScene'
 
 interface Span {
   start: number
   end: number
 }
+
+export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'breath'>
+
+const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
+  { zoom: 'day', name: 'Zen 1', text: 'The whole day' },
+  { zoom: 'now', name: 'Zen 2', text: 'Two hours before and after now, moving with the time' }
+]
+const SCENES: { scene: ZenScene; name: string }[] = [
+  { scene: 'forest', name: 'Forest' },
+  { scene: 'koi', name: 'Koi' }
+]
 
 /** Today, Tomorrow, Yesterday, or the name of the weekday. */
 function dayTitle(date: string, daysFromToday: number): string {
@@ -31,25 +43,35 @@ function dayTitle(date: string, daysFromToday: number): string {
 }
 
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
-export function ZenDay({ range, beginsOn, daysOff, palette, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; onShowWeek: () => void }) {
+export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
   const { data, classes, changeClasses, goals, failed } = useBlocks()
-  const [daysFromToday, setDaysFromToday] = useState(0)
+  const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
+  const [dev, setDev] = useState(false)
+  /** The time the dev slider set, for testing. Never saved. */
+  const [testMinute, setTestMinute] = useState<number | null>(null)
   const now = useNow()
+
+  useEffect(() => {
+    window.api.isDev().then(setDev)
+  }, [])
 
   if (!data) return null
 
+  const closeUp = zen.zenZoom === 'now'
+  // Zen 2 is about right now, so it's always today.
+  const daysFromToday = closeUp ? 0 : dayOffset
   const today = dayKey(now)
   const date = addDays(today, daysFromToday)
   const [year, month, day] = date.split('-').map(Number)
-  const weekDates = weekDays(new Date(year, month - 1, day)).map(dayKey)
-  const minuteNow = now.getHours() * 60 + now.getMinutes()
+  const minuteNow = testMinute ?? now.getHours() * 60 + now.getMinutes()
   const isToday = date === today
-  const blank = beginsOn !== null && date < beginsOn
+  const blank = !closeUp && beginsOn !== null && date < beginsOn
   const first = range.start * 60
   const last = range.end * 60
   const hours = hourMarks(range.start, range.end)
   const inRange = ({ start, end }: Span) => start < last && end > first
+  const started = (shownOn: string) => !beginsOn || shownOn >= beginsOn
 
   const presets = allPresets(data.presets)
   const presetColors = new Map(presets.map((p) => [p.title, p.color]))
@@ -60,22 +82,37 @@ export function ZenDay({ range, beginsOn, daysOff, palette, onShowWeek }: { rang
   const alertColor = goalColor(palette)
   const alertStyle = { '--block-color': alertColor, '--block-ink': blockInk(alertColor) }
 
-  const items = blank ? [] : classesInWeek(data.blocks, classes, daysOff, weekDates).filter((c) => c.shownOn === date)
-  const dayGoals = blank ? [] : goalsInWeek(goals, weekDates).filter((g) => g.goal.date === date)
-  const shown = items.filter(inRange)
-  const shownGoals = dayGoals.filter(inRange)
-  const hidden = items.length - shown.length + dayGoals.length - shownGoals.length
-  const goalKey = (id: string) => `goal:${id}`
-  const lanes = layoutDay([...shown.map((c) => ({ id: c.key, start: c.start, end: c.end })), ...shownGoals.map((g) => ({ id: goalKey(g.goal.id), start: g.start, end: g.end }))])
+  // Zen 2 can reach past midnight on either side, so it looks at the days next to today too.
+  const dates = closeUp ? [addDays(today, -1), today, addDays(today, 1)] : weekDays(new Date(year, month - 1, day)).map(dayKey)
+  const allItems = blank ? [] : classesInWeek(data.blocks, classes, daysOff, dates).filter((c) => started(c.shownOn))
+  const allGoals = blank ? [] : goalsInWeek(goals, dates).filter((g) => started(g.goal.date))
+  const items = allItems.filter((c) => c.shownOn === date)
+  const dayGoals = allGoals.filter((g) => g.goal.date === date)
 
-  const position = (span: Span, id: string) => {
+  const win = nowWindow(minuteNow)
+  /** A time counted from today's midnight, the way the window counts. */
+  const inWindow = (span: Span, shownOn: string) => {
+    const shift = dayShift(shownOn, today)
+    return { start: span.start + shift, end: span.end + shift }
+  }
+  const touchesWindow = ({ start, end }: Span) => start < win.end && end > win.start
+  const shown = closeUp ? allItems.filter((c) => touchesWindow(inWindow(c, c.shownOn))) : items.filter(inRange)
+  const shownGoals = closeUp ? allGoals.filter((g) => touchesWindow(inWindow(g, g.goal.date))) : dayGoals.filter(inRange)
+  const hidden = closeUp ? 0 : items.length - shown.length + dayGoals.length - shownGoals.length
+  const goalKey = (id: string) => `goal:${id}`
+  const lanes = layoutDay([
+    ...shown.map((c) => ({ id: c.key, ...(closeUp ? inWindow(c, c.shownOn) : { start: c.start, end: c.end }) })),
+    ...shownGoals.map((g) => ({ id: goalKey(g.goal.id), ...(closeUp ? inWindow(g, g.goal.date) : { start: g.start, end: g.end }) }))
+  ])
+
+  const position = (span: Span, shownOn: string, id: string) => {
     const { lane, lanes: count } = lanes.get(id) ?? { lane: 0, lanes: 1 }
-    return {
-      '--block-day': lane / count,
-      '--block-width': 1 / count,
-      '--block-top': (Math.max(span.start, first) - first) / 60,
-      '--block-height': (Math.min(span.end, last) - Math.max(span.start, first)) / 60
+    const across = { '--block-day': lane / count, '--block-width': 1 / count }
+    if (!closeUp) {
+      return { ...across, '--block-top': (Math.max(span.start, first) - first) / 60, '--block-height': (Math.min(span.end, last) - Math.max(span.start, first)) / 60 }
     }
+    const { start, end } = inWindow(span, shownOn)
+    return { ...across, '--block-top': (start - win.start) / 60, '--block-height': (end - start) / 60 }
   }
 
   const status = dayStatus(
@@ -85,21 +122,78 @@ export function ZenDay({ range, beginsOn, daysOff, palette, onShowWeek }: { rang
     ],
     isToday ? minuteNow : null
   )
-  const sky = SKY_COLORS[skyPhase(minuteNow)]
-  const skyStyle = Object.fromEntries(Object.entries(sky).map(([name, color]) => [`--zen-${name}`, color])) as React.CSSProperties
+  const colors = (zen.zenScene === 'koi' ? POND_COLORS : SKY_COLORS)[skyPhase(minuteNow)]
+  const sceneStyle = Object.fromEntries(Object.entries(colors).map(([name, color]) => [`--zen-${name}`, color])) as React.CSSProperties
   const countdowns = goalsToShow(goals, today)
   const nothing = shown.length === 0 && shownGoals.length === 0
   const nowShown = isToday && minuteNow >= first && minuteNow <= last
   const pastHours = date < today ? hours.length - 1 : isToday && minuteNow > first ? (Math.min(minuteNow, last) - first) / 60 : 0
 
+  const classBlock = (item: CalendarClass) => {
+    const { block } = item
+    const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
+    const circle = !item.cancelled && countsAsLesson(block, presets)
+    return (
+      <div
+        key={item.key}
+        className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(item.shownOn, item.end, today, minuteNow) ? ' past' : ''}`}
+        style={{ ...position(item, item.shownOn, item.key), ...colored(block) } as React.CSSProperties}
+        role="button"
+        tabIndex={0}
+        title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+        onClick={() => setDetails(item)}
+        onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
+      >
+        <div className="block-body">
+          <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
+          <span className="block-time">
+            {timeLabel(item.start)}–{timeLabel(item.end)}
+            {note && <span className="block-note"> · {note}</span>}
+          </span>
+        </div>
+        {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+      </div>
+    )
+  }
+
+  const goalBlock = (span: { goal: Goal; start: number; end: number }) => (
+    <div key={span.goal.id} className={`block one-time goal${hasPassed(span.goal.date, span.end, today, minuteNow) ? ' past' : ''}`} style={{ ...position(span, span.goal.date, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties} title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal.date, today)}`}>
+      <div className="block-body">
+        <span className="block-title">! {span.goal.title}</span>
+        <span className="block-time">{goalTimeText(span.goal)}</span>
+      </div>
+    </div>
+  )
+
+  const nowLine = (rows: number) => (
+    <div className="week-now" style={{ '--block-day': 0, '--block-top': rows } as React.CSSProperties}>
+      <span className="week-now-time">{timeLabel(minuteNow)}</span>
+      <span className="week-now-dot" />
+    </div>
+  )
+
   return (
-    <section className="card week-card zen" style={skyStyle}>
-      <ZenScene minute={minuteNow} />
+    <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
+      {zen.zenScene === 'koi' ? <ZenPond minute={minuteNow} /> : <ZenForest minute={minuteNow} />}
       <div className="zen-side">
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek}>
             Week
           </button>
+          <div className="segmented" role="group" aria-label="Zen view">
+            {ZOOMS.map(({ zoom, name, text }) => (
+              <button key={zoom} className={zen.zenZoom === zoom ? 'active' : ''} aria-pressed={zen.zenZoom === zoom} title={text} onClick={() => onZenChange({ zenZoom: zoom })}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="segmented" role="group" aria-label="Scene">
+            {SCENES.map(({ scene, name }) => (
+              <button key={scene} className={zen.zenScene === scene ? 'active' : ''} aria-pressed={zen.zenScene === scene} onClick={() => onZenChange({ zenScene: scene })}>
+                {name}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="zen-hero">
           <p className="zen-date">{dayLabel(date, now).replace(/^(Today|Tomorrow), /, '')}</p>
@@ -108,22 +202,38 @@ export function ZenDay({ range, beginsOn, daysOff, palette, onShowWeek }: { rang
             {status}
           </p>
           <p className="zen-line">{calmLine(date)}</p>
-          <ZenBreath />
+          <ZenBreath seconds={cleanBreath(zen.breath)} onChange={(breath) => onZenChange({ breath })} />
         </div>
+        {dev && (
+          <label className="zen-dev" title="Only when running from the project, never in the installed app. Not saved.">
+            <span className="field-label">Test time</span>
+            <input type="range" min={0} max={1439} step={5} value={minuteNow} onChange={(e) => setTestMinute(Number(e.target.value))} />
+            <strong>{timeLabel(minuteNow)}</strong>
+            <button className="btn btn-small" onClick={() => setTestMinute(null)} disabled={testMinute === null}>
+              Real time
+            </button>
+          </label>
+        )}
       </div>
       <div className="zen-panel">
         <div className="zen-panel-head">
-          <button className="icon-btn" onClick={() => setDaysFromToday(daysFromToday - 1)} title="Previous day" aria-label="Previous day">
-            <BackIcon />
-          </button>
-          <h2>{dayTitle(date, daysFromToday)}</h2>
-          <button className="icon-btn" onClick={() => setDaysFromToday(daysFromToday + 1)} title="Next day" aria-label="Next day">
-            <ForwardIcon />
-          </button>
-          {!isToday && (
-            <button className="btn btn-small" onClick={() => setDaysFromToday(0)}>
-              Back to today
-            </button>
+          {closeUp ? (
+            <h2>Now</h2>
+          ) : (
+            <>
+              <button className="icon-btn" onClick={() => setDayOffset(dayOffset - 1)} title="Previous day" aria-label="Previous day">
+                <BackIcon />
+              </button>
+              <h2>{dayTitle(date, daysFromToday)}</h2>
+              <button className="icon-btn" onClick={() => setDayOffset(dayOffset + 1)} title="Next day" aria-label="Next day">
+                <ForwardIcon />
+              </button>
+              {!isToday && (
+                <button className="btn btn-small" onClick={() => setDayOffset(0)}>
+                  Back to today
+                </button>
+              )}
+            </>
           )}
         </div>
         {countdowns.length > 0 && (
@@ -136,61 +246,48 @@ export function ZenDay({ range, beginsOn, daysOff, palette, onShowWeek }: { rang
             ))}
           </div>
         )}
-        <div className="zen-day-scroll">
-          <div className="zen-day" style={{ '--week-hours': hours.length - 1 } as React.CSSProperties}>
-            <div className="week-hours">
-              {hours.map((hour, i) => (
-                <span key={hour} className="week-hour" style={{ '--week-row': i } as React.CSSProperties}>
-                  {hourLabel(hour)}
-                </span>
-              ))}
-            </div>
-            <div className="zen-column">
-              {pastHours > 0 && <div className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
-              {nothing && <p className="zen-empty">{blank ? `Your calendar starts on ${dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}` : 'A free day'}</p>}
-              {shown.map((item) => {
-                const { block } = item
-                const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
-                const circle = !item.cancelled && countsAsLesson(block, presets)
-                return (
-                  <div
-                    key={item.key}
-                    className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(date, item.end, today, minuteNow) ? ' past' : ''}`}
-                    style={{ ...position(item, item.key), ...colored(block) } as React.CSSProperties}
-                    role="button"
-                    tabIndex={0}
-                    title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
-                    onClick={() => setDetails(item)}
-                    onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
-                  >
-                    <div className="block-body">
-                      <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
-                      <span className="block-time">
-                        {timeLabel(item.start)}–{timeLabel(item.end)}
-                        {note && <span className="block-note"> · {note}</span>}
-                      </span>
-                    </div>
-                    {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
-                  </div>
-                )
-              })}
-              {shownGoals.map((span) => (
-                <div key={span.goal.id} className={`block one-time goal${hasPassed(date, span.end, today, minuteNow) ? ' past' : ''}`} style={{ ...position(span, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties} title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal.date, today)}`}>
-                  <div className="block-body">
-                    <span className="block-title">! {span.goal.title}</span>
-                    <span className="block-time">{goalTimeText(span.goal)}</span>
-                  </div>
-                </div>
-              ))}
-              {nowShown && (
-                <div className="week-now" style={{ '--block-day': 0, '--block-top': (minuteNow - first) / 60 } as React.CSSProperties}>
-                  <span className="week-now-time">{timeLabel(minuteNow)}</span>
-                  <span className="week-now-dot" />
-                </div>
-              )}
+        {closeUp ? (
+          <div className="zen-window-box">
+            <div className="zen-window">
+              <div className="week-hours">
+                {windowHours(win).map((hour) => (
+                  <span key={hour} className="week-hour" style={{ '--week-row': hour - win.start / 60 } as React.CSSProperties}>
+                    {hourLabel(clockHour(hour))}
+                  </span>
+                ))}
+              </div>
+              <div className="zen-column">
+                {windowHours(win).map((hour) => (
+                  <span key={hour} className="zen-hour-line" style={{ '--week-row': hour - win.start / 60 } as React.CSSProperties} />
+                ))}
+                <div className="zen-past" style={{ '--block-height': 2 } as React.CSSProperties} />
+                {nothing && <p className="zen-empty">Nothing in these hours</p>}
+                {shown.map(classBlock)}
+                {shownGoals.map(goalBlock)}
+                {nowLine(2)}
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="zen-day-scroll">
+            <div className="zen-day" style={{ '--week-hours': hours.length - 1 } as React.CSSProperties}>
+              <div className="week-hours">
+                {hours.map((hour, i) => (
+                  <span key={hour} className="week-hour" style={{ '--week-row': i } as React.CSSProperties}>
+                    {hourLabel(hour)}
+                  </span>
+                ))}
+              </div>
+              <div className="zen-column">
+                {pastHours > 0 && <div className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
+                {nothing && <p className="zen-empty">{blank ? `Your calendar starts on ${dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}` : 'A free day'}</p>}
+                {shown.map(classBlock)}
+                {shownGoals.map(goalBlock)}
+                {nowShown && nowLine((minuteNow - first) / 60)}
+              </div>
+            </div>
+          </div>
+        )}
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
       {details && <ClassDetails item={details} title={blockName(details.block)} daysOff={daysOff} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}

@@ -2,6 +2,8 @@ import type { PlanFile } from './plan'
 import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
 
 export interface Api {
+  /** Running from the project, not from the installer: test tools may show. */
+  isDev(): Promise<boolean>
   getSettings(): Promise<Settings>
   updateSettings(patch: Partial<Settings>): Promise<Settings>
   /** Opens the Windows folder picker. Resolves to null if cancelled. */
