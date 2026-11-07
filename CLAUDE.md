@@ -11,7 +11,7 @@ Rules:
 - Original files in the main materials folder are never modified, moved or deleted. Annotated copies go only into the "My notes" folder next to (not inside) the main folder.
 - If the plan changes, update `PLAN.md` in the same session. If the spec changes, update `SPEC.md` in the same session, so nothing is lost when the chat is cleared.
 - Commit automatically: when a PLAN.md step is finished and its "done when" checks pass, commit it as its own git commit ("Phase X.Y: name"). Other finished changes (docs, rules, fixes) get their own commit too. Only stage the files that belong to that commit.
-- Never push. Pushing to `origin` (https://github.com/fifilafufu/bandicroc.projector) is done only by the user.
+- Push to `origin` (https://github.com/fifilafufu/bandicroc.projector) only when the user says "push". Then push straight away, without asking again. Never push on your own.
 - When a step or fix is done, end the message with what I should see and exactly how to test it, as numbered steps I can follow in the app.
 - Questions for the user: always ask with the AskUserQuestion tool (multiple-choice popup), never as a list in text. One clear question per item, 2 options each; the user types their own answer in "Other" when needed.
 
