@@ -1,0 +1,259 @@
+/* Calendar: zen view. One day on a panel, and a flat scene that follows the time of day behind it. */
+.zen {
+  position: relative;
+  flex-direction: row;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  min-height: 420px;
+  background: var(--zen-sky);
+}
+.zen-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.zen-scene * {
+  transition: fill 12s linear;
+}
+.zen-fill-sky { fill: var(--zen-sky); }
+.zen-fill-low { fill: var(--zen-low); }
+.zen-fill-far { fill: var(--zen-far); }
+.zen-fill-mid { fill: var(--zen-mid); }
+.zen-fill-near { fill: var(--zen-near); }
+.zen-fill-water { fill: var(--zen-water); }
+.zen-fill-light { fill: var(--zen-light); }
+.zen-fill-cloud { fill: var(--zen-cloud); }
+
+.zen-body {
+  transition: transform 60s linear;
+}
+.zen-cloud {
+  animation: zen-drift linear infinite;
+}
+@keyframes zen-drift {
+  from { transform: translateX(-260px); }
+  to { transform: translateX(1460px); }
+}
+.zen-stars circle {
+  fill: var(--zen-light);
+  animation: zen-twinkle 7s ease-in-out infinite;
+}
+@keyframes zen-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.3; }
+}
+.zen-ripples rect {
+  fill: var(--zen-light);
+  opacity: 0.25;
+  animation: zen-ripple 9s ease-in-out infinite;
+}
+@keyframes zen-ripple {
+  0%, 100% { opacity: 0.08; transform: translateX(-10px); }
+  50% { opacity: 0.32; transform: translateX(10px); }
+}
+
+.zen-side {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+.zen-top {
+  display: flex;
+}
+/* The sun and moon pass behind it, so the text keeps a quiet plate of sky. */
+.zen-hero {
+  align-self: flex-start;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 22px 18px;
+  color: var(--zen-ink);
+  background: color-mix(in srgb, var(--zen-sky) 82%, transparent);
+  border-radius: var(--radius-lg);
+}
+.zen-hero p {
+  margin: 0;
+}
+.zen-date {
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--zen-ink2);
+}
+.zen-clock {
+  font-size: 64px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.zen-status {
+  font-size: 16px;
+  font-weight: 600;
+}
+.zen-line {
+  font-size: 13px;
+  color: var(--zen-ink2);
+}
+
+.zen-breath {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+.zen-orb-holder {
+  position: relative;
+  flex: 0 0 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+}
+.zen-orb {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--zen-light) 20%, var(--zen-sky));
+  border-radius: 999px;
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+.zen-orb-label {
+  position: relative;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.zen-panel {
+  position: relative;
+  flex: 0 0 min(420px, 46%);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.zen-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.zen-panel-head h2 {
+  margin: 0 6px;
+  font-size: 18px;
+}
+.zen-panel-head .btn {
+  margin-left: auto;
+}
+.zen-panel .week-goals {
+  flex: none;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.zen-panel .goal-pill {
+  flex: none;
+}
+.zen-day-scroll {
+  flex: 1 1 0;
+  min-height: 200px;
+  overflow: auto;
+  container-type: size;
+}
+.zen-day {
+  --week-row-height: max(30px, round(down, (100cqh - 18px) / var(--week-hours), 1px));
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  padding: 8px 0;
+}
+.zen-day .week-hours {
+  grid-row: 1;
+}
+.zen-column {
+  position: relative;
+  height: calc(var(--week-hours) * var(--week-row-height));
+  background-color: var(--surface-2);
+  background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 100% var(--week-row-height);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+.zen-column .block {
+  left: calc(var(--block-day) * 100% + 1px);
+  width: calc(var(--block-width) * 100% - 3px);
+  cursor: pointer;
+  font-size: 13px;
+}
+.zen-column .block.goal {
+  cursor: default;
+}
+.zen-past {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--block-height) * var(--week-row-height));
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.zen-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* A narrow window, or a big interface size: the day goes under the clock. */
+@media (max-width: 760px) {
+  /* The whole card grows and the window scrolls it, so the scene stays behind everything. */
+  .shell-calendar > .zen {
+    flex: 0 0 auto;
+    flex-direction: column;
+  }
+  .zen-side {
+    flex: 0 0 auto;
+  }
+  .zen-hero {
+    align-self: stretch;
+    max-width: none;
+  }
+  .zen-clock {
+    font-size: 44px;
+  }
+  .zen-breath {
+    margin-top: 4px;
+  }
+  .zen-orb-holder {
+    flex-basis: 64px;
+    height: 64px;
+  }
+  .zen-orb-label {
+    font-size: 10.5px;
+  }
+  .zen-panel {
+    flex: 0 0 460px;
+    margin-top: 0;
+  }
+}
+
+/* The scene stands still. The breathing circle only changes step, without the slow growing. */
+@media (prefers-reduced-motion: reduce) {
+  .zen-scene *,
+  .zen-orb {
+    animation: none;
+    transition: none;
+  }
+}

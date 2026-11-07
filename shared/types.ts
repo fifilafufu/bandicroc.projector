@@ -1,4 +1,5 @@
 export type CategoryView = 'list' | 'grid'
+export type CalendarView = 'week' | 'zen'
 
 export interface Settings {
   mainFolder: string | null
@@ -18,6 +19,8 @@ export interface Settings {
   notifications: boolean
   /** Interface size: 1 is 100%. */
   uiScale: number
+  /** How the Calendar opens: the whole week, or one day in zen view. */
+  calendarView: CalendarView
 }
 
 /** The interface sizes to choose from. */
@@ -39,7 +42,8 @@ export const DEFAULT_SETTINGS: Settings = {
   daysOff: [5, 6],
   blockPalette: 'Classic',
   notifications: true,
-  uiScale: 1
+  uiScale: 1,
+  calendarView: 'week'
 }
 
 /** How a block looks. */

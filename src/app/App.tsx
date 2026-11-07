@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Category, CategoryView, FileEntry, Settings } from '../../shared/types'
+import type { CalendarView, Category, CategoryView, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import type { TimeRange } from '../calendar/WeekGrid'
 import { CalendarButton } from '../components/CalendarButton'
@@ -106,6 +106,11 @@ export function App() {
     setSettings(await window.api.updateSettings({ notifications }))
   }
 
+  async function setCalendarView(calendarView: CalendarView) {
+    setSettings((s) => s && { ...s, calendarView })
+    setSettings(await window.api.updateSettings({ calendarView }))
+  }
+
   async function setUiScale(uiScale: number) {
     setSettings((s) => s && { ...s, uiScale })
     setSettings(await window.api.updateSettings({ uiScale }))
@@ -182,7 +187,7 @@ export function App() {
                 />
               </>
             ) : current.name === 'calendar' ? (
-              <CalendarScreen key={plansImported} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
+              <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
             ) : current.name === 'category' ? (
               <CategoryScreen
                 key={current.category.path}

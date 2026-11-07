@@ -111,6 +111,15 @@ Separate body font and heading font settings.
 - Progress bar toward the goal: thin 3px accent bar
 - Themed scrollbars: color-mix(muted 60%, transparent)
 
+## Zen view
+- Scene: flat shapes only, no gradients. Sky, far and mid hills, a lake, a near bank with pines. It fills the card, anchored bottom left
+- Colours come from the time of day, not the theme (`shared/zen.ts`): night, dawn (from 05:00), day (from 07:30), dusk (from 17:30), night (from 20:30). Text on the sky: at least 7:1, secondary text 4.5:1
+- Moving: clouds drift over 3 to 5 minutes, stars and water fade slowly. The sun or moon crosses on a low arc between the text and the day panel, low enough that a wide window doesn't cut it off. With reduced motion turned on in Windows, everything stands still
+- Text sits on a plate of the sky colour at 82%, since the sun and moon pass behind it: date 12.5px, clock 64px/650 with tabular figures, status 16px/600, calm line 13px
+- Breathing circle: 96px, only there while it runs, 4 seconds in, 4 hold, 6 out
+- Day panel: surface card, 420px wide at most, 46% of the card. Blocks look the same as in the week, in one column
+- Below 760px window width the panel goes under the clock and the clock is 44px
+
 ## Layout
 - Main screen max width 1100px, centred, 18px/22px padding
 - Top bar: 3-column grid, title in the middle, stat pills + settings gear on the right

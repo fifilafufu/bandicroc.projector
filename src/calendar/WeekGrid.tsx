@@ -67,7 +67,7 @@ interface Drag {
 }
 
 /** The time, updated as each minute starts. */
-function useNow(): Date {
+export function useNow(): Date {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -93,7 +93,8 @@ export function WeekGrid({
   onDaysOffChange,
   palette,
   onPaletteChange,
-  onPlanImported
+  onPlanImported,
+  onShowZen
 }: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
@@ -104,6 +105,7 @@ export function WeekGrid({
   palette: string
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void
+  onShowZen: () => void
 }) {
   const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks()
   const [picked, setPicked] = useState<BlockPreset | null>(null)
@@ -525,6 +527,11 @@ export function WeekGrid({
               </button>
             </>
           )}
+          {!editMode && (
+            <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene">
+              Zen
+            </button>
+          )}
           <button className={`btn week-days-off${editMode ? ' btn-primary' : ''}`} onClick={toggleEditMode}>
             {editMode ? 'Done editing' : 'Edit calendar'}
           </button>
@@ -859,10 +866,10 @@ function fromPreset({ title, emoji, color, countsAsLesson }: BlockPreset) {
 }
 
 /** History: Mini test 1 */
-const classTitle = (name: string, topic?: string): string => (topic ? `${name}: ${topic}` : name)
+export const classTitle = (name: string, topic?: string): string => (topic ? `${name}: ${topic}` : name)
 
 /** The emoji stays on the same line as the start of the name. */
-function blockName({ emoji, title }: { emoji: string; title: string }): string {
+export function blockName({ emoji, title }: { emoji: string; title: string }): string {
   return emoji ? `${emoji} ${title}` : title
 }
 
