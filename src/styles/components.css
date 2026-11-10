@@ -1112,6 +1112,27 @@ button.home-calendar {
   height: 30px;
 }
 
+/* Home: the big Niagara grape photo under the Calendar button */
+.home-grape {
+  margin: 0 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.home-grape img {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 55vh, 640px);
+  object-fit: cover;
+  border-radius: var(--radius, 12px);
+  border: 1px solid var(--border);
+}
+.home-grape figcaption {
+  font-size: 11px;
+  color: var(--text-2);
+  text-align: right;
+}
+
 /* Calendar: dialog fields */
 .lesson-field {
   display: flex;

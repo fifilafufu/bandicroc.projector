@@ -3,6 +3,7 @@ import type { Category } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { CalendarButton } from '../components/CalendarButton'
 import { HiddenPath } from '../components/HiddenPath'
+import grapePhoto from '../assets/niagara-grape.jpg'
 
 export function Home({
   mainFolder,
@@ -36,7 +37,15 @@ export function Home({
     </div>
   )
 
-  const calendar = <CalendarButton onClick={onOpenCalendar} />
+  const calendar = (
+    <>
+      <CalendarButton onClick={onOpenCalendar} />
+      <figure className="home-grape">
+        <img src={grapePhoto} alt="A bunch of green Niagara grapes" />
+        <figcaption>Niagara grapes · photo by andrew leahey, CC BY-SA 2.0</figcaption>
+      </figure>
+    </>
+  )
 
   if (categories.length === 0) {
     return (

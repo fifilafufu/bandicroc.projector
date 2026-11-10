@@ -468,3 +468,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==============================================================================
+Photo: Niagara Grapes (src/assets/niagara-grape.jpg)
+https://commons.wikimedia.org/wiki/File:Niagara_Grapes.jpg
+==============================================================================
+
+Photo by andrew leahey, used unchanged.
+Licensed under Creative Commons Attribution-ShareAlike 2.0 Generic (CC BY-SA 2.0).
+https://creativecommons.org/licenses/by-sa/2.0/
