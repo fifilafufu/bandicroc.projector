@@ -2,7 +2,7 @@ import type { MountainColors } from '../../../shared/zen'
 import { skyBody } from '../../../shared/zen'
 import { drawBushes, drawRidge, type Ridge } from './land'
 import { mix, paletteOf, px, py, Raster, type View } from './raster'
-import { drawSky, drawSpruce, streakyClouds } from './sky'
+import { drawSky, drawSpruce, streakyClouds, windLean } from './sky'
 import type { PixelScene } from './scene'
 
 const HORIZON = 560
@@ -36,6 +36,12 @@ export function mountainScene(): PixelScene {
       }
       drawSky(r, view, c, HORIZON, minute, t, clouds)
       r.over(land)
+      // The spruces are drawn every frame, so they can sway.
+      const sunX = skyBody(minute).x * 1200
+      for (const [x, height] of SPRUCES) {
+        const lean = windLean(t, x) * Math.max(1, height * view.s * 0.045)
+        drawSpruce(r, Math.round(px(view, x)), Math.round(py(view, 812)), height * view.s, height * 0.17 * view.s + 1, c.pine, c.pineRim, sunX < x, x, lean)
+      }
     }
   }
 }
@@ -52,8 +58,4 @@ function drawLand(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyo
     )
   }
   drawBushes(layer, view, 790, c.shrub, c.pine, 9)
-  const sunX = skyBody(minute).x * 1200
-  for (const [x, height] of SPRUCES) {
-    drawSpruce(layer, Math.round(px(view, x)), Math.round(py(view, 812)), height * view.s, height * 0.17 * view.s + 1, c.pine, c.pineRim, sunX < x, x)
-  }
 }

@@ -49,6 +49,7 @@ export function streetScene(): PixelScene {
   const clouds = puffyClouds(5)
   let land: Raster | null = null
   let key = ''
+  let ivy: Leaf[] = []
   return {
     draw(r, view, colors, minute, t) {
       const c = paletteOf(colors as TownColors)
@@ -56,14 +57,43 @@ export function streetScene(): PixelScene {
       if (!land || key !== now) {
         land = new Raster(view.w, view.h)
         key = now
-        drawLand(land, view, c, minute)
+        ivy = drawLand(land, view, c, minute)
       }
       drawSky(r, view, c, VY, minute, t, clouds)
       r.over(land)
+      flutter(r, ivy, t)
       const lamps = lampsOn(minute)
       glow(r, px(view, 403), py(view, 456), 110 * view.s, LAMP, lamps)
       glow(r, px(view, 420), py(view, 720), 230 * view.s, LAMP, lamps * 0.7, 0.3)
       fallingLeaves(r, view, t, 6, 20, 320, 320, 790, MATERIAL.ivy.map((m) => lit(m, mix(c.shade, c.sun, 0.5))), 21)
+    }
+  }
+}
+
+/** One pixel of an ivy leaf on the wall: where it is, its colour, and its colour turned over to the lighter side. */
+interface Leaf {
+  x: number
+  y: number
+  color: Rgb
+  under: Rgb
+}
+
+/**
+ * The ivy moving in the wind: gusts run across the wall from the left, and where one passes, the loose leaves
+ * turn their lighter side up or lift a pixel. Only some leaves are loose, so the wall stays calm.
+ */
+function flutter(r: Raster, ivy: Leaf[], t: number): void {
+  for (const leaf of ivy) {
+    const loose = hash(leaf.x, leaf.y, 61)
+    if (loose > 0.35) continue
+    const gust = Math.sin((t / 7 - leaf.x * 0.025 + leaf.y * 0.008) * Math.PI * 2)
+    if (gust < 0.35) continue
+    const shiver = Math.sin(t * 5.5 + loose * 40)
+    if (shiver > 0.55) r.set(leaf.x, leaf.y, leaf.under)
+    else if (shiver < -0.6 && gust > 0.7) {
+      // The leaf lifts: it shows a pixel higher, and the wall behind it peeks through.
+      r.set(leaf.x, leaf.y - 1, leaf.color)
+      r.set(leaf.x, leaf.y, mix(leaf.color, [0, 0, 0], 0.35))
     }
   }
 }
@@ -110,7 +140,9 @@ const rightCol = (X: number) => F / (X - VX) / BRICK
 const leftRow = (X: number, Y: number) => ((VY - Y) / (VP2X - X)) * LEFT_ROWS
 const leftCol = (X: number) => LEFT_COLS / (VP2X - X)
 
-function drawLand(r: Raster, view: View, c: Palette<keyof TownColors>, minute: number): void {
+/** Draws everything that stands still, and gives back the ivy's leaf pixels so they can move. */
+function drawLand(r: Raster, view: View, c: Palette<keyof TownColors>, minute: number): Leaf[] {
+  const ivy: Leaf[] = []
   const shine = sunShown(minute)
   const sunlit = mix(c.shade, c.sun, shine)
   const soft = mix(c.shade, c.sun, 0.4 * shine)
@@ -179,7 +211,12 @@ function drawLand(r: Raster, view: View, c: Palette<keyof TownColors>, minute: n
     const Y = unitY(view, y + 0.5)
     // The ivy: clusters of red leaves over the upper left, thinning out to the right and down.
     const reach = 1 - X / 360 - Math.max(0, (Y - 560) / 260)
-    if (noise2(X / 24, Y / 20, 31) + reach * 0.55 > 0.78 && noise2(X / 5, Y / 4, 32) > 0.3) return lit(patchy(MATERIAL.ivy, X, Y, 5, 33), soft, 1.1)
+    if (noise2(X / 24, Y / 20, 31) + reach * 0.55 > 0.78 && noise2(X / 5, Y / 4, 32) > 0.3) {
+      const leaf = patchy(MATERIAL.ivy, X, Y, 5, 33)
+      const color = lit(leaf, soft, 1.1)
+      ivy.push({ x, y, color, under: lit(mix(leaf, MATERIAL.rust[1], 0.45), soft, 1.25) })
+      return color
+    }
     // A band of darker bricks a little above eye level, following the courses.
     const course = Math.floor(leftRow(X, Y))
     return perspectiveBrick(view, x, y, leftRow, leftCol, course >= 6 && course <= 7 ? mix(soft, c.shade, 0.5) : soft, 2)
@@ -202,4 +239,5 @@ function drawLand(r: Raster, view: View, c: Palette<keyof TownColors>, minute: n
   fillPoly(r, poly(view, [[390, 432], [416, 432], [412, 476], [394, 476]]), lit(MATERIAL.iron, c.shade, 1.4))
   fillPoly(r, poly(view, [[394, 438], [412, 438], [409, 470], [397, 470]]), mix(lit(MATERIAL.glass, sunlit, 1.2), LAMP, lamps))
   fillPoly(r, poly(view, [[386, 432], [403, 418], [420, 432]]), lit(MATERIAL.iron, c.shade, 1.4))
+  return ivy
 }

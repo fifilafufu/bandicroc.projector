@@ -202,12 +202,26 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
   }
 }
 
-/** A dark spruce: tiers of drooping branches that get wider towards the ground, with a faint rim of light on the side of the sun. */
-export function drawSpruce(r: Raster, x: number, base: number, height: number, width: number, body: Rgb, rim: Rgb, sunLeft: boolean, seed: number): void {
+/**
+ * How far a tree's top leans in the wind at time `t`, from -1 to 1: a slow sway with a quicker shiver on top,
+ * stronger in gusts that come and go. Each tree has its own `seed`, so they don't move in step.
+ */
+export function windLean(t: number, seed: number): number {
+  const phase = hash(seed, 0, 91) * 10
+  const gust = 0.55 + 0.45 * Math.sin((t / 17 + phase * 0.1) * Math.PI * 2)
+  return gust * (0.75 * Math.sin((t / 6.5 + phase) * Math.PI * 2) + 0.25 * Math.sin((t / 2.3 + phase * 1.7) * Math.PI * 2))
+}
+
+/**
+ * A dark spruce: tiers of drooping branches that get wider towards the ground, with a faint rim of light on the side of the sun.
+ * `lean` moves the top this many pixels sideways, less and less towards the trunk, as when it sways.
+ */
+export function drawSpruce(r: Raster, x0: number, base: number, height: number, width: number, body: Rgb, rim: Rgb, sunLeft: boolean, seed: number, lean = 0): void {
   const top = base - height
   const tiers = Math.max(4, Math.round(height / 7))
   for (let y = Math.floor(top); y < base; y++) {
     const p = (y - top) / height
+    const x = x0 + Math.round(lean * (1 - p) ** 2)
     const f = (p * tiers) % 1
     let half = width * Math.pow(p, 0.95) * (0.35 + 0.65 * f)
     half += (hash(y, seed, 3) - 0.5) * 1.2

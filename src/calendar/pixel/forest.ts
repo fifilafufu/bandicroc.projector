@@ -4,7 +4,7 @@ import { skyBody } from '../../../shared/zen'
 import { drawRidge, type Ridge } from './land'
 import { mix, paletteOf, px, py, Raster, unitX, unitY, type View } from './raster'
 import type { PixelScene } from './scene'
-import { drawSky, drawSpruce, puffyClouds } from './sky'
+import { drawSky, drawSpruce, puffyClouds, windLean } from './sky'
 
 const HORIZON = 640
 const SHORE = 684
@@ -50,6 +50,12 @@ export function forestScene(): PixelScene {
       r.over(hills)
       drawWater(r, view, c, minute, t)
       r.over(bank)
+      // The spruces are drawn every frame, so they can sway.
+      const sunX = skyBody(minute).x * 1200
+      for (const [x, base, scale] of SPRUCES) {
+        const lean = windLean(t, x) * Math.max(1, 100 * scale * view.s * 0.045)
+        drawSpruce(r, Math.round(px(view, x)), Math.round(py(view, base)), 100 * scale * view.s, 13 * scale * view.s + 1, c.pine, c.pineRim, sunX < x, x, lean)
+      }
     }
   }
 }
@@ -63,10 +69,6 @@ function drawBank(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyo
       const grass = y === top ? mix(c.bank, c.glow, 0.3) : hash(x, y, 4) > 0.8 ? c.forestA : c.bank
       layer.set(x, y, grass)
     }
-  }
-  const sunX = skyBody(minute).x * 1200
-  for (const [x, base, scale] of SPRUCES) {
-    drawSpruce(layer, Math.round(px(view, x)), Math.round(py(view, base)), 100 * scale * view.s, 13 * scale * view.s + 1, c.pine, c.pineRim, sunX < x, x)
   }
 }
 
