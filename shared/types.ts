@@ -2,8 +2,9 @@ import type { ThemeMode } from './theme'
 
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
-/** What fills the zen view: the forest lake, the mountain ridges, the koi pond seen from above, or an old brick street. */
-export type ZenScene = 'forest' | 'mountain' | 'koi' | 'street'
+/** What fills the zen view: the forest lake, the mountain ridges, or the koi pond seen from above. */
+export type ZenScene = 'forest' | 'mountain' | 'koi'
+export const ZEN_SCENES: ZenScene[] = ['forest', 'mountain', 'koi']
 /** Zen 1 shows the whole day, Zen 2 the two hours on each side of now. */
 export type ZenZoom = 'day' | 'now'
 
@@ -35,6 +36,8 @@ export interface Settings {
   zenZoom: ZenZoom
   /** Seconds of breathing in, holding, breathing out and holding. */
   breath: number[]
+  /** Degrees north (negative is south): when the sun rises and sets, for the zen scenes and day themes. */
+  latitude: number
   /** The key of each action that has one, such as { undo: 'Ctrl+Z' }. Actions not in it have their default (shared/shortcuts.ts). */
   shortcuts: Record<string, string>
 }
@@ -65,6 +68,7 @@ export const DEFAULT_SETTINGS: Settings = {
   zenScene: 'forest',
   zenZoom: 'day',
   breath: [4, 4, 4, 4],
+  latitude: 50,
   shortcuts: {}
 }
 

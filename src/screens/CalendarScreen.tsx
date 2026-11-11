@@ -1,4 +1,7 @@
+import { useEffect } from 'react'
+import { cleanLatitude } from '../../shared/sun'
 import type { CalendarView, Settings } from '../../shared/types'
+import { setTestDate, setTestMinute } from '../app/dayClock'
 import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
 import { ZenDay, type ZenSettings } from '../calendar/ZenDay'
 
@@ -24,6 +27,8 @@ export function CalendarScreen({
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void
 }) {
+  // Test time and Test date last until the Calendar closes.
+  useEffect(() => () => (setTestMinute(null), setTestDate(null)), [])
   if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} onZenChange={onZenChange} onShowWeek={() => onViewChange('week')} />
-  return <WeekGrid {...props} onShowZen={() => onViewChange('zen')} />
+  return <WeekGrid {...props} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} />
 }

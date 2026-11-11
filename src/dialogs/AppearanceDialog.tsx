@@ -4,16 +4,19 @@ import {
   CLASSIC,
   deriveTheme,
   editTheme,
+  importedTheme,
   isPresetId,
   RADIUS_MAX,
   RADIUS_MIN,
   savedTheme,
+  themeAt,
   themeCards,
   themeFor,
   withPaletteAccent,
   type Theme,
   type ThemeMode
 } from '../../shared/theme'
+import type { ZenScene } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 
 const MODES: { mode: ThemeMode; label: string }[] = [
@@ -49,6 +52,8 @@ export function AppearanceDialog({
   mode,
   themes,
   palette,
+  minute,
+  scene,
   draft,
   onDraftChange,
   onPick,
@@ -60,6 +65,9 @@ export function AppearanceDialog({
   mode: ThemeMode
   themes: Theme[]
   palette: string
+  /** The minute of the day that day themes show (the zen Test time while set), and the zen scene they keep apart from. */
+  minute: number
+  scene: ZenScene
   /** Unsaved edits, shown live in the app. */
   draft: Theme | null
   onDraftChange: (draft: Theme | null) => void
@@ -72,6 +80,8 @@ export function AppearanceDialog({
   const scheme = useScheme()
   const [pending, setPending] = useState<Pending | null>(null)
   const [newName, setNewName] = useState<string | null>(null)
+  // Result of the last import or export.
+  const [status, setStatus] = useState<string | null>(null)
 
   const base = themeFor(themeId, themes, scheme)
   // A draft of the other Classic version (Mode changed while editing) isn't the one on screen.
@@ -80,7 +90,10 @@ export function AppearanceDialog({
   const isClassic = themeId === CLASSIC || !savedTheme(themeId, themes)
   const builtIn = isPresetId(current.id)
   const hasSavedEdit = builtIn && themes.some((t) => t.id === current.id)
-  const { adjusted } = deriveTheme(withPaletteAccent(current, palette))
+  const shownNow = (theme: Theme) => withPaletteAccent(themeAt(theme, minute, scene), palette)
+  const { adjusted } = deriveTheme(shownNow(current))
+  // Only light themes can follow the time of day: dark ones already are night themes.
+  const canFollowDay = !isClassic && !isDarkTheme(current)
 
   const edit = (patch: Partial<Theme>) => onDraftChange(editTheme(current, patch))
 
@@ -102,6 +115,21 @@ export function AppearanceDialog({
     await onSaveThemes([...themes, theme], theme.id)
     onDraftChange(null)
     setNewName(null)
+  }
+
+  async function exportCurrent() {
+    const path = await window.api.exportTheme(current)
+    if (path) setStatus(`Exported ${current.name} to ${path.split(/[\\/]/).pop()}.`)
+  }
+
+  async function importFile() {
+    const read = await window.api.importTheme()
+    if (read === 'unreadable') setStatus('That file isn’t a Bandicroc theme.')
+    else if (read) {
+      const theme = importedTheme(read, themes, `custom-${Date.now()}`)
+      await onSaveThemes([...themes, theme], theme.id)
+      setStatus(`Imported ${theme.name}.`)
+    }
   }
 
   async function resetToDefault() {
@@ -171,7 +199,7 @@ export function AppearanceDialog({
       <div className="setting-row">
         <div className="setting-text">
           <div className="field-label">Mode</div>
-          <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : `${current.name} is always ${isDarkTheme(current) ? 'dark' : 'light'}. Mode is for Classic.`}</div>
+          <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : current.followDay ? `${current.name} follows the time of day: dimmer in the evening, fading to dark around sunset and back around sunrise. Mode is for Classic.` : `${current.name} is always ${isDarkTheme(current) ? 'dark' : 'light'}. Mode is for Classic.`}</div>
         </div>
         <div className="segmented" role="group" aria-label="Mode">
           {MODES.map(({ mode: m, label }) => (
@@ -185,7 +213,7 @@ export function AppearanceDialog({
       <div className="theme-grid" role="listbox" aria-label="Themes">
         {themeCards(themes).map((card) => {
           const shown = themeFor(card.id, themes, scheme)
-          const look = deriveTheme(withPaletteAccent(draft && draft.id === shown.id ? draft : shown, palette)).tokens
+          const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
           const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
           return (
             <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
@@ -212,6 +240,20 @@ export function AppearanceDialog({
             </div>
           )
         })}
+      </div>
+
+      <div className="theme-file-row">
+        <button className="btn btn-small" onClick={() => leave(() => void importFile())}>
+          Import theme…
+        </button>
+        <button className="btn btn-small" onClick={() => void exportCurrent()}>
+          Export {current.name}…
+        </button>
+        {status && (
+          <span className="helper" role="status">
+            {status}
+          </span>
+        )}
       </div>
 
       <div className="theme-fields">
@@ -255,6 +297,14 @@ export function AppearanceDialog({
             ))}
           </div>
         </div>
+        {canFollowDay && (
+          <label className="theme-field theme-field-wide theme-check">
+            <input type="checkbox" checked={current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
+            <span>
+              Follows the time of day <span className="helper">(dims in the evening and fades to dark around sunset, back around sunrise; the colours above are the daytime ones)</span>
+            </span>
+          </label>
+        )}
       </div>
 
       {adjusted.length > 0 && (

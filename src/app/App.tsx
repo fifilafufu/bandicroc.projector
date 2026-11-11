@@ -15,6 +15,8 @@ import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 import { cleanShortcuts } from '../../shared/shortcuts'
+import { cleanLatitude } from '../../shared/sun'
+import { useDayMinute } from './dayClock'
 import { pressed, setShortcutMap } from './shortcuts'
 
 type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
@@ -43,6 +45,8 @@ export function App() {
   // The theme as a <style> after the cmtheme:// sheet (which covers the first paint), so changes show at once.
   const themeId = settings?.themeId
   const palette = settings?.blockPalette
+  const scene = settings?.zenScene
+  const minute = useDayMinute(cleanLatitude(settings?.latitude))
   useLayoutEffect(() => {
     if (!themeId || !palette || !themes) return
     let style = document.getElementById('live-theme')
@@ -51,8 +55,8 @@ export function App() {
       style.id = 'live-theme'
       document.head.appendChild(style)
     }
-    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft })
-  }, [themeId, palette, themes, themeDraft])
+    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene })
+  }, [themeId, palette, themes, themeDraft, minute, scene])
 
   useEffect(() => {
     window.api.getThemes().then(setThemes)
@@ -136,6 +140,11 @@ export function App() {
   function changeZen(patch: Partial<Settings>) {
     setSettings((s) => s && { ...s, ...patch })
     zenSaves.current = zenSaves.current.then(() => window.api.updateSettings(patch)).catch(() => undefined)
+  }
+
+  async function setLatitude(latitude: number) {
+    setSettings((s) => s && { ...s, latitude })
+    setSettings(await window.api.updateSettings({ latitude }))
   }
 
   async function setUiScale(uiScale: number) {
@@ -251,13 +260,15 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} onClose={closeSettings} />}
       {appearanceOpen && themes && (
         <AppearanceDialog
           themeId={settings.themeId}
           mode={cleanThemeMode(settings.themeMode)}
           themes={themes}
           palette={settings.blockPalette}
+          minute={minute}
+          scene={settings.zenScene}
           draft={themeDraft}
           onDraftChange={setThemeDraft}
           onPick={pickTheme}

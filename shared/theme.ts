@@ -1,5 +1,7 @@
 import { contrast, mix, paletteAccent } from './colors'
 import { FONTS, fontStack, isFontName, type FontName } from './fonts'
+import { ZEN_SCENES, type ZenScene } from './types'
+import { zenColors } from './zen'
 
 /**
  * Theme engine (VISUALS.md "Theme engine"). Pure logic: a theme of 4 main colours plus font,
@@ -10,6 +12,13 @@ import { FONTS, fontStack, isFontName, type FontName } from './fonts'
 
 export { FONTS, type FontName }
 export type OverlayStyle = 'dark' | 'light'
+/** The 4 main colours of a theme's night version. */
+export interface NightColors {
+  bg: string
+  panel: string
+  text: string
+  accent: string
+}
 
 export interface Theme {
   id: string
@@ -25,6 +34,12 @@ export interface Theme {
   overlay: OverlayStyle
   /** The accent comes from the calendar palette (3.8c) instead of `accent`. On for Classic. */
   followPalette?: boolean
+  /** Follows the time of day: dims in the evening and switches to `night` (or derived night colours) after sunset. */
+  followDay?: boolean
+  /** Night colours; without them they're derived from the theme. */
+  night?: NightColors
+  /** A day theme's zen scene: its sky (water for Koi) tints the background through the day. */
+  scene?: ZenScene
   /** Optional exact values instead of the derived ones (the presets in VISUALS.md give some). Still contrast-checked. */
   surface2?: string
   border?: string
@@ -181,6 +196,11 @@ export function deriveTheme(theme: Theme): DerivedTheme {
   return { scheme, tokens, adjusted }
 }
 
+const isNight = (value: unknown): boolean => {
+  const n = value as Record<string, unknown> | null
+  return !!n && typeof n === 'object' && [n.bg, n.panel, n.text, n.accent].every(isHex)
+}
+
 /** Checks a theme read from a file; anything missing or wrong is refused. */
 export function isTheme(value: unknown): value is Theme {
   if (!value || typeof value !== 'object') return false
@@ -195,6 +215,9 @@ export function isTheme(value: unknown): value is Theme {
     typeof t.radius === 'number' &&
     (t.overlay === 'dark' || t.overlay === 'light') &&
     (t.followPalette === undefined || typeof t.followPalette === 'boolean') &&
+    (t.followDay === undefined || typeof t.followDay === 'boolean') &&
+    (t.night === undefined || isNight(t.night)) &&
+    (t.scene === undefined || ZEN_SCENES.includes(t.scene as ZenScene)) &&
     optional.every((key) => t[key] === undefined || isHex(t[key]))
   )
 }
@@ -214,7 +237,8 @@ export const PRESET_THEMES: Theme[] = [
   {
     id: 'preppy-pink', name: 'Preppy pink', bg: '#fdf5f8', panel: '#ffffff', text: '#2e2329', accent: '#f4bccc',
     accentInk: '#3b2230', accentText: '#ad4a74', border: '#f2d8e1',
-    bodyFont: 'Nunito', headingFont: 'Playfair Display', radius: 16, overlay: 'light'
+    bodyFont: 'Nunito', headingFont: 'Playfair Display', radius: 16, overlay: 'light',
+    night: { bg: '#1d1519', panel: '#271c22', text: '#f4e4eb', accent: '#f4bccc' }
   },
   {
     id: 'midnight', name: 'Midnight', bg: '#0e1320', panel: '#161d2d', text: '#e7eaf3', accent: '#7fa7ff',
@@ -222,7 +246,24 @@ export const PRESET_THEMES: Theme[] = [
   },
   {
     id: 'sage', name: 'Sage', bg: '#f1f4ee', panel: '#ffffff', text: '#1d2820', accent: '#3d7651',
-    bodyFont: 'Inter', headingFont: 'Lora', radius: 12, overlay: 'light'
+    bodyFont: 'Inter', headingFont: 'Lora', radius: 12, overlay: 'light',
+    night: { bg: '#111712', panel: '#19211b', text: '#e4ebe3', accent: '#86bb95' }
+  },
+  // The day themes: the mood of their zen scene, following the time of day.
+  {
+    id: 'koi', name: 'Koi', bg: '#eef5f3', panel: '#fbfdfc', text: '#163030', accent: '#c24f36',
+    bodyFont: 'Nunito', headingFont: 'Nunito', radius: 14, overlay: 'light', followDay: true, scene: 'koi',
+    night: { bg: '#0b1820', panel: '#12232c', text: '#e2eeec', accent: '#f2a6b8' }
+  },
+  {
+    id: 'forest', name: 'Forest', bg: '#eef3ec', panel: '#fbfcf9', text: '#18261d', accent: '#3f7a58',
+    bodyFont: 'Inter', headingFont: 'Lora', radius: 10, overlay: 'light', followDay: true, scene: 'forest',
+    night: { bg: '#0d1120', panel: '#151a2c', text: '#e3e7f0', accent: '#8fbf9f' }
+  },
+  {
+    id: 'mountain', name: 'Mountains', bg: '#f4f1e2', panel: '#fffdf3', text: '#262816', accent: '#b97d1e',
+    bodyFont: 'Atkinson Hyperlegible', headingFont: 'Lora', radius: 8, overlay: 'light', followDay: true, scene: 'mountain',
+    night: { bg: '#0f141c', panel: '#171e28', text: '#efe8d6', accent: '#e3b25a' }
   }
 ]
 
@@ -263,9 +304,9 @@ export function themeFor(id: string, saved: Theme[], scheme: 'dark' | 'light'): 
  * What Windows' light/dark should be for the app (Electron's nativeTheme.themeSource): the Mode for Classic,
  * otherwise the theme's own, since Midnight is always dark and Sage always light.
  */
-export function themeSource(id: string, saved: Theme[], mode: ThemeMode): ThemeMode {
+export function themeSource(id: string, saved: Theme[], mode: ThemeMode, minute = NOON): ThemeMode {
   if (id === CLASSIC || !savedTheme(id, saved)) return mode
-  return isDark(savedTheme(id, saved)!.bg) ? 'dark' : 'light'
+  return isDark(themeAt(savedTheme(id, saved)!, minute).bg) ? 'dark' : 'light'
 }
 
 /** The theme with the palette's accent put in, when it follows the palette. */
@@ -302,8 +343,8 @@ const block = (tokens: Record<string, string>, scheme: string): string =>
  * The stylesheet of the chosen theme. Classic gives both versions, the light one in a media query, so it
  * follows prefers-color-scheme (which Mode drives). `draft` is an unsaved edit shown live in its place.
  */
-export function themeCss({ themeId, saved, palette, draft }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null }): string {
-  const pick = (id: string) => (draft && draft.id === id ? draft : savedTheme(id, saved)!)
+export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene }): string {
+  const pick = (id: string) => themeAt(draft && draft.id === id ? draft : savedTheme(id, saved)!, minute, scene)
   const css = (theme: Theme) => {
     const { scheme, tokens } = deriveTheme(withPaletteAccent(theme, palette))
     return block(tokens, scheme)
@@ -318,11 +359,184 @@ export function themeCss({ themeId, saved, palette, draft }: { themeId: string; 
 }
 
 /** Background of the window before the page paints. */
-export function windowBackground(themeId: string, saved: Theme[], dark: boolean): string {
-  return themeFor(themeId, saved, dark ? 'dark' : 'light').bg
+export function windowBackground(themeId: string, saved: Theme[], dark: boolean, minute = NOON): string {
+  return themeAt(themeFor(themeId, saved, dark ? 'dark' : 'light'), minute).bg
 }
 
 /** Reads themes.json: anything that isn't a valid theme is left out. */
 export const cleanThemes = (value: unknown): Theme[] => (Array.isArray(value) ? value.filter(isTheme) : [])
 
 export const cleanThemeMode = (value: unknown): ThemeMode => (THEME_MODES.includes(value as ThemeMode) ? (value as ThemeMode) : 'system')
+
+
+// ---- Following the time of day (PLAN 4.6) ----
+
+/**
+ * Minutes of the scenes' reference day (`shared/sun.ts`: the real time goes through the sun clock first).
+ * Without a clock (tests, defaults) a theme shows its full day colours.
+ */
+export const NOON = 720
+/** How far the day colours dim toward the night ones at most, and how much a fresh night lifts toward the day. */
+export const DIM = 0.22
+export const LIFT = 0.08
+/** Day themes: how much of the scene's sky goes into the background and the panels. */
+export const SCENE_TINT = { bg: 0.12, panel: 0.04 }
+/** The background stays at least this far (contrast) from the colours at the edges of the zen scene. */
+export const APART = 1.2
+
+/**
+ * How dark it is, from 0 (full day) to 1 (deep night), on the reference day: dimming from 16:00, fading from day
+ * to night between FADE.from and FADE.to (19:45 to 20:45, around sunset at 20:00), deepest from 21:45 to 04:30,
+ * and back the same way around sunrise (05:30 to 06:30).
+ */
+export const FADE = { from: 0.35, to: 0.65 }
+const DARKNESS: [number, number][] = [[270, 1], [330, FADE.to], [390, FADE.from], [480, 0], [960, 0], [1185, FADE.from], [1245, FADE.to], [1305, 1]]
+
+/** Straight lines between the points [minute, value]; the day wraps at midnight. */
+function ramp(points: [number, number][], minute: number): number {
+  const m = ((minute % 1440) + 1440) % 1440
+  for (let i = 0; i < points.length; i++) {
+    const [a, va] = points[i]
+    const [b0, vb] = points[(i + 1) % points.length]
+    const b = b0 <= a ? b0 + 1440 : b0
+    const x = m < a ? m + 1440 : m
+    if (x >= a && x <= b) return va + ((vb - va) * (x - a)) / (b - a)
+  }
+  return 0
+}
+
+export const darkness = (minute: number): number => ramp(DARKNESS, minute)
+
+/** Between day and night: the colours pass through mid tones, so text can't keep 7:1 (it stays above 4.5:1). */
+export const fading = (minute: number): boolean => {
+  const d = darkness(minute)
+  return d > FADE.from && d < FADE.to
+}
+
+/** The night colours: the theme's own, its built-in's, or derived (near-black tinted with the accent). */
+export function nightOf(theme: Theme): NightColors {
+  const preset = PRESET_THEMES.find((t) => t.id === theme.id)
+  return theme.night ?? preset?.night ?? { bg: mix('#121216', theme.accent, 0.06), panel: mix('#1b1b20', theme.accent, 0.08), text: '#ececee', accent: theme.accent }
+}
+
+/** The colours at the edges of a zen scene: what the app's background meets. */
+export function sceneEdges(scene: ZenScene, minute: number): string[] {
+  const c = zenColors(scene, minute).scene as Record<string, string>
+  const keys = scene === 'koi' ? ['water', 'deep', 'shade'] : scene === 'forest' ? ['skyTop', 'skyLow', 'bank', 'pine'] : ['skyTop', 'skyLow', 'near', 'pine', 'shrub']
+  return keys.map((k) => c[k])
+}
+
+/**
+ * How far apart the background can be asked to stay: APART, or as far as black (dark themes) or white (light
+ * themes) gets from the closest edge, when even that isn't enough (a night sky is nearly black).
+ */
+export function apartTarget(edges: string[], dark: boolean, target = APART): number {
+  const end = dark ? BLACK : WHITE
+  return Math.min(target, Math.min(...edges.map((e) => contrast(end, e))) * 0.99)
+}
+
+/**
+ * Moves `color` away from the zen scene's edges, as little as needed: darker for a dark theme, lighter for a
+ * light one. Always the same way, so it moves smoothly as the scene changes through the day.
+ */
+export function keepApart(color: string, edges: string[], target = APART): string {
+  const worst = (c: string) => Math.min(...edges.map((e) => contrast(c, e)))
+  const dark = isDark(color)
+  const goal = apartTarget(edges, dark, target)
+  if (worst(color) >= goal) return color
+  for (let step = 1; step <= 200; step++) {
+    const next = mix(color, dark ? BLACK : WHITE, step / 200)
+    if (worst(next) >= goal) return next
+  }
+  return dark ? BLACK : WHITE
+}
+
+const EXACT = ['surface2', 'border', 'text2', 'muted', 'accentInk', 'accentText', 'danger'] as const
+
+/**
+ * A theme as it looks at `minute` (reference day). One that doesn't follow the day is unchanged. One that does
+ * dims toward its night colours in the evening, fades into its night version around sunset and back around
+ * sunrise, takes in its own scene's sky, and keeps its background apart from the zen scene in use (`scene`,
+ * else its own, else Forest).
+ */
+export function themeAt(theme: Theme, minute: number, scene?: ZenScene): Theme {
+  if (!theme.followDay) return theme
+  const night = nightOf(theme)
+  const d = darkness(minute)
+  const edges = sceneEdges(scene ?? theme.scene ?? 'forest', minute)
+  const sky = theme.scene ? zenColors(theme.scene, minute).sky : null
+  // The scene's sky in, then the background apart from the scene.
+  const dress = (t: Theme): Theme => {
+    let shown = t
+    if (sky) {
+      shown = { ...t, bg: mix(t.bg, sky, SCENE_TINT.bg), panel: mix(t.panel, sky, SCENE_TINT.panel) }
+      if (shown.surface2) shown.surface2 = mix(shown.surface2, sky, SCENE_TINT.panel)
+      if (shown.border) shown.border = mix(shown.border, sky, SCENE_TINT.panel)
+    }
+    return { ...shown, bg: keepApart(shown.bg, edges) }
+  }
+
+  const nightTheme: Theme = { ...theme, ...night, overlay: 'dark', followPalette: false }
+  for (const key of EXACT) delete nightTheme[key]
+  const dayTokens = deriveTheme(theme).tokens
+  const nightTokens = deriveTheme(nightTheme).tokens
+  const dimmed = (k: number): Theme => dress({ ...theme, bg: mix(theme.bg, night.bg, k), panel: mix(theme.panel, night.panel, k), surface2: mix(dayTokens['--surface-2'], nightTokens['--surface-2'], k), border: mix(dayTokens['--border'], nightTokens['--border'], k) })
+  const lifted = (lift: number): Theme => {
+    const t: Theme = { ...nightTheme, bg: mix(night.bg, theme.bg, lift), panel: mix(night.panel, theme.panel, lift) }
+    const tokens = deriveTheme(t).tokens
+    return dress({ ...t, surface2: tokens['--surface-2'], border: tokens['--border'] })
+  }
+
+  if (d <= FADE.from) return dimmed((d / FADE.from) * DIM)
+  if (d >= FADE.to) return lifted(((1 - d) / (1 - FADE.to)) * LIFT)
+
+  // The fade: every colour slides from the dimmed day to the fresh night. Text, and what goes with it, changes
+  // side once, where light text starts to read better than dark on the panels.
+  const u = (d - FADE.from) / (FADE.to - FADE.from)
+  const from = dimmed(DIM)
+  const to = lifted(LIFT)
+  const panel = mix(from.panel, to.panel, u)
+  const lightText = contrast(WHITE, panel) > contrast(BLACK, panel)
+  const side: Theme = { ...(lightText ? to : from) }
+  for (const key of EXACT) if (key !== 'surface2' && key !== 'border') delete side[key]
+  return {
+    ...side,
+    bg: mix(from.bg, to.bg, u),
+    panel,
+    surface2: mix(from.surface2!, to.surface2!, u),
+    border: mix(from.border!, to.border!, u),
+    accent: mix(from.accent, to.accent, u)
+  }
+}
+
+// ---- Theme files (PLAN 4.6) ----
+
+export const THEME_FILE_KIND = 'bandicroc-theme'
+
+/** A theme as a file, to carry it to another PC. */
+export interface ThemeFile {
+  kind: typeof THEME_FILE_KIND
+  version: 1
+  theme: Theme
+}
+
+export const makeThemeFile = (theme: Theme): ThemeFile => ({ kind: THEME_FILE_KIND, version: 1, theme })
+
+/** Reads a theme file; null when it isn't one. */
+export function readThemeFile(text: string): Theme | null {
+  try {
+    const data = JSON.parse(text) as Partial<ThemeFile>
+    return data && data.kind === THEME_FILE_KIND && data.version === 1 && isTheme(data.theme) ? data.theme : null
+  } catch {
+    return null
+  }
+}
+
+/** An imported theme becomes one of the user's own, with a new id and a name not taken yet. */
+export function importedTheme(theme: Theme, saved: Theme[], id: string): Theme {
+  const taken = new Set(themeCards(saved).map((c) => c.name.toLowerCase()))
+  const base = theme.name.trim() || 'Imported theme'
+  let name = base
+  for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} ${n}`
+  return { ...theme, id, name }
+}

@@ -124,7 +124,7 @@ describe('choosing a theme (4.5)', () => {
   const mine: Theme = { ...midnight, id: 'custom-1', name: 'Mine', accent: '#ff8800' }
 
   it('lists Classic once, the other built-ins, then the user\'s own', () => {
-    expect(themeCards([mine]).map((c) => c.id)).toEqual([CLASSIC, 'preppy-pink', 'midnight', 'sage', 'custom-1'])
+    expect(themeCards([mine]).map((c) => c.id)).toEqual([CLASSIC, 'preppy-pink', 'midnight', 'sage', 'koi', 'forest', 'mountain', 'custom-1'])
     expect(themeCards([mine]).at(-1)!.custom).toBe(true)
   })
   it('lets a saved edit of a built-in win over the preset', () => {

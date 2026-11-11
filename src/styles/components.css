@@ -2128,3 +2128,11 @@ button.home-calendar {
   border: 1px solid var(--border);
   flex: none;
 }
+
+/* Appearance: theme import/export (4.6). */
+.theme-file-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}

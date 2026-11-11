@@ -14,18 +14,18 @@ Screens:
 - Category: the files of a subfolder as a list or grid; a file with notes has a "notes" entry beside it, and an export icon that merges the notes into a PDF/PNG/JPG
 - Viewer: PDF, PNG or JPG with zoom and scrolling, an eye button to hide notes, and the test-mode toolbar (pen, text box, highlighter, eraser, edit marks, colours, sizes, undo/redo, save)
 - Calendar: opens read-only (clicking a block or goal shows its details, the circles work); everything that changes it shows only in Edit calendar
-  - Week: a chosen time range filling the window, a now line, and passed time dimmed. An optional start date blanks everything before it
+  - Week: a chosen time range filling the window, a now line, and passed time dimmed. An optional start date blanks everything before it. The Test time and Test date sliders of the Zen view show here too, only when running from the project
   - Time blocks with name, emoji and colour, repeating on weekdays, every few days or every few weeks (one gap can be longer), or one-time. Presets add them quickly and set their colour, name and emoji for every block of that name. Colours are tags whose look comes from the palette in the Colours panel
   - Click empty time to add, drag to select several, drag a block to move. Right-click switches what a drag changes: only this class, this weekday from now on, or all days from now on
   - Each class can have a topic ("History: Mini test 1"); classes of blocks that count as lessons have a circle: not started, started, done
   - Goals: dated, optionally high priority and timed. Pills above the week count down to the nearest and each high-priority goal. A timed goal shows on its date in an alert colour, and a schedule can end at a goal
   - Clear empties the calendar after asking (presets stay). Plan file exports the whole calendar to one file and imports it on another PC, replacing after asking; the main folder, notifications and notes stay out of it
-- Zen view: the Calendar beside a quiet pixel-art scene (Forest, Mountains, Street or Koi) that follows the real time of day (see VISUALS.md). Zen 1 shows a day, Zen 2 the four hours around now. Beside it: the clock, what's next, a daily calm line and a breathing circle (box breathing, each side 1–20 s, a hold can be 0). Blocks open and their circles work; nothing else edits here. Kept until Week is picked. A Test time slider shows only when running from the project
-- Settings: interface size, Appearance, keyboard shortcuts, main folder, notifications
-- Appearance: Mode for Classic, theme cards (Classic, Preppy pink, Midnight, Sage, my own), live edits of colours, fonts, corner roundness and overlay style, with Save, Save as new, Reset to my saved theme and Reset to default (see VISUALS.md)
+- Zen view: the Calendar beside a quiet pixel-art scene (Forest, Mountains or Koi) that follows the real time of day, with earlier and longer evenings in winter (see VISUALS.md). Zen 1 shows a day, Zen 2 the four hours around now. Beside it: the clock, what's next, a daily calm line and a breathing circle (box breathing, each side 1–20 s, a hold can be 0). Blocks open and their circles work; nothing else edits here. Kept until Week is picked. Test time and Test date sliders (the date moves only the sun) show only when running from the project
+- Settings: interface size, Appearance, keyboard shortcuts, main folder, notifications, latitude (when the sun sets, for the zen scenes and day themes)
+- Appearance: Mode for Classic, theme cards (Classic, Preppy pink, Midnight, Sage, Koi, Forest, Mountains, my own), live edits of colours, fonts, corner roundness and overlay style, with Save, Save as new, Reset to my saved theme and Reset to default, a "Follows the time of day" switch for light themes, and Import / Export of a theme file (see VISUALS.md)
 
 Stored data:
-- Settings: main folder, mode, theme, UI scale, shortcuts, calendar view, zen scene and zoom, breathing seconds, time range, start date, days off, block palette, notifications
+- Settings: main folder, mode, theme, UI scale, shortcuts, calendar view, zen scene and zoom, breathing seconds, latitude, time range, start date, days off, block palette, notifications
 - Themes: my own themes and edits of the built-in ones
 - Notes: the marks of each file as a small file in "My notes" (next to the main folder, mirroring its folders); exported copies go there too
 - Annotation index: original path, copy path, last edited

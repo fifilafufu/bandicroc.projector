@@ -7,12 +7,13 @@ Calm, compact desktop tool. Flat surfaces with 1px borders, no heavy shadows or 
 
 ## Themes
 Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), palettes and their accents in `shared/colors.ts`, fallback tokens in `src/theme/tokens.css`.
-- Presets: Classic (a dark and a light version, picked by Mode), Preppy pink (light; Nunito, Playfair Display headings, radius 16), Midnight (dark; Inter), Sage (light; Inter, Lora headings, radius 12). Every theme except Classic is only dark or only light, and the whole app follows it
+- Presets: Classic (a dark and a light version, picked by Mode), Preppy pink (light; Nunito, Playfair Display headings, radius 16), Midnight (dark; Inter), Sage (light; Inter, Lora headings, radius 12), and the day themes Koi (Nunito, radius 14), Forest (Inter, Lora headings) and Mountains (Atkinson Hyperlegible, Lora headings, radius 8). Every theme except Classic and a theme that follows the time of day is only dark or only light, and the whole app follows it
 - A theme is 4 colours (bg, panel, text, accent) plus body and heading font, radius and overlay style. Derived: surface-2 = panel 6% (dark) / 4% (light) toward text; border = 12% / 14%; text-2 = text 28% toward panel; muted = 42%; accent-ink = #1b1a1f or white, whichever contrasts more
 - Contrast auto-fix on panel: text ≥ 7:1, text-2 ≥ 4.5:1, muted ≥ 4.4:1, accent-ink on accent ≥ 4.5:1, accent-text and danger ≥ 3:1. Nudge toward black or white in 5% steps; list what was adjusted
 - Radius R (0–24, default 10): xs R-4, sm R-2, lg R+4. Cards lg, buttons and inputs sm, chips xs
 - Selected state: accent 24% over surface-2, accent border, accent-text
 - Applied before first paint (`cmtheme://local/theme.css`), so there's no flash of default colours
+- Follows the time of day (a switch on any light theme; on for Koi, Forest, Mountains), on the sun clock (`shared/sun.ts`: real sunrise and sunset for the date and the latitude in Settings become 06:00 and 20:00 of the scenes' reference day; the zen Test time and Test date move it too). On that day: full colours 08:00–16:00, dimming toward the night colours (up to 22%) until 19:45, a fade into the night version until 20:45 (mid tones; text changes side once, staying ≥ 4.5:1), deepening until 21:45, lifting from 04:30 and fading back 05:30–06:30. Night colours: the preset's own, or derived (accent-tinted near-black). Koi, Forest and Mountains tint bg 12% and panel 4% with their scene's sky (water for Koi). The bg is pushed away from the edge colours of the chosen zen scene (lighter by day, darker at night) until it's ≥ 1.2:1 against each, or as far as black gets from a nearly black night sky
 - Fonts, bundled as woff2 (400/600/700): System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display
 
 ## Typography
@@ -52,7 +53,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Breathing circle 96px, only while running; a button beside Breathe shows the seconds (4-4-4-4)
 - Day panel: frosted glass, surface 72% over the scene blurred 6px (day column 55%), at most 420px or 46% of the card
 - Zen 2: 4 hours, now line in the middle, above it dimmed, sliding 1 second per minute, block text 15px
-- Test time slider: dashed plate at the bottom, only when running from the project
+- Test time and Test date sliders with that date's sunrise and sunset: dashed plate at the bottom (in Week view too), only when running from the project, shared by both views until the Calendar closes. The time moves the now line and passed time; the date moves only the sun clock, not the calendar
 - Below 760px: panel under the clock, clock 44px
 
 ## Layout
@@ -66,5 +67,5 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Settings model
 - Settings rows: label and one-line muted description left, control right
-- Appearance: Mode (System / Light / Dark), theme cards (bg swatch, panel with "Aa" in the heading font, accent bar), fields for Background, Panels, Text, Accent, Body font, Heading font, Corner roundness, Overlay style, plus Start screen background (none / colour / image) and theme import/export with the image (PLAN 4.6)
+- Appearance: Mode (System / Light / Dark), theme cards (bg swatch, panel with "Aa" in the heading font, accent bar), fields for Background, Panels, Text, Accent, Body font, Heading font, Corner roundness, Overlay style, Follows the time of day, and Import theme / Export buttons
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top

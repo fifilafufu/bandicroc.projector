@@ -6,7 +6,9 @@ import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shar
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
 import { hourLabel, hourMarks, weekDays } from '../../shared/week'
+import { cleanLatitude, sunClock } from '../../shared/sun'
 import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, windowHours, zenColors } from '../../shared/zen'
+import { useTestClock } from '../app/dayClock'
 import { BackIcon, ForwardIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
@@ -14,6 +16,7 @@ import { PixelScene } from './PixelScene'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { blockName, classTitle, useNow, type TimeRange } from './WeekGrid'
+import { TestClock } from './TestClock'
 import { ZenBreath } from './ZenBreath'
 
 interface Span {
@@ -21,7 +24,7 @@ interface Span {
   end: number
 }
 
-export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'breath'>
+export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'breath' | 'latitude'>
 
 const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
   { zoom: 'day', name: 'Zen 1', text: 'The whole day' },
@@ -30,8 +33,7 @@ const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
 const SCENES: { scene: ZenScene; name: string }[] = [
   { scene: 'forest', name: 'Forest' },
   { scene: 'mountain', name: 'Mountains' },
-  { scene: 'koi', name: 'Koi' },
-  { scene: 'street', name: 'Street' }
+  { scene: 'koi', name: 'Koi' }
 ]
 
 /** Today, Tomorrow, Yesterday, or the name of the weekday. */
@@ -48,14 +50,9 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const { data, classes, changeClasses, goals, failed } = useBlocks()
   const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
-  const [dev, setDev] = useState(false)
-  /** The time the dev slider set, for testing. Never saved. */
-  const [testMinute, setTestMinute] = useState<number | null>(null)
+  /** Test time and Test date (dev only, TestClock). */
+  const { testMinute, testDate } = useTestClock()
   const now = useNow()
-
-  useEffect(() => {
-    window.api.isDev().then(setDev)
-  }, [])
 
   if (!data) return null
 
@@ -123,7 +120,10 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
     ],
     isToday ? minuteNow : null
   )
-  const colors = zenColors(zen.zenScene, minuteNow)
+  // The scene follows the sun clock: in winter its evening comes earlier and lasts longer.
+  const sunDate = testDate ?? now
+  const sceneNow = sunClock(cleanLatitude(zen.latitude), minuteNow, sunDate)
+  const colors = zenColors(zen.zenScene, sceneNow)
   const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-light': colors.light } as React.CSSProperties
   const countdowns = goalsToShow(goals, today)
   const nothing = shown.length === 0 && shownGoals.length === 0
@@ -175,7 +175,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   return (
     <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
-      <PixelScene scene={zen.zenScene} minute={minuteNow} colors={colors.scene} />
+      <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} />
       <div className="zen-side">
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek}>
@@ -205,16 +205,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
           <p className="zen-line">{calmLine(date)}</p>
           <ZenBreath seconds={cleanBreath(zen.breath)} onChange={(breath) => onZenChange({ breath })} />
         </div>
-        {dev && (
-          <label className="zen-dev" title="Only when running from the project, never in the installed app. Not saved.">
-            <span className="field-label">Test time</span>
-            <input type="range" min={0} max={1439} step={5} value={minuteNow} onChange={(e) => setTestMinute(Number(e.target.value))} />
-            <strong>{timeLabel(minuteNow)}</strong>
-            <button className="btn btn-small" onClick={() => setTestMinute(null)} disabled={testMinute === null}>
-              Real time
-            </button>
-          </label>
-        )}
+        <TestClock now={now} latitude={cleanLatitude(zen.latitude)} />
       </div>
       <div className="zen-panel">
         <div className="zen-panel-head">

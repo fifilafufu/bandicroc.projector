@@ -42,6 +42,10 @@ export interface Api {
   getThemes(): Promise<Theme[]>
   /** Replaces all saved themes; light/dark and the window background follow straight away. */
   saveThemes(themes: Theme[]): Promise<void>
+  /** Saves the theme as a file the user picks. Resolves to its path, or null if cancelled. */
+  exportTheme(theme: Theme): Promise<string | null>
+  /** Reads a theme file the user picks; the theme isn't saved yet. Null if cancelled. */
+  importTheme(): Promise<Theme | 'unreadable' | null>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

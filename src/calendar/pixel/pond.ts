@@ -58,9 +58,10 @@ export function pondScene(): PixelScene {
   const spread = () => KOI.reduce<{ x: number; y: number }[]>((spots) => [...spots, spots.length ? koiSpotApart(spots, Math.random) : koiSpot(Math.random)], [])
 
   return {
-    draw(r, view, colors, minute, t, dt) {
+    draw(r, view, colors, minute, t, dt, clock) {
       const c = paletteOf(colors as PondColors)
-      const asleep = koiAsleep(minute)
+      // The koi keep their bedtime by the real clock, whatever the season.
+      const asleep = koiAsleep(clock)
       if (koi.length === 0) {
         const starts = spread()
         koi = KOI.map((_, i) => ({ ...(asleep ? KOI_BEDS[i] : starts[i]), heading: Math.random() * 2 * Math.PI, speed: 0 }))

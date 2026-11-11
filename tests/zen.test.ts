@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contrast } from '../shared/colors'
 import { DEFAULT_SETTINGS } from '../shared/types'
-import { BOX_BREATH, BREATH_REST, breathSteps, calmLine, cleanBreath, clockHour, dayShift, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, lampsOn, nowWindow, skyBody, starsShown, sunShown, windowHours, zenColors, type Koi } from '../shared/zen'
+import { BOX_BREATH, BREATH_REST, breathSteps, calmLine, cleanBreath, clockHour, dayShift, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, nowWindow, skyBody, starsShown, sunShown, windowHours, zenColors, type Koi } from '../shared/zen'
 import { blendAt, hexRgb, readableOn } from '../shared/pixel'
 import type { ZenScene } from '../shared/types'
 
@@ -232,7 +232,7 @@ describe('zen 2 window', () => {
 })
 
 describe('scene colours', () => {
-  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi', 'street']
+  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi']
 
   it('keeps the text readable on its plate at every minute of the day, in every scene', () => {
     for (const scene of SCENES) {
@@ -302,16 +302,6 @@ describe('readable text', () => {
 })
 
 describe('lamps and sun', () => {
-  it('turns the lamps on at night and off by day, fading in between', () => {
-    expect(lampsOn(at(23))).toBe(1)
-    expect(lampsOn(at(3))).toBe(1)
-    expect(lampsOn(at(12))).toBe(0)
-    expect(lampsOn(at(20))).toBeGreaterThan(0)
-    expect(lampsOn(at(20))).toBeLessThan(1)
-    expect(lampsOn(at(6, 30))).toBeGreaterThan(0)
-    expect(lampsOn(at(6, 30))).toBeLessThan(1)
-  })
-
   it('lets the sun shine by day only, and fades it at both ends', () => {
     expect(sunShown(at(12))).toBe(1)
     expect(sunShown(at(1))).toBe(0)

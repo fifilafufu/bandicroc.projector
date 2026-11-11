@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { contrast } from '../shared/colors'
+import { isDark } from '../shared/theme'
+import { hexRgb } from '../shared/pixel'
+import { apartTarget, APART, CONTRAST, deriveTheme, fading, importedTheme, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
+import { ZEN_SCENES } from '../shared/types'
+
+const preset = (id: string) => PRESET_THEMES.find((t) => t.id === id)!
+const DAY_THEMES: Theme[] = [preset('koi'), preset('forest'), preset('mountain'), { ...preset('preppy-pink'), followDay: true }, { ...preset('sage'), followDay: true }]
+const at = (h: number, m = 0) => h * 60 + m
+
+describe('day themes (4.6)', () => {
+  it('Koi, Forest and Mountains follow the day with their own scene', () => {
+    for (const id of ['koi', 'forest', 'mountain']) expect(preset(id)).toMatchObject({ followDay: true, scene: id })
+    for (const t of PRESET_THEMES) expect(isTheme(t), t.id).toBe(true)
+  })
+
+  it('is light by day, dimmer in the evening, dark at night', () => {
+    for (const theme of DAY_THEMES) {
+      const scheme = (m: number) => deriveTheme(themeAt(theme, m)).scheme
+      expect(scheme(at(12)), theme.id).toBe('light')
+      expect(scheme(at(19)), theme.id).toBe('light')
+      expect(scheme(at(22)), theme.id).toBe('dark')
+      expect(scheme(at(3)), theme.id).toBe('dark')
+      expect(scheme(at(6, 30)), theme.id).toBe('light')
+      const panel = (m: number) => contrast(themeAt(theme, m).panel, '#ffffff')
+      expect(panel(at(19, 30)), theme.id).toBeGreaterThan(panel(at(12)))
+    }
+  })
+
+  it('keeps every text readable at every minute, in front of every scene', () => {
+    for (const theme of DAY_THEMES) {
+      for (const scene of ZEN_SCENES) {
+        for (let minute = 0; minute < 1440; minute += 5) {
+          const { tokens, adjusted } = deriveTheme(themeAt(theme, minute, scene))
+          const text = contrast(tokens['--text'], tokens['--surface'])
+          if (fading(minute)) {
+            // Mid tones between day and night: the text still reads, at the usual minimum.
+            expect(text, `${theme.id} in ${scene} at ${minute}`).toBeGreaterThanOrEqual(4.5)
+          } else {
+            expect(adjusted.every((a) => a.reached), `${theme.id} in ${scene} at ${minute}`).toBe(true)
+            expect(text).toBeGreaterThanOrEqual(CONTRAST.text)
+          }
+        }
+      }
+    }
+  })
+
+  it('keeps the background apart from the edges of the zen scene, but in the same light', () => {
+    for (const theme of DAY_THEMES) {
+      for (const scene of ZEN_SCENES) {
+        for (let minute = 0; minute < 1440; minute += 5) {
+          // During the fade the background is on its way between two that are both apart.
+          if (fading(minute)) continue
+          const bg = themeAt(theme, minute, scene).bg
+          const edges = sceneEdges(scene, minute)
+          // APART, or as far as black gets from a nearly black night sky (the card's border still sets them apart).
+          const goal = apartTarget(edges, isDark(bg))
+          expect(goal, `${theme.id} in ${scene} at ${minute}`).toBeGreaterThanOrEqual(isDark(bg) ? 1.05 : APART)
+          for (const edge of edges) expect(contrast(bg, edge), `${theme.id} in ${scene} at ${minute}`).toBeGreaterThanOrEqual(Math.min(APART, goal) - 1e-9)
+        }
+      }
+    }
+  })
+
+  it('fades smoothly between day and night: no jumps, only the text changes side once each way', () => {
+    for (const theme of DAY_THEMES) {
+      let flips = 0
+      for (let minute = 0; minute < 1440; minute++) {
+        const a = deriveTheme(themeAt(theme, minute, 'koi')).tokens
+        const b = deriveTheme(themeAt(theme, (minute + 1) % 1440, 'koi')).tokens
+        // About the zen scenes' own pace (before dawn the background follows the brightening scene).
+        for (const key of ['--bg', '--surface', '--surface-2', '--border', '--accent']) {
+          const jump = Math.max(...hexRgb(a[key]).map((v, i) => Math.abs(v - hexRgb(b[key])[i])))
+          // The accent may nudge a little more where the text on buttons changes between dark and white.
+          expect(jump, `${theme.id} ${key} at ${minute}`).toBeLessThanOrEqual(key === '--accent' ? 24 : 10)
+        }
+        if (Math.max(...hexRgb(a['--text']).map((v, i) => Math.abs(v - hexRgb(b['--text'])[i]))) > 100) flips++
+      }
+      expect(flips, theme.id).toBe(2)
+    }
+  })
+
+  it('leaves other themes as they are', () => {
+    const sage = preset('sage')
+    expect(themeAt(sage, at(23), 'koi')).toBe(sage)
+    expect(themeCss({ themeId: 'sage', saved: [], palette: 'Classic', minute: at(23) })).toBe(themeCss({ themeId: 'sage', saved: [], palette: 'Classic' }))
+  })
+
+  it('derives night colours for a theme without its own', () => {
+    const mine: Theme = { ...preset('sage'), id: 'custom-1', night: undefined, accent: '#aa3366' }
+    const night = nightOf(mine)
+    expect(deriveTheme({ ...mine, ...night }).scheme).toBe('dark')
+    expect(night.accent).toBe('#aa3366')
+    // An edited built-in saved without night colours keeps the preset's.
+    expect(nightOf({ ...preset('preppy-pink'), night: undefined })).toEqual(preset('preppy-pink').night)
+  })
+})
+
+describe('theme files (4.6)', () => {
+  const mine: Theme = { ...preset('koi'), id: 'custom-1', name: 'Pond' }
+
+  it('brings a theme back from its file', () => {
+    expect(readThemeFile(JSON.stringify(makeThemeFile(mine)))).toEqual(mine)
+  })
+
+  it('refuses files that are not themes', () => {
+    expect(readThemeFile('not json')).toBeNull()
+    expect(readThemeFile(JSON.stringify({ kind: 'bandicroc-plan', version: 1, theme: mine }))).toBeNull()
+    expect(readThemeFile(JSON.stringify({ kind: 'bandicroc-theme', version: 1, theme: { ...mine, bg: 'blue' } }))).toBeNull()
+    expect(readThemeFile(JSON.stringify({ kind: 'bandicroc-theme', version: 1, theme: { ...mine, scene: 'street' } }))).toBeNull()
+  })
+
+  it('gets a new id and a free name on import', () => {
+    expect(importedTheme(mine, [mine], 'custom-2')).toMatchObject({ id: 'custom-2', name: 'Pond 2' })
+    expect(importedTheme({ ...mine, name: 'Koi' }, [], 'custom-3').name).toBe('Koi 2')
+    expect(importedTheme(mine, [], 'custom-4').name).toBe('Pond')
+  })
+})

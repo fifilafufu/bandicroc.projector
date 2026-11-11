@@ -3,26 +3,43 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
-import { cleanThemeMode, themeCss, themeSource, windowBackground, type Theme } from '../shared/theme'
-import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
+import { cleanThemeMode, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
+import { cleanLatitude, sunClock } from '../shared/sun'
+import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportPlan, pickPlan } from './plan'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
 import { startReminders } from './reminders'
+import { exportTheme, importTheme } from './themes'
 import { watchMainFolder } from './watch'
 
 // The theme, read when the window starts and after every change to it.
-let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic' }
+let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, mode: 'system' as ThemeMode, latitude: 50 }
+
+/** Now on the sun clock: the minute of the scenes' reference day (shared/sun.ts). */
+const minuteNow = (): number => sunClock(theme.latitude)
+
+// Drives prefers-color-scheme in the page: Mode for Classic, the theme's own for the others (by the time of day for day themes).
+const applyThemeSource = (): void => {
+  nativeTheme.themeSource = themeSource(theme.id, theme.saved, theme.mode, minuteNow())
+}
 
 async function loadTheme(): Promise<void> {
   const [settings, saved] = await Promise.all([loadSettings(), loadThemes()])
-  theme = { id: settings.themeId, saved, palette: settings.blockPalette }
-  // Drives prefers-color-scheme in the page: Mode for Classic, the theme's own for the others.
-  nativeTheme.themeSource = themeSource(theme.id, saved, cleanThemeMode(settings.themeMode))
+  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude) }
+  applyThemeSource()
 }
 
-const themeBackground = (): string => windowBackground(theme.id, theme.saved, nativeTheme.shouldUseDarkColors)
+const themeBackground = (): string => windowBackground(theme.id, theme.saved, nativeTheme.shouldUseDarkColors, minuteNow())
+
+/** Day themes change with the time: light/dark and the window background are brought up to date every minute. */
+function followTheClock(): void {
+  setInterval(() => {
+    applyThemeSource()
+    for (const win of BrowserWindow.getAllWindows()) win.setBackgroundColor(themeBackground())
+  }, 60_000)
+}
 
 // cm-file://local/<encoded path> serves PDF/PNG/JPG files from the main folder to the UI, read-only.
 // cmtheme://local/theme.css is the chosen theme as a stylesheet, linked in index.html so it applies before first paint.
@@ -51,7 +68,7 @@ function registerFileProtocol(): void {
 function registerThemeProtocol(): void {
   protocol.handle('cmtheme', async () => {
     await loadTheme().catch(() => {})
-    const css = themeCss({ themeId: theme.id, saved: theme.saved, palette: theme.palette })
+    const css = themeCss({ themeId: theme.id, saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene })
     return new Response(css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' } })
   })
 }
@@ -107,7 +124,7 @@ function registerIpc(): void {
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
-    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined) await updateTheme(e.sender)
+    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined || patch.zenScene !== undefined || patch.latitude !== undefined) await updateTheme(e.sender)
     return settings
   })
   ipcMain.handle('themes:get', () => loadThemes())
@@ -115,6 +132,8 @@ function registerIpc(): void {
     await saveThemes(themes)
     await updateTheme(e.sender)
   })
+  ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(BrowserWindow.fromWebContents(e.sender)!, t, app.getPath('documents')))
+  ipcMain.handle('themes:import', (e) => importTheme(BrowserWindow.fromWebContents(e.sender)!))
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:files', async (_e, categoryPath: string) => {
@@ -180,6 +199,7 @@ app.whenReady().then(async () => {
   registerThemeProtocol()
   createWindow()
   startReminders()
+  followTheClock()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })

@@ -6,7 +6,6 @@ import { mountainScene } from './pixel/mountain'
 import { pondScene } from './pixel/pond'
 import { Raster, viewFor, type View } from './pixel/raster'
 import type { PixelScene as Scene } from './pixel/scene'
-import { streetScene } from './pixel/street'
 
 /** About this many art pixels across the card, whatever its size. */
 const PIXELS_ACROSS = 320
@@ -17,7 +16,6 @@ const LONGEST_FRAME = 0.25
 function makeScene(scene: ZenScene): Scene {
   if (scene === 'koi') return pondScene()
   if (scene === 'mountain') return mountainScene()
-  if (scene === 'street') return streetScene()
   return forestScene()
 }
 
@@ -25,11 +23,11 @@ function makeScene(scene: ZenScene): Scene {
  * A zen scene in pixel art. It's drawn small on a canvas and scaled up by a whole number of screen pixels,
  * so every art pixel is the same size and stays sharp. It fills the card from the bottom left.
  */
-export function PixelScene({ scene, minute, colors }: { scene: ZenScene; minute: number; colors: SceneColors }) {
+export function PixelScene({ scene, minute, clock, colors }: { scene: ZenScene; minute: number; clock: number; colors: SceneColors }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const drawer = useMemo(() => makeScene(scene), [scene])
-  const latest = useRef({ minute, colors })
-  latest.current = { minute, colors }
+  const latest = useRef({ minute, clock, colors })
+  latest.current = { minute, clock, colors }
   /** Draws once more right away. Only needed when standing still: otherwise the next frame shows the change. */
   const redrawStill = useRef<(() => void) | null>(null)
 
@@ -61,7 +59,7 @@ export function PixelScene({ scene, minute, colors }: { scene: ZenScene; minute:
     const start = performance.now()
     const paint = (time: number, seconds: number) => {
       if (!raster || !view || !image) return
-      drawer.draw(raster, view, latest.current.colors, latest.current.minute, (time - start) / 1000, seconds)
+      drawer.draw(raster, view, latest.current.colors, latest.current.minute, (time - start) / 1000, seconds, latest.current.clock)
       image.data.set(raster.data)
       context.putImageData(image, 0, 0)
     }

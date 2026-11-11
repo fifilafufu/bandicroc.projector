@@ -37,14 +37,28 @@
   align-self: flex-start;
   width: min(100%, 440px);
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 4px;
   padding: 6px 10px;
   color: var(--text);
   background: var(--surface);
   border: 1px dashed var(--muted);
   border-radius: var(--radius-sm);
   font-variant-numeric: tabular-nums;
+}
+.zen-dev-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.zen-dev-row .field-label {
+  width: 64px;
+  flex: none;
+}
+.zen-dev-row strong {
+  min-width: 48px;
+  text-align: right;
 }
 .zen-dev input {
   flex: 1 1 auto;

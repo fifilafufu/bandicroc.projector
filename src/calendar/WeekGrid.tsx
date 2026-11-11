@@ -20,6 +20,8 @@ import { PresetBar } from './PresetBar'
 import { PresetDialog } from './PresetDialog'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
+import { useTestClock } from '../app/dayClock'
+import { TestClock } from './TestClock'
 
 const ALL_HOURS = hourMarks(0, 24)
 /** Further than this and a press is a drag, not a click. */
@@ -94,7 +96,8 @@ export function WeekGrid({
   palette,
   onPaletteChange,
   onPlanImported,
-  onShowZen
+  onShowZen,
+  latitude
 }: {
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
@@ -106,6 +109,8 @@ export function WeekGrid({
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void
   onShowZen: () => void
+  /** For the Test date's sunrise and sunset (dev only). */
+  latitude: number
 }) {
   const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks()
   const [picked, setPicked] = useState<BlockPreset | null>(null)
@@ -221,7 +226,8 @@ export function WeekGrid({
   const hours = hourMarks(range.start, range.end)
   const first = range.start * 60
   const last = range.end * 60
-  const minuteNow = now.getHours() * 60 + now.getMinutes()
+  const { testMinute } = useTestClock()
+  const minuteNow = testMinute ?? now.getHours() * 60 + now.getMinutes()
   const pastDays = weekDates.filter((date) => date < today).length
   const todayShown = weekDates.includes(today)
   /** How many days of this week are before the calendar starts: those stay blank. */
@@ -693,6 +699,7 @@ export function WeekGrid({
           </button>
         </div>
       )}
+      <TestClock now={now} latitude={latitude} />
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
