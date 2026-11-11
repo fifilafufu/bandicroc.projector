@@ -232,7 +232,7 @@ describe('zen 2 window', () => {
 })
 
 describe('scene colours', () => {
-  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi', 'park', 'cafe', 'street']
+  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi', 'street']
 
   it('keeps the text readable on its plate at every minute of the day, in every scene', () => {
     for (const scene of SCENES) {

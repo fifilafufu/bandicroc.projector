@@ -82,7 +82,7 @@ export const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOR
 export const POND_FRAMES = frames(POND_KEYS, POND)
 
 /**
- * Park, Café and Street: a deep blue sky over warm brick, and two lights instead of fixed colours.
+ * Street: a deep blue sky over warm brick, and two lights instead of fixed colours.
  * `sun` is the light on what faces the sun, `shade` the light in the shadow. Every material is lit by them,
  * so walls, leaves and stones stay in harmony at every time of day.
  */
@@ -121,7 +121,7 @@ export function zenColors(scene: ZenScene, minute: number): { scene: SceneColors
     const pond = blendAt(POND_FRAMES, minute)
     return { scene: pond, sky: pond.water, light: pond.light, ...readableOn(pond.water) }
   }
-  const frames: Keyframe<string>[] = scene === 'mountain' ? MOUNTAIN_FRAMES : scene === 'park' || scene === 'cafe' || scene === 'street' ? TOWN_FRAMES : FOREST_FRAMES
+  const frames: Keyframe<string>[] = scene === 'mountain' ? MOUNTAIN_FRAMES : scene === 'street' ? TOWN_FRAMES : FOREST_FRAMES
   const colors = blendAt<string>(frames, minute) as MountainColors & ForestColors & TownColors
   const sky = mixHex(colors.skyTop, colors.skyLow, 0.3)
   return { scene: colors, sky, light: colors.light, ...readableOn(sky) }

@@ -63,27 +63,6 @@ export function fillPoly(r: Raster, points: [number, number][], paint: Rgb | ((x
 export const poly = (view: View, points: [number, number][]): [number, number][] => points.map(([x, y]) => [px(view, x), py(view, y)])
 
 /**
- * The colour of a brick wall at one pixel: bricks 4 by 2 pixels with 1 pixel of mortar, every other row shifted,
- * each brick a slightly different colour and now and then a dark one. `light` is the sun or the shade.
- */
-export function brickAt(x: number, y: number, light: Rgb, seed: number): Rgb {
-  const row = Math.floor(y / 3)
-  const shifted = x + (row % 2 === 0 ? 0 : 2)
-  if (y % 3 === 2 || shifted % 5 === 4) return lit(MATERIAL.mortar, light, 1)
-  const col = Math.floor(shifted / 5)
-  const pick = hash(col, row, seed)
-  const brick = pick < 0.08 ? MATERIAL.brickDark : MATERIAL.brick[Math.floor(pick * 31) % 3]
-  return lit(brick, light)
-}
-
-/** Roof tiles: rows of rounded tiles, a darker line under each row. */
-export function tileAt(x: number, y: number, light: Rgb): Rgb {
-  const row = Math.floor(y / 2)
-  if (y % 2 === 1 && (x + row) % 3 !== 0) return lit(MATERIAL.tileDark, light)
-  return lit(MATERIAL.tile, light)
-}
-
-/**
  * Cobblestones: round stones of a few close colours with dark gaps between them, laid evenly on the ground and
  * seen in perspective, so they get smaller towards `far` (scene units) and the point `vanish` the lane runs to.
  * `size` makes all the stones bigger or smaller.
