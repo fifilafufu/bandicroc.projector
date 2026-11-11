@@ -1,0 +1,78 @@
+import { bayer, fractal, hash, noise2, type Rgb } from '../../../shared/pixel'
+import { mix, py, unitX, unitY, type Raster, type View } from './raster'
+
+export interface Ridge {
+  /** Height of the ridge line, in scene units, before the noise. */
+  base: number
+  /** How far the ridge line rises above `base` and dips below it. */
+  rise: number
+  /** How wide one hill is, in scene units. */
+  span: number
+  seed: number
+  /** How much the valley under the ridge fills with haze, from 0 up to 1. */
+  fog: number
+  /** Tree tops along the line, this tall in scene units. */
+  treetops?: number
+  /** Patches of other colours on the slope: [colour, how much of the slope] from rarest to most. */
+  patches?: [Rgb, number][]
+  /** Specks of a darker colour, as single trees. */
+  specks?: Rgb
+}
+
+/** The height of a ridge line at one place, in scene units. */
+export function ridgeTop(ridge: Ridge, x: number): number {
+  let top = ridge.base - ridge.rise * (fractal(x / ridge.span, ridge.seed) - 0.5) * 2.4
+  if (ridge.treetops) {
+    const cell = Math.floor(x / 6)
+    const f = (x / 6) % 1
+    top -= ridge.treetops * (1 - Math.abs(f * 2 - 1)) * (0.4 + 0.6 * hash(cell, 0, ridge.seed))
+  }
+  return top
+}
+
+/**
+ * One ridge from its line down to the bottom of the card: its own colour at the top with a lit edge,
+ * patches and specks of trees, and haze that thickens into the valley below it, in dithered bands.
+ */
+export function drawRidge(r: Raster, view: View, ridge: Ridge, color: Rgb, haze: Rgb, edge: Rgb): void {
+  const depth = 90
+  const steps = 3
+  for (let x = 0; x < r.w; x++) {
+    const X = unitX(view, x + 0.5)
+    const top = Math.round(py(view, ridgeTop(ridge, X)))
+    for (let y = Math.max(0, top); y < r.h; y++) {
+      const Y = unitY(view, y + 0.5)
+      let c = color
+      if (ridge.patches) {
+        const n = noise2(X / 44, Y / 20, ridge.seed + 5)
+        let from = 1
+        for (const [patch, share] of ridge.patches) {
+          from -= share
+          if (n > from) {
+            c = patch
+            break
+          }
+        }
+      }
+      // Single trees in small clusters, not a speckle on every pixel.
+      if (ridge.specks && noise2(X / 10, Y / 6, ridge.seed + 9) > 0.74) c = ridge.specks
+      if (y === top) c = mix(c, edge, 0.35)
+      const fog = Math.min(1, Math.max(0, ((Y - ridgeTop(ridge, X)) / depth) * ridge.fog)) * steps
+      const k = Math.floor(fog)
+      // Flat bands, dithered only in a narrow seam where they meet.
+      const seam = Math.min(1, Math.max(0, (fog - k - 0.5) * 3 + 0.5))
+      const level = seam > bayer(x, y) ? k + 1 : k
+      if (level > 0) c = mix(c, haze, (level / steps) * 0.85)
+      r.set(x, y, c)
+    }
+  }
+}
+
+/** A row of low bushes along the bottom, with their tops this high in scene units. */
+export function drawBushes(r: Raster, view: View, top: number, color: Rgb, dark: Rgb, seed: number): void {
+  for (let x = 0; x < r.w; x++) {
+    const X = unitX(view, x + 0.5)
+    const line = Math.round(py(view, top - 26 * fractal(X / 35, seed, 3) - 6 * hash(Math.floor(X / 5), 0, seed)))
+    for (let y = Math.max(0, line); y < r.h; y++) r.set(x, y, noise2(x / 3, y / 2, seed + 1) > 0.62 && y < line + 6 ? color : dark)
+  }
+}

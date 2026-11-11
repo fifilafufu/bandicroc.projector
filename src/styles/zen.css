@@ -1,4 +1,4 @@
-/* Calendar: zen view. One day on a panel, and a flat scene that follows the time of day behind it. */
+/* Calendar: zen view. One day on a panel, and a pixel-art scene that follows the time of day behind it. */
 .zen {
   position: relative;
   flex-direction: row;
@@ -10,144 +10,10 @@
 }
 .zen-scene {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.zen-scene * {
-  transition: fill 12s linear;
-}
-.zen-fill-sky { fill: var(--zen-sky); }
-.zen-fill-low { fill: var(--zen-low); }
-.zen-fill-far { fill: var(--zen-far); }
-.zen-fill-mid { fill: var(--zen-mid); }
-.zen-fill-near { fill: var(--zen-near); }
-.zen-fill-water { fill: var(--zen-water); }
-.zen-fill-light { fill: var(--zen-light); }
-.zen-fill-cloud { fill: var(--zen-cloud); }
-
-.zen-body {
-  transition: transform 60s linear;
-}
-.zen-cloud {
-  animation: zen-drift linear infinite;
-}
-@keyframes zen-drift {
-  from { transform: translateX(-260px); }
-  to { transform: translateX(1460px); }
-}
-.zen-stars circle {
-  fill: var(--zen-light);
-  animation: zen-twinkle 7s ease-in-out infinite;
-}
-@keyframes zen-twinkle {
-  0%, 100% { opacity: 0.9; }
-  50% { opacity: 0.3; }
-}
-.zen-ripples rect {
-  fill: var(--zen-light);
-  opacity: 0.25;
-  animation: zen-ripple 9s ease-in-out infinite;
-}
-@keyframes zen-ripple {
-  0%, 100% { opacity: 0.08; transform: translateX(-10px); }
-  50% { opacity: 0.32; transform: translateX(10px); }
-}
-
-/* The koi pond, seen from above. */
-.zen-fill-deep { fill: var(--zen-deep); opacity: 0.55; }
-.zen-reflection {
-  fill: var(--zen-light);
-  opacity: 0.14;
-}
-.zen-ring {
-  fill: none;
-  stroke: var(--zen-light);
-  stroke-width: 2;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: zen-ring 14s ease-out infinite;
-}
-@keyframes zen-ring {
-  0% { opacity: 0; transform: scale(0.15); }
-  12% { opacity: 0.4; }
-  70%, 100% { opacity: 0; transform: scale(1); }
-}
-.zen-pad { fill: var(--zen-pad); }
-.zen-pad-vein {
-  fill: none;
-  stroke: var(--zen-padEdge);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-.zen-petal { fill: var(--zen-petal); }
-.zen-petal-inner {
-  fill: color-mix(in srgb, var(--zen-petal) 70%, #fff);
-}
-.zen-heart { fill: var(--zen-heart); }
-.zen-lily {
-  animation: zen-lily 16s ease-in-out infinite;
-}
-@keyframes zen-lily {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
-}
-
-/* Koi, seen from above. The transition lets them dim slowly as they settle down. */
-.zen-koi {
-  opacity: 1;
-  transition: opacity 20s linear;
-}
-.zen-koi.asleep {
-  opacity: 0.72;
-}
-.zen-koi-shadow {
-  fill: #000;
-  opacity: 0.14;
-}
-.zen-koi-eye {
-  fill: #1b1a1f;
-}
-.zen-koi-tail {
-  animation: zen-koi-tail 2.8s ease-in-out infinite;
-}
-.zen-koi-fin {
-  animation: zen-koi-fin 3.6s ease-in-out infinite;
-}
-@keyframes zen-koi-tail {
-  0%, 100% { transform: rotate(-16deg); }
-  50% { transform: rotate(16deg); }
-}
-@keyframes zen-koi-fin {
-  0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(10deg); }
-}
-/* Asleep they barely move, only a slow tail. */
-.zen-koi.asleep .zen-koi-tail {
-  animation: zen-koi-tail-sleep 8s ease-in-out infinite;
-}
-.zen-koi.asleep .zen-koi-fin {
-  animation: none;
-}
-@keyframes zen-koi-tail-sleep {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
-}
-.zen-koi-zs text {
-  fill: var(--zen-ink2);
-  font-size: 17px;
-  font-weight: 600;
-  animation: zen-koi-z 6s ease-in-out infinite;
-}
-.zen-koi-zs text:nth-child(2) {
-  animation-delay: -2s;
-}
-.zen-koi-zs text:nth-child(3) {
-  animation-delay: -4s;
-}
-@keyframes zen-koi-z {
-  0%, 100% { opacity: 0.15; transform: translateY(4px); }
-  50% { opacity: 0.8; transform: translateY(-4px); }
+  left: 0;
+  bottom: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 .zen-side {
@@ -185,9 +51,7 @@
   min-width: 60px;
   accent-color: var(--accent);
 }
-/* Dragging the test time shouldn't wait for the slow changes of colour and the sun. */
-.zen.zen-testing .zen-scene *,
-.zen.zen-testing .zen-koi,
+/* Dragging the test time shouldn’t wait for the day sliding past in Zen 2. */
 .zen.zen-testing .zen-window * {
   transition: none;
 }
@@ -200,7 +64,7 @@
   gap: 4px;
   padding: 16px 22px 18px;
   color: var(--zen-ink);
-  background: color-mix(in srgb, var(--zen-sky) 82%, transparent);
+  background: color-mix(in srgb, var(--zen-plate) 86%, transparent);
   border-radius: var(--radius-lg);
 }
 .zen-hero p {
@@ -417,7 +281,6 @@
 
 /* The scene stands still. The breathing circle only changes step, without the slow growing. */
 @media (prefers-reduced-motion: reduce) {
-  .zen-scene *,
   .zen-orb,
   .zen-window * {
     animation: none;

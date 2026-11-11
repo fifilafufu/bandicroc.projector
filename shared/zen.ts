@@ -1,59 +1,103 @@
+import type { ZenScene } from './types'
+import { blendAt, mixHex, readableOn, type Keyframe } from './pixel'
 import { durationLabel, timeLabel } from './blocks'
 
-export type SkyPhase = 'night' | 'dawn' | 'day' | 'dusk'
+/** When each keyframe of the scene colours is, in minutes from midnight. Between two of them the colours blend minute by minute. */
+const AT = { night: 0, lateNight: 270, dawn: 330, morning: 450, day: 750, afternoon: 990, golden: 1125, sunset: 1200, blue: 1245, evening: 1305 }
+const FRAME_ORDER = ['night', 'lateNight', 'dawn', 'morning', 'day', 'afternoon', 'golden', 'sunset', 'blue', 'evening'] as const
+type Moment = 'night' | 'dawn' | 'morning' | 'day' | 'afternoon' | 'golden' | 'sunset' | 'blue'
+const MOMENT_OF: Record<(typeof FRAME_ORDER)[number], Moment> = { night: 'night', lateNight: 'night', dawn: 'dawn', morning: 'morning', day: 'day', afternoon: 'afternoon', golden: 'golden', sunset: 'sunset', blue: 'blue', evening: 'night' }
 
-/** Flat colours of the scene at one time of day. `ink` and `ink2` are the text on the sky. */
-export interface SkyColors {
-  sky: string
-  low: string
-  far: string
-  mid: string
-  near: string
-  water: string
-  light: string
-  cloud: string
-  ink: string
-  ink2: string
+/** Turns a table of colours per moment into keyframes. Each row lists the colours in the order of `keys`. */
+function frames<K extends string>(keys: readonly K[], table: Record<Moment, string>): Keyframe<K>[] {
+  return FRAME_ORDER.map((name) => {
+    const row = table[MOMENT_OF[name]].split(' ')
+    return { at: AT[name], colors: Object.fromEntries(keys.map((key, i) => [key, row[i]])) as Record<K, string> }
+  })
 }
 
-export const SKY_COLORS: Record<SkyPhase, SkyColors> = {
-  night: { sky: '#141a33', low: '#1e2647', far: '#232c50', mid: '#1a2140', near: '#11162c', water: '#1a2243', light: '#e8e6d8', cloud: '#2a3358', ink: '#eef0f8', ink2: '#b9bfd6' },
-  dawn: { sky: '#f3c9b1', low: '#f7dcc0', far: '#c9a3b4', mid: '#9c7f9e', near: '#6a5a7e', water: '#e3b9ae', light: '#fff1cf', cloud: '#fbe9dc', ink: '#3a2435', ink2: '#5e4152' },
-  day: { sky: '#bfe0ee', low: '#dcefef', far: '#a5cdb8', mid: '#7fb596', near: '#5a9677', water: '#a9d6e3', light: '#fff6cc', cloud: '#f7fbfb', ink: '#17313a', ink2: '#2f4f58' },
-  dusk: { sky: '#4b3a6e', low: '#a0607c', far: '#6b4a78', mid: '#4c3663', near: '#33264a', water: '#6a4a7a', light: '#ffd9a0', cloud: '#75557f', ink: '#f8eef2', ink2: '#e0cfdc' }
+const SKY_KEYS = ['skyTop', 'skyLow', 'glow', 'light', 'halo', 'cloud', 'cloudLit', 'cloudShade', 'star'] as const
+const SKY: Record<Moment, string> = {
+  night: '#0d1326 #1d2a48 #24304f #e9e6d6 #8e9ab8 #1e2740 #3a4766 #151c30 #f2efe0',
+  dawn: '#3b4f80 #f0b79a #f7cfa8 #fff0d0 #f6c9a7 #a68ba3 #ffe0c4 #6f5f80 #fff4e0',
+  morning: '#3f6fb8 #c9dbe8 #f4ecd2 #fffbe8 #fbf2d4 #eef2f4 #ffffff #a9b8c9 #ffffff',
+  day: '#2a54a6 #b7cde0 #e8eef2 #ffffff #dfe9f5 #f2f2ee #ffffff #b4bcc8 #ffffff',
+  afternoon: '#355f9e #d9d2bf #f2dfb0 #fff4d6 #f6e2b4 #ece4d4 #fff3d8 #9aa2b4 #ffffff',
+  golden: '#3a5a8c #e9b98f #f6cf9a #fff0c8 #f3d3a2 #67738e #f6e6c8 #3f4a64 #fff4e0',
+  sunset: '#2c3f6e #e7936a #f4b072 #ffd9a0 #f2a774 #5a4f6e #f7c08c #3a3552 #fff0dc',
+  blue: '#1c2a52 #5d6c9a #8a7ea0 #f0ead6 #7e86aa #36406a #6c6f96 #26305a #f2efe0'
 }
 
-/** Flat colours of the koi pond, seen from above. `sky` is the water: the text sits on it, as it does on the sky. */
-export interface PondColors {
-  sky: string
-  deep: string
-  pad: string
-  padEdge: string
-  petal: string
-  heart: string
-  light: string
-  ink: string
-  ink2: string
+const MOUNTAIN_KEYS = ['far', 'far2', 'mid', 'near', 'forestA', 'forestB', 'haze', 'pine', 'pineRim', 'shrub'] as const
+const MOUNTAIN: Record<Moment, string> = {
+  night: '#26314f #1e2843 #172038 #111a2c #0b111d #1a2230 #2a3656 #070b12 #1c2638 #2a1c24',
+  dawn: '#9a8fae #7a7598 #57587a #3a3f5a #262a40 #4a4058 #c9a9b4 #171a2a #5d4a5e #6e3f3c',
+  morning: '#9fb3c9 #7d93ad #4f6a72 #2f4a3e #1c3229 #8a7a3a #b8c9d8 #13241c #3e5a3c #8a4a2a',
+  day: '#9db0c6 #7890aa #4c6660 #2a4334 #18291f #a8863a #c3d2de #0f1d16 #3d5236 #9a5a2c',
+  afternoon: '#a2a8bb #7b88a3 #4d5f68 #2d3f38 #1a2620 #a07a34 #cfcbc4 #121b17 #4a4a30 #9a4f2a',
+  golden: '#7f90b0 #5d7096 #3f5274 #283850 #141c26 #5a3a30 #a7a9bd #0c1218 #5c4a44 #7a3a2a',
+  sunset: '#6b6d93 #4e5480 #353e64 #222a46 #10141f #4a2a2c #9a8aa4 #090c14 #4a3040 #5e2a26',
+  blue: '#3e4a76 #303b64 #232d50 #18213c #0d1322 #2a2234 #4d5a86 #070a14 #252c48 #2e1e28'
 }
 
-export const POND_COLORS: Record<SkyPhase, PondColors> = {
-  night: { sky: '#0f2233', deep: '#0b1a29', pad: '#1f4238', padEdge: '#16332c', petal: '#c9b8cf', heart: '#e8dca0', light: '#dfe6e4', ink: '#eaf1f5', ink2: '#b4c4cf' },
-  dawn: { sky: '#e2c9b0', deep: '#d3b59c', pad: '#7d9a6d', padEdge: '#66845a', petal: '#f6b7c1', heart: '#f7df8e', light: '#fff1cf', ink: '#33282a', ink2: '#574448' },
-  day: { sky: '#8fd0cc', deep: '#78c0bd', pad: '#4f9a5f', padEdge: '#3c8250', petal: '#f7b6cc', heart: '#f9dd7a', light: '#eafcf6', ink: '#0f2f2e', ink2: '#1f4a48' },
-  dusk: { sky: '#3e3f6b', deep: '#333359', pad: '#3f6152', padEdge: '#304d42', petal: '#e59aac', heart: '#f2c874', light: '#ffd9a0', ink: '#f5eef2', ink2: '#d6cede' }
+const FOREST_KEYS = ['far', 'mid', 'bank', 'forestA', 'forestB', 'water', 'pine', 'pineRim'] as const
+const FOREST: Record<Moment, string> = {
+  night: '#232c50 #1a2140 #10152a #0c1124 #1d2440 #18203f #080b18 #232b4a',
+  dawn: '#c49aae #957a9b #5e5274 #4a4262 #8a6a84 #e0b2a8 #2e2840 #9a7a92',
+  morning: '#a3c7b4 #78ad8e #4f8a69 #3a6e52 #9bb36a #b4d8e2 #24443a #6f9a6a',
+  day: '#9fcab3 #72ad8a #4a8a64 #346b4c #a6b65e #9fd0e0 #1f3d30 #6a9a5e',
+  afternoon: '#b5c3a3 #86a57e #557d5a #3d6248 #b49a52 #c0cfc8 #22372c #8a8a54',
+  golden: '#a39aa8 #7c7f8e #4e5466 #383d50 #7a5a46 #d6b49a #161b26 #7a5c4c',
+  sunset: '#8a6c88 #63506f #3c3150 #2c243e #5a3440 #d9957a #0f0e1c #6a3c4a',
+  blue: '#3e4874 #2f3760 #1e2442 #161b34 #2a2440 #4e5a8a #0a0d1c #2a3050'
+}
+
+const POND_KEYS = ['water', 'deep', 'shade', 'glint', 'pad', 'padDark', 'padLight', 'vein', 'petal', 'petalLight', 'heart', 'light'] as const
+const POND: Record<Moment, string> = {
+  night: '#0f2233 #0a1928 #07121d #3c5a6e #1f4238 #142c25 #2d5848 #16332c #b9a8c2 #d9cde0 #d8cc8e #dfe6e4',
+  dawn: '#a9c2bc #93ada9 #7d9894 #ffe6d6 #7d9a6d #5c7a50 #9cb882 #66845a #f4a9b8 #fbd3da #f7df8e #fff1cf',
+  morning: '#8fd0c8 #74bcb6 #5aa6a2 #eafcf6 #4f9a5f #377a46 #74b86e #3c8250 #f7b0c6 #fde0ea #f9dd7a #fffbe8',
+  day: '#7fc9c9 #66b6b8 #4f9fa4 #f2fffb #4a985a #327842 #70b86a #3a7f4c #f7b6cc #fde4ee #f9dd7a #ffffff',
+  afternoon: '#8cc2b4 #74ada2 #5c968e #fff6dc #55945a #3a7444 #7cb46a #437a4c #f4adc0 #fbdde6 #f6d670 #fff4d6',
+  golden: '#6f8f9c #5b7b8a #476676 #f6dcb0 #4a7a5a #305842 #6a9a6a #3a604a #e9a0b4 #f6cfda #f2c874 #fff0c8',
+  sunset: '#5a5f84 #4a4f74 #3a3e62 #f4b88a #3f6152 #2a463c #5a7e66 #304d42 #e594aa #f2c4d0 #f2c071 #ffd9a0',
+  blue: '#2c3858 #222d4b #19223c #8a94b8 #2a4a44 #1b3330 #3c605a #213c36 #c4a4c4 #e0cbe0 #e2cf90 #f0ead6'
+}
+
+const join = (a: Record<Moment, string>, b: Record<Moment, string>) => Object.fromEntries(Object.keys(a).map((m) => [m, `${a[m as Moment]} ${b[m as Moment]}`])) as Record<Moment, string>
+
+export const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(SKY, MOUNTAIN))
+export const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOREST))
+export const POND_FRAMES = frames(POND_KEYS, POND)
+
+export type MountainColors = Record<(typeof SKY_KEYS)[number] | (typeof MOUNTAIN_KEYS)[number], string>
+export type ForestColors = Record<(typeof SKY_KEYS)[number] | (typeof FOREST_KEYS)[number], string>
+export type PondColors = Record<(typeof POND_KEYS)[number], string>
+export type SceneColors = MountainColors | ForestColors | PondColors
+
+/** The colours of a scene at one minute, and the plate and text that sit on it. `sky` is what the text plate starts from. */
+export function zenColors(scene: ZenScene, minute: number): { scene: SceneColors; sky: string; plate: string; ink: string; ink2: string; light: string } {
+  if (scene === 'koi') {
+    const pond = blendAt(POND_FRAMES, minute)
+    return { scene: pond, sky: pond.water, light: pond.light, ...readableOn(pond.water) }
+  }
+  const colors = blendAt<string>(scene === 'mountain' ? MOUNTAIN_FRAMES : FOREST_FRAMES, minute) as MountainColors & ForestColors
+  const sky = mixHex(colors.skyTop, colors.skyLow, 0.3)
+  return { scene: colors, sky, light: colors.light, ...readableOn(sky) }
+}
+
+/** How much the stars show, from 0 up to 1: they come out after sunset and fade before dawn. */
+export function starsShown(minute: number): number {
+  const m = ((minute % 1440) + 1440) % 1440
+  if (m >= 1290 || m < 270) return 1
+  if (m >= 1230) return (m - 1230) / 60
+  if (m < 330) return (330 - m) / 60
+  return 0
 }
 
 const DAWN = 5 * 60
-const MORNING = 7 * 60 + 30
-const EVENING = 17 * 60 + 30
 const NIGHT = 20 * 60 + 30
 const DAY_MINUTES = 24 * 60
-
-export function skyPhase(minute: number): SkyPhase {
-  if (minute < DAWN || minute >= NIGHT) return 'night'
-  if (minute < MORNING) return 'dawn'
-  return minute < EVENING ? 'day' : 'dusk'
-}
 
 /** Where the sun or moon is, as parts of the scene's width and height: between the text and the day panel, and low enough that a wide window doesn't cut it off. */
 export function skyBody(minute: number): { body: 'sun' | 'moon'; x: number; y: number } {

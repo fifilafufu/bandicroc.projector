@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { contrast } from '../shared/colors'
 import { DEFAULT_SETTINGS } from '../shared/types'
-import { BOX_BREATH, BREATH_REST, breathSteps, calmLine, cleanBreath, clockHour, dayShift, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, nowWindow, POND_COLORS, skyBody, skyPhase, SKY_COLORS, windowHours, type Koi } from '../shared/zen'
+import { BOX_BREATH, BREATH_REST, breathSteps, calmLine, cleanBreath, clockHour, dayShift, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, nowWindow, skyBody, starsShown, windowHours, zenColors, type Koi } from '../shared/zen'
+import { blendAt, hexRgb, readableOn } from '../shared/pixel'
+import type { ZenScene } from '../shared/types'
 
 const at = (hour: number, minute = 0) => hour * 60 + minute
 const inPond = ({ x, y }: { x: number; y: number }) => Math.hypot((x - KOI_POND.x) / KOI_POND.rx, (y - KOI_POND.y) / KOI_POND.ry) <= 1.001
@@ -92,28 +94,6 @@ describe('koi', () => {
 })
 
 describe('sky', () => {
-  it('follows the time of day', () => {
-    expect(skyPhase(at(3))).toBe('night')
-    expect(skyPhase(at(6))).toBe('dawn')
-    expect(skyPhase(at(12))).toBe('day')
-    expect(skyPhase(at(19))).toBe('dusk')
-    expect(skyPhase(at(23))).toBe('night')
-  })
-
-  it('changes phase at the exact minute', () => {
-    expect(skyPhase(at(4, 59))).toBe('night')
-    expect(skyPhase(at(5))).toBe('dawn')
-    expect(skyPhase(at(20, 29))).toBe('dusk')
-    expect(skyPhase(at(20, 30))).toBe('night')
-  })
-
-  it('has readable text on every sky', () => {
-    for (const { sky, ink, ink2 } of Object.values(SKY_COLORS)) {
-      expect(contrast(ink, sky)).toBeGreaterThanOrEqual(7)
-      expect(contrast(ink2, sky)).toBeGreaterThanOrEqual(4.5)
-    }
-  })
-
   it('shows the sun by day and the moon by night', () => {
     expect(skyBody(at(12)).body).toBe('sun')
     expect(skyBody(at(23)).body).toBe('moon')
@@ -251,11 +231,87 @@ describe('zen 2 window', () => {
   })
 })
 
-describe('koi pond colours', () => {
-  it('has readable text on the water at every time of day', () => {
-    for (const { sky, ink, ink2 } of Object.values(POND_COLORS)) {
-      expect(contrast(ink, sky)).toBeGreaterThanOrEqual(7)
-      expect(contrast(ink2, sky)).toBeGreaterThanOrEqual(4.5)
+describe('scene colours', () => {
+  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi']
+
+  it('keeps the text readable on its plate at every minute of the day, in every scene', () => {
+    for (const scene of SCENES) {
+      for (let minute = 0; minute < 1440; minute++) {
+        const { plate, ink, ink2 } = zenColors(scene, minute)
+        expect(contrast(ink, plate), `${scene} at ${minute}`).toBeGreaterThanOrEqual(7)
+        expect(contrast(ink2, plate), `${scene} at ${minute}`).toBeGreaterThanOrEqual(4.5)
+      }
     }
+  })
+
+  it('changes slowly: no colour jumps from one minute to the next, also past midnight', () => {
+    for (const scene of SCENES) {
+      for (let minute = 0; minute < 1440; minute++) {
+        const now = zenColors(scene, minute).scene as Record<string, string>
+        const next = zenColors(scene, (minute + 1) % 1440).scene as Record<string, string>
+        for (const key of Object.keys(now)) {
+          const a = hexRgb(now[key])
+          const b = hexRgb(next[key])
+          expect(Math.max(...a.map((v, i) => Math.abs(v - b[i]))), `${scene} ${key} at ${minute}`).toBeLessThanOrEqual(8)
+        }
+      }
+    }
+  })
+
+  it('looks different at noon and at night', () => {
+    expect(zenColors('mountain', at(12, 30)).sky).not.toBe(zenColors('mountain', at(1)).sky)
+  })
+})
+
+describe('blending keyframes', () => {
+  const frames = [
+    { at: 0, colors: { c: '#000000' } },
+    { at: 600, colors: { c: '#ffffff' } }
+  ]
+
+  it('is exactly the keyframe on its minute', () => {
+    expect(blendAt(frames, 0).c).toBe('#000000')
+    expect(blendAt(frames, 600).c).toBe('#ffffff')
+  })
+
+  it('is halfway between two keyframes halfway between them', () => {
+    expect(blendAt(frames, 300).c).toBe('#808080')
+  })
+
+  it('runs from the last keyframe on into the first one after midnight', () => {
+    // From 600 (white) to 1440 (black again): 1020 is halfway.
+    expect(blendAt(frames, 1020).c).toBe('#808080')
+  })
+})
+
+describe('readable text', () => {
+  it('uses dark text on a light sky and light text on a dark one', () => {
+    expect(contrast(readableOn('#e8f0f4').ink, '#000000')).toBeLessThan(2)
+    expect(contrast(readableOn('#101626').ink, '#ffffff')).toBeLessThan(2)
+  })
+
+  it('leaves a plate that is already readable as it is', () => {
+    expect(readableOn('#ffffff').plate).toBe('#ffffff')
+  })
+
+  it('darkens or lightens a mid-tone plate only as far as needed', () => {
+    const { plate, ink } = readableOn('#7a7f8c')
+    expect(plate).not.toBe('#7a7f8c')
+    expect(contrast(ink, plate)).toBeGreaterThanOrEqual(7)
+  })
+})
+
+describe('stars', () => {
+  it('show at night and not by day', () => {
+    expect(starsShown(at(1))).toBe(1)
+    expect(starsShown(at(23))).toBe(1)
+    expect(starsShown(at(12))).toBe(0)
+  })
+
+  it('fade in after sunset and out before dawn', () => {
+    expect(starsShown(at(21))).toBeGreaterThan(0)
+    expect(starsShown(at(21))).toBeLessThan(1)
+    expect(starsShown(at(5))).toBeGreaterThan(0)
+    expect(starsShown(at(5))).toBeLessThan(1)
   })
 })

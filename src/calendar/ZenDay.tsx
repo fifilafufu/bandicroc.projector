@@ -6,16 +6,15 @@ import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shar
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
 import { hourLabel, hourMarks, weekDays } from '../../shared/week'
-import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, POND_COLORS, skyPhase, SKY_COLORS, windowHours } from '../../shared/zen'
+import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, windowHours, zenColors } from '../../shared/zen'
 import { BackIcon, ForwardIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
+import { PixelScene } from './PixelScene'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { blockName, classTitle, useNow, type TimeRange } from './WeekGrid'
 import { ZenBreath } from './ZenBreath'
-import { ZenPond } from './ZenPond'
-import { ZenForest } from './ZenScene'
 
 interface Span {
   start: number
@@ -30,6 +29,7 @@ const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
 ]
 const SCENES: { scene: ZenScene; name: string }[] = [
   { scene: 'forest', name: 'Forest' },
+  { scene: 'mountain', name: 'Mountains' },
   { scene: 'koi', name: 'Koi' }
 ]
 
@@ -122,8 +122,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
     ],
     isToday ? minuteNow : null
   )
-  const colors = (zen.zenScene === 'koi' ? POND_COLORS : SKY_COLORS)[skyPhase(minuteNow)]
-  const sceneStyle = Object.fromEntries(Object.entries(colors).map(([name, color]) => [`--zen-${name}`, color])) as React.CSSProperties
+  const colors = zenColors(zen.zenScene, minuteNow)
+  const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-light': colors.light } as React.CSSProperties
   const countdowns = goalsToShow(goals, today)
   const nothing = shown.length === 0 && shownGoals.length === 0
   const nowShown = isToday && minuteNow >= first && minuteNow <= last
@@ -174,7 +174,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   return (
     <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
-      {zen.zenScene === 'koi' ? <ZenPond minute={minuteNow} /> : <ZenForest minute={minuteNow} />}
+      <PixelScene scene={zen.zenScene} minute={minuteNow} colors={colors.scene} />
       <div className="zen-side">
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek}>
