@@ -5,7 +5,7 @@ At the start of every session, read these three files before doing anything else
 - `VISUALS.md`: the visual system and settings model
 - `PLAN.md`: the build steps and their "done when" checks
 
-Don't read `docs/history/` at the start; open it only when the details of a finished step are needed.
+Don't read `docs/` at the start. Open `docs/zen-scenes.md` only when working on the zen scenes, and `docs/history/` only when the details of a finished step or an older version of a doc are needed.
 
 Rules:
 - Work through `PLAN.md` in order. When a step is finished and its "done when" checks pass, tick its box (`- [x]`) in `PLAN.md`. Don't tick a step whose checks you couldn't verify; say what's left for the user to check instead.
