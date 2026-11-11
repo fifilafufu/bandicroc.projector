@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contrast } from '../shared/colors'
 import { isDark } from '../shared/theme'
 import { hexRgb } from '../shared/pixel'
-import { apartTarget, APART, CONTRAST, deriveTheme, fading, importedTheme, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
+import { apartTarget, APART, cleanAt, CONTRAST, deriveTheme, fading, importedTheme, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
 import { ZEN_SCENES } from '../shared/types'
 
 const preset = (id: string) => PRESET_THEMES.find((t) => t.id === id)!
@@ -79,6 +79,23 @@ describe('day themes (4.6)', () => {
       }
       expect(flips, theme.id).toBe(2)
     }
+  })
+
+  it('keeps the Week frame clean: the day look by day, the night look at night, nothing in between', () => {
+    for (const theme of DAY_THEMES) {
+      const night = nightOf(theme)
+      for (let minute = 0; minute < 1440; minute += 5) {
+        const frame = cleanAt(theme, minute)
+        expect([theme.panel, night.panel], `${theme.id} at ${minute}`).toContain(frame.panel)
+        expect(deriveTheme(frame).adjusted.every((a) => a.reached), `${theme.id} at ${minute}`).toBe(true)
+      }
+      expect(cleanAt(theme, at(19, 30)).panel).toBe(theme.panel)
+      expect(cleanAt(theme, at(23)).panel).toBe(night.panel)
+    }
+    const css = themeCss({ themeId: 'koi', saved: [], palette: 'Classic', minute: at(23) })
+    expect(css).toContain(`.week-frame{color-scheme:dark;`)
+    expect(css).toContain(`--surface:${preset('koi').night!.panel}`)
+    expect(themeCss({ themeId: 'sage', saved: [], palette: 'Classic' })).not.toContain('.week-frame')
   })
 
   it('leaves other themes as they are', () => {
