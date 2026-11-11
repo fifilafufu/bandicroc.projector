@@ -35,9 +35,9 @@ const CLOSE_UP_PACE = 1.4
 const EYE: Rgb = [27, 26, 31]
 
 const Z = [
-  ['###', '.#.', '###'],
   ['####', '..#.', '.#..', '####'],
-  ['#####', '...#.', '..#..', '.#...', '#####']
+  ['#####', '...#.', '..#..', '.#...', '#####'],
+  ['######', '....#.', '...#..', '..#...', '.#....', '######']
 ]
 
 /** Half the width of a koi's body at a place along it, in its own units: head at 26, tail at -24. */
@@ -119,7 +119,7 @@ export function pondScene(): PixelScene {
   }
 }
 
-/** The pond floor: darker patches where it's deep, in dithered bands. */
+/** The pond floor: darker patches where it's deep, in flat bands with ragged edges. */
 function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof PondColors>>): void {
   for (let y = 0; y < r.h; y++) {
     for (let x = 0; x < r.w; x++) {
@@ -128,9 +128,8 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof P
       // Two layers of noise, one turned, so the patches don't line up in squares.
       const n = 0.65 * noise2(X / 170, Y / 120, 5) + 0.35 * noise2((X * 0.8 - Y * 0.6) / 70, (X * 0.6 + Y * 0.8) / 70, 6)
       const deep = Math.min(2, Math.max(0, (0.54 - n) / 0.07))
-      const k = Math.floor(deep)
-      const seam = Math.min(1, Math.max(0, (deep - k - 0.5) * 3 + 0.5))
-      const level = seam > bayer(x, y) ? k + 1 : k
+      // A little fine noise on the edge, so it steps raggedly instead of running smooth.
+      const level = Math.min(2, Math.max(0, Math.floor(deep + (noise2(x / 6, y / 6, 13) - 0.5) * 0.35)))
       r.set(x, y, level === 0 ? c.water : level === 1 ? c.deep : c.shade)
     }
   }

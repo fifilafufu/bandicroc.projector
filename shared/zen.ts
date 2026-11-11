@@ -29,15 +29,26 @@ const SKY: Record<Moment, string> = {
 }
 
 const MOUNTAIN_KEYS = ['far', 'far2', 'mid', 'near', 'forestA', 'forestB', 'haze', 'pine', 'pineRim', 'shrub'] as const
+/** Mountains has its own sky: pale teal above a golden haze, as in a warm evening in the hills. */
+const MOUNTAIN_SKY: Record<Moment, string> = {
+  night: '#0d1326 #1d2a48 #24304f #e9e6d6 #8e9ab8 #1e2740 #3a4766 #151c30 #f2efe0',
+  dawn: '#7a96b0 #f0c08a #f4c87a #fff0cc #f4d0a0 #a8a0a8 #f6d4a8 #6c7088 #fff4e0',
+  morning: '#94c0c8 #f0dca0 #f4cc78 #fff6d8 #f6e0a8 #c4c0b0 #f6e2a8 #8a98a0 #ffffff',
+  day: '#8ec4d4 #d8e4c4 #eee6b8 #fffef0 #f2ecc8 #eceadc #fbf6e0 #a8b4b8 #ffffff',
+  afternoon: '#9ccad0 #e8dca0 #f0d27a #fff8dc #f4e2a4 #d8d4c0 #f6e8b8 #9aa4a8 #ffffff',
+  golden: '#9cc6c4 #f0d68a #f2c055 #fff4c8 #f6dc8a #b8b4a0 #f4dc96 #7f8c94 #fff4e0',
+  sunset: '#7a9cb0 #f4b45a #f49a42 #ffdc98 #f6b866 #a48a7a #f8c278 #6a6670 #fff0dc',
+  blue: '#24345a #6a7298 #8a7e98 #f0ead6 #7e86aa #3c4466 #6c7094 #2a3256 #f2efe0'
+}
 const MOUNTAIN: Record<Moment, string> = {
-  night: '#26314f #1e2843 #172038 #111a2c #0b111d #1a2230 #2a3656 #070b12 #1c2638 #2a1c24',
-  dawn: '#9a8fae #7a7598 #57587a #3a3f5a #262a40 #4a4058 #c9a9b4 #171a2a #5d4a5e #6e3f3c',
-  morning: '#9fb3c9 #7d93ad #4f6a72 #2f4a3e #1c3229 #8a7a3a #b8c9d8 #13241c #3e5a3c #8a4a2a',
-  day: '#9db0c6 #7890aa #4c6660 #2a4334 #18291f #a8863a #c3d2de #0f1d16 #3d5236 #9a5a2c',
-  afternoon: '#a2a8bb #7b88a3 #4d5f68 #2d3f38 #1a2620 #a07a34 #cfcbc4 #121b17 #4a4a30 #9a4f2a',
-  golden: '#7f90b0 #5d7096 #3f5274 #283850 #141c26 #5a3a30 #a7a9bd #0c1218 #5c4a44 #7a3a2a',
-  sunset: '#6b6d93 #4e5480 #353e64 #222a46 #10141f #4a2a2c #9a8aa4 #090c14 #4a3040 #5e2a26',
-  blue: '#3e4a76 #303b64 #232d50 #18213c #0d1322 #2a2234 #4d5a86 #070a14 #252c48 #2e1e28'
+  night: '#26314f #1e2843 #182434 #12202a #0b141a #1a2a2a #2a3656 #070d0e #1c2638 #101c18',
+  dawn: '#b49a8a #94826e #6a6e48 #3e5030 #1e2e1c #7a8040 #d8b89a #121a16 #7a6e44 #283c20',
+  morning: '#c4b07a #a89a5e #80883e #4c6628 #243c1e #9aa83e #dcc88a #14221a #7a8c32 #30491e',
+  day: '#a8b89a #8ca07a #6a8a44 #44662c #22401e #94ae48 #ccd8bc #12221a #5c7e30 #2e4c1e',
+  afternoon: '#b8b070 #9ca05a #7c8a3c #4e6a2a #263f1e #9cae44 #d8d4a0 #142218 #6e8a30 #34501f',
+  golden: '#d2a84a #b89038 #8c8a36 #5a7028 #2c4420 #a6b03c #e2bc5c #17261a #8f9a34 #3a5222',
+  sunset: '#d88e48 #b4743a #7c6a30 #465424 #1e2c16 #9a8a30 #eaa456 #10180f #b47a2c #2c3a18',
+  blue: '#44507a #36426a #2a3a4e #1e2e36 #121e22 #2a3a34 #525e88 #0a1210 #26304a #18241e'
 }
 
 const FOREST_KEYS = ['far', 'mid', 'bank', 'forestA', 'forestB', 'water', 'pine', 'pineRim'] as const
@@ -66,7 +77,7 @@ const POND: Record<Moment, string> = {
 
 const join = (a: Record<Moment, string>, b: Record<Moment, string>) => Object.fromEntries(Object.keys(a).map((m) => [m, `${a[m as Moment]} ${b[m as Moment]}`])) as Record<Moment, string>
 
-export const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(SKY, MOUNTAIN))
+export const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(MOUNTAIN_SKY, MOUNTAIN))
 export const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOREST))
 export const POND_FRAMES = frames(POND_KEYS, POND)
 

@@ -1,4 +1,4 @@
-import { bayer, hash, seeded, type Rgb } from '../../../shared/pixel'
+import { hash, raggedBand, seeded, type Rgb } from '../../../shared/pixel'
 import { skyBody, starsShown } from '../../../shared/zen'
 import { mix, px, py, unitY, type Palette, type Raster, type View } from './raster'
 
@@ -65,7 +65,7 @@ export function streakyClouds(seed: number): Cloud[] {
   })
 }
 
-/** 0 nothing, 1 shaded underside, 2 cloud, 3 lit top. */
+/** 0 nothing, 1 shaded underside, 2 cloud, 3 lit top, 4 softly lit, 5 softly shaded. */
 interface CloudMask {
   w: number
   h: number
@@ -93,12 +93,16 @@ function maskOf(cloud: Cloud, s: number): CloudMask {
   }
   const cells = new Uint8Array(w * h)
   const at = (i: number, j: number) => i >= 0 && j >= 0 && i < w && j < h && solid[j * w + i] === 1
+  // How far each pixel is from the top and the bottom of the cloud, for a few close shades in steps.
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       if (!at(i, j)) continue
-      if (!at(i, j - 1)) cells[j * w + i] = 3
-      else if (!at(i, j + 1) || (!at(i, j + 2) && bayer(i, j) < 0.5)) cells[j * w + i] = 1
-      else cells[j * w + i] = 2
+      let fromTop = 0
+      while (fromTop < 4 && at(i, j - fromTop - 1)) fromTop++
+      let fromBottom = 0
+      while (fromBottom < 4 && at(i, j + fromBottom + 1)) fromBottom++
+      const step = hash(Math.floor(i / 2), 0, 3) < 0.5 ? 1 : 2
+      cells[j * w + i] = fromTop === 0 ? 3 : fromTop <= step ? 4 : fromBottom === 0 ? 1 : fromBottom <= step ? 5 : 2
     }
   }
   return { w, h, left, top, cells }
@@ -120,22 +124,21 @@ const STARS = (() => {
 })()
 
 /**
- * The sky from the top down to the horizon (and on behind the land): bands of colour with a dither where they meet,
+ * The sky from the top down to the horizon (and on behind the land): flat bands of close colours with ragged edges,
  * the stars, the sun or moon, and the clouds drifting by.
  */
 export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: number, minute: number, t: number, clouds: Cloud[]): void {
-  const BANDS = 12
+  const BANDS = 8
+  // The top starts a little towards the horizon colour, so the bands sit close together in value.
+  const top = mix(pal.skyTop, pal.skyLow, 0.18)
   const at = (u: number): Rgb => {
-    const base = mix(pal.skyTop, pal.skyLow, Math.pow(u, 1.5))
-    return u > 0.78 ? mix(base, pal.glow, ((u - 0.78) / 0.22) * 0.75) : base
+    const base = mix(top, pal.skyLow, Math.pow(u, 1.4))
+    return u > 0.72 ? mix(base, pal.glow, ((u - 0.72) / 0.28) * 0.7) : base
   }
   const bands = Array.from({ length: BANDS + 2 }, (_, k) => at(Math.min(1, k / BANDS)))
   for (let y = 0; y < r.h; y++) {
-    const u = Math.min(1, Math.max(0, unitY(view, y + 0.5) / horizon))
-    const v = u * BANDS
-    const k = Math.floor(v)
-    const f = v - k
-    for (let x = 0; x < r.w; x++) r.set(x, y, f > bayer(x, y) ? bands[k + 1] : bands[k])
+    const v = Math.min(1, Math.max(0, unitY(view, y + 0.5) / horizon)) * BANDS
+    for (let x = 0; x < r.w; x++) r.set(x, y, bands[Math.min(BANDS + 1, Math.max(0, raggedBand(v, x, 31, 0.3)))])
   }
 
   const stars = starsShown(minute)
@@ -183,6 +186,8 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     r.disc(cx, cy, R, pal.light, (i, j) => Math.hypot(i + 0.5 - bx, j + 0.5 - by) < R * 0.86)
   }
 
+  // Close shades: the rims only lean towards the light and the shade.
+  const shades = [pal.cloud, mix(pal.cloud, pal.cloudShade, 0.6), pal.cloud, mix(pal.cloud, pal.cloudLit, 0.75), mix(pal.cloud, pal.cloudLit, 0.38), mix(pal.cloud, pal.cloudShade, 0.3)]
   for (const cloud of clouds) {
     const mask = cloudMask(cloud, view.s)
     const along = (((t / cloud.seconds + cloud.start) % 1) + 1) % 1
@@ -191,7 +196,7 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     for (let j = 0; j < mask.h; j++) {
       for (let i = 0; i < mask.w; i++) {
         const cell = mask.cells[j * mask.w + i]
-        if (cell) r.set(left + i, top + j, cell === 3 ? pal.cloudLit : cell === 1 ? pal.cloudShade : pal.cloud)
+        if (cell) r.set(left + i, top + j, shades[cell])
       }
     }
   }

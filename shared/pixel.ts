@@ -88,6 +88,16 @@ export function noise1(x: number, seed = 0): number {
   return a + (hash(i + 1, 0, seed) - a) * f
 }
 
+/**
+ * Which flat band a pixel falls in, when `level` runs smoothly from band to band. The edge between two bands
+ * isn't a straight line or a checker dither but a ragged, stepped line, as in hand-made pixel art.
+ */
+export function raggedBand(level: number, x: number, seed = 0, roughness = 0.8): number {
+  const k = Math.floor(level)
+  const edge = (noise1(x / 7 + k * 7.3, seed) - 0.5) * roughness + (hash(Math.floor(x / 3), k, seed) - 0.5) * roughness * 0.35
+  return Math.floor(level + edge)
+}
+
 /** Smooth value noise over a plane, from 0 up to 1. */
 export function noise2(x: number, y: number, seed = 0): number {
   const i = Math.floor(x)

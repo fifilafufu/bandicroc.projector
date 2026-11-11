@@ -80,7 +80,7 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof F
     const wobble = (y - top) % 2 === 0 ? Math.round(Math.sin(y * 0.7 + t * 1.3)) : 0
     const tint = 0.3 + below * 0.25
     for (let x = 0; x < r.w; x++) r.set(x, y, mix(r.get(x + wobble, mirrored), c.water, tint))
-    if (y === top) for (let x = 0; x < r.w; x++) r.dither(x, y, mix(r.get(x, y), c.light, 0.3), 0.5)
+    if (y === top) for (let x = 0; x < r.w; x++) r.blend(x, y, c.light, 0.15)
   }
   RIPPLES.forEach(([x, y, length], i) => {
     const phase = Math.sin((t / 9 + i * 0.19) * Math.PI * 2)
@@ -89,7 +89,7 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof F
     const row = Math.round(py(view, y))
     const from = Math.round(px(view, x + shift))
     const to = Math.round(px(view, x + shift + length))
-    for (let i2 = from; i2 < to; i2++) r.dither(i2, row, mix(r.get(i2, row), c.light, 0.55), amount)
+    for (let i2 = from; i2 < to; i2++) r.blend(i2, row, c.light, amount * 0.45)
   })
   const body = skyBody(minute)
   const sunX = px(view, body.x * 1200)

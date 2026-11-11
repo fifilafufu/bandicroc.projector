@@ -1,4 +1,4 @@
-import { bayer, fractal, hash, noise2, type Rgb } from '../../../shared/pixel'
+import { fractal, hash, noise2, raggedBand, type Rgb } from '../../../shared/pixel'
 import { mix, py, unitX, unitY, type Raster, type View } from './raster'
 
 export interface Ridge {
@@ -32,7 +32,7 @@ export function ridgeTop(ridge: Ridge, x: number): number {
 
 /**
  * One ridge from its line down to the bottom of the card: its own colour at the top with a lit edge,
- * patches and specks of trees, and haze that thickens into the valley below it, in dithered bands.
+ * patches and strokes of trees in colours close to it, and haze that thickens into the valley below it, in flat bands with ragged edges.
  */
 export function drawRidge(r: Raster, view: View, ridge: Ridge, color: Rgb, haze: Rgb, edge: Rgb): void {
   const depth = 90
@@ -49,20 +49,20 @@ export function drawRidge(r: Raster, view: View, ridge: Ridge, color: Rgb, haze:
         for (const [patch, share] of ridge.patches) {
           from -= share
           if (n > from) {
-            c = patch
+            c = mix(color, patch, 0.5)
             break
           }
         }
       }
-      // Single trees in small clusters, not a speckle on every pixel.
-      if (ridge.specks && noise2(X / 10, Y / 6, ridge.seed + 9) > 0.74) c = ridge.specks
-      if (y === top) c = mix(c, edge, 0.35)
+      // Trees as short upright strokes, a little darker or lighter than the slope.
+      if (ridge.specks) {
+        if (noise2(X / 3.5, Y / 13, ridge.seed + 9) > 0.66) c = mix(c, ridge.specks, 0.45)
+        else if (noise2(X / 3.5, Y / 13, ridge.seed + 21) > 0.72) c = mix(c, edge, 0.14)
+      }
+      if (y === top) c = mix(c, edge, 0.22)
       const fog = Math.min(1, Math.max(0, ((Y - ridgeTop(ridge, X)) / depth) * ridge.fog)) * steps
-      const k = Math.floor(fog)
-      // Flat bands, dithered only in a narrow seam where they meet.
-      const seam = Math.min(1, Math.max(0, (fog - k - 0.5) * 3 + 0.5))
-      const level = seam > bayer(x, y) ? k + 1 : k
-      if (level > 0) c = mix(c, haze, (level / steps) * 0.85)
+      const level = Math.min(steps, Math.max(0, raggedBand(fog, x, ridge.seed + 40, 0.5)))
+      if (level > 0) c = mix(c, haze, (level / steps) * 0.6)
       r.set(x, y, c)
     }
   }
