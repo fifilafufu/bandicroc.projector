@@ -228,7 +228,9 @@ export function moveFrom(
   }
 
   // "Every few" schedules count from their start, so the later part starts on a class to keep the rhythm.
-  const first = schedule.kind === 'weekdays' ? cut : (classDates(block, daysOff, cut, addDays(cut, MAX_LOOK_AHEAD_DAYS))[0] ?? cut)
+  // Never earlier than the part started: stretching it back would put a second class on days another part has.
+  const from = schedule.from && schedule.from > cut ? schedule.from : cut
+  const first = schedule.kind === 'weekdays' ? from : (classDates(block, daysOff, from, addDays(from, MAX_LOOK_AHEAD_DAYS))[0] ?? from)
   let mover: TimeBlock = { ...block, id: hasEarlier ? newId() : block.id, series, schedule: { ...schedule, from: first } }
 
   // The days that stay go on as a part of their own.
@@ -304,4 +306,78 @@ export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: 
 
 function joined(names: string[]): string {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** What a drag changes: only the class in hand, its weekday from its date on, or every day of the block from now on. */
+export type MoveMode = 'class' | 'weekday' | 'all'
+
+/** Whole days from `from` to `to` (negative when `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  const utc = (date: string) => {
+    const [y, m, d] = date.split('-').map(Number)
+    return Date.UTC(y, m - 1, d)
+  }
+  return Math.round((utc(to) - utc(from)) / 86_400_000)
+}
+
+/**
+ * Puts dragged classes where they were dropped, in `mode`. However a block was changed before, every mode works
+ * on it. "From now on" makes every class it covers the same: "all days" puts every part the block was split into
+ * at the dropped time and length, and both weekday and all-days moves undo what was set on single classes from
+ * the cut on (on that weekday, or on every day), so nothing is added on top.
+ * `cutOf` gives the date a move changes things from. Returns the new blocks and records, and the key each
+ * dragged class has afterwards.
+ */
+export function applyMove(
+  blocks: TimeBlock[],
+  records: ClassRecord[],
+  daysOff: number[],
+  mode: MoveMode,
+  moves: { item: CalendarClass; to: MovedClass }[],
+  cutOf: (item: CalendarClass) => string,
+  newId: () => string
+): { blocks: TimeBlock[]; records: ClassRecord[]; keys: Map<string, string> } {
+  const alone = moves.filter(({ item }) => mode === 'class' && !item.block.date)
+  const together = moves.filter((m) => !alone.includes(m))
+  let next = alone.reduce((r, { item, to }) => moveClass(r, item.block, item.date, to), records)
+  const keys = new Map(alone.map(({ item }) => [item.key, item.key]))
+  const done = new Set<string>()
+
+  // Several classes of one block can be dragged together: the block moves once.
+  for (const block of new Set(together.map((m) => m.item.block))) {
+    if (done.has(block.id)) continue
+    const mine = together.filter((m) => m.item.block === block)
+    const { item, to } = mine[0]
+    const days = daysBetween(item.date, to.date)
+    const cut = mine.map((m) => cutOf(m.item)).sort()[0]
+    const weekdays = mode === 'weekday' ? mine.map((m) => weekdayOf(m.item.date)) : undefined
+    // Classes moved on their own from the cut on go back to the schedule, then move with it.
+    const series = new Set(blocks.filter((b) => sameSeries(b, block)).map((b) => b.id))
+    const reset = (r: ClassRecord) => r.movedTo && r.date >= cut && (block.date ? r.blockId === block.id : series.has(r.blockId)) && (!weekdays || weekdays.includes(weekdayOf(r.date)))
+    for (const r of next.filter(reset)) next = changeClass(next, r.blockId, r.date, { movedTo: undefined })
+    const result = moveFrom(block, next, daysOff, cut, { days, start: to.start, end: to.end }, weekdays, newId)
+    blocks = blocks.flatMap((b) => (b.id === block.id ? result.blocks : [b]))
+    next = result.records
+    result.blocks.forEach((b) => done.add(b.id))
+    for (const m of mine) keys.set(m.item.key, block.date ? m.item.key : `${result.moved.id}:${m.to.date}`)
+
+    // From now on: the other parts of a split block that have classes later on (that weekday, or any day) go
+    // to the same time and length too, else a later part would keep the old time.
+    if (mode === 'class' || block.date) continue
+    const daysOf = (b: TimeBlock) => (b.schedule?.kind === 'weekdays' ? b.schedule.weekdays : !b.schedule ? [b.weekday] : null)
+    const parts = blocks.filter((b) => {
+      if (done.has(b.id) || b.date || !sameSeries(b, block)) return false
+      // "Every few days" parts have no weekdays of their own to pick from.
+      if (weekdays && !daysOf(b)?.some((day) => weekdays.includes(day))) return false
+      return classDates(b, daysOff, cut, addDays(cut, MAX_LOOK_AHEAD_DAYS)).some((date) => !weekdays || weekdays.includes(weekdayOf(date)))
+    })
+    for (const part of parts) {
+      const own = weekdays?.filter((day) => daysOf(part)!.includes(day))
+      const moved = moveFrom(part, next, daysOff, cut, { days, start: to.start, end: to.end }, own, newId)
+      blocks = blocks.flatMap((b) => (b.id === part.id ? moved.blocks : [b]))
+      next = moved.records
+      moved.blocks.forEach((b) => done.add(b.id))
+    }
+  }
+  return { blocks, records: next, keys }
 }

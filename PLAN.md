@@ -131,7 +131,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 - [x] **3.8e Every few weeks (added)** Every-N-weeks schedules, with one gap that can be made longer.
 
-- [x] **3.8f Move modes (added)** Right-click switches what a drag changes: only this class, this weekday from now on, or all days from now on.
+- [x] **3.8f Move modes (added)** Right-click switches what a drag changes: only this block, this weekday from now on, or all days from now on (`applyMove` in `shared/classes.ts`).
 
 - [x] **3.8g Goals on the calendar (added)** Goals with From/To times show on the calendar in the alert colour, and classes after them that day are dropped.
 
@@ -173,7 +173,7 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
 
 - [x] **Week view gets muddy as time passes.** The time-of-day colours (4.6) weren't designed with the Week view in mind. The outer colour may change with the time, but the frame the blocks sit in must stay constant and clear, not muddy.
   *Check:* with a day theme, drag Test time from 12:00 to 23:00 in Week view; the grid behind the blocks keeps the same clean look while the area around it changes.
-- [ ] **A moved or resized block gets locked to one move mode.** After changing a block's time (moving, longer, shorter) with "Only this class", it can no longer be changed with "This weekday from now on" or "All days from now on", and the other way round. Any block, however it was changed before, must stay editable with every move mode. Also rename "Only this class" to "Only this block".
+- [x] **A moved or resized block gets locked to one move mode.** After changing a block's time (moving, longer, shorter) with "Only this class", it can no longer be changed with "This weekday from now on" or "All days from now on", and the other way round. Any block, however it was changed before, must stay editable with every move mode. Also rename "Only this class" to "Only this block".
   *Check:* move one class with "Only this block", then move the same block with "This weekday from now on" and with "All days from now on": both work. Then the other way round, and also for making it longer or shorter.
 
 ## Extras
