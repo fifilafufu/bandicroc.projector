@@ -23,6 +23,8 @@ const api: Api = {
   exportPlan: () => ipcRenderer.invoke('plan:export'),
   pickPlan: () => ipcRenderer.invoke('plan:pick'),
   applyPlan: (plan) => ipcRenderer.invoke('plan:apply', plan),
+  getThemes: () => ipcRenderer.invoke('themes:get'),
+  saveThemes: (themes) => ipcRenderer.invoke('themes:save', themes),
   watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
   onFolderChanged: (listener) => {
     const handler = () => listener()

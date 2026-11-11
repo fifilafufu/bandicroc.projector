@@ -35,7 +35,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
   dialogs/         Settings, Appearance
   viewer/          PdfView, PngView, zoom/pan, page virtualisation
   annotate/        tools (pen, highlighter, text, eraser), history (undo/redo), toolbar
-  theme/           tokens, theme engine (derive + contrast fix), presets, fonts
+  theme/           fallback tokens, bundled font faces (the theme engine is shared/theme.ts)
   components/      Button, Card, Pill, Tabs, Dialog, Tooltip, Toast, Spinner...
 /shared            types used by both sides (Settings, Goal, NoteIndexEntry)
 /tests             vitest + playwright
@@ -44,8 +44,8 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode, theme, UI scale, fonts (`bodyFont`, `headingFont`), shortcuts, calendar view (`calendarView`), zen scene and zoom (`zenScene`, `zenZoom`), breathing seconds (`breath`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
-- `themes.json` — saved custom themes
+- `settings.json` — main folder path, mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene and zoom (`zenScene`, `zenZoom`), breathing seconds (`breath`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
+- `themes.json` — `Theme[]` (`shared/theme.ts`): your own themes, and edited built-ins under the built-in's id
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
 - `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, series?, countsAsLesson? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, where `untilGoal` is a goal's id, and `until` and `untilStart` are kept at its date and start) and your own presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`
@@ -277,9 +277,10 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   Woff2 files from `@fontsource/*` (OFL), only the latin and latin-ext parts (Polish letters are in latin-ext), about 570 KB in all. Atkinson Hyperlegible has no 600, so it uses its 700. `src/theme/fonts.css` holds their `@font-face` rules and is made by `node scripts/make-fonts-css.mjs` (run it again after updating a font package). The list of fonts is in `shared/fonts.ts`. Until the Appearance dialog exists, Settings has two rows, "Font" and "Heading font" (headings are h1–h3), each list showing its fonts in their own look. They're saved as `bodyFont` and `headingFont` in `settings.json` and applied before first paint; 4.5 moves them into the theme. Text boxes keep their own Inter (2.7).
   *Done when:* with Wi-Fi off, every font choice visibly changes the UI.
 
-- [ ] **4.5 Appearance dialog**
+- [x] **4.5 Appearance dialog**
   Mode (System/Light/Dark), theme preview grid (Classic, Preppy pink, Midnight, Sage), edit fields, live preview, Save / Save as new / Reset to saved / Reset to default. Applied before first paint.
   Decide here how a theme's own accent works with the accent from the calendar palette (3.8c).
+  Decided: each theme has "Accent follows the calendar palette". It's on for Classic, so Classic keeps the 3.8c accent, and off for Preppy pink, Midnight and Sage; editing the accent turns it off. Opened from Settings → Appearance → Open…. Picking a card applies it at once; edits are a live draft until Save, and leaving them (closing, another card, Mode) asks Save / Discard / Cancel. Mode is for Classic only (it has a dark and a light version); other themes are always their own light or dark, and Mode sets Electron's `nativeTheme.themeSource`, so `prefers-color-scheme` follows. Save on a built-in keeps it in `themes.json` under the built-in's id, and Reset to default removes that. Your own themes have a Name field and a delete button on their card (asks first). Editing Background, Panels or Text derives the mixed colours again; colours the contrast fix changed are listed under the fields. The fonts from 4.4 moved from Settings into the theme; the old `bodyFont` and `headingFont` in `settings.json` are ignored. Before first paint: the main process serves the theme as `cmtheme://local/theme.css`, linked in `index.html` (a stylesheet blocks the first paint until it's loaded); its rules use `html:root` so they beat `tokens.css` whatever order the build puts them in. The window background follows the theme. Live changes go into a `<style>` built by the same `themeCss` (`shared/theme.ts`, where the theme engine moved).
   *Done when:* editing the accent updates the app live; "Save as new theme" adds a card to the grid; restarting with a custom theme shows no flash of the default colours.
 
 - [ ] **4.6 Start screen background + theme import/export**

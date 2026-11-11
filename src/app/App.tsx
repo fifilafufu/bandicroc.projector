@@ -6,14 +6,14 @@ import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
 import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
+import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
+import { cleanThemeMode, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
 import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
-import { applyAccent } from '../theme/accent'
-import { applyFonts } from '../theme/fonts'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import { pressed, setShortcutMap } from './shortcuts'
 
@@ -35,16 +35,28 @@ export function App() {
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const onFolderMissing = useCallback(() => setFolderMissing(true), [])
 
-  // Before the first paint, so the app never shows another accent first.
+  const [themes, setThemes] = useState<Theme[] | null>(null)
+  // Unsaved edits from the Appearance dialog, shown live.
+  const [themeDraft, setThemeDraft] = useState<Theme | null>(null)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
+
+  // The theme as a <style> after the cmtheme:// sheet (which covers the first paint), so changes show at once.
+  const themeId = settings?.themeId
   const palette = settings?.blockPalette
   useLayoutEffect(() => {
-    if (palette) applyAccent(palette)
-  }, [palette])
-  const bodyFont = settings?.bodyFont
-  const headingFont = settings?.headingFont
-  useLayoutEffect(() => {
-    if (bodyFont) applyFonts(bodyFont, headingFont)
-  }, [bodyFont, headingFont])
+    if (!themeId || !palette || !themes) return
+    let style = document.getElementById('live-theme')
+    if (!style) {
+      style = document.createElement('style')
+      style.id = 'live-theme'
+      document.head.appendChild(style)
+    }
+    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft })
+  }, [themeId, palette, themes, themeDraft])
+
+  useEffect(() => {
+    window.api.getThemes().then(setThemes)
+  }, [])
 
   useEffect(() => {
     window.api.getSettings().then(async (s) => {
@@ -131,9 +143,20 @@ export function App() {
     setSettings(await window.api.updateSettings({ uiScale }))
   }
 
-  async function setFonts(patch: Pick<Partial<Settings>, 'bodyFont' | 'headingFont'>) {
-    setSettings((s) => s && { ...s, ...patch })
-    setSettings(await window.api.updateSettings(patch))
+  async function pickTheme(themeId: string) {
+    setSettings((s) => s && { ...s, themeId })
+    setSettings(await window.api.updateSettings({ themeId }))
+  }
+
+  async function setThemeMode(themeMode: ThemeMode) {
+    setSettings((s) => s && { ...s, themeMode })
+    setSettings(await window.api.updateSettings({ themeMode }))
+  }
+
+  async function saveThemes(next: Theme[], pick?: string) {
+    setThemes(next)
+    await window.api.saveThemes(next)
+    if (pick) await pickTheme(pick)
   }
 
   async function setBlockPalette(blockPalette: string) {
@@ -228,7 +251,21 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} bodyFont={settings.bodyFont} headingFont={settings.headingFont} onFontsChange={setFonts} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} onClose={closeSettings} />}
+      {appearanceOpen && themes && (
+        <AppearanceDialog
+          themeId={settings.themeId}
+          mode={cleanThemeMode(settings.themeMode)}
+          themes={themes}
+          palette={settings.blockPalette}
+          draft={themeDraft}
+          onDraftChange={setThemeDraft}
+          onPick={pickTheme}
+          onModeChange={setThemeMode}
+          onSaveThemes={saveThemes}
+          onClose={() => setAppearanceOpen(false)}
+        />
+      )}
     </div>
   )
 }

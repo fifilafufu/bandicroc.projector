@@ -3,22 +3,32 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
+import { cleanThemeMode, themeCss, themeSource, windowBackground, type Theme } from '../shared/theme'
 import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportPlan, pickPlan } from './plan'
-import { loadBlocks, loadClasses, loadGoals, loadSettings, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, updateSettings } from './store'
+import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { watchMainFolder } from './watch'
 
-const DARK_BG = '#18191c'
-const LIGHT_BG = '#f3f2ef'
+// The theme, read when the window starts and after every change to it.
+let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic' }
 
-const themeBackground = (): string => (nativeTheme.shouldUseDarkColors ? DARK_BG : LIGHT_BG)
+async function loadTheme(): Promise<void> {
+  const [settings, saved] = await Promise.all([loadSettings(), loadThemes()])
+  theme = { id: settings.themeId, saved, palette: settings.blockPalette }
+  // Drives prefers-color-scheme in the page: Mode for Classic, the theme's own for the others.
+  nativeTheme.themeSource = themeSource(theme.id, saved, cleanThemeMode(settings.themeMode))
+}
+
+const themeBackground = (): string => windowBackground(theme.id, theme.saved, nativeTheme.shouldUseDarkColors)
 
 // cm-file://local/<encoded path> serves PDF/PNG/JPG files from the main folder to the UI, read-only.
+// cmtheme://local/theme.css is the chosen theme as a stylesheet, linked in index.html so it applies before first paint.
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'cm-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
+  { scheme: 'cm-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  { scheme: 'cmtheme', privileges: { standard: true, secure: true } }
 ])
 
 /** The UI may only read PDF/PNG/JPG files inside the main folder, and the copies in "My notes". */
@@ -35,6 +45,14 @@ function registerFileProtocol(): void {
     if (check === 'not-allowed') return new Response('Not allowed', { status: 403 })
     if (check === 'not-found') return new Response('Not found', { status: 404 })
     return net.fetch(pathToFileURL(path).toString())
+  })
+}
+
+function registerThemeProtocol(): void {
+  protocol.handle('cmtheme', async () => {
+    await loadTheme().catch(() => {})
+    const css = themeCss({ themeId: theme.id, saved: theme.saved, palette: theme.palette })
+    return new Response(css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' } })
   })
 }
 
@@ -77,13 +95,25 @@ function createWindow(): void {
   }
 }
 
+/** After a theme change: light or dark, and the window background behind the page. */
+async function updateTheme(sender: Electron.WebContents): Promise<void> {
+  await loadTheme()
+  BrowserWindow.fromWebContents(sender)?.setBackgroundColor(themeBackground())
+}
+
 function registerIpc(): void {
   ipcMain.handle('app:is-dev', () => !app.isPackaged)
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
+    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined) await updateTheme(e.sender)
     return settings
+  })
+  ipcMain.handle('themes:get', () => loadThemes())
+  ipcMain.handle('themes:save', async (e, themes: Theme[]) => {
+    await saveThemes(themes)
+    await updateTheme(e.sender)
   })
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
@@ -144,8 +174,10 @@ if (app.isPackaged) app.setAppUserModelId('com.fifilafufu.bandicrocprojector')
 app.whenReady().then(async () => {
   // A failed move just means starting with the first-run screen, so it must not stop the app.
   await migrateOldDataDir().catch(() => {})
+  await loadTheme().catch(() => {})
   registerIpc()
   registerFileProtocol()
+  registerThemeProtocol()
   createWindow()
   startReminders()
   app.on('activate', () => {

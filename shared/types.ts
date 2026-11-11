@@ -1,4 +1,4 @@
-import type { FontName } from './fonts'
+import type { ThemeMode } from './theme'
 
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
@@ -25,9 +25,10 @@ export interface Settings {
   notifications: boolean
   /** Interface size: 1 is 100%. */
   uiScale: number
-  /** Font of the interface, and of headings (PLAN 4.4). Moves into the theme with the Appearance dialog (4.5). */
-  bodyFont: FontName
-  headingFont: FontName
+  /** Light or dark for Classic: following Windows, or always one. Other themes have their own. */
+  themeMode: ThemeMode
+  /** The chosen theme: 'classic', a built-in id or one of the user's own (themes.json). */
+  themeId: string
   /** How the Calendar opens: the whole week, or one day in zen view. */
   calendarView: CalendarView
   zenScene: ZenScene
@@ -58,8 +59,8 @@ export const DEFAULT_SETTINGS: Settings = {
   blockPalette: 'Classic',
   notifications: true,
   uiScale: 1,
-  bodyFont: 'System',
-  headingFont: 'System',
+  themeMode: 'system',
+  themeId: 'classic',
   calendarView: 'week',
   zenScene: 'forest',
   zenZoom: 'day',

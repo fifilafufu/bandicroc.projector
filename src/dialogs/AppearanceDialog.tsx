@@ -1,0 +1,323 @@
+import { useEffect, useState } from 'react'
+import { FONT_NAMES, fontStack, type FontName } from '../../shared/fonts'
+import {
+  CLASSIC,
+  deriveTheme,
+  editTheme,
+  isPresetId,
+  RADIUS_MAX,
+  RADIUS_MIN,
+  savedTheme,
+  themeCards,
+  themeFor,
+  withPaletteAccent,
+  type Theme,
+  type ThemeMode
+} from '../../shared/theme'
+import { Dialog } from '../components/Dialog'
+
+const MODES: { mode: ThemeMode; label: string }[] = [
+  { mode: 'system', label: 'System' },
+  { mode: 'light', label: 'Light' },
+  { mode: 'dark', label: 'Dark' }
+]
+
+const COLOR_FIELDS: { key: 'bg' | 'panel' | 'text' | 'accent'; label: string }[] = [
+  { key: 'bg', label: 'Background' },
+  { key: 'panel', label: 'Panels' },
+  { key: 'text', label: 'Text' },
+  { key: 'accent', label: 'Accent' }
+]
+
+/** Light or dark right now, as the page sees it (Mode and the theme drive it through the main process). */
+function useScheme(): 'dark' | 'light' {
+  const query = '(prefers-color-scheme: dark)'
+  const [dark, setDark] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const list = window.matchMedia(query)
+    const onChange = () => setDark(list.matches)
+    list.addEventListener('change', onChange)
+    return () => list.removeEventListener('change', onChange)
+  }, [])
+  return dark ? 'dark' : 'light'
+}
+
+type Pending = { kind: 'leave'; then: () => void } | { kind: 'delete'; id: string; name: string }
+
+export function AppearanceDialog({
+  themeId,
+  mode,
+  themes,
+  palette,
+  draft,
+  onDraftChange,
+  onPick,
+  onModeChange,
+  onSaveThemes,
+  onClose
+}: {
+  themeId: string
+  mode: ThemeMode
+  themes: Theme[]
+  palette: string
+  /** Unsaved edits, shown live in the app. */
+  draft: Theme | null
+  onDraftChange: (draft: Theme | null) => void
+  onPick: (id: string) => void
+  onModeChange: (mode: ThemeMode) => void
+  /** Saves the themes, then picks `pick` if given. */
+  onSaveThemes: (themes: Theme[], pick?: string) => Promise<void>
+  onClose: () => void
+}) {
+  const scheme = useScheme()
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [newName, setNewName] = useState<string | null>(null)
+
+  const base = themeFor(themeId, themes, scheme)
+  // A draft of the other Classic version (Mode changed while editing) isn't the one on screen.
+  const current = draft && draft.id === base.id ? draft : base
+  const changed = draft !== null && draft.id === base.id
+  const isClassic = themeId === CLASSIC || !savedTheme(themeId, themes)
+  const builtIn = isPresetId(current.id)
+  const hasSavedEdit = builtIn && themes.some((t) => t.id === current.id)
+  const { adjusted } = deriveTheme(withPaletteAccent(current, palette))
+
+  const edit = (patch: Partial<Theme>) => onDraftChange(editTheme(current, patch))
+
+  /** Leaving unsaved edits asks first. */
+  const leave = (then: () => void) => (changed ? setPending({ kind: 'leave', then }) : then())
+
+  const close = () => leave(() => {
+    onDraftChange(null)
+    onClose()
+  })
+
+  async function save() {
+    await onSaveThemes([...themes.filter((t) => t.id !== current.id), current])
+    onDraftChange(null)
+  }
+
+  async function saveAsNew(name: string) {
+    const theme: Theme = { ...current, id: `custom-${Date.now()}`, name: name.trim() || 'My theme' }
+    await onSaveThemes([...themes, theme], theme.id)
+    onDraftChange(null)
+    setNewName(null)
+  }
+
+  async function resetToDefault() {
+    onDraftChange(null)
+    if (hasSavedEdit) await onSaveThemes(themes.filter((t) => t.id !== current.id))
+  }
+
+  if (pending?.kind === 'leave') {
+    return (
+      <Dialog title="Unsaved changes" onClose={() => setPending(null)}>
+        <p>Your changes to {current.name} aren't saved yet.</p>
+        <div className="dialog-actions">
+          <button className="btn dialog-action-left" onClick={() => setPending(null)}>
+            Cancel
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              onDraftChange(null)
+              setPending(null)
+              pending.then()
+            }}
+          >
+            Discard
+          </button>
+          <button
+            className="btn btn-primary"
+            autoFocus
+            onClick={async () => {
+              await save()
+              setPending(null)
+              pending.then()
+            }}
+          >
+            Save
+          </button>
+        </div>
+      </Dialog>
+    )
+  }
+
+  if (pending?.kind === 'delete') {
+    return (
+      <Dialog title="Delete this theme?" onClose={() => setPending(null)}>
+        <p>{pending.name} will be deleted. This can't be undone.</p>
+        <div className="dialog-actions">
+          <button className="btn" onClick={() => setPending(null)}>
+            Cancel
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={async () => {
+              if (draft?.id === pending.id) onDraftChange(null)
+              await onSaveThemes(themes.filter((t) => t.id !== pending.id), themeId === pending.id ? CLASSIC : undefined)
+              setPending(null)
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      </Dialog>
+    )
+  }
+
+  return (
+    <Dialog title="Appearance" onClose={close} className="dialog-wide">
+      <div className="setting-row">
+        <div className="setting-text">
+          <div className="field-label">Mode</div>
+          <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : `${current.name} is always ${isDarkTheme(current) ? 'dark' : 'light'}. Mode is for Classic.`}</div>
+        </div>
+        <div className="segmented" role="group" aria-label="Mode">
+          {MODES.map(({ mode: m, label }) => (
+            <button key={m} className={mode === m ? 'active' : ''} disabled={!isClassic} onClick={() => leave(() => onModeChange(m))}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="theme-grid" role="listbox" aria-label="Themes">
+        {themeCards(themes).map((card) => {
+          const shown = themeFor(card.id, themes, scheme)
+          const look = deriveTheme(withPaletteAccent(draft && draft.id === shown.id ? draft : shown, palette)).tokens
+          const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
+          return (
+            <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
+              <button
+                className="theme-card-pick"
+                role="option"
+                aria-selected={picked}
+                onClick={() => !picked && leave(() => onPick(card.id))}
+                style={{ background: look['--bg'], borderRadius: look['--radius-sm'] }}
+              >
+                <span className="theme-card-panel" style={{ background: look['--surface'], color: look['--text'], borderColor: look['--border'], borderRadius: look['--radius-xs'], fontFamily: look['--font-heading'] }}>
+                  Aa
+                </span>
+                <span className="theme-card-accent" style={{ background: look['--accent'] }} />
+              </button>
+              <div className="theme-card-name">
+                <span>{card.name}</span>
+                {card.custom && (
+                  <button className="icon-btn icon-btn-small" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
+                    ×
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="theme-fields">
+        {!builtIn && (
+          <label className="theme-field theme-field-wide">
+            <span className="field-label">Name</span>
+            <input className="input" value={current.name} maxLength={40} onChange={(e) => edit({ name: e.target.value })} />
+          </label>
+        )}
+        {COLOR_FIELDS.map(({ key, label }) => {
+          const value = key === 'accent' ? withPaletteAccent(current, palette).accent : current[key]
+          return (
+            <label key={key} className="theme-field">
+              <span className="field-label">{label}</span>
+              <span className="color-field">
+                <input type="color" value={value} onChange={(e) => edit({ [key]: e.target.value })} />
+                <code>{value}</code>
+              </span>
+            </label>
+          )
+        })}
+        <label className="theme-field theme-field-wide theme-check">
+          <input type="checkbox" checked={current.followPalette === true} onChange={(e) => onDraftChange({ ...current, followPalette: e.target.checked })} />
+          <span>
+            Accent follows the calendar palette <span className="helper">(now “{palette}”, set in the Calendar’s Colours panel)</span>
+          </span>
+        </label>
+        <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
+        <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
+        <label className="theme-field">
+          <span className="field-label">Corner roundness: {current.radius}</span>
+          <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
+        </label>
+        <div className="theme-field">
+          <span className="field-label">Overlay style</span>
+          <div className="segmented" role="group" aria-label="Overlay style">
+            {(['dark', 'light'] as const).map((o) => (
+              <button key={o} className={current.overlay === o ? 'active' : ''} onClick={() => edit({ overlay: o })}>
+                {o === 'dark' ? 'Dark' : 'Light'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {adjusted.length > 0 && (
+        <div className="theme-adjusted">
+          <div className="field-label">Adjusted so text stays readable</div>
+          {adjusted.map((a) => (
+            <div key={a.token} className="helper theme-adjusted-row">
+              <span className="theme-dot" style={{ background: a.from }} /> → <span className="theme-dot" style={{ background: a.to }} />
+              {a.label}: {a.from} → {a.to} ({a.ratio.toFixed(1)}:1{a.reached ? '' : `, ${a.target}:1 can't be reached`})
+            </div>
+          ))}
+        </div>
+      )}
+
+      {newName !== null ? (
+        <form
+          className="dialog-actions"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void saveAsNew(newName)
+          }}
+        >
+          <input className="input dialog-action-left" autoFocus value={newName} maxLength={40} placeholder="Name of the new theme" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setNewName(null))} />
+          <button type="button" className="btn" onClick={() => setNewName(null)}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={!newName.trim()}>
+            Save as new theme
+          </button>
+        </form>
+      ) : (
+        <div className="dialog-actions">
+          <button className="btn dialog-action-left" disabled={!builtIn || (!hasSavedEdit && !changed)} title={builtIn ? undefined : 'Your own themes have no default'} onClick={() => void resetToDefault()}>
+            Reset to default
+          </button>
+          <button className="btn" disabled={!changed} onClick={() => onDraftChange(null)}>
+            Reset to my saved theme
+          </button>
+          <button className="btn" onClick={() => setNewName(`${current.name.replace(/ (dark|light)$/i, '')} copy`)}>
+            Save as new theme
+          </button>
+          <button className="btn btn-primary" disabled={!changed} onClick={() => void save()}>
+            Save
+          </button>
+        </div>
+      )}
+    </Dialog>
+  )
+}
+
+const isDarkTheme = (theme: Theme) => deriveTheme(theme).scheme === 'dark'
+
+function FontField({ label, value, onChange }: { label: string; value: FontName; onChange: (font: FontName) => void }) {
+  return (
+    <label className="theme-field">
+      <span className="field-label">{label}</span>
+      <select className="input" value={value} style={{ fontFamily: fontStack(value) }} onChange={(e) => onChange(e.target.value as FontName)}>
+        {FONT_NAMES.map((font) => (
+          <option key={font} value={font} style={{ fontFamily: fontStack(font) }}>
+            {font}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}

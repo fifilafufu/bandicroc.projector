@@ -1,4 +1,5 @@
 import type { PlanFile } from './plan'
+import type { Theme } from './theme'
 import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
 
 export interface Api {
@@ -37,6 +38,10 @@ export interface Api {
   pickPlan(): Promise<PlanFile | 'unreadable' | null>
   /** Replaces the whole calendar. Resolves to the settings after it. */
   applyPlan(plan: PlanFile): Promise<Settings>
+  /** The user's own themes and edited built-ins (themes.json). */
+  getThemes(): Promise<Theme[]>
+  /** Replaces all saved themes; light/dark and the window background follow straight away. */
+  saveThemes(themes: Theme[]): Promise<void>
   /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
   watchMainFolder(mainFolder: string): Promise<void>
   /** Returns a function that removes the listener. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { contrast } from '../shared/colors'
-import { CONTRAST, deriveTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, type Theme } from '../src/theme/engine'
+import { contrast, paletteAccent } from '../shared/colors'
+import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, themeCards, themeCss, themeFor, themeSource, withPaletteAccent, type Theme } from '../shared/theme'
 
 /** Every contrast target from VISUALS.md, checked on the derived tokens. */
 function expectTargets(tokens: Record<string, string>) {
@@ -116,5 +116,67 @@ describe('isTheme', () => {
     expect(isTheme({ ...base, bodyFont: 'Comic Sans' })).toBe(false)
     expect(isTheme({ ...base, overlay: 'grey' })).toBe(false)
     expect(isTheme({ ...base, muted: '#12' })).toBe(false)
+  })
+})
+
+describe('choosing a theme (4.5)', () => {
+  const midnight = PRESET_THEMES.find((t) => t.id === 'midnight')!
+  const mine: Theme = { ...midnight, id: 'custom-1', name: 'Mine', accent: '#ff8800' }
+
+  it('lists Classic once, the other built-ins, then the user\'s own', () => {
+    expect(themeCards([mine]).map((c) => c.id)).toEqual([CLASSIC, 'preppy-pink', 'midnight', 'sage', 'custom-1'])
+    expect(themeCards([mine]).at(-1)!.custom).toBe(true)
+  })
+  it('lets a saved edit of a built-in win over the preset', () => {
+    const edited = { ...midnight, accent: '#00ff00' }
+    expect(themeFor('midnight', [edited], 'dark').accent).toBe('#00ff00')
+    expect(themeFor('midnight', [], 'dark').accent).toBe('#7fa7ff')
+  })
+  it('picks the Classic version by scheme, and treats unknown ids as Classic', () => {
+    expect(themeFor(CLASSIC, [], 'light').id).toBe('classic-light')
+    expect(themeFor('gone', [], 'dark').id).toBe('classic-dark')
+  })
+  it('uses Mode only for Classic', () => {
+    expect(themeSource(CLASSIC, [], 'light')).toBe('light')
+    expect(themeSource('midnight', [], 'light')).toBe('dark')
+    expect(themeSource('sage', [], 'dark')).toBe('light')
+    expect(themeSource('gone', [], 'system')).toBe('system')
+  })
+  it('gives Classic the palette accent, and other themes their own', () => {
+    expect(withPaletteAccent(PRESET_THEMES[0], 'Sage').accent).toBe(paletteAccent('Sage').dark.accent)
+    expect(withPaletteAccent(PRESET_THEMES[1], 'Sage').accent).toBe(paletteAccent('Sage').light.accent)
+    expect(withPaletteAccent(midnight, 'Sage').accent).toBe('#7fa7ff')
+    expect(withPaletteAccent({ ...midnight, followPalette: true }, 'Sage').accent).toBe(paletteAccent('Sage').dark.accent)
+  })
+  it('editing the accent stops following the palette; editing colours derives the rest again', () => {
+    const accent = editTheme(PRESET_THEMES[0], { accent: '#ff0000' })
+    expect(accent.followPalette).toBe(false)
+    expect(accent.accentInk).toBeUndefined()
+    const panel = editTheme(PRESET_THEMES[0], { panel: '#102030' })
+    expect(panel.surface2).toBeUndefined()
+    expect(panel.muted).toBeUndefined()
+    expect(panel.followPalette).toBe(true)
+    expect(editTheme(PRESET_THEMES[0], { radius: 4 }).surface2).toBe('#2b2c31')
+  })
+  it('writes Classic with its light version in a media query, and other themes alone', () => {
+    const classic = themeCss({ themeId: CLASSIC, saved: [], palette: 'Classic' })
+    expect(classic).toContain('--bg:#18191c')
+    expect(classic).toContain('@media (prefers-color-scheme: light){html:root{color-scheme:light;--bg:#f3f2ef')
+    const css = themeCss({ themeId: 'custom-1', saved: [mine], palette: 'Classic' })
+    expect(css).toContain('--accent:#ff8800')
+    expect(css).not.toContain('@media')
+  })
+  it('shows a draft in place of the saved theme', () => {
+    const draft = { ...mine, accent: '#123456', followPalette: false }
+    expect(themeCss({ themeId: 'custom-1', saved: [mine], palette: 'Classic', draft })).toContain('--accent:#123456')
+    const classicDraft = editTheme(PRESET_THEMES[1], { accent: '#aa0000' })
+    const css = themeCss({ themeId: CLASSIC, saved: [], palette: 'Classic', draft: classicDraft })
+    expect(css.split('@media')[1]).toContain('--accent:#aa0000')
+  })
+  it('keeps only valid themes from themes.json and a known mode', () => {
+    expect(cleanThemes([mine, { id: 'x' }, null, 'theme'])).toEqual([mine])
+    expect(cleanThemes('nope')).toEqual([])
+    expect(cleanThemeMode('dark')).toBe('dark')
+    expect(cleanThemeMode('purple')).toBe('system')
   })
 })

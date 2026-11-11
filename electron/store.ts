@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR } from '../shared/blocks'
+import { cleanThemes, type Theme } from '../shared/theme'
 import { DEFAULT_SETTINGS, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 
 export const dataDir = (): string => join(app.getPath('appData'), 'BandicrocProjector')
@@ -96,4 +97,13 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
   const next = { ...(await loadSettings()), ...patch }
   await writeJson('settings.json', next)
   return next
+}
+
+/** Saved themes: the user's own and edited built-ins (under the built-in's id). */
+export async function loadThemes(): Promise<Theme[]> {
+  return cleanThemes(await readJson<unknown>('themes.json', []))
+}
+
+export function saveThemes(themes: Theme[]): Promise<void> {
+  return writeInTurn('themes.json', cleanThemes(themes))
 }

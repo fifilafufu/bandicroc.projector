@@ -23,11 +23,12 @@ Screens:
   - Beside it: the clock, what's on now or next, a calm line that changes each day, and a breathing circle to follow. It starts as box breathing, 4 seconds in, hold, out and hold, and each side can be set from 1 to 20 seconds; a hold can also be 0, which leaves it out
   - Clicking a block shows its topic and when it is, the circles work, and everything else that changes the calendar stays in the week view
   - When running from the project (never in the installed app), a Test time slider sets the time of the whole zen view. It isn't saved and changes nothing on the calendar
-- Settings: interface size, font and heading font (until the Appearance dialog takes them over), keyboard shortcuts, main folder location, notifications on or off
-- Appearance: themes and colours as described in VISUALS.md
+- Settings: interface size, a button to Appearance, keyboard shortcuts, main folder location, notifications on or off
+- Appearance: Mode (System, Light, Dark) for Classic, a grid of theme cards (Classic, Preppy pink, Midnight, Sage and my own), and fields for background, panels, text, accent, body and heading font, corner roundness and overlay style, shown live, with Save, Save as new theme, Reset to my saved theme and Reset to default. A theme's accent can follow the calendar palette (on for Classic). Colours that would be hard to read are adjusted and listed. The theme is there from the first moment the window shows. Details in VISUALS.md
 
 Stored data:
-- Settings: main folder path, theme, UI scale, fonts, keyboard shortcuts, calendar view (week or zen), zen scene, zen zoom, breathing seconds, calendar time range, calendar start date, days off, block palette, notifications on or off
+- Settings: main folder path, mode, chosen theme, UI scale, keyboard shortcuts, calendar view (week or zen), zen scene, zen zoom, breathing seconds, calendar time range, calendar start date, days off, block palette, notifications on or off
+- Themes: my own themes and my edits of the built-in ones (colours, fonts, corner roundness, overlay style, whether the accent follows the calendar palette)
 - Notes: the marks of each file, kept as a small file in a "My notes" folder that mirrors the category structure, so they stay editable and take almost no space; the original files are never modified
 - Exported copies: a file merged with its notes, made on request and saved in "My notes"
 - Annotation index: original file path, copy file path, last edited date

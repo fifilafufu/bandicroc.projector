@@ -2,11 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: cm-file:; connect-src 'self' cm-file:; worker-src 'self' blob:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' cmtheme:; img-src 'self' data: blob: cm-file:; connect-src 'self' cm-file:; worker-src 'self' blob:" />
     <title>Bandicroc Projector</title>
     <!-- Linked here (not imported from JS) so colours apply before first paint. -->
     <link rel="stylesheet" href="./theme/tokens.css" />
     <link rel="stylesheet" href="./theme/fonts.css" />
+    <!-- The chosen theme, served by the main process, so its colours are there before first paint. -->
+    <link rel="stylesheet" href="cmtheme://local/theme.css" />
     <link rel="stylesheet" href="./styles/base.css" />
     <link rel="stylesheet" href="./styles/components.css" />
     <link rel="stylesheet" href="./styles/zen.css" />

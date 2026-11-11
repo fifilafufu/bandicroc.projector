@@ -1,5 +1,5 @@
-/* Classic theme tokens. Dark is the default; light follows prefers-color-scheme.
-   The theme engine (PLAN 4.3) will later write these variables from a saved theme. */
+/* Classic theme tokens, the fallback if the theme sheet (cmtheme://, shared/theme.ts) can't load.
+   Dark is the default; light follows prefers-color-scheme. */
 :root {
   color-scheme: dark;
   --bg: #18191c;
@@ -9,13 +9,8 @@
   --text: #ececee;
   --text-2: #b4b5bb;
   --muted: #8a8b92;
-  /* The calendar palette sets these (src/theme/accent.ts). */
-  --accent-on-dark: #c9cad0;
-  --accent-ink-on-dark: #1b1a1f;
-  --accent-on-light: #55565c;
-  --accent-ink-on-light: #ffffff;
-  --accent: var(--accent-on-dark);
-  --accent-ink: var(--accent-ink-on-dark);
+  --accent: #c9cad0;
+  --accent-ink: #1b1a1f;
   --accent-text: var(--accent);
   --danger: #e06c6c;
   --heat-0: #2b2c31;
@@ -52,8 +47,8 @@
     --text: #1c1c1e;
     --text-2: #45464b;
     --muted: #74757b;
-    --accent: var(--accent-on-light);
-    --accent-ink: var(--accent-ink-on-light);
+    --accent: #55565c;
+    --accent-ink: #ffffff;
     --heat-0: #ebe9e4;
     --heat-1: #f3d7ae;
     --heat-2: #e4ae67;

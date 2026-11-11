@@ -2012,3 +2012,119 @@ button.home-calendar {
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
 }
+
+/* Appearance dialog */
+.dialog.dialog-wide {
+  max-width: 760px;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.theme-card-pick {
+  position: relative;
+  height: 64px;
+  border: 1px solid var(--border);
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+}
+.theme-card-pick:hover {
+  border-color: var(--muted);
+}
+.theme-card.picked .theme-card-pick {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.theme-card-panel {
+  border: 1px solid;
+  padding: 3px 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.theme-card-accent {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  height: 5px;
+  border-radius: 999px;
+}
+.theme-card-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 24px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.theme-card.picked .theme-card-name {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.theme-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.theme-field-wide {
+  grid-column: 1 / -1;
+}
+.theme-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.color-field input[type='color'] {
+  width: 44px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.color-field code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.theme-adjusted {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.theme-adjusted-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  flex: none;
+}

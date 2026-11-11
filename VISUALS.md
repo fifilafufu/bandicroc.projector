@@ -6,7 +6,8 @@ Build the UI with this visual system and settings model.
 Calm, compact desktop tool. Flat surfaces with 1px borders, no heavy shadows or
 gradients. Rounded cards on a slightly darker background. Small type (14px base,
 line-height 1.45). One accent colour, used only for primary buttons,
-selected states, focus rings and progress. It follows the calendar palette: neutral grey with a
+selected states, focus rings and progress. It's the theme's own accent, or, when the theme's
+"Accent follows the calendar palette" is on (Classic), the palette's: neutral grey with a
 palette of all colours, the complementary colour with a palette of one family. Numbers always use tabular figures.
 UI chrome is not text-selectable (user-select: none); PDF text in the viewer stays
 selectable so highlighting works.
@@ -51,7 +52,9 @@ style. Everything else is derived:
 - Selected/toggled state: background color-mix(accent 24%, surface-2), border accent,
   text accent-text.
 - Save the computed variables and apply them before first paint, so there's no
-  flash of default colours.
+  flash of default colours (served as a stylesheet, `cmtheme://local/theme.css`).
+- Classic is one card with a dark and a light version, picked by Mode. Every other theme is
+  only dark or only light, and the whole app follows it, whatever Mode or Windows say.
 
 ## Fonts
 Bundled locally (woff2, weights 400/600/700): System (system-ui, Segoe UI, Roboto),
