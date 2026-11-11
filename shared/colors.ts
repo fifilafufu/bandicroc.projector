@@ -41,7 +41,7 @@ export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
 const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
 /** `color` moved a part of the way to `target`. */
-function mix(color: string, target: string, amount: number): string {
+export function mix(color: string, target: string, amount: number): string {
   const to = channels(target)
   const mixed = channels(color).map((c, i) => Math.round(c + (to[i] - c) * amount))
   return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`
