@@ -1,3 +1,5 @@
+import type { FontName } from './fonts'
+
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
 /** What fills the zen view: the forest lake, the mountain ridges, the koi pond seen from above, or an old brick street. */
@@ -23,6 +25,9 @@ export interface Settings {
   notifications: boolean
   /** Interface size: 1 is 100%. */
   uiScale: number
+  /** Font of the interface, and of headings (PLAN 4.4). Moves into the theme with the Appearance dialog (4.5). */
+  bodyFont: FontName
+  headingFont: FontName
   /** How the Calendar opens: the whole week, or one day in zen view. */
   calendarView: CalendarView
   zenScene: ZenScene
@@ -53,6 +58,8 @@ export const DEFAULT_SETTINGS: Settings = {
   blockPalette: 'Classic',
   notifications: true,
   uiScale: 1,
+  bodyFont: 'System',
+  headingFont: 'System',
   calendarView: 'week',
   zenScene: 'forest',
   zenZoom: 'day',

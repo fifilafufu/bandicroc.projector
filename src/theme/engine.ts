@@ -1,4 +1,5 @@
 import { contrast, mix } from '../../shared/colors'
+import { FONTS, fontStack, isFontName, type FontName } from '../../shared/fonts'
 
 /**
  * Theme engine (VISUALS.md "Theme engine"). Pure logic: a theme of 4 main colours plus font,
@@ -6,16 +7,7 @@ import { contrast, mix } from '../../shared/colors'
  * Applying the variables to the window comes with the Appearance dialog (PLAN 4.5).
  */
 
-export const FONTS = {
-  System: "system-ui, 'Segoe UI', Roboto, sans-serif",
-  Inter: "'Inter', system-ui, 'Segoe UI', sans-serif",
-  Nunito: "'Nunito', system-ui, 'Segoe UI', sans-serif",
-  'Atkinson Hyperlegible': "'Atkinson Hyperlegible', system-ui, 'Segoe UI', sans-serif",
-  Lora: "'Lora', Georgia, serif",
-  'Playfair Display': "'Playfair Display', Georgia, serif"
-} as const
-
-export type FontName = keyof typeof FONTS
+export { FONTS, type FontName }
 export type OverlayStyle = 'dark' | 'light'
 
 export interface Theme {
@@ -180,8 +172,8 @@ export function deriveTheme(theme: Theme): DerivedTheme {
     '--radius-xs': `${radius.xs}px`,
     '--radius-sm': `${radius.sm}px`,
     '--radius-lg': `${radius.lg}px`,
-    '--font-body': FONTS[theme.bodyFont] ?? FONTS.System,
-    '--font-heading': FONTS[theme.headingFont] ?? FONTS[theme.bodyFont] ?? FONTS.System
+    '--font-body': fontStack(theme.bodyFont),
+    '--font-heading': fontStack(isFontName(theme.headingFont) ? theme.headingFont : theme.bodyFont)
   }
   return { scheme, tokens, adjusted }
 }
@@ -195,8 +187,8 @@ export function isTheme(value: unknown): value is Theme {
     typeof t.id === 'string' &&
     typeof t.name === 'string' &&
     [t.bg, t.panel, t.text, t.accent].every(isHex) &&
-    typeof t.bodyFont === 'string' && t.bodyFont in FONTS &&
-    typeof t.headingFont === 'string' && t.headingFont in FONTS &&
+    isFontName(t.bodyFont) &&
+    isFontName(t.headingFont) &&
     typeof t.radius === 'number' &&
     (t.overlay === 'dark' || t.overlay === 'light') &&
     optional.every((key) => t[key] === undefined || isHex(t[key]))

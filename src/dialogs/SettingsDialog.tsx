@@ -1,3 +1,4 @@
+import { FONT_NAMES, fontStack, type FontName } from '../../shared/fonts'
 import type { ShortcutMap } from '../../shared/shortcuts'
 import { UI_SCALES } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
@@ -8,6 +9,9 @@ export function SettingsDialog({
   mainFolder,
   notifications,
   uiScale,
+  bodyFont,
+  headingFont,
+  onFontsChange,
   shortcuts,
   onChangeFolder,
   onNotificationsChange,
@@ -18,6 +22,9 @@ export function SettingsDialog({
   mainFolder: string | null
   notifications: boolean
   uiScale: number
+  bodyFont: FontName
+  headingFont: FontName
+  onFontsChange: (patch: { bodyFont?: FontName; headingFont?: FontName }) => void
   shortcuts: ShortcutMap
   onChangeFolder: () => void
   onNotificationsChange: (on: boolean) => void
@@ -40,6 +47,8 @@ export function SettingsDialog({
           ))}
         </select>
       </label>
+      <FontRow label="Font" helper="The font of the whole app. All fonts are part of the app, so they work offline." value={bodyFont} onChange={(f) => onFontsChange({ bodyFont: f })} />
+      <FontRow label="Heading font" helper="The font of titles and card headings." value={headingFont} onChange={(f) => onFontsChange({ headingFont: f })} />
       <div className="setting-row">
         <div className="setting-text">
           <div className="field-label">Main folder</div>
@@ -59,7 +68,25 @@ export function SettingsDialog({
         <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
       </label>
       <ShortcutsEditor shortcuts={shortcuts} onChange={onShortcutsChange} />
-      {/* Appearance comes in PLAN 4.3–4.5. */}
+      {/* Fonts move into the Appearance dialog with the theme in PLAN 4.5. */}
     </Dialog>
+  )
+}
+
+function FontRow({ label, helper, value, onChange }: { label: string; helper: string; value: FontName; onChange: (font: FontName) => void }) {
+  return (
+    <label className="setting-row">
+      <div className="setting-text">
+        <div className="field-label">{label}</div>
+        <div className="helper">{helper}</div>
+      </div>
+      <select className="input" value={value} style={{ fontFamily: fontStack(value) }} onChange={(e) => onChange(e.target.value as FontName)}>
+        {FONT_NAMES.map((font) => (
+          <option key={font} value={font} style={{ fontFamily: fontStack(font) }}>
+            {font}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }

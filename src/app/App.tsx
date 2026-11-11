@@ -13,6 +13,7 @@ import { FirstRun } from '../screens/FirstRun'
 import { Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 import { applyAccent } from '../theme/accent'
+import { applyFonts } from '../theme/fonts'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import { pressed, setShortcutMap } from './shortcuts'
 
@@ -39,6 +40,11 @@ export function App() {
   useLayoutEffect(() => {
     if (palette) applyAccent(palette)
   }, [palette])
+  const bodyFont = settings?.bodyFont
+  const headingFont = settings?.headingFont
+  useLayoutEffect(() => {
+    if (bodyFont) applyFonts(bodyFont, headingFont)
+  }, [bodyFont, headingFont])
 
   useEffect(() => {
     window.api.getSettings().then(async (s) => {
@@ -123,6 +129,11 @@ export function App() {
   async function setUiScale(uiScale: number) {
     setSettings((s) => s && { ...s, uiScale })
     setSettings(await window.api.updateSettings({ uiScale }))
+  }
+
+  async function setFonts(patch: Pick<Partial<Settings>, 'bodyFont' | 'headingFont'>) {
+    setSettings((s) => s && { ...s, ...patch })
+    setSettings(await window.api.updateSettings(patch))
   }
 
   async function setBlockPalette(blockPalette: string) {
@@ -217,7 +228,7 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} bodyFont={settings.bodyFont} headingFont={settings.headingFont} onFontsChange={setFonts} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onClose={closeSettings} />}
     </div>
   )
 }

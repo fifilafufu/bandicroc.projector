@@ -10,6 +10,9 @@ This product includes third-party software:
 - React, MIT License: user interface
 - Electron, MIT License: desktop app shell
 - Inter font (The Inter Project Authors), SIL Open Font License 1.1: text boxes
+  and interface font
+- Nunito, Atkinson Hyperlegible (Braille Institute), Lora and Playfair Display
+  fonts, SIL Open Font License 1.1: interface fonts
 
 Their licences are in THIRD-PARTY-LICENSES.txt. Electron's own licences are
 in the LICENSE.electron.txt and LICENSES.chromium.html files next to the app.

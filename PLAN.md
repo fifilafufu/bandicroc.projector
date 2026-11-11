@@ -44,7 +44,7 @@ Tick the box (`- [x]`) only when every "done when" check passes. Each finished s
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode, theme, UI scale, shortcuts, calendar view (`calendarView`), zen scene and zoom (`zenScene`, `zenZoom`), breathing seconds (`breath`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
+- `settings.json` — main folder path, mode, theme, UI scale, fonts (`bodyFont`, `headingFont`), shortcuts, calendar view (`calendarView`), zen scene and zoom (`zenScene`, `zenZoom`), breathing seconds (`breath`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
 - `themes.json` — saved custom themes
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
@@ -272,8 +272,9 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   In `src/theme/engine.ts` (tests in `tests/theme.test.ts`); not applied to the window yet, that comes with 4.5. `deriveTheme` returns every CSS variable (colours, selected state, heat ramp, overlay style, radius scale, font stacks), whether the theme is dark or light (from bg), and a list of adjusted colours with before, after, the contrast reached and its target. A theme can give exact values instead of derived ones (Classic gives all of VISUALS.md's, so it looks the same once the engine drives it); those are contrast-checked too. Text is fixed first, so text-2 and muted mix from the fixed text. If the accent-ink can't reach 4.5:1, the accent itself moves away from the ink. If no colour can reach a target (text on a mid-grey panel), the fix takes black or white and reports it as not reached. Danger on a light theme defaults to #c94f4f, since #e06c6c is under 3:1 on white. On Preppy pink and Sage the mixed muted colour lands just under 4.4:1 and gets nudged one step darker.
   *Done when:* `npm test` passes tests that check every preset meets the contrast targets in VISUALS.md, and a deliberately bad theme (grey text on grey) gets fixed and reports the adjusted colours.
 
-- [ ] **4.4 Bundled fonts**
+- [x] **4.4 Bundled fonts**
   System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display (400/600/700); separate body and heading font.
+  Woff2 files from `@fontsource/*` (OFL), only the latin and latin-ext parts (Polish letters are in latin-ext), about 570 KB in all. Atkinson Hyperlegible has no 600, so it uses its 700. `src/theme/fonts.css` holds their `@font-face` rules and is made by `node scripts/make-fonts-css.mjs` (run it again after updating a font package). The list of fonts is in `shared/fonts.ts`. Until the Appearance dialog exists, Settings has two rows, "Font" and "Heading font" (headings are h1–h3), each list showing its fonts in their own look. They're saved as `bodyFont` and `headingFont` in `settings.json` and applied before first paint; 4.5 moves them into the theme. Text boxes keep their own Inter (2.7).
   *Done when:* with Wi-Fi off, every font choice visibly changes the UI.
 
 - [ ] **4.5 Appearance dialog**

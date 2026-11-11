@@ -23,11 +23,11 @@ Screens:
   - Beside it: the clock, what's on now or next, a calm line that changes each day, and a breathing circle to follow. It starts as box breathing, 4 seconds in, hold, out and hold, and each side can be set from 1 to 20 seconds; a hold can also be 0, which leaves it out
   - Clicking a block shows its topic and when it is, the circles work, and everything else that changes the calendar stays in the week view
   - When running from the project (never in the installed app), a Test time slider sets the time of the whole zen view. It isn't saved and changes nothing on the calendar
-- Settings: interface size, keyboard shortcuts, main folder location, notifications on or off
+- Settings: interface size, font and heading font (until the Appearance dialog takes them over), keyboard shortcuts, main folder location, notifications on or off
 - Appearance: themes and colours as described in VISUALS.md
 
 Stored data:
-- Settings: main folder path, theme, UI scale, keyboard shortcuts, calendar view (week or zen), zen scene, zen zoom, breathing seconds, calendar time range, calendar start date, days off, block palette, notifications on or off
+- Settings: main folder path, theme, UI scale, fonts, keyboard shortcuts, calendar view (week or zen), zen scene, zen zoom, breathing seconds, calendar time range, calendar start date, days off, block palette, notifications on or off
 - Notes: the marks of each file, kept as a small file in a "My notes" folder that mirrors the category structure, so they stay editable and take almost no space; the original files are never modified
 - Exported copies: a file merged with its notes, made on request and saved in "My notes"
 - Annotation index: original file path, copy file path, last edited date
