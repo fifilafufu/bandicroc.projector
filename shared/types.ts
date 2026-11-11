@@ -1,7 +1,7 @@
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
-/** What fills the zen view: the forest lake, the mountain ridges, or the koi pond seen from above. */
-export type ZenScene = 'forest' | 'mountain' | 'koi'
+/** What fills the zen view: the forest lake, the mountain ridges, the koi pond seen from above, the sun through park trees, a café terrace, or an old brick street. */
+export type ZenScene = 'forest' | 'mountain' | 'koi' | 'park' | 'cafe' | 'street'
 /** Zen 1 shows the whole day, Zen 2 the two hours on each side of now. */
 export type ZenZoom = 'day' | 'now'
 

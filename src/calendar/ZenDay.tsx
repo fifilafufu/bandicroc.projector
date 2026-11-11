@@ -30,7 +30,10 @@ const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
 const SCENES: { scene: ZenScene; name: string }[] = [
   { scene: 'forest', name: 'Forest' },
   { scene: 'mountain', name: 'Mountains' },
-  { scene: 'koi', name: 'Koi' }
+  { scene: 'koi', name: 'Koi' },
+  { scene: 'park', name: 'Park' },
+  { scene: 'cafe', name: 'Café' },
+  { scene: 'street', name: 'Street' }
 ]
 
 /** Today, Tomorrow, Yesterday, or the name of the weekday. */

@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { ZenScene } from '../../shared/types'
 import type { SceneColors } from '../../shared/zen'
+import { cafeScene } from './pixel/cafe'
 import { forestScene } from './pixel/forest'
 import { mountainScene } from './pixel/mountain'
+import { parkScene } from './pixel/park'
 import { pondScene } from './pixel/pond'
 import { Raster, viewFor, type View } from './pixel/raster'
 import type { PixelScene as Scene } from './pixel/scene'
+import { streetScene } from './pixel/street'
 
 /** About this many art pixels across the card, whatever its size. */
 const PIXELS_ACROSS = 320
@@ -16,6 +19,9 @@ const LONGEST_FRAME = 0.25
 function makeScene(scene: ZenScene): Scene {
   if (scene === 'koi') return pondScene()
   if (scene === 'mountain') return mountainScene()
+  if (scene === 'park') return parkScene()
+  if (scene === 'cafe') return cafeScene()
+  if (scene === 'street') return streetScene()
   return forestScene()
 }
 

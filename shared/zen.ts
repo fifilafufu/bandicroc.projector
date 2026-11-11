@@ -81,10 +81,39 @@ export const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(MOUN
 export const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOREST))
 export const POND_FRAMES = frames(POND_KEYS, POND)
 
+/**
+ * Park, Café and Street: a deep blue sky over warm brick, and two lights instead of fixed colours.
+ * `sun` is the light on what faces the sun, `shade` the light in the shadow. Every material is lit by them,
+ * so walls, leaves and stones stay in harmony at every time of day.
+ */
+const TOWN_KEYS = ['sun', 'shade'] as const
+const TOWN_SKY: Record<Moment, string> = {
+  night: '#0d1326 #1d2a48 #24304f #e9e6d6 #8e9ab8 #1e2740 #3a4766 #151c30 #f2efe0',
+  dawn: '#4a5a90 #e8b0a0 #f2c4a0 #fff0d0 #f4c8a8 #b8a0b0 #ffe0c8 #7a6a88 #fff4e0',
+  morning: '#3a6ac0 #a8c8e8 #f0e8d0 #fffbe8 #fbf2d4 #eef2f4 #ffffff #a9b8c9 #ffffff',
+  day: '#2a5ab8 #8ab4e4 #e8eef2 #ffffff #dfe9f5 #f4f4f0 #ffffff #b4bcc8 #ffffff',
+  afternoon: '#2a52ac #7aa4dc #f2e2b8 #fff4d6 #f6e2b4 #eeeae0 #fff3d8 #a0a8bc #ffffff',
+  golden: '#1f48a4 #6a94d4 #f6d29a #fff0c8 #f3d3a2 #e8e0d0 #fff0d0 #9aa4bc #fff4e0',
+  sunset: '#26407e #e89a6a #f4b072 #ffd9a0 #f2a774 #b08a8a #f7c08c #5a5a78 #fff0dc',
+  blue: '#1c2a52 #5d6c9a #8a7ea0 #f0ead6 #7e86aa #36406a #6c6f96 #26305a #f2efe0'
+}
+const TOWN: Record<Moment, string> = {
+  night: '#36406a #283258',
+  dawn: '#f0b090 #8a8aa8',
+  morning: '#fff0d0 #a8b4c8',
+  day: '#ffffff #b0bcd0',
+  afternoon: '#ffe8b8 #a8b0c8',
+  golden: '#ffbe6a #8a90b0',
+  sunset: '#ff9a5a #6e6e98',
+  blue: '#5a6290 #4a5480'
+}
+export const TOWN_FRAMES = frames([...SKY_KEYS, ...TOWN_KEYS], join(TOWN_SKY, TOWN))
+
 export type MountainColors = Record<(typeof SKY_KEYS)[number] | (typeof MOUNTAIN_KEYS)[number], string>
 export type ForestColors = Record<(typeof SKY_KEYS)[number] | (typeof FOREST_KEYS)[number], string>
 export type PondColors = Record<(typeof POND_KEYS)[number], string>
-export type SceneColors = MountainColors | ForestColors | PondColors
+export type TownColors = Record<(typeof SKY_KEYS)[number] | (typeof TOWN_KEYS)[number], string>
+export type SceneColors = MountainColors | ForestColors | PondColors | TownColors
 
 /** The colours of a scene at one minute, and the plate and text that sit on it. `sky` is what the text plate starts from. */
 export function zenColors(scene: ZenScene, minute: number): { scene: SceneColors; sky: string; plate: string; ink: string; ink2: string; light: string } {
@@ -92,9 +121,28 @@ export function zenColors(scene: ZenScene, minute: number): { scene: SceneColors
     const pond = blendAt(POND_FRAMES, minute)
     return { scene: pond, sky: pond.water, light: pond.light, ...readableOn(pond.water) }
   }
-  const colors = blendAt<string>(scene === 'mountain' ? MOUNTAIN_FRAMES : FOREST_FRAMES, minute) as MountainColors & ForestColors
+  const frames: Keyframe<string>[] = scene === 'mountain' ? MOUNTAIN_FRAMES : scene === 'park' || scene === 'cafe' || scene === 'street' ? TOWN_FRAMES : FOREST_FRAMES
+  const colors = blendAt<string>(frames, minute) as MountainColors & ForestColors & TownColors
   const sky = mixHex(colors.skyTop, colors.skyLow, 0.3)
   return { scene: colors, sky, light: colors.light, ...readableOn(sky) }
+}
+
+/** How brightly the street lamp and the string lights shine, from 0 up to 1: on from dusk until after dawn, fading in and out over an hour. */
+export function lampsOn(minute: number): number {
+  const m = ((minute % 1440) + 1440) % 1440
+  if (m >= 1230 || m < 360) return 1
+  if (m >= 1170) return (m - 1170) / 60
+  if (m < 420) return (420 - m) / 60
+  return 0
+}
+
+/** How much the sun shines, from 0 up to 1: what lights the rays through the trees and the cast shadows. */
+export function sunShown(minute: number): number {
+  const m = ((minute % 1440) + 1440) % 1440
+  if (m < 300 || m >= 1230) return 0
+  if (m < 390) return (m - 300) / 90
+  if (m >= 1140) return (1230 - m) / 90
+  return 1
 }
 
 /** How much the stars show, from 0 up to 1: they come out after sunset and fade before dawn. */
