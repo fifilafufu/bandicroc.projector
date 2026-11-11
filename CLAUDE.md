@@ -5,6 +5,8 @@ At the start of every session, read these three files before doing anything else
 - `VISUALS.md`: the visual system and settings model
 - `PLAN.md`: the build steps and their "done when" checks
 
+Don't read `docs/history/` at the start; open it only when the details of a finished step are needed.
+
 Rules:
 - Work through `PLAN.md` in order. When a step is finished and its "done when" checks pass, tick its box (`- [x]`) in `PLAN.md`. Don't tick a step whose checks you couldn't verify; say what's left for the user to check instead.
 - Never build anything listed under "What we don't do" in `SPEC.md`. If a request conflicts with that list, point it out and ask first.
@@ -17,6 +19,8 @@ Rules:
 
 ## Documentation rules
 - All project docs (README.md, SPEC.md, PLAN.md, VISUALS.md, CLAUDE.md) are in English only.
+- Keep the files read at the start of a session (CLAUDE.md, SPEC.md, VISUALS.md, PLAN.md) as light as possible: they are re-read on every step, so each extra line costs on every step of every session. Say what's true now, not how it got there; no "changed after", "added after" or "decided" notes in them.
+- History goes to `docs/history/`, which is only read when needed. When a PLAN.md step is ticked, append its full notes and "done when" checks to `docs/history/plan-steps.md` under its phase, and leave one sentence for that step in PLAN.md, in the same commit.
 - Do not update README.md during a phase.
 - When I say a phase is finished, update README.md in one pass so it matches the current code and SPEC.md: features, screens, stored data, install steps, requirements and keyboard shortcuts.
 - Move features from "Planned features" to "Features" in README.md once they are built and working.
