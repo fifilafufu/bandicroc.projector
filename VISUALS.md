@@ -123,7 +123,7 @@ Separate body font and heading font settings.
 - Koi fish: 5, flat colours that stay the same all day (white with red, orange, gold, white with black and red, dark with white). About 85 units long, in pixels, with a shadow, a tail that swings and small fins. They swim at about 14 scene units a second in an ellipse under the text and left of the day panel. Asleep (22:00 to 06:00): close together, still, dimmer, a very slow tail, and small pixel "z"s fading above them
 - Text sits on a plate at 86%, since the sun and moon pass behind it. The plate is the colour of the upper sky (the water for Koi), darkened or lightened just enough that the text is at least 7:1 and secondary text at least 4.5:1 at every minute: date 12.5px, clock 64px/650 with tabular figures, status 16px/600, calm line 13px
 - Breathing circle: 96px, only there while it runs, full while holding in, smallest while holding out. A small button next to Breathe shows the seconds, such as 4-4-4-4
-- Day panel: surface card, 420px wide at most, 46% of the card. Blocks look the same as in the week, in one column
+- Day panel: frosted glass, the surface colour at 72% over the scene blurred by 6px (the day column inside at 55%), so it takes on the scene's colours while text stays readable. 420px wide at most, 46% of the card. Blocks look the same as in the week, in one column
 - Zen 2: the panel shows 4 hours, a quarter of its height each. The now line stays in the middle, what's above it is dimmed, and blocks and hours slide up, 1 second per minute. Block text is 15px
 - Test time slider: dashed plate at the bottom of the scene, only when running from the project
 - Below 760px window width the panel goes under the clock and the clock is 44px

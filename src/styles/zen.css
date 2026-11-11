@@ -131,8 +131,11 @@
   gap: 10px;
   margin: 12px;
   padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  /* Frosted glass: the scene shows through, blurred, so the panel takes on its colours. */
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.15);
+  backdrop-filter: blur(6px) saturate(1.15);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--radius-lg);
 }
 .zen-panel-head {
@@ -174,7 +177,7 @@
 .zen-column {
   position: relative;
   height: calc(var(--week-hours) * var(--week-row-height));
-  background-color: var(--surface-2);
+  background-color: color-mix(in srgb, var(--surface-2) 55%, transparent);
   background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
   background-size: 100% var(--week-row-height);
   border-bottom: 1px solid var(--border);
