@@ -411,6 +411,12 @@ export function WeekGrid({
     if (merged.blocks !== data!.blocks) change({ ...data!, blocks: merged.blocks })
   }
 
+  /** Deletes every goal; blocks ending at one keep ending on its date. */
+  function clearGoals() {
+    changeGoals([])
+    change({ ...data!, blocks: goals.reduce((blocks, goal) => releaseGoal(blocks, goal.id), data!.blocks) })
+  }
+
   function deleteGoal(goal: Goal) {
     changeGoals(goals.filter((g) => g.id !== goal.id))
     change({ ...data!, blocks: releaseGoal(data!.blocks, goal.id) })
@@ -812,6 +818,7 @@ export function WeekGrid({
           onSave={saveGoal}
           onDelete={deleteGoal}
           onImport={importGoals}
+          onClearAll={clearGoals}
           onClose={() => setSettingGoals(false)}
         />
       )}

@@ -1,0 +1,44 @@
+import { join, resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { notesFoldersToRemove } from '../electron/notes'
+import { releaseGoal } from '../shared/goals'
+import type { TimeBlock } from '../shared/types'
+
+const p = (...parts: string[]) => resolve(join('C:/', ...parts))
+
+describe('which My notes folders a hard reset removes', () => {
+  it('takes the one next to the main folder', () => {
+    expect(notesFoldersToRemove(p('school', 'Materials'), [], [])).toEqual([p('school', 'My notes')])
+  })
+
+  it('also takes the ones of earlier main folders from the notes index, once each', () => {
+    const copies = [p('old', 'My notes', 'Maths', 'a.pdf'), p('old', 'My notes', 'Maths', 'b.pdf'), p('school', 'My notes', 'x.png')]
+    expect(notesFoldersToRemove(p('school', 'Materials'), copies, [])).toEqual([p('school', 'My notes'), p('old', 'My notes')])
+  })
+
+  it('takes nothing for a main folder at a drive root, or none at all', () => {
+    expect(notesFoldersToRemove(resolve('D:/'), [], [])).toEqual([])
+    expect(notesFoldersToRemove(null, [], [])).toEqual([])
+  })
+
+  it('never takes the main folder itself, even when it is called My notes', () => {
+    expect(notesFoldersToRemove(p('a', 'My notes'), [p('a', 'My notes', 'x.pdf')], [])).toEqual([])
+  })
+
+  it('never takes a folder that holds the main folder or an original file', () => {
+    expect(notesFoldersToRemove(p('a', 'My notes', 'Materials'), [p('a', 'My notes', 'Cat', 'x.pdf')], [])).toEqual([p('a', 'My notes', 'My notes')])
+    expect(notesFoldersToRemove(p('school', 'Materials'), [], [p('school', 'My notes', 'original.pdf')])).toEqual([])
+  })
+
+  it('ignores copies that are not in a My notes folder', () => {
+    expect(notesFoldersToRemove(null, [p('somewhere', 'x.pdf')], [])).toEqual([])
+  })
+})
+
+describe('clearing all goals', () => {
+  it('lets every block go of its goal and keeps its end date', () => {
+    const block = (id: string, goal: string): TimeBlock => ({ id, title: 'History', emoji: '', color: 'blue-mid', weekday: 0, start: 600, end: 690, schedule: { kind: 'weekdays', weekdays: [0], until: '2026-12-14', untilGoal: goal } })
+    const blocks = ['g1', 'g2'].reduce((all, id) => releaseGoal(all, id), [block('a', 'g1'), block('b', 'g2')])
+    expect(blocks.map((b) => b.schedule)).toEqual([0, 1].map(() => ({ kind: 'weekdays', weekdays: [0], until: '2026-12-14' })))
+  })
+})

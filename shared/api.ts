@@ -46,6 +46,8 @@ export interface Api {
   exportGoals(goals: Goal[]): Promise<string | null>
   /** Reads a goals file the user picks, changing nothing. Null if cancelled. */
   pickGoals(): Promise<Goal[] | 'unreadable' | null>
+  /** Moves the My notes folders to the Recycle Bin, deletes all app data and restarts the app as a new install. */
+  hardReset(): Promise<void>
   /** The user's own themes and edited built-ins (themes.json). */
   getThemes(): Promise<Theme[]>
   /** Tells the main process whether the zen view is open, for the theme that follows the zen scene. */

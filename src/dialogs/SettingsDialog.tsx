@@ -5,6 +5,7 @@ import { timeLabel } from '../../shared/blocks'
 import { UI_SCALES, type ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { HiddenPath } from '../components/HiddenPath'
+import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
 
 export function SettingsDialog({
@@ -45,7 +46,9 @@ export function SettingsDialog({
 }) {
   // Typed freely, saved when it's a whole number in range.
   const [latText, setLatText] = useState(String(latitude))
+  const [resetting, setResetting] = useState(false)
   const sun = sunTimes(new Date(), latitude)
+  if (resetting) return <ResetDialog onClose={() => setResetting(false)} />
   return (
     <Dialog title="Settings" onClose={onClose} className="dialog-settings">
       <section className="settings-section">
@@ -155,6 +158,22 @@ export function SettingsDialog({
         </label>
       </section>
       <ShortcutsEditor shortcuts={shortcuts} onChange={onShortcutsChange} />
+      <section className="settings-section">
+        <div className="section-title">
+          <span>Reset</span>
+        </div>
+        <div className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Reset everything</div>
+            <div className="helper">Deletes all settings, themes, the calendar, goals and My notes, and starts again like a new install. Your original files stay.</div>
+          </div>
+          <div className="setting-control">
+            <button className="btn btn-small btn-danger" onClick={() => setResetting(true)}>
+              Reset…
+            </button>
+          </div>
+        </div>
+      </section>
     </Dialog>
   )
 }

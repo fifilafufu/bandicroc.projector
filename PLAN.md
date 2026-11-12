@@ -167,6 +167,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
   The Goals dialog gets Export… (also read-only) and Import… (Edit calendar only), like the presets file: `{ kind: 'bandicroc-goals', version: 1, goals }` (`shared/goals.ts`). Import shows the goals in the file, then Replace mine or Add to mine (Import when there are none); Add skips a goal I already have with the same name and date. With Replace, a block ending at a goal that goes keeps its end date (as when deleting it); a goal with the same id stays attached to its blocks, which follow its date. A file that isn't a goals file changes nothing.
   *Done when:* exporting my goals, deleting one and importing the file with Add brings it back without doubles; Replace with a file of other goals swaps them and blocks that ended at the old goals keep their dates; a presets or plan file is refused with a note; in read-only mode only Export shows.
 
+- [x] **4.9 Clear all goals, hard reset (added)** Clear all in the Goals dialog, and Reset everything in Settings (type RESET): My notes to the Recycle Bin, app data deleted, restart as a new install (`electron/reset.ts`).
+
 ## Phase 5 — Packaging
 
 - [ ] **5.1 Final installer**

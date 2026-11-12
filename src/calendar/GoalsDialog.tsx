@@ -15,6 +15,7 @@ export function GoalsDialog({
   onSave,
   onDelete,
   onImport,
+  onClearAll,
   onClose
 }: {
   goals: Goal[]
@@ -26,12 +27,14 @@ export function GoalsDialog({
   onDelete: (goal: Goal) => void
   /** Goals from a file, in place of mine or added to them. */
   onImport: (goals: Goal[], mode: 'replace' | 'add') => void
+  onClearAll: () => void
   onClose: () => void
 }) {
   const [editing, setEditing] = useState<Goal | null>(null)
   const [deleting, setDeleting] = useState<Goal | null>(null)
   // Goals read from a file, waiting for Replace or Add.
   const [importing, setImporting] = useState<Goal[] | null>(null)
+  const [clearing, setClearing] = useState(false)
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null)
 
   async function exportGoals() {
@@ -48,6 +51,35 @@ export function GoalsDialog({
     if (picked === 'unreadable') setNote({ text: 'That file isn’t a Bandicroc goals file. Nothing was changed.', error: true })
     else if (picked && picked.length === 0) setNote({ text: 'That goals file is empty. Nothing was changed.', error: true })
     else if (picked) setImporting(picked)
+  }
+
+  if (clearing) {
+    const ending = goals.reduce((sum, goal) => sum + blocksEndingAt(goal), 0)
+    return (
+      <Dialog title="Delete all goals?" onClose={() => setClearing(false)}>
+        <p className="helper">
+          {goals.length === 1 ? 'Your goal will be removed, with its countdown.' : `All ${goals.length} goals will be removed, with their countdowns.`} This can’t be undone.
+          {ending > 0 && ` ${ending === 1 ? '1 block ends' : `${ending} blocks end`} at a goal and will keep ending on its date.`}
+        </p>
+        <div className="dialog-actions">
+          <button className="btn" onClick={() => setClearing(false)}>
+            Cancel
+          </button>
+          <button
+            className="btn btn-danger"
+            autoFocus
+            onClick={() => {
+              onClearAll()
+              setEditing(null)
+              setClearing(false)
+              setNote({ text: 'All goals were deleted.' })
+            }}
+          >
+            Delete all
+          </button>
+        </div>
+      </Dialog>
+    )
   }
 
   if (importing) {
@@ -181,6 +213,11 @@ export function GoalsDialog({
         <button className="btn" onClick={exportGoals} disabled={goals.length === 0}>
           Export…
         </button>
+        {!readOnly && (
+          <button className="btn btn-danger" onClick={() => setClearing(true)} disabled={goals.length === 0}>
+            Clear all
+          </button>
+        )}
         <span className="dialog-spacer" />
         <button className="btn btn-primary" onClick={onClose}>
           Done

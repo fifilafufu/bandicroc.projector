@@ -27,6 +27,7 @@ const api: Api = {
   pickPresets: () => ipcRenderer.invoke('presets:pick'),
   exportGoals: (goals) => ipcRenderer.invoke('goals:export', goals),
   pickGoals: () => ipcRenderer.invoke('goals:pick'),
+  hardReset: () => ipcRenderer.invoke('app:reset'),
   getThemes: () => ipcRenderer.invoke('themes:get'),
   setZenOpen: (open) => ipcRenderer.invoke('theme:zen-open', open),
   saveThemes: (themes) => ipcRenderer.invoke('themes:save', themes),

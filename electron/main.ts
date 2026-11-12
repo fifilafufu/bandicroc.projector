@@ -12,6 +12,7 @@ import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan,
 import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
+import { hardReset } from './reset'
 import { watchMainFolder } from './watch'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
 import appIcon from '../build/icon.ico?asset'
@@ -128,6 +129,7 @@ async function updateTheme(sender: Electron.WebContents): Promise<void> {
 
 function registerIpc(): void {
   ipcMain.handle('app:is-dev', () => !app.isPackaged)
+  ipcMain.handle('app:reset', () => hardReset())
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)

@@ -6,17 +6,28 @@ import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 
-/** Where the app keeps its data. Running from the project, BANDICROC_DATA_DIR can point it at a test folder instead. */
-export const dataDir = (): string => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || join(app.getPath('appData'), 'BandicrocProjector')
-/** Data folder from before the app was renamed from Class Materials. */
-const oldDataDir = (): string => join(app.getPath('appData'), 'ClassMaterials')
+/** Running from the project, BANDICROC_DATA_DIR can point the app at a test data folder. */
+const testDataDir = (): string | undefined => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || undefined
+/** Where the app keeps its data. */
+export const dataDir = (): string => testDataDir() || join(app.getPath('appData'), 'BandicrocProjector')
+/** Data folder from before the app was renamed from Class Materials. A test data folder has none, so a test never touches the real one. */
+const oldDataDir = (): string | null => (testDataDir() ? null : join(app.getPath('appData'), 'ClassMaterials'))
 
 /** First start after the rename: if only the old data folder exists, move its settings.json into the new one. */
 export async function migrateOldDataDir(): Promise<void> {
+  const old = oldDataDir()
   const exists = (path: string) => fs.access(path).then(() => true, () => false)
-  if ((await exists(dataDir())) || !(await exists(join(oldDataDir(), 'settings.json')))) return
+  if (!old || (await exists(dataDir())) || !(await exists(join(old, 'settings.json')))) return
   await fs.mkdir(dataDir(), { recursive: true })
-  await fs.rename(join(oldDataDir(), 'settings.json'), join(dataDir(), 'settings.json'))
+  await fs.rename(join(old, 'settings.json'), join(dataDir(), 'settings.json'))
+}
+
+/** For a hard reset: the old data folder's settings.json goes, so it can't come back as the settings; the folder too, if that leaves it empty. */
+export async function forgetOldDataDir(): Promise<void> {
+  const old = oldDataDir()
+  if (!old) return
+  await fs.rm(join(old, 'settings.json'), { force: true })
+  await fs.rmdir(old).catch(() => {})
 }
 
 async function readJson<T>(name: string, fallback: T): Promise<T> {
@@ -42,6 +53,13 @@ interface NoteIndexEntry {
   copyPath: string
   /** ISO date and time of the last save. */
   lastEdited: string
+}
+
+/** The saved copies in notes-index.json; entries that aren't whole are left out. */
+export async function loadNotesIndex(): Promise<NoteIndexEntry[]> {
+  const index = await readJson<unknown>('notes-index.json', [])
+  if (!Array.isArray(index)) return []
+  return index.filter((e): e is NoteIndexEntry => typeof e?.originalPath === 'string' && typeof e?.copyPath === 'string')
 }
 
 /** Records a saved copy in notes-index.json, replacing its earlier entry. */
