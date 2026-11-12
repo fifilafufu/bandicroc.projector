@@ -193,12 +193,28 @@
 }
 
 /* Dropzone (first run) */
+/* As wide as the Calendar button above it, with its content centred */
 .dropzone {
   position: relative;
   border: 1.5px dashed var(--border);
-  max-width: 560px;
   width: 100%;
-  margin: 40px auto 0;
+  margin: 24px 0 0;
+  padding: 48px 32px;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+.dropzone h2 {
+  font-size: 30px;
+}
+.dropzone > .helper {
+  font-size: 15px;
+  max-width: 520px;
+}
+.dropzone .btn-big {
+  max-width: 420px;
+  padding: 15px;
+  font-size: 16px;
 }
 .dropzone-hint {
   display: flex;
@@ -206,7 +222,11 @@
   justify-content: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 14px;
+}
+.dropzone-hint svg {
+  width: 18px;
+  height: 18px;
 }
 .drop-overlay {
   position: absolute;
