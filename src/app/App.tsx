@@ -50,7 +50,7 @@ export function App() {
   const scene = settings?.zenScene
   const nights = settings?.zenNights
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
-  const lastSide = useRef<{ themeId: string; side: boolean } | null>(null)
+  const lastSide = useRef<{ themeId: string; side: boolean; minute: number } | null>(null)
   const switchTimer = useRef<number>(undefined)
   useLayoutEffect(() => {
     if (!themeId || !palette || !themes) return
@@ -60,15 +60,16 @@ export function App() {
       style.id = 'live-theme'
       document.head.appendChild(style)
     }
-    // At sunset and sunrise a day theme switches sides: crossfade then (DAY_SWITCH in base.css), never on a theme pick.
+    // At sunset and sunrise a day theme switches sides: a quick crossfade then (DAY_SWITCH in base.css), never on a
+    // theme pick or a big jump of the Test time slider (a fade between far-apart colours passes through grey).
     const side = nightSide(minute)
     const last = lastSide.current
-    lastSide.current = { themeId, side }
-    if (last && last.themeId === themeId && last.side !== side) {
+    lastSide.current = { themeId, side, minute }
+    if (last && last.themeId === themeId && last.side !== side && Math.abs(minute - last.minute) <= 5) {
       const root = document.documentElement
       root.classList.add('day-switch')
       window.clearTimeout(switchTimer.current)
-      switchTimer.current = window.setTimeout(() => root.classList.remove('day-switch'), 2200)
+      switchTimer.current = window.setTimeout(() => root.classList.remove('day-switch'), 800)
     }
     style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights })
   }, [themeId, palette, themes, themeDraft, minute, scene, nights])
