@@ -62,6 +62,16 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'plan-file', title: 'Plan file', text: 'Saves the whole calendar as one file, to carry to another PC and open there.' },
     { target: 'edit-calendar', title: 'Done editing', text: 'Back to the read-only calendar.' }
   ],
+  appearance: [
+    { target: 'theme-grid', title: 'Themes', text: 'Pick a look for the whole app. Koi, Forest and Mountains match the zen scenes. Themes you make yourself show here too, with × to delete them.' },
+    { target: 'theme-mode', title: 'Mode', text: 'Only for Classic: always dark, always light, or System to follow Windows.' },
+    { target: 'theme-follow', title: 'Time of day and zen', text: 'A light theme can dim in the evening and turn dark around sunset. With the zen switch on, the zen view wears the theme of its scene.' },
+    { target: 'theme-colours', title: 'Colours', text: 'Background, panels, text and accent. Every other colour is worked out from these four. The accent can also come from the Calendar’s palette.' },
+    { target: 'theme-shape', title: 'Text and shape', text: 'Fonts for text and headings, how round the corners are, and whether the toolbars over documents are dark or light.' },
+    { target: 'theme-adjusted', title: 'Kept readable', text: 'When a colour would make text hard to read, it is nudged until it’s clear again, and listed here.' },
+    { target: 'theme-save', title: 'Save or undo', text: 'Changes show live. Save keeps them in this theme, Save as new theme makes your own copy, and the two Resets undo unsaved changes or go back to the original.' },
+    { target: 'theme-files', title: 'Share a theme', text: 'Export saves the theme as a file. Import adds a theme from a file as one of your own.' }
+  ],
   zen: [
     { target: 'week-button', title: 'Week', text: 'Back to the whole week. The Calendar opens in the view you left it in.' },
     { target: 'zen-zoom', title: 'Zen 1 and Zen 2', text: 'Zen 1 shows the whole day, Zen 2 the four hours around now.' },

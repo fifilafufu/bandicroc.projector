@@ -18,6 +18,7 @@ import {
 } from '../../shared/theme'
 import type { ZenNights, ZenScene } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { Tour } from '../tour/Tour'
 
 const MODES: { mode: ThemeMode; label: string }[] = [
   { mode: 'system', label: 'System' },
@@ -203,10 +204,11 @@ export function AppearanceDialog({
 
   return (
     <Dialog title="Appearance" onClose={close} className="dialog-wide">
+      <Tour id="appearance" inDialog />
       <section className="settings-section">
         <div className="section-title">
           <span>Theme</span>
-          <span className="section-actions">
+          <span className="section-actions" data-tour="theme-files">
             <button className="btn btn-small btn-ghost" onClick={() => leave(() => void importFile())}>
               Import…
             </button>
@@ -215,7 +217,7 @@ export function AppearanceDialog({
             </button>
           </span>
         </div>
-        <div className="theme-grid" role="listbox" aria-label="Themes">
+        <div className="theme-grid" role="listbox" aria-label="Themes" data-tour="theme-grid">
           {themeCards(themes).map((card) => {
             const shown = themeFor(card.id, themes, scheme)
             const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
@@ -261,7 +263,7 @@ export function AppearanceDialog({
             </div>
           </label>
         )}
-        <div className="setting-row">
+        <div className="setting-row" data-tour="theme-mode">
           <div className="setting-text">
             <div className="field-label">Mode</div>
             <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : 'Only for Classic.'}</div>
@@ -275,7 +277,7 @@ export function AppearanceDialog({
           </div>
         </div>
         {canFollowDay && (
-          <label className="setting-row">
+          <label className="setting-row" data-tour="theme-follow">
             <div className="setting-text">
               <div className="field-label">Follows the time of day</div>
               <div className="helper">Dims in the evening and fades to dark around sunset, back around sunrise.</div>
@@ -285,7 +287,7 @@ export function AppearanceDialog({
             </div>
           </label>
         )}
-        <label className="setting-row">
+        <label className="setting-row" data-tour="theme-follow">
           <div className="setting-text">
             <div className="field-label">Theme follows the zen scene</div>
             <div className="helper">In zen, the app wears the Koi, Forest or Mountains theme of the scene. Everywhere else it goes back to the theme picked above.</div>
@@ -300,7 +302,7 @@ export function AppearanceDialog({
         <div className="section-title">
           <span>{current.followDay ? 'Colours (daytime)' : 'Colours'}</span>
         </div>
-        <div className="theme-fields theme-fields-4">
+        <div className="theme-fields theme-fields-4" data-tour="theme-colours">
           {COLOR_FIELDS.map(({ key, label }) => {
             const value = key === 'accent' ? withPaletteAccent(current, palette).accent : current[key]
             return (
@@ -314,7 +316,7 @@ export function AppearanceDialog({
             )
           })}
         </div>
-        <label className="setting-row">
+        <label className="setting-row" data-tour="theme-colours">
           <div className="setting-text">
             <div className="field-label">Accent follows the calendar palette</div>
             <div className="helper">Now “{palette}”, set in the Calendar’s Colours panel.</div>
@@ -329,7 +331,7 @@ export function AppearanceDialog({
         <div className="section-title">
           <span>Text and shape</span>
         </div>
-        <div className="theme-fields theme-fields-3">
+        <div className="theme-fields theme-fields-3" data-tour="theme-shape">
           <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
           <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
           <label className="theme-field">
@@ -337,7 +339,7 @@ export function AppearanceDialog({
             <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
           </label>
         </div>
-        <div className="setting-row">
+        <div className="setting-row" data-tour="theme-shape">
           <div className="setting-text">
             <div className="field-label">Overlay style</div>
             <div className="helper">The floating toolbars over a document.</div>
@@ -353,7 +355,7 @@ export function AppearanceDialog({
       </section>
 
       {adjusted.length > 0 && (
-        <div className="theme-adjusted">
+        <div className="theme-adjusted" data-tour="theme-adjusted">
           <div className="field-label">Adjusted so text stays readable</div>
           {adjusted.map((a) => (
             <div key={a.token} className="helper theme-adjusted-row">
@@ -381,7 +383,7 @@ export function AppearanceDialog({
           </button>
         </form>
       ) : (
-        <div className="dialog-actions">
+        <div className="dialog-actions" data-tour="theme-save">
           <button className="btn dialog-action-left" disabled={!builtIn || (!hasSavedEdit && !changed)} title={builtIn ? undefined : 'Your own themes have no default'} onClick={() => void resetToDefault()}>
             Reset to default
           </button>

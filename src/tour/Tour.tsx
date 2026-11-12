@@ -58,7 +58,7 @@ function placeBubble(spot: Box, width: number, height: number): { left: number; 
  * A screen's first-use tour: the screen dims except the part being explained, with a bubble beside it. Starts once the
  * screen has settled and no dialog (or other tour) is open, and only if this tour hasn't been seen.
  */
-export function Tour({ id }: { id: TourId }) {
+export function Tour({ id, inDialog = false }: { id: TourId; /** It explains a dialog, so it runs with that one dialog open (not with another on top). */ inDialog?: boolean }) {
   const context = useContext(TourContext)
   const pending = context !== null && !context.seen.includes(id)
   // The steps whose parts were on screen when the tour started; null until it starts.
@@ -69,7 +69,7 @@ export function Tour({ id }: { id: TourId }) {
     if (!pending || steps) return
     let settledSince = 0
     const timer = window.setInterval(() => {
-      const busy = document.querySelector('.dialog-backdrop, .tour')
+      const busy = document.querySelectorAll('.dialog-backdrop').length > (inDialog ? 1 : 0) || document.querySelector('.tour')
       if (busy) return void (settledSince = 0)
       settledSince ||= Date.now()
       if (Date.now() - settledSince < SETTLE_MS) return
@@ -80,7 +80,7 @@ export function Tour({ id }: { id: TourId }) {
       setSteps(shown)
     }, 150)
     return () => window.clearInterval(timer)
-  }, [pending, steps, id])
+  }, [pending, steps, id, inDialog])
 
   const finish = useCallback(() => {
     setSteps(null)
