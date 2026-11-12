@@ -8,7 +8,7 @@ import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
-import { cleanThemeMode, shownThemeId, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
+import { cleanThemeMode, nightSide, shownThemeId, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
 import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
@@ -50,6 +50,8 @@ export function App() {
   const scene = settings?.zenScene
   const nights = settings?.zenNights
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
+  const lastSide = useRef<{ themeId: string; side: boolean } | null>(null)
+  const switchTimer = useRef<number>(undefined)
   useLayoutEffect(() => {
     if (!themeId || !palette || !themes) return
     let style = document.getElementById('live-theme')
@@ -57,6 +59,16 @@ export function App() {
       style = document.createElement('style')
       style.id = 'live-theme'
       document.head.appendChild(style)
+    }
+    // At sunset and sunrise a day theme switches sides: crossfade then (DAY_SWITCH in base.css), never on a theme pick.
+    const side = nightSide(minute)
+    const last = lastSide.current
+    lastSide.current = { themeId, side }
+    if (last && last.themeId === themeId && last.side !== side) {
+      const root = document.documentElement
+      root.classList.add('day-switch')
+      window.clearTimeout(switchTimer.current)
+      switchTimer.current = window.setTimeout(() => root.classList.remove('day-switch'), 2200)
     }
     style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights })
   }, [themeId, palette, themes, themeDraft, minute, scene, nights])

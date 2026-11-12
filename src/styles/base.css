@@ -11,6 +11,34 @@ body,
   margin: 0;
 }
 
+/* DAY_SWITCH: when a day theme switches between its day and night version (App.tsx adds .day-switch for a
+   moment), the main colours crossfade instead of jumping. Registered so they can animate. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --surface-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --danger { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+html.day-switch,
+html.day-switch .week-frame {
+  transition-property: --bg, --surface, --surface-2, --border, --text, --text-2, --muted, --accent, --accent-ink, --accent-text, --danger;
+  transition-duration: 2s;
+  transition-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.day-switch,
+  html.day-switch .week-frame {
+    transition: none;
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--text);

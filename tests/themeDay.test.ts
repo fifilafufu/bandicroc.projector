@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contrast } from '../shared/colors'
 import { isDark } from '../shared/theme'
 import { hexRgb } from '../shared/pixel'
-import { apartTarget, APART, cleanAt, CONTRAST, deriveTheme, fading, importedTheme, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
+import { apartTarget, APART, cleanAt, CONTRAST, deriveTheme, importedTheme, nightSide, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
 import { ZEN_SCENES } from '../shared/types'
 
 const preset = (id: string) => PRESET_THEMES.find((t) => t.id === id)!
@@ -34,13 +34,9 @@ describe('day themes (4.6)', () => {
         for (let minute = 0; minute < 1440; minute += 5) {
           const { tokens, adjusted } = deriveTheme(themeAt(theme, minute, scene))
           const text = contrast(tokens['--text'], tokens['--surface'])
-          if (fading(minute)) {
-            // Mid tones between day and night: the text still reads, at the usual minimum.
-            expect(text, `${theme.id} in ${scene} at ${minute}`).toBeGreaterThanOrEqual(4.5)
-          } else {
-            expect(adjusted.every((a) => a.reached), `${theme.id} in ${scene} at ${minute}`).toBe(true)
-            expect(text).toBeGreaterThanOrEqual(CONTRAST.text)
-          }
+          // No mid tones between day and night: the text keeps full contrast at every minute.
+          expect(adjusted.every((a) => a.reached), `${theme.id} in ${scene} at ${minute}`).toBe(true)
+          expect(text, `${theme.id} in ${scene} at ${minute}`).toBeGreaterThanOrEqual(CONTRAST.text)
         }
       }
     }
@@ -50,8 +46,6 @@ describe('day themes (4.6)', () => {
     for (const theme of DAY_THEMES) {
       for (const scene of ZEN_SCENES) {
         for (const nights of ['crisp', 'balmy'] as const) for (let minute = 0; minute < 1440; minute += 5) {
-          // During the fade the background is on its way between two that are both apart.
-          if (fading(minute)) continue
           const bg = themeAt(theme, minute, scene, nights).bg
           const edges = sceneEdges(scene, minute, nights)
           // APART, or as far as black gets from a nearly black night sky (the card's border still sets them apart).
@@ -63,21 +57,28 @@ describe('day themes (4.6)', () => {
     }
   })
 
-  it('fades smoothly between day and night: no jumps, only the text changes side once each way', () => {
+  it('changes slowly through the day and switches between day and night only at sunset and sunrise', () => {
     for (const theme of DAY_THEMES) {
-      let flips = 0
+      let switches = 0
       for (let minute = 0; minute < 1440; minute++) {
+        const next = (minute + 1) % 1440
         const a = deriveTheme(themeAt(theme, minute, 'koi')).tokens
-        const b = deriveTheme(themeAt(theme, (minute + 1) % 1440, 'koi')).tokens
-        // About the zen scenes' own pace (before dawn the background follows the brightening scene).
-        for (const key of ['--bg', '--surface', '--surface-2', '--border', '--accent']) {
-          const jump = Math.max(...hexRgb(a[key]).map((v, i) => Math.abs(v - hexRgb(b[key])[i])))
-          // The accent may nudge a little more where the text on buttons changes between dark and white.
-          expect(jump, `${theme.id} ${key} at ${minute}`).toBeLessThanOrEqual(key === '--accent' ? 24 : 10)
+        const b = deriveTheme(themeAt(theme, next, 'koi')).tokens
+        if (nightSide(minute) !== nightSide(next)) {
+          switches++
+          // The switch itself is a jump (the app crossfades it), from a coloured dusk, not a grey one.
+          continue
         }
-        if (Math.max(...hexRgb(a['--text']).map((v, i) => Math.abs(v - hexRgb(b['--text'])[i]))) > 100) flips++
+        // About the zen scenes' own pace (before dawn the background follows the brightening scene).
+        for (const key of ['--bg', '--surface', '--surface-2', '--border', '--accent', '--text']) {
+          const jump = Math.max(...hexRgb(a[key]).map((v, i) => Math.abs(v - hexRgb(b[key])[i])))
+          expect(jump, `${theme.id} ${key} at ${minute}`).toBeLessThanOrEqual(10)
+        }
       }
-      expect(flips, theme.id).toBe(2)
+      expect(switches, theme.id).toBe(2)
+      // No muddy mid tones: just before the switch the panels are still clearly light.
+      const dusk = deriveTheme(themeAt(theme, at(20, 14), 'koi')).tokens['--surface']
+      expect(contrast(dusk, '#000000'), theme.id).toBeGreaterThanOrEqual(12)
     }
   })
 

@@ -376,10 +376,10 @@ const tokenList = ({ scheme, tokens }: DerivedTheme): string => `color-scheme:${
 
 /**
  * A day theme as the Week view's frame shows it: its own day colours by day and its night colours at night,
- * changing at the middle of the fade. No dimming, no scene tint, so the blocks always sit on a clean surface.
+ * changing at the switch. No dimming, no scene tint, so the blocks always sit on a clean surface.
  */
 export function cleanAt(theme: Theme, minute: number): Theme {
-  if (!theme.followDay || darkness(minute) < (FADE.from + FADE.to) / 2) return theme
+  if (!theme.followDay || !nightSide(minute)) return theme
   const night: Theme = { ...theme, ...nightOf(theme), overlay: 'dark', followPalette: false }
   for (const key of EXACT) delete night[key]
   return night
@@ -412,12 +412,14 @@ export const SCENE_TINT = { bg: 0.12, panel: 0.04 }
 export const APART = 1.2
 
 /**
- * How dark it is, from 0 (full day) to 1 (deep night), on the reference day: dimming from 16:00, fading from day
- * to night between FADE.from and FADE.to (19:45 to 20:45, around sunset at 20:00), deepest from 21:45 to 04:30,
- * and back the same way around sunrise (05:30 to 06:30).
+ * How dark it is, from 0 (full day) to 1 (deep night), on the reference day: dimming from 16:00, switching to
+ * the night version at SWITCH (20:15, just after sunset at 20:00), deepest from 21:45 to 04:30, and back the
+ * same way around sunrise (switching to day at 06:00).
  */
-export const FADE = { from: 0.35, to: 0.65 }
-const DARKNESS: [number, number][] = [[270, 1], [330, FADE.to], [390, FADE.from], [480, 0], [960, 0], [1185, FADE.from], [1245, FADE.to], [1305, 1]]
+export const SWITCH = 0.5
+/** How much of the night's accent goes into the colours the day dims toward, so dusk keeps its colour instead of greying. */
+export const DUSK_TINT = 0.5
+const DARKNESS: [number, number][] = [[270, 1], [330, 0.65], [390, 0.35], [480, 0], [960, 0], [1185, 0.35], [1245, 0.65], [1305, 1]]
 
 /** Straight lines between the points [minute, value]; the day wraps at midnight. */
 function ramp(points: [number, number][], minute: number): number {
@@ -434,11 +436,8 @@ function ramp(points: [number, number][], minute: number): number {
 
 export const darkness = (minute: number): number => ramp(DARKNESS, minute)
 
-/** Between day and night: the colours pass through mid tones, so text can't keep 7:1 (it stays above 4.5:1). */
-export const fading = (minute: number): boolean => {
-  const d = darkness(minute)
-  return d > FADE.from && d < FADE.to
-}
+/** Past the switch: a day theme shows its night version (the app crossfades to it in a moment, see App.tsx). */
+export const nightSide = (minute: number): boolean => darkness(minute) >= SWITCH
 
 /** The night colours: the theme's own, its built-in's, or derived (near-black tinted with the accent). */
 export function nightOf(theme: Theme): NightColors {
@@ -482,7 +481,7 @@ const EXACT = ['surface2', 'border', 'text2', 'muted', 'accentInk', 'accentText'
 
 /**
  * A theme as it looks at `minute` (reference day). One that doesn't follow the day is unchanged. One that does
- * dims toward its night colours in the evening, fades into its night version around sunset and back around
+ * dims toward its night colours in the evening, switches to its night version just after sunset and back around
  * sunrise, takes in its own scene's sky, and keeps its background apart from the zen scene in use (`scene`,
  * else its own, else Forest).
  */
@@ -507,33 +506,18 @@ export function themeAt(theme: Theme, minute: number, scene?: ZenScene, nights?:
   for (const key of EXACT) delete nightTheme[key]
   const dayTokens = deriveTheme(theme).tokens
   const nightTokens = deriveTheme(nightTheme).tokens
-  const dimmed = (k: number): Theme => dress({ ...theme, bg: mix(theme.bg, night.bg, k), panel: mix(theme.panel, night.panel, k), surface2: mix(dayTokens['--surface-2'], nightTokens['--surface-2'], k), border: mix(dayTokens['--border'], nightTokens['--border'], k) })
+  // The day dims toward its night colours with some of the night accent in them, so it stays coloured, not grey.
+  const dusk = (c: string): string => mix(c, night.accent, DUSK_TINT)
+  const dimmed = (k: number): Theme => dress({ ...theme, bg: mix(theme.bg, dusk(night.bg), k), panel: mix(theme.panel, dusk(night.panel), k), surface2: mix(dayTokens['--surface-2'], dusk(nightTokens['--surface-2']), k), border: mix(dayTokens['--border'], dusk(nightTokens['--border']), k) })
   const lifted = (lift: number): Theme => {
     const t: Theme = { ...nightTheme, bg: mix(night.bg, theme.bg, lift), panel: mix(night.panel, theme.panel, lift) }
     const tokens = deriveTheme(t).tokens
     return dress({ ...t, surface2: tokens['--surface-2'], border: tokens['--border'] })
   }
 
-  if (d <= FADE.from) return dimmed((d / FADE.from) * DIM)
-  if (d >= FADE.to) return lifted(((1 - d) / (1 - FADE.to)) * LIFT)
-
-  // The fade: every colour slides from the dimmed day to the fresh night. Text, and what goes with it, changes
-  // side once, where light text starts to read better than dark on the panels.
-  const u = (d - FADE.from) / (FADE.to - FADE.from)
-  const from = dimmed(DIM)
-  const to = lifted(LIFT)
-  const panel = mix(from.panel, to.panel, u)
-  const lightText = contrast(WHITE, panel) > contrast(BLACK, panel)
-  const side: Theme = { ...(lightText ? to : from) }
-  for (const key of EXACT) if (key !== 'surface2' && key !== 'border') delete side[key]
-  return {
-    ...side,
-    bg: mix(from.bg, to.bg, u),
-    panel,
-    surface2: mix(from.surface2!, to.surface2!, u),
-    border: mix(from.border!, to.border!, u),
-    accent: mix(from.accent, to.accent, u)
-  }
+  // No mid tones: the dimmed day until the switch, then the night version (lifted a little while it's fresh).
+  if (d < SWITCH) return dimmed((d / SWITCH) * DIM)
+  return lifted(((1 - d) / (1 - SWITCH)) * LIFT)
 }
 
 // ---- Theme files (PLAN 4.6) ----
