@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { ZenScene } from '../../shared/types'
-import type { SceneColors } from '../../shared/zen'
+import type { SceneColors, SkyBodies } from '../../shared/zen'
 import { forestScene } from './pixel/forest'
 import { mountainScene } from './pixel/mountain'
 import { pondScene } from './pixel/pond'
@@ -23,11 +23,11 @@ function makeScene(scene: ZenScene): Scene {
  * A zen scene in pixel art. It's drawn small on a canvas and scaled up by a whole number of screen pixels,
  * so every art pixel is the same size and stays sharp. It fills the card from the bottom left, or mirrored from the bottom right.
  */
-export function PixelScene({ scene, minute, clock, colors, flipped = false }: { scene: ZenScene; minute: number; clock: number; colors: SceneColors; flipped?: boolean }) {
+export function PixelScene({ scene, minute, clock, colors, sky, flipped = false }: { scene: ZenScene; minute: number; clock: number; colors: SceneColors; sky: SkyBodies; flipped?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const drawer = useMemo(() => makeScene(scene), [scene])
-  const latest = useRef({ minute, clock, colors })
-  latest.current = { minute, clock, colors }
+  const latest = useRef({ minute, clock, colors, sky })
+  latest.current = { minute, clock, colors, sky }
   /** Draws once more right away. Only needed when standing still: otherwise the next frame shows the change. */
   const redrawStill = useRef<(() => void) | null>(null)
 
@@ -59,7 +59,7 @@ export function PixelScene({ scene, minute, clock, colors, flipped = false }: { 
     const start = performance.now()
     const paint = (time: number, seconds: number) => {
       if (!raster || !view || !image) return
-      drawer.draw(raster, view, latest.current.colors, latest.current.minute, (time - start) / 1000, seconds, latest.current.clock)
+      drawer.draw(raster, view, latest.current.colors, latest.current.minute, (time - start) / 1000, seconds, latest.current.clock, latest.current.sky)
       image.data.set(raster.data)
       context.putImageData(image, 0, 0)
     }

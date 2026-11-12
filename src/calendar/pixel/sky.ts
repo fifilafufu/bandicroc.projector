@@ -1,5 +1,5 @@
 import { hash, raggedBand, seeded, type Rgb } from '../../../shared/pixel'
-import { skyBody, starsShown } from '../../../shared/zen'
+import { starsShown, sunShown, type SkyBodies } from '../../../shared/zen'
 import { mix, px, py, unitY, type Palette, type Raster, type View } from './raster'
 
 export type SkyKey = 'skyTop' | 'skyLow' | 'glow' | 'light' | 'halo' | 'cloud' | 'cloudLit' | 'cloudShade' | 'star'
@@ -125,9 +125,9 @@ const STARS = (() => {
 
 /**
  * The sky from the top down to the horizon (and on behind the land): flat bands of close colours with ragged edges,
- * the stars, the sun or moon, and the clouds drifting by.
+ * the stars, the sun and the real moon, and the clouds drifting by.
  */
-export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: number, minute: number, t: number, clouds: Cloud[]): void {
+export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: number, minute: number, t: number, clouds: Cloud[], sky: SkyBodies): void {
   const BANDS = 8
   // The top starts a little towards the horizon colour, so the bands sit close together in value.
   const top = mix(pal.skyTop, pal.skyLow, 0.18)
@@ -155,10 +155,9 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     }
   }
 
-  const { body, x, y } = skyBody(minute)
-  const cx = px(view, x * 1200)
-  const cy = py(view, y * 800)
-  if (body === 'sun') {
+  if (sky.sun) {
+    const cx = px(view, sky.sun.x * 1200)
+    const cy = py(view, sky.sun.y * 800)
     const R = Math.max(3, 40 * view.s)
     for (let j = Math.floor(cy - R * 3); j <= cy + R * 3; j++) {
       for (let i = Math.floor(cx - R * 3); i <= cx + R * 3; i++) {
@@ -172,19 +171,9 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     r.disc(cx, cy, R, pal.light)
     // A faint ring of light around it, as through a camera.
     r.ring(cx, cy, R * 3.6, pal.halo, 0.22)
-  } else {
-    const R = Math.max(3, 30 * view.s)
-    for (let j = Math.floor(cy - R * 2.4); j <= cy + R * 2.4; j++) {
-      for (let i = Math.floor(cx - R * 2.4); i <= cx + R * 2.4; i++) {
-        const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy) / R
-        if (d < 1.6) r.blend(i, j, pal.halo, 0.2)
-        else if (d < 2.4) r.blend(i, j, pal.halo, 0.08)
-      }
-    }
-    const bx = cx + R * 0.42
-    const by = cy - R * 0.25
-    r.disc(cx, cy, R, pal.light, (i, j) => Math.hypot(i + 0.5 - bx, j + 0.5 - by) < R * 0.86)
   }
+  // Over the sun's glow, so a day moon a quarter of the sky away still shows.
+  if (sky.moon) drawMoon(r, view, pal, sky.moon, sunShown(minute))
 
   // Close shades: the rims only lean towards the light and the shade.
   const shades = [pal.cloud, mix(pal.cloud, pal.cloudShade, 0.6), pal.cloud, mix(pal.cloud, pal.cloudLit, 0.75), mix(pal.cloud, pal.cloudLit, 0.38), mix(pal.cloud, pal.cloudShade, 0.3)]
@@ -230,5 +219,46 @@ export function drawSpruce(r: Raster, x0: number, base: number, height: number, 
     const to = Math.round(x + half)
     for (let i = from; i <= to; i++) r.set(i, y, body)
     if (to - from >= 2 && f > 0.55) r.set(sunLeft ? from : to, y, rim)
+  }
+}
+
+/** Darker seas on the moon's face, as parts of its radius: x, y and size. */
+const MARIA: [number, number, number][] = [[-0.28, -0.3, 0.3], [0.22, -0.05, 0.26], [-0.05, 0.38, 0.2], [0.38, 0.4, 0.14]]
+
+/**
+ * The moon in its real phase: lit from the side `litRight` says, the terminator an ellipse across the disc, the dark
+ * part a faint earthshine that hides the stars behind it. By day (`day` 1) it's a pale ghost without a halo.
+ */
+function drawMoon(r: Raster, view: View, pal: Palette<SkyKey>, moon: NonNullable<SkyBodies['moon']>, day: number): void {
+  const cx = px(view, moon.x * 1200)
+  const cy = py(view, moon.y * 800)
+  const R = Math.max(3, 30 * view.s)
+  const night = 1 - day
+  const glow = night * moon.lit
+  if (glow > 0) {
+    for (let j = Math.floor(cy - R * 2.4); j <= cy + R * 2.4; j++) {
+      for (let i = Math.floor(cx - R * 2.4); i <= cx + R * 2.4; i++) {
+        const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy) / R
+        if (d < 1.6) r.blend(i, j, pal.halo, 0.2 * glow)
+        else if (d < 2.4) r.blend(i, j, pal.halo, 0.08 * glow)
+      }
+    }
+  }
+  const shown = 0.4 + 0.6 * night
+  const sea = mix(pal.light, pal.halo, 0.3)
+  const dark = mix(pal.skyTop, pal.light, 0.1)
+  // How far the terminator sits from the middle: +1 nothing lit, 0 half, −1 full.
+  const edge = 1 - 2 * moon.lit
+  for (let j = Math.floor(cy - R); j <= cy + R; j++) {
+    for (let i = Math.floor(cx - R); i <= cx + R; i++) {
+      const nx = (i + 0.5 - cx) / R
+      const ny = (j + 0.5 - cy) / R
+      if (nx * nx + ny * ny > 1) continue
+      const across = moon.litRight ? nx : -nx
+      if (across >= edge * Math.sqrt(1 - ny * ny)) {
+        const inSea = MARIA.some(([x, y, size]) => Math.hypot(nx - x, ny - y) < size)
+        r.blend(i, j, inSea ? sea : pal.light, shown)
+      } else r.blend(i, j, dark, 0.7 * night)
+    }
   }
 }

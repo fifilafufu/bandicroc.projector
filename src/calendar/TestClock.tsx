@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { timeLabel } from '../../shared/blocks'
+import { moonSky } from '../../shared/moon'
 import { sunTimes } from '../../shared/sun'
 import { setTestDate, setTestMinute, useTestClock } from '../app/dayClock'
 
@@ -23,6 +24,7 @@ export function TestClock({ now, latitude }: { now: Date; latitude: number }) {
   const minute = testMinute ?? now.getHours() * 60 + now.getMinutes()
   const date = testDate ?? now
   const sun = sunTimes(date, latitude)
+  const moon = moonSky(date, minute, latitude)
   return (
     <div className="zen-dev" title="Only when running from the project, never in the installed app. Not saved.">
       <label className="zen-dev-row">
@@ -37,7 +39,7 @@ export function TestClock({ now, latitude }: { now: Date; latitude: number }) {
       </label>
       <div className="zen-dev-row">
         <span className="helper">
-          Sunrise {timeLabel(sun.sunrise)} · sunset {timeLabel(sun.sunset)}
+          Sunrise {timeLabel(sun.sunrise)} · sunset {timeLabel(sun.sunset)} · moon {Math.round(moon.lit * 100)}% {moon.waxing ? 'waxing' : 'waning'}, {moon.up ? 'up' : 'down'}
         </span>
         <button className="btn btn-small" onClick={() => (setTestMinute(null), setTestDate(null))} disabled={testMinute === null && testDate === null}>
           Real time

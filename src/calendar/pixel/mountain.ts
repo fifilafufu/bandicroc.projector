@@ -1,5 +1,5 @@
 import type { MountainColors } from '../../../shared/zen'
-import { skyBody } from '../../../shared/zen'
+import { lightX } from '../../../shared/zen'
 import { paintBushes, paintRidge, type Ridge } from './land'
 import { mix, paletteOf, px, py, Raster, type View } from './raster'
 import { drawSky, drawSpruce, streakyClouds, windLean } from './sky'
@@ -26,7 +26,7 @@ export function mountainScene(): PixelScene {
   let land: Raster | null = null
   let landKey = ''
   return {
-    draw(r, view, colors, minute, t) {
+    draw(r, view, colors, minute, t, _dt, _clock, sky) {
       const c = paletteOf(colors as MountainColors)
       const key = `${view.w}x${view.h}@${minute}`
       if (!land || landKey !== key) {
@@ -34,10 +34,10 @@ export function mountainScene(): PixelScene {
         landKey = key
         drawLand(land, view, c)
       }
-      drawSky(r, view, c, HORIZON, minute, t, clouds)
+      drawSky(r, view, c, HORIZON, minute, t, clouds, sky)
       r.over(land)
       // The spruces are drawn every frame, so they can sway.
-      const sunX = skyBody(minute).x * 1200
+      const sunX = lightX(sky) * 1200
       for (const [x, height] of SPRUCES) {
         const lean = windLean(t, x) * Math.max(1, height * view.s * 0.045)
         drawSpruce(r, Math.round(px(view, x)), Math.round(py(view, 812)), height * view.s, height * 0.17 * view.s + 1, c.pine, c.pineRim, sunX < x, x, lean)

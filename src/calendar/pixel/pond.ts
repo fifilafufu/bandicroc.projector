@@ -1,6 +1,6 @@
 import { bayer, dabs, hash, hexRgb, noise2, toneOf, type Rgb } from '../../../shared/pixel'
 import type { PondColors } from '../../../shared/zen'
-import { KOI_BEDS, koiAsleep, koiSpot, koiSpotApart, koiStep, skyBody, type Koi } from '../../../shared/zen'
+import { KOI_BEDS, koiAsleep, koiSpot, koiSpotApart, koiStep, sunShown, type Koi } from '../../../shared/zen'
 import { glyph, mix, paletteOf, px, py, Raster, unitX, unitY, type View } from './raster'
 import type { PixelScene } from './scene'
 
@@ -58,7 +58,7 @@ export function pondScene(): PixelScene {
   const spread = () => KOI.reduce<{ x: number; y: number }[]>((spots) => [...spots, spots.length ? koiSpotApart(spots, Math.random) : koiSpot(Math.random)], [])
 
   return {
-    draw(r, view, colors, minute, t, dt, clock) {
+    draw(r, view, colors, minute, t, dt, clock, sky) {
       const c = paletteOf(colors as PondColors)
       // The koi keep their bedtime by the real clock, whatever the season.
       const asleep = koiAsleep(clock)
@@ -90,15 +90,20 @@ export function pondScene(): PixelScene {
 
       r.data.set(base.data)
       drawGlints(r, view, c, t)
-      const body = skyBody(minute)
-      const glow = body.body === 'sun' ? 1 : 0.55
-      const bx = px(view, body.x * 1200)
-      const by = py(view, body.y * 800)
-      for (let y = Math.floor(by - 72 * view.s); y <= by + 72 * view.s; y++) {
-        for (let x = Math.floor(bx - 72 * view.s); x <= bx + 72 * view.s; x++) {
-          const d = Math.hypot(x + 0.5 - bx, y + 0.5 - by) / view.s
-          if (d < 42) r.blend(x, y, c.light, 0.3 * glow)
-          else if (d < 70) r.blend(x, y, c.light, 0.12 * glow)
+      // The sun's reflection, and the moon's, as bright as it is full and the sky is dark.
+      const bodies = [
+        ...(sky.sun ? [{ ...sky.sun, glow: 1 }] : []),
+        ...(sky.moon ? [{ ...sky.moon, glow: 0.55 * Math.sqrt(sky.moon.lit) * (1 - 0.7 * sunShown(minute)) }] : [])
+      ]
+      for (const body of bodies) {
+        const bx = px(view, body.x * 1200)
+        const by = py(view, body.y * 800)
+        for (let y = Math.floor(by - 72 * view.s); y <= by + 72 * view.s; y++) {
+          for (let x = Math.floor(bx - 72 * view.s); x <= bx + 72 * view.s; x++) {
+            const d = Math.hypot(x + 0.5 - bx, y + 0.5 - by) / view.s
+            if (d < 42) r.blend(x, y, c.light, 0.3 * body.glow)
+            else if (d < 70) r.blend(x, y, c.light, 0.12 * body.glow)
+          }
         }
       }
       for (const [x, y, late] of RINGS) {

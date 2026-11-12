@@ -1,4 +1,5 @@
 import type { ZenNights, ZenScene } from './types'
+import { REF_SUNRISE, REF_SUNSET } from './sun'
 import { blendAt, mixHex, readableOn, type Keyframe } from './pixel'
 import { durationLabel, timeLabel } from './blocks'
 
@@ -163,8 +164,37 @@ const DAY_MINUTES = 24 * 60
 export function skyBody(minute: number): { body: 'sun' | 'moon'; x: number; y: number } {
   const sun = minute >= DAWN && minute < NIGHT
   const passed = sun ? (minute - DAWN) / (NIGHT - DAWN) : ((minute - NIGHT + DAY_MINUTES) % DAY_MINUTES) / (DAY_MINUTES - (NIGHT - DAWN))
-  return { body: sun ? 'sun' : 'moon', x: 0.42 + 0.2 * passed, y: 0.62 - 0.26 * Math.sin(Math.PI * passed) }
+  return { body: sun ? 'sun' : 'moon', ...skyArc(passed) }
 }
+
+/** A point on the low arc the sun and moon cross: 0 where they come up, 1 where they go down. */
+const skyArc = (passed: number): { x: number; y: number } => ({ x: 0.42 + 0.2 * passed, y: 0.62 - 0.26 * Math.sin(Math.PI * passed) })
+
+/** Under this much lit, the moon is too thin to see. */
+const MOON_SEEN = 0.03
+
+export interface SkyBodies {
+  /** Parts of the scene's width and height, as skyBody. Null when down. */
+  sun: { x: number; y: number } | null
+  /** `lit` 0–1, and whether the lit side is on the right of the picture as drawn. */
+  moon: { x: number; y: number; lit: number; litRight: boolean } | null
+}
+
+/**
+ * The sun and moon at a scene minute. The moon's `along` (0 rising, 1 setting, shared/moon.ts) is put on the same arc
+ * as the sun: real sunrise and sunset fall at 06:00 and 20:00 of the scene's day, so its rising matches the sun's.
+ */
+export function skyBodies(minute: number, moon: { along: number; lit: number; litRight: boolean } | null): SkyBodies {
+  const sun = minute >= DAWN && minute < NIGHT ? skyArc((minute - DAWN) / (NIGHT - DAWN)) : null
+  if (!moon || moon.lit < MOON_SEEN) return { sun, moon: null }
+  const rise = (REF_SUNRISE - DAWN) / (NIGHT - DAWN)
+  const set = (REF_SUNSET - DAWN) / (NIGHT - DAWN)
+  const passed = rise + moon.along * (set - rise)
+  return { sun, moon: passed >= 0 && passed <= 1 ? { ...skyArc(passed), lit: moon.lit, litRight: moon.litRight } : null }
+}
+
+/** Where the light comes from, for rims and shading: the sun, else the moon, else the middle of the arc. */
+export const lightX = (sky: SkyBodies): number => (sky.sun ?? sky.moon ?? skyArc(0.5)).x
 
 /** The part of the pond the koi swim in, as an ellipse in the scene's units: under the text, and left of the day panel. */
 export const KOI_POND = { x: 440, y: 600, rx: 400, ry: 185 }

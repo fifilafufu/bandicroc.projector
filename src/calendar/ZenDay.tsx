@@ -6,8 +6,9 @@ import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shar
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
 import { hourLabel, hourMarks, weekDays } from '../../shared/week'
+import { moonSky } from '../../shared/moon'
 import { cleanLatitude, sunClock } from '../../shared/sun'
-import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, windowHours, zenColors } from '../../shared/zen'
+import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBodies, windowHours, zenColors } from '../../shared/zen'
 import { useTestClock } from '../app/dayClock'
 import { BackIcon, FlipIcon, ForwardIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
@@ -132,6 +133,10 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const colors = zenColors(zen.zenScene, sceneNow, zen.zenNights)
   // The koi pond is seen from above: it has no sides to swap.
   const canFlip = zen.zenScene !== 'koi'
+  // The real moon. A waxing moon is lit on the right in the north, on the left in the south, and the other way round when mirrored.
+  const latitude = cleanLatitude(zen.latitude)
+  const moon = moonSky(sunDate, minuteNow, latitude)
+  const sky = skyBodies(sceneNow, { along: moon.along, lit: moon.lit, litRight: (moon.waxing === latitude >= 0) !== (canFlip && zen.zenFlip) })
   const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-light': colors.light } as React.CSSProperties
   const countdowns = goalsToShow(goals, today)
   const nothing = shown.length === 0 && shownGoals.length === 0
@@ -183,7 +188,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   return (
     <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
-      <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} flipped={canFlip && zen.zenFlip} />
+      <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} sky={sky} flipped={canFlip && zen.zenFlip} />
       <div className="zen-side">
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek} data-tour="week-button">
