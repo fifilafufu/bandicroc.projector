@@ -156,6 +156,7 @@ export function BlockDialog({
                 </button>
               )}
             </div>
+            <p className="helper">{item.cancelled ? 'Cancelled classes stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled class stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
             <div className="block-fields">
               <label className="lesson-field lesson-field-title">
                 <span className="field-label">Topic of this class</span>

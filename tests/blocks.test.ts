@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { durationLabel, allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
+import { durationLabel, allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, coveredCancelled, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
@@ -133,5 +133,20 @@ describe('durationLabel', () => {
   })
   it('spells out what isn’t a quarter of an hour', () => {
     expect(durationLabel(100)).toBe('1h 40 min')
+  })
+})
+
+describe('coveredCancelled', () => {
+  it('hides a cancelled class only when a live block or goal overlaps it on the same day', () => {
+    const covered = coveredCancelled([
+      { id: 'art', day: 2, start: 870, end: 960, cancelled: true },
+      { id: 'once', day: 2, start: 780, end: 930 },
+      { id: 'history', day: 3, start: 870, end: 960, cancelled: true },
+      { id: 'games', day: 3, start: 780, end: 870, cancelled: true },
+      { id: 'meal', day: 4, start: 960, end: 1020 },
+      { id: 'german', day: 5, start: 600, end: 660, cancelled: true },
+      { id: 'goal:x', day: 5, start: 630, end: 640 }
+    ])
+    expect([...covered].sort()).toEqual(['art', 'german'])
   })
 })

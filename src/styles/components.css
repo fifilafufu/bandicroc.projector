@@ -1603,6 +1603,15 @@ button.home-calendar {
 .block.cancelled .block-time {
   color: var(--muted);
 }
+/* A cancelled class with another block over it: only in Edit calendar, as a faint outline. */
+.block.cancelled.covered {
+  opacity: 0.55;
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.block.cancelled.covered:hover {
+  opacity: 0.9;
+}
 .week-marquee {
   position: fixed;
   z-index: 5;

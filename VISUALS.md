@@ -41,7 +41,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 ## Calendar
 - Week grid fills the window; hour rows share the height (32px at least); day names stay on top when it scrolls
 - Time block: full colour, 3px darker left edge, text a very dark or very light tint of its colour (≥ 4.5:1). Colour tags: 8 hues × light, mid, dark (light = mid 35% toward white, dark = mid 28% toward black); one-family palettes use shades of one family
-- Passed block: colour 45% on surface, edge 75%. Cancelled: colour 10%, muted crossed-out name, "cancelled" after the time
+- Passed block: colour 45% on surface, edge 75%. Cancelled: colour 10%, muted crossed-out name, "cancelled" after the time. A cancelled class with another block over it: hidden outside Edit calendar; in Edit calendar a dashed muted outline at 55%, "cancelled · hides after editing", and a helper line under the week
 - Lesson circle: 15px, top left, block text colour; empty ring, half-full ring, full disc with a check
 - One-time block and goal: dashed edge; a goal is the palette's mid red (the complement in a one-family palette) with "!" before its name
 - Goal pill: rounded, surface-2, name text-2, days left text 600; high priority = accent border

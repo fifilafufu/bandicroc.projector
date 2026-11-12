@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { advanceClass, applyMove, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsInWeek, goalsToShow, goalTimeText, releaseGoal, withGoal } from '../../shared/goals'
@@ -415,10 +415,17 @@ export function WeekGrid({
     return { ...c, ...(drag!.group ? shifted(c, drag!) : { start: drag!.span.start, end: drag!.span.end }) }
   })
   const inRange = (b: Span) => b.start < last && b.end > first
-  const shown = items.filter(inRange)
+  const goalKey = (id: string) => `goal:${id}`
   const weekGoals = goalsInWeek(goals, weekDates).filter((g) => !beginsOn || g.goal.date >= beginsOn)
   const shownGoals = weekGoals.filter(inRange)
-  const hidden = items.length - shown.length + weekGoals.length - shownGoals.length
+  // A cancelled class with another block over it hides outside Edit calendar; in Edit calendar it shows faint.
+  const covered = coveredCancelled([
+    ...items.map((c) => ({ id: c.key, day: c.weekday, start: c.start, end: c.end, cancelled: c.cancelled })),
+    ...weekGoals.map((g) => ({ id: goalKey(g.goal.id), day: g.weekday, start: g.start, end: g.end }))
+  ])
+  const shown = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)))
+  const hidden = items.filter((c) => !covered.has(c.key)).length - shown.filter((c) => !covered.has(c.key)).length + weekGoals.length - shownGoals.length
+  const coveredShown = editMode && shown.some((c) => covered.has(c.key))
   const chosenItems = shown.filter((c) => selected.includes(c.key))
   selectedItems.current = chosenItems
   // The buttons sit on the last one of the selected blocks.
@@ -430,7 +437,6 @@ export function WeekGrid({
     const shown = blockColor(color, palette)
     return { '--block-color': shown, '--block-ink': blockInk(shown) }
   }
-  const goalKey = (id: string) => `goal:${id}`
   const lanes = WEEKDAYS.map((_, weekday) =>
     layoutDay([
       ...shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end })),
@@ -577,12 +583,13 @@ export function WeekGrid({
             {shown.map((item) => {
               const { block } = item
               const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
-              const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
+              const isCovered = covered.has(item.key)
+              const note = isCovered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
               const circle = !item.cancelled && countsAsLesson(block, presets)
               return (
                 <div
                   key={item.key}
-                  className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
+                  className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${isCovered ? ' covered' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
                   data-key={item.key}
                   role="button"
@@ -681,6 +688,7 @@ export function WeekGrid({
         </div>
       )}
       <TestClock now={now} latitude={latitude} />
+      {coveredShown && <p className="helper">Faint cancelled classes have another block over them. They hide when you click Done editing; open one to bring it back.</p>}
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
@@ -834,10 +842,13 @@ function shifted(c: CalendarClass, { item, span }: Drag): Span {
   return { weekday: (c.weekday + span.weekday - item!.weekday + 7) % 7, start: c.start + minutes, end: c.end + minutes }
 }
 
+/** Said wherever a class gets cancelled, so nobody deletes a whole block just to clear its slot. */
+export const COVER_TIP = 'To use its time for something else, put another block over it: the crossed-out class then hides by itself.'
+
 function deleteText({ block, shownOn, cancelled }: CalendarClass, now: Date): string {
   if (block.date) return `“${block.title}” on ${dayLabel(block.date, now)} will be removed. This can’t be undone.`
   const all = `All classes removes “${block.title}” from every week, and can’t be undone.`
-  return cancelled ? all : `Only this class cancels ${dayLabel(shownOn, now)}: it stays crossed out and can be brought back. ${all}`
+  return cancelled ? all : `Only this class cancels ${dayLabel(shownOn, now)}: it stays crossed out and can be brought back. ${COVER_TIP} ${all}`
 }
 
 function deleteManyText(items: CalendarClass[]): string {
@@ -845,7 +856,7 @@ function deleteManyText(items: CalendarClass[]): string {
   const all = 'All classes removes these blocks from every week, and can’t be undone.'
   if (items.every((c) => c.block.date || c.cancelled)) return all
   const once = items.some((c) => c.block.date) ? ' One-time blocks among them are removed.' : ''
-  return `Only these classes cancels the selected classes: they stay crossed out and can be brought back.${once} ${all}`
+  return `Only these classes cancels the selected classes: they stay crossed out and can be brought back. ${COVER_TIP}${once} ${all}`
 }
 
 /** What a block placed from a preset starts with. */

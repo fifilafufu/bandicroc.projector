@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { allPresets, countsAsLesson, layoutDay, timeLabel } from '../../shared/blocks'
+import { allPresets, countsAsLesson, coveredCancelled, layoutDay, timeLabel } from '../../shared/blocks'
 import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -94,9 +94,14 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
     return { start: span.start + shift, end: span.end + shift }
   }
   const touchesWindow = ({ start, end }: Span) => start < win.end && end > win.start
-  const shown = closeUp ? allItems.filter((c) => touchesWindow(inWindow(c, c.shownOn))) : items.filter(inRange)
+  // A cancelled class with another block over it hides here, as it does outside Edit calendar.
+  const covered = coveredCancelled([
+    ...allItems.map((c) => ({ id: c.key, day: c.shownOn, start: c.start, end: c.end, cancelled: c.cancelled })),
+    ...allGoals.map((g) => ({ id: `goal:${g.goal.id}`, day: g.goal.date, start: g.start, end: g.end }))
+  ])
+  const shown = (closeUp ? allItems.filter((c) => touchesWindow(inWindow(c, c.shownOn))) : items.filter(inRange)).filter((c) => !covered.has(c.key))
   const shownGoals = closeUp ? allGoals.filter((g) => touchesWindow(inWindow(g, g.goal.date))) : dayGoals.filter(inRange)
-  const hidden = closeUp ? 0 : items.length - shown.length + dayGoals.length - shownGoals.length
+  const hidden = closeUp ? 0 : items.filter((c) => !covered.has(c.key)).length - shown.length + dayGoals.length - shownGoals.length
   const goalKey = (id: string) => `goal:${id}`
   const lanes = layoutDay([
     ...shown.map((c) => ({ id: c.key, ...(closeUp ? inWindow(c, c.shownOn) : { start: c.start, end: c.end }) })),

@@ -111,6 +111,15 @@ export function layoutDay(blocks: { id: string; start: number; end: number }[]):
   return result
 }
 
+/**
+ * Cancelled classes that something else sits over: another class that isn't cancelled, or a goal, on the same
+ * day and overlapping in time. These hide outside Edit calendar, so the block put over them gets the full width.
+ */
+export function coveredCancelled(spans: { id: string; day: string | number; start: number; end: number; cancelled?: boolean }[]): Set<string> {
+  const live = spans.filter((s) => !s.cancelled)
+  return new Set(spans.filter((s) => s.cancelled && live.some((o) => o.day === s.day && o.start < s.end && o.end > s.start)).map((s) => s.id))
+}
+
 /** How far blocks moved together can really go: they stop as one at the edge of the week and the time range. */
 export function shiftInside(blocks: { weekday: number; start: number; end: number }[], days: number, minutes: number, first: number, last: number, firstDay = 0): { days: number; minutes: number } {
   const weekdays = blocks.map((b) => b.weekday)
