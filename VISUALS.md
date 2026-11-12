@@ -33,7 +33,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Segmented control: surface-2 track, 3px padding; active = surface, shadow 0 1px 2px rgba(0,0,0,.25), 600
 - Icon buttons 34×34 (46×46 large); 18px line icons, stroke 1.7, round caps
 - Popovers: surface, border, radius, shadow 0 8px 24px rgba(0,0,0,.25). Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560–760px
-- Dropzone: as wide as the Calendar button, content centred; 1.5px dashed border; drag-over = bg 80% with a 2px dashed accent box
+- Dropzone: as wide as the Calendar button, fills the rest of the window, a folder icon in an accent circle and the content centred; 1.5px dashed border; drag-over = bg 80% with a 2px dashed accent box
 - Spinner 16px ring, accent top, 0.8s. Tooltip inverted, radius-xs, 12px
 - Lists: rows on surface-2, radius-sm, 4–6px gap; key lists striped
 - Themed scrollbars: muted at 60%
@@ -59,7 +59,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Below 760px: panel under the clock, clock 44px
 
 ## Layout
-- Main screen max width 1100px, centred, 18px/22px padding; below 900px 10–12px
+- Main screen width grows with the window: 1100px up to 78% of it, at most 1680px; centred, 18px/22px padding; below 900px 10–12px. Rows of controls wrap on narrow windows
 - Top bar: 3 columns, title in the middle, stat pills and settings gear on the right
 
 ## Viewer and test mode

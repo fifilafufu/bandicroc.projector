@@ -264,7 +264,7 @@ export function App() {
           <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
-            <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}`}>
+            <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
               {showFirstRun ? (
                 <>
                   <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />

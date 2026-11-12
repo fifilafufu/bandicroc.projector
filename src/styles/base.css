@@ -103,8 +103,12 @@ code {
   overflow-y: auto;
 }
 
+/* The content column grows with big windows instead of staying a narrow strip in the middle. */
+:root {
+  --content-width: clamp(1100px, 78vw, 1680px);
+}
 .shell {
-  max-width: 1100px;
+  max-width: var(--content-width);
   margin: 0 auto;
   padding: 18px 22px;
   display: flex;
@@ -119,8 +123,13 @@ code {
 }
 .shell-calendar > :is(.card, .file-section) {
   width: 100%;
-  max-width: 1100px;
+  max-width: var(--content-width);
   align-self: center;
+}
+/* No main folder yet: the folder box fills the rest of the window, its content in the middle. */
+.shell-first-run {
+  min-height: 100%;
+  box-sizing: border-box;
 }
 .shell-calendar::after {
   content: '';

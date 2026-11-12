@@ -46,6 +46,9 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
       }}
       onDrop={onDrop}
     >
+      <span className="dropzone-icon" aria-hidden="true">
+        <FolderIcon />
+      </span>
       <h2>Your main folder</h2>
       {notice && <p className="notice">{notice}</p>}
       <p className="helper">Pick the main folder that holds your PDFs and images, for example your class materials. You only need to do this once.</p>

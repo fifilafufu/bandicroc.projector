@@ -196,16 +196,44 @@
 /* As wide as the Calendar button above it, with its content centred */
 .dropzone {
   position: relative;
-  border: 1.5px dashed var(--border);
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 45%, var(--border));
   width: 100%;
-  margin: 24px 0 0;
-  padding: 48px 32px;
+  flex: 1;
+  min-height: 280px;
+  padding: 40px 32px;
   align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 18px;
 }
+@media (max-height: 640px) {
+  .dropzone {
+    min-height: 0;
+    padding: 24px 20px;
+    gap: 12px;
+  }
+  .dropzone h2 {
+    font-size: 24px;
+  }
+  .dropzone-icon {
+    display: none;
+  }
+}
 .dropzone h2 {
   font-size: 30px;
+}
+.dropzone-icon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.dropzone-icon svg {
+  width: 40px;
+  height: 40px;
 }
 .dropzone > .helper {
   font-size: 15px;
@@ -1396,6 +1424,7 @@ button.home-calendar {
 }
 .week-range {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .week-days-off {
