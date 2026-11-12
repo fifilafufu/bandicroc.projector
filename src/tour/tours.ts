@@ -7,16 +7,23 @@ export interface TourStep {
   text: string
   /** Only the first of the marked parts on screen, not all of them together. */
   first?: boolean
+  /** Left out when this tour was seen already, because it explained the same part. */
+  skipAfter?: TourId
 }
 
 /** What each screen's first-use tour points at. A step whose part isn't on screen is left out. */
 export const TOURS: Record<TourId, TourStep[]> = {
+  firstRun: [
+    { target: 'pick-folder', title: 'Your main folder', text: 'Pick the folder that holds your PDFs and images, or drag it here from Explorer. Each folder inside it becomes a category. Your files are only read, never changed.' },
+    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even before you pick a folder.' },
+    { target: 'settings', title: 'Settings', text: 'Interface size, themes and colours (Appearance), keyboard shortcuts, notifications, and these tours again.' }
+  ],
   home: [
-    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even without a main folder.' },
+    { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even without a main folder.' },
     { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
     { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Files you add in Explorer show up here by themselves.' },
     { target: 'main-folder', title: 'Main folder', text: 'The eye shows where it is, and Change folder picks another one. Your original files are only read, never changed.' },
-    { target: 'settings', title: 'Settings', text: 'Interface size, themes and colours (Appearance), keyboard shortcuts, notifications, and these tours again.' }
+    { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Interface size, themes and colours (Appearance), keyboard shortcuts, notifications, and these tours again.' }
   ],
   category: [
     { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.' },

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FolderIcon } from '../components/icons'
+import { Tour } from '../tour/Tour'
 
 const MESSAGES = {
   'not-a-folder': 'That is a file, not a folder. Drop the whole main folder.',
@@ -35,6 +36,7 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
   return (
     <section
       className="card dropzone"
+      data-tour="pick-folder"
       onDragOver={(e) => {
         e.preventDefault()
         setDragOver(true)
@@ -58,6 +60,7 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
           {error}
         </p>
       )}
+      <Tour id="firstRun" />
       {dragOver && (
         <div className="drop-overlay">
           <div className="drop-overlay-box">Drop the folder to use it</div>

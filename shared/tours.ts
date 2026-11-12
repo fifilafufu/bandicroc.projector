@@ -1,5 +1,5 @@
 /** The first-use tours: one per screen, shown the first time it opens (src/tour/). */
-export const TOUR_IDS = ['home', 'category', 'viewer', 'testMode', 'calendar', 'calendarEdit', 'zen'] as const
+export const TOUR_IDS = ['firstRun', 'home', 'category', 'viewer', 'testMode', 'calendar', 'calendarEdit', 'zen'] as const
 
 export type TourId = (typeof TOUR_IDS)[number]
 

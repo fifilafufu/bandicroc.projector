@@ -73,7 +73,7 @@ export function Tour({ id }: { id: TourId }) {
       if (busy) return void (settledSince = 0)
       settledSince ||= Date.now()
       if (Date.now() - settledSince < SETTLE_MS) return
-      const shown = TOURS[id].filter((step) => targetsOf(step).length > 0)
+      const shown = TOURS[id].filter((step) => !(step.skipAfter && context.seen.includes(step.skipAfter)) && targetsOf(step).length > 0)
       if (shown.length === 0) return
       window.clearInterval(timer)
       setIndex(0)
