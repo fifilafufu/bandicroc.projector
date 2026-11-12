@@ -151,7 +151,8 @@ export function WeekGrid({
   const [selected, setSelected] = useState<string[]>([])
   // The selected classes on screen, for the keyboard.
   const selectedItems = useRef<CalendarClass[]>([])
-  const [deletingPreset, setDeletingPreset] = useState<BlockPreset | null>(null)
+  /** The presets waiting for "Delete": one from its ×, or several picked with Select. */
+  const [deletingPresets, setDeletingPresets] = useState<BlockPreset[] | null>(null)
   /** The preset in its dialog: null for a new one. */
   const [editingPreset, setEditingPreset] = useState<BlockPreset | null | undefined>(undefined)
   /** The presets picked with Select, getting the same settings. */
@@ -606,7 +607,8 @@ export function WeekGrid({
             setPicked(null)
             setEditingPreset(preset)
           }}
-          onDelete={setDeletingPreset}
+          onDelete={(preset) => setDeletingPresets([preset])}
+          onDeleteMany={setDeletingPresets}
           onStarter={() => {
             setPicked(null)
             setChoosingStarter(true)
@@ -915,16 +917,22 @@ export function WeekGrid({
           }}
         />
       )}
-      {deletingPreset && (
+      {deletingPresets && (
         <ConfirmDelete
-          title="Delete this preset?"
-          text={`The preset “${deletingPreset.title}” will be removed. Blocks already on the calendar stay.`}
-          onClose={() => setDeletingPreset(null)}
+          title={deletingPresets.length === 1 ? 'Delete this preset?' : `Delete ${deletingPresets.length} presets?`}
+          text={
+            deletingPresets.length === 1
+              ? `The preset “${deletingPresets[0].title}” will be removed. Blocks already on the calendar stay.`
+              : `${deletingPresets.map((p) => p.title).join(', ')} will be removed. Blocks already on the calendar stay.`
+          }
+          onClose={() => setDeletingPresets(null)}
           onDelete={() => {
-            // Its blocks keep the colour it gave them.
-            change({ ...data, blocks: data.blocks.map((b) => (b.title === deletingPreset.title ? { ...b, color: deletingPreset.color } : b)), presets: data.presets.filter((p) => p.id !== deletingPreset.id) })
-            if (picked?.id === deletingPreset.id) setPicked(null)
-            setDeletingPreset(null)
+            // Their blocks keep the colour the preset gave them.
+            const gone = new Map(deletingPresets.map((p) => [p.title, p.color]))
+            const ids = new Set(deletingPresets.map((p) => p.id))
+            change({ ...data, blocks: data.blocks.map((b) => (gone.has(b.title) ? { ...b, color: gone.get(b.title)! } : b)), presets: data.presets.filter((p) => !ids.has(p.id)) })
+            if (picked && ids.has(picked.id)) setPicked(null)
+            setDeletingPresets(null)
           }}
         />
       )}

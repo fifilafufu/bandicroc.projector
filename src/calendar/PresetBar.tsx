@@ -14,7 +14,8 @@ export function PresetBar({
   onStarter,
   onImport,
   onExport,
-  onChangeMany
+  onChangeMany,
+  onDeleteMany
 }: {
   presets: BlockPreset[]
   picked: BlockPreset | null
@@ -27,6 +28,7 @@ export function PresetBar({
   onImport: () => void
   onExport: () => void
   onChangeMany: (presets: BlockPreset[]) => void
+  onDeleteMany: (presets: BlockPreset[]) => void
 }) {
   // With Select on, a click selects a preset instead of picking it.
   const [selecting, setSelecting] = useState(false)
@@ -48,6 +50,11 @@ export function PresetBar({
           {selecting && (
             <button className="btn btn-small btn-primary" onClick={() => onChangeMany(presets.filter((p) => shown.includes(p.id)))} disabled={shown.length === 0}>
               Change {shown.length || ''} selected…
+            </button>
+          )}
+          {selecting && (
+            <button className="btn btn-small btn-danger" onClick={() => onDeleteMany(presets.filter((p) => shown.includes(p.id)))} disabled={shown.length === 0}>
+              Delete {shown.length || ''} selected…
             </button>
           )}
           <button className="btn btn-small" onClick={onStarter} title="Start from a set for a job, school or free time">
@@ -84,7 +91,7 @@ export function PresetBar({
         </button>
       </div>
       <p className="helper">
-        {selecting ? 'Click presets to select them, then Change… gives them all the same length, colour or lesson setting.' : picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : presets.length === 0 ? 'No presets yet. Add one with +, or pick a starter set.' : 'Drag a preset onto the calendar. Click empty time for a new block, drag to select several, double-click a block or preset to edit it.'}
+        {selecting ? 'Click presets to select them, then Change… gives them all the same length, colour or lesson setting, or Delete… removes them.' : picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : presets.length === 0 ? 'No presets yet. Add one with +, or pick a starter set.' : 'Drag a preset onto the calendar. Click empty time for a new block, drag to select several, double-click a block or preset to edit it.'}
       </p>
     </section>
   )
