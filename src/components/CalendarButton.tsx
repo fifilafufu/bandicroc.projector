@@ -4,7 +4,7 @@ import { CalendarIcon } from './icons'
 export function CalendarButton({ onClick }: { onClick: () => void }) {
   return (
     <>
-      <button className="card card-clickable home-calendar" onClick={onClick}>
+      <button className="card card-clickable home-calendar" onClick={onClick} data-tour="calendar-button">
         <CalendarIcon />
         Calendar
       </button>

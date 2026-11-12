@@ -1,3 +1,4 @@
+import type { TourId } from './tours'
 import type { ThemeMode } from './theme'
 
 export type CategoryView = 'list' | 'grid'
@@ -48,6 +49,8 @@ export interface Settings {
   latitude: number
   /** The key of each action that has one, such as { undo: 'Ctrl+Z' }. Actions not in it have their default (shared/shortcuts.ts). */
   shortcuts: Record<string, string>
+  /** The first-use tours already shown (shared/tours.ts). */
+  toursSeen: TourId[]
 }
 
 /** The interface sizes to choose from. */
@@ -80,7 +83,8 @@ export const DEFAULT_SETTINGS: Settings = {
   zenTheme: false,
   breath: [4, 4, 4, 4],
   latitude: 50,
-  shortcuts: {}
+  shortcuts: {},
+  toursSeen: []
 }
 
 /** How a block looks. */

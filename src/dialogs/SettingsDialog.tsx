@@ -21,6 +21,8 @@ export function SettingsDialog({
   onUiScaleChange,
   onShortcutsChange,
   onOpenAppearance,
+  toursSeen,
+  onShowTours,
   onClose
 }: {
   mainFolder: string | null
@@ -36,6 +38,9 @@ export function SettingsDialog({
   onUiScaleChange: (scale: number) => void
   onShortcutsChange: (shortcuts: ShortcutMap) => void
   onOpenAppearance: () => void
+  /** Some tour was seen already, so there is something to show again. */
+  toursSeen: boolean
+  onShowTours: () => void
   onClose: () => void
 }) {
   // Typed freely, saved when it's a whole number in range.
@@ -70,6 +75,17 @@ export function SettingsDialog({
           <div className="setting-control">
             <button className="btn btn-small" onClick={onOpenAppearance}>
               Open…
+            </button>
+          </div>
+        </div>
+        <div className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Tours</div>
+            <div className="helper">{toursSeen ? 'Each screen shows its short tour again the next time it opens.' : 'Each screen shows its tour the next time it opens.'}</div>
+          </div>
+          <div className="setting-control">
+            <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
+              Show again
             </button>
           </div>
         </div>

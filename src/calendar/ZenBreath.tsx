@@ -24,7 +24,7 @@ export function ZenBreath({ seconds, onChange }: { seconds: number[]; onChange: 
   }, [step === null])
 
   return (
-    <div className="zen-breath">
+    <div className="zen-breath" data-tour="breathe">
       {current && (
         <div className="zen-orb-holder">
           <span className="zen-orb" style={{ transform: `scale(${grown ? current.size : BREATH_REST})`, transitionDuration: `${current.seconds}s` }} />

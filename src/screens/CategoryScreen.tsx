@@ -4,6 +4,7 @@ import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
 import { ExportIcon, FileIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
+import { Tour } from '../tour/Tour'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -17,12 +18,14 @@ interface EntryProps {
   /** Show the file's notes version instead of the original. */
   notes?: NotesEntry
   onOpen: () => void
+  /** Marks it for the first-use tour. */
+  tour?: string
 }
 
-function FileRow({ file, notes, onOpen }: EntryProps) {
+function FileRow({ file, notes, onOpen, tour }: EntryProps) {
   const { modified, size } = notes ?? file
   return (
-    <button className="file-row" onClick={onOpen}>
+    <button className="file-row" onClick={onOpen} data-tour={tour}>
       <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : <ImageIcon />}</span>
       <span className="file-title">
         <span className="file-name">{file.name}</span>
@@ -34,11 +37,11 @@ function FileRow({ file, notes, onOpen }: EntryProps) {
   )
 }
 
-function FileCard({ file, notes, onOpen }: EntryProps) {
+function FileCard({ file, notes, onOpen, tour }: EntryProps) {
   // The date keeps the picture of an export fresh after it's made again.
   const src = notes?.exported ? `${fileUrl(notes.path)}?v=${notes.modified}` : fileUrl(file.path)
   return (
-    <button className="file-card" onClick={onOpen}>
+    <button className="file-card" onClick={onOpen} data-tour={tour}>
       <span className="file-thumb">
         {file.type === 'image' ? (
           <img src={src} alt="" loading="lazy" draggable={false} />
@@ -58,11 +61,11 @@ function FileCard({ file, notes, onOpen }: EntryProps) {
 }
 
 /** Far right of a notes pair: merges the notes with the file into a PDF/PNG/JPG in "My notes". */
-function ExportButton({ file, busy, onExport }: { file: FileEntry; busy: boolean; onExport: () => void }) {
+function ExportButton({ file, busy, onExport, tour }: { file: FileEntry; busy: boolean; onExport: () => void; tour?: string }) {
   const kind = file.name.split('.').pop()!.toUpperCase()
   const label = busy ? 'Exporting…' : `Export ${kind} as notes${file.notes?.exported ? ' (replaces the earlier export)' : ''}`
   return (
-    <button className="export-btn" onClick={onExport} disabled={busy} title={label} aria-label={label}>
+    <button className="export-btn" onClick={onExport} disabled={busy} title={label} aria-label={label} data-tour={tour}>
       <ExportIcon />
     </button>
   )
@@ -122,12 +125,16 @@ export function CategoryScreen({
   }, [sections !== null])
 
   if (!sections) return null
+  // The first file, and the first one with notes, are what the tour points at.
+  const files = sections.flatMap((section) => section.files)
+  const firstFile = files[0]?.path
+  const firstNotes = files.find((f) => f.notes)?.path
 
   return (
     <>
       <div className="screen-head">
         <h2 className="screen-heading">{category.name}</h2>
-        <div className="segmented" role="group" aria-label="View">
+        <div className="segmented" role="group" aria-label="View" data-tour="file-view">
           <button className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => onViewChange('list')} title="List">
             <ListIcon /> List
           </button>
@@ -149,13 +156,13 @@ export function CategoryScreen({
           <div className={view === 'list' ? 'file-list' : 'file-grid'}>
             {section.files.map((f) => {
               const Entry = view === 'list' ? FileRow : FileCard
-              const original = <Entry key={f.path} file={f} onOpen={() => onOpenFile(f, false)} />
+              const original = <Entry key={f.path} file={f} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} />
               if (!f.notes) return original
               return (
                 <div key={f.path} className="file-pair">
                   {original}
-                  <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} />
-                  <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} />
+                  <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} tour={f.path === firstNotes ? 'notes-entry' : undefined} />
+                  <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} tour={f.path === firstNotes ? 'export' : undefined} />
                 </div>
               )
             })}
@@ -163,6 +170,7 @@ export function CategoryScreen({
         </section>
       ))}
       {toast && <Toast text={toast.text} error={toast.error} />}
+      <Tour id="category" />
     </>
   )
 }

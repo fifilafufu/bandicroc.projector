@@ -18,6 +18,7 @@ import { useBlocks } from './useBlocks'
 import { blockName, classTitle, useNow, type TimeRange } from './WeekGrid'
 import { TestClock } from './TestClock'
 import { ZenBreath } from './ZenBreath'
+import { Tour } from '../tour/Tour'
 
 interface Span {
   start: number
@@ -185,17 +186,17 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
       <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} flipped={canFlip && zen.zenFlip} />
       <div className="zen-side">
         <div className="zen-top">
-          <button className="btn btn-small" onClick={onShowWeek}>
+          <button className="btn btn-small" onClick={onShowWeek} data-tour="week-button">
             Week
           </button>
-          <div className="segmented" role="group" aria-label="Zen view">
+          <div className="segmented" role="group" aria-label="Zen view" data-tour="zen-zoom">
             {ZOOMS.map(({ zoom, name, text }) => (
               <button key={zoom} className={zen.zenZoom === zoom ? 'active' : ''} aria-pressed={zen.zenZoom === zoom} title={text} onClick={() => onZenChange({ zenZoom: zoom })}>
                 {name}
               </button>
             ))}
           </div>
-          <div className="segmented" role="group" aria-label="Scene">
+          <div className="segmented" role="group" aria-label="Scene" data-tour="zen-scene">
             {SCENES.map(({ scene, name }) => (
               <button key={scene} className={zen.zenScene === scene ? 'active' : ''} aria-pressed={zen.zenScene === scene} onClick={() => onZenChange({ zenScene: scene })}>
                 {name}
@@ -203,7 +204,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
             ))}
           </div>
           {canFlip && (
-            <button className="btn btn-small zen-flip" aria-pressed={zen.zenFlip} title="Mirror the scene left to right" aria-label="Mirror the scene" onClick={() => onZenChange({ zenFlip: !zen.zenFlip })}>
+            <button className="btn btn-small zen-flip" aria-pressed={zen.zenFlip} title="Mirror the scene left to right" aria-label="Mirror the scene" data-tour="zen-scene" onClick={() => onZenChange({ zenFlip: !zen.zenFlip })}>
               <FlipIcon />
             </button>
           )}
@@ -219,7 +220,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         </div>
         <TestClock now={now} latitude={cleanLatitude(zen.latitude)} />
       </div>
-      <div className="zen-panel">
+      <Tour id="zen" />
+      <div className="zen-panel" data-tour="zen-panel">
         <div className="zen-panel-head">
           {closeUp ? (
             <h2>Now</h2>

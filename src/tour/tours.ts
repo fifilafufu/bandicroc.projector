@@ -1,0 +1,65 @@
+import type { TourId } from '../../shared/tours'
+
+/** One stop of a tour: the part of the screen marked `data-tour="<target>"`, and what to say about it. */
+export interface TourStep {
+  target: string
+  title: string
+  text: string
+  /** Only the first of the marked parts on screen, not all of them together. */
+  first?: boolean
+}
+
+/** What each screen's first-use tour points at. A step whose part isn't on screen is left out. */
+export const TOURS: Record<TourId, TourStep[]> = {
+  home: [
+    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even without a main folder.' },
+    { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
+    { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Files you add in Explorer show up here by themselves.' },
+    { target: 'main-folder', title: 'Main folder', text: 'The eye shows where it is, and Change folder picks another one. Your original files are only read, never changed.' },
+    { target: 'settings', title: 'Settings', text: 'Interface size, themes and colours (Appearance), keyboard shortcuts, notifications, and these tours again.' }
+  ],
+  category: [
+    { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.' },
+    { target: 'first-file', title: 'Open a file', text: 'Click any PDF, PNG or JPG to open it in the viewer.' },
+    { target: 'notes-entry', title: 'Your notes', text: 'A file you have written on gets a “notes” entry beside it. Open it to go on editing your marks.' },
+    { target: 'export', title: 'Export', text: 'Merges your notes into a copy (PDF, PNG or JPG) in “My notes”. The original stays as it was.' },
+    { target: 'back', title: 'Back', text: 'Back, or Esc, takes you to the screen before.' }
+  ],
+  viewer: [
+    { target: 'test-mode', title: 'Test mode', text: 'Write on the file: pen, highlighter, text boxes and an eraser. Your marks are saved as notes, never into the file itself.' },
+    { target: 'notes-eye', title: 'Hide your notes', text: 'Hides your marks to see the clean page, and shows them again.' },
+    { target: 'thumbnails', title: 'Pages', text: 'Shows or hides the page thumbnails. Click one to jump to that page.' },
+    { target: 'zoom', title: 'Zoom', text: 'Zoom out and in, fit the page to the window, or show it at 100%. Ctrl and the mouse wheel zoom where the mouse is.' },
+    { target: 'page-number', title: 'Go to a page', text: 'Type a page number and press Enter.' },
+    { target: 'viewer-toolbar', title: 'This toolbar', text: 'It fades when the mouse stands still. Move the mouse to bring it back.' }
+  ],
+  testMode: [
+    { target: 'test-tools', title: 'Tools', text: 'Scroll and select, Pen, Highlighter (it snaps to PDF text), Text box, Eraser and Edit marks. Hold Space to move the page while you draw.' },
+    { target: 'test-style', title: 'Colour and size', text: 'Pick a colour and one of three sizes. With Edit marks, a colour recolours the selected mark.' },
+    { target: 'test-history', title: 'Undo and redo', text: 'Up to 200 steps. Ctrl+Z and Ctrl+Y work too.' },
+    { target: 'test-save', title: 'Save', text: 'Saves your marks as notes in “My notes”, next to your main folder. Leaving with unsaved marks asks first.' },
+    { target: 'test-leave', title: 'Back to reading', text: 'Leaves test mode. Your marks stay on the page.' }
+  ],
+  calendar: [
+    { target: 'week-nav', title: 'Weeks', text: 'Step through the weeks. The now line and the dimmed past show where you are today.' },
+    { target: 'goal-pills', title: 'Goal countdowns', text: 'Days left to your nearest and your high-priority goals. Click one to see all your goals.' },
+    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A class that counts as a lesson has a circle: click it once for started, again for done.' },
+    { target: 'zen-button', title: 'Zen', text: 'One quiet day beside a pixel-art scene that follows the real time of day, with a clock, what’s next and a breathing circle.' },
+    { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
+  ],
+  calendarEdit: [
+    { target: 'presets', title: 'Presets', text: 'Click a preset, then click empty time to place it, or drag it onto the week. Starter sets, Import and Export are on this line.' },
+    { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, and drag a block to move it.' },
+    { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
+    { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and goals with their countdowns. Clear empties the calendar (presets stay).' },
+    { target: 'plan-file', title: 'Plan file', text: 'Saves the whole calendar as one file, to carry to another PC and open there.' },
+    { target: 'edit-calendar', title: 'Done editing', text: 'Back to the read-only calendar.' }
+  ],
+  zen: [
+    { target: 'week-button', title: 'Week', text: 'Back to the whole week. The Calendar opens in the view you left it in.' },
+    { target: 'zen-zoom', title: 'Zen 1 and Zen 2', text: 'Zen 1 shows the whole day, Zen 2 the four hours around now.' },
+    { target: 'zen-scene', title: 'Scenes', text: 'Forest, Mountains or Koi, coloured by the real sun where you live (latitude is in Settings). The mirror button flips the scene.' },
+    { target: 'breathe', title: 'Breathe', text: 'Box breathing: follow the circle. The button beside it sets the seconds of each side.' },
+    { target: 'zen-panel', title: 'Your day', text: 'Blocks open here and their circles work too. Changes are made in the Week view.' }
+  ]
+}

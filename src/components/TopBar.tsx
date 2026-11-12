@@ -17,7 +17,7 @@ export function TopBar({
     <header className="topbar">
       <div className="topbar-left">
         {back && (
-          <button className="btn btn-ghost back-btn" onClick={back.onClick} title="Back (Esc)">
+          <button className="btn btn-ghost back-btn" onClick={back.onClick} title="Back (Esc)" data-tour="back">
             <BackIcon />
             <span className="back-label">{back.label}</span>
           </button>
@@ -28,7 +28,7 @@ export function TopBar({
       </h1>
       <div className="topbar-right">
         {stat}
-        <button className="icon-btn" aria-label="Settings" title="Settings" onClick={onOpenSettings}>
+        <button className="icon-btn" aria-label="Settings" title="Settings" onClick={onOpenSettings} data-tour="settings">
           <GearIcon />
         </button>
       </div>

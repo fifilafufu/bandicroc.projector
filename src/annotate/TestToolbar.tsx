@@ -4,6 +4,7 @@ import { CloseIcon, CursorIcon, EraserIcon, EyeIcon, EyeOffIcon, HighlighterIcon
 import { useIdle } from '../viewer/useIdle'
 import type { Annotations, Selection, Steps } from './useAnnotations'
 import { ERASER_SIZES, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
+import { Tour } from '../tour/Tour'
 
 const IDLE_MS = 3000
 /** Size of the thin / medium / thick dots in the toolbar, and of the "A" for small / medium / large text. */
@@ -54,7 +55,7 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
   }, [wake])
 
   const toolButton = (tool: Tool, label: string, icon: React.ReactNode) => (
-    <button className={`overlay-btn${state.tool === tool ? ' toggled' : ''}`} onClick={() => onChange({ ...state, tool })} title={label} aria-label={label} aria-pressed={state.tool === tool}>
+    <button className={`overlay-btn${state.tool === tool ? ' toggled' : ''}`} onClick={() => onChange({ ...state, tool })} title={label} aria-label={label} aria-pressed={state.tool === tool} data-tour="test-tools">
       {icon}
     </button>
   )
@@ -79,6 +80,8 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
           : name
 
   return (
+    <>
+    <Tour id="testMode" />
     <div
       className={`test-toolbar overlay${idle ? ' idle' : ''}`}
       role="toolbar"
@@ -103,6 +106,7 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
           title={c.name}
           aria-label={c.name}
           aria-pressed={activeColor === c.value}
+          data-tour="test-style"
         >
           <span className="swatch" style={{ background: c.value }} />
         </button>
@@ -118,6 +122,7 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
               title={sizeTitle(s.name)}
               aria-label={s.name}
               aria-pressed={current.size === s.value}
+              data-tour="test-style"
             >
               {drawing === 'text' ? (
                 <span className="size-letter" style={{ fontSize: LETTER_PX[i] }}>
@@ -133,21 +138,22 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
         </>
       )}
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={steps.undo} disabled={!steps.canUndo} title={tip('undo', 'Undo')} aria-label="Undo">
+      <button className="overlay-btn" onClick={steps.undo} disabled={!steps.canUndo} title={tip('undo', 'Undo')} aria-label="Undo" data-tour="test-history">
         <UndoIcon />
       </button>
-      <button className="overlay-btn" onClick={steps.redo} disabled={!steps.canRedo} title={tip('redo', 'Redo')} aria-label="Redo">
+      <button className="overlay-btn" onClick={steps.redo} disabled={!steps.canRedo} title={tip('redo', 'Redo')} aria-label="Redo" data-tour="test-history">
         <RedoIcon />
       </button>
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={onSave} disabled={saving} title={tip('save', 'Save your notes')} aria-label="Save to My notes">
+      <button className="overlay-btn" onClick={onSave} disabled={saving} title={tip('save', 'Save your notes')} aria-label="Save to My notes" data-tour="test-save">
         <SaveIcon />
       </button>
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={onClose} title="Leave test mode" aria-label="Leave test mode">
+      <button className="overlay-btn" onClick={onClose} title="Leave test mode" aria-label="Leave test mode" data-tour="test-leave">
         <CloseIcon />
       </button>
     </div>
+    </>
   )
 }
 
@@ -156,7 +162,7 @@ export function NotesEyeButton({ a }: { a: Annotations }) {
   if (Object.keys(a.marks).length === 0) return null
   const label = a.marksHidden ? 'Show notes' : 'Hide notes'
   return (
-    <button className={`overlay-btn${a.marksHidden ? ' toggled' : ''}`} onClick={() => a.setMarksHidden(!a.marksHidden)} title={label} aria-label={label} aria-pressed={a.marksHidden}>
+    <button className={`overlay-btn${a.marksHidden ? ' toggled' : ''}`} onClick={() => a.setMarksHidden(!a.marksHidden)} title={label} aria-label={label} aria-pressed={a.marksHidden} data-tour="notes-eye">
       {a.marksHidden ? <EyeOffIcon /> : <EyeIcon />}
     </button>
   )
@@ -171,6 +177,7 @@ export function TestModeButton({ on, onChange }: { on: boolean; onChange: (on: b
       title={on ? 'Leave test mode' : 'Test mode: draw and write on this file'}
       aria-label="Test mode"
       aria-pressed={on}
+      data-tour="test-mode"
     >
       <PencilIcon />
     </button>

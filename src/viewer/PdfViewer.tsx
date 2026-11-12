@@ -15,6 +15,7 @@ import { PdfThumbnails } from './PdfThumbnails'
 import { autoZoom, layoutPages, pageAt, pagesInView } from './pdfLayout'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type Size } from './zoom'
+import { Tour } from '../tour/Tour'
 
 const IDLE_MS = 2000
 const LINE_PX = 16
@@ -336,9 +337,10 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
         <SaveStatus copy={copy} />
+        {ready && <Tour id="viewer" />}
         {ready && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
         {ready && (
-          <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
+          <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake} data-tour="viewer-toolbar">
             <TestModeButton on={a.testMode} onChange={a.setTestMode} />
             <NotesEyeButton a={a} />
             <span className="overlay-sep" />
@@ -347,25 +349,26 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
               onClick={() => onSidebarChange(!sidebar)}
               title={sidebar ? 'Hide page thumbnails' : 'Show page thumbnails'}
               aria-label="Page thumbnails"
+              data-tour="thumbnails"
               aria-pressed={sidebar}
             >
               <SidebarIcon />
             </button>
             <span className="overlay-sep" />
-            <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out">
+            <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out" data-tour="zoom">
               <MinusIcon />
             </button>
-            <span className="zoom-percent" aria-live="polite">
+            <span className="zoom-percent" aria-live="polite" data-tour="zoom">
               {percent}%
             </span>
-            <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title={tip('zoomIn', 'Zoom in')} aria-label="Zoom in">
+            <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={zoom >= MAX_ZOOM - 0.001} title={tip('zoomIn', 'Zoom in')} aria-label="Zoom in" data-tour="zoom">
               <PlusIcon />
             </button>
             <span className="overlay-sep" />
-            <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title={tip('fit', 'Fit to window')}>
+            <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={fitted.current} title={tip('fit', 'Fit to window')} data-tour="zoom">
               Fit
             </button>
-            <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title={tip('actualSize', 'Actual size')}>
+            <button className="overlay-btn overlay-text-btn" onClick={() => zoomTo(1)} disabled={percent === 100} title={tip('actualSize', 'Actual size')} data-tour="zoom">
               100%
             </button>
             <span className="overlay-sep" />
@@ -428,7 +431,7 @@ function textNodesIn(range: Range): Text[] {
 function PageNumber({ current, total, onGo }: { current: number; total: number; onGo: (page: number) => void }) {
   const [text, setText] = useState(String(current))
   return (
-    <label className="page-number" title="Page">
+    <label className="page-number" title="Page" data-tour="page-number">
       <input
         className="page-input"
         value={text}

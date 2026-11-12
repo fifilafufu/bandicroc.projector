@@ -3,9 +3,11 @@ import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR, withLegacyPresets } from '../shared/blocks'
 import { cleanThemes, type Theme } from '../shared/theme'
+import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 
-export const dataDir = (): string => join(app.getPath('appData'), 'BandicrocProjector')
+/** Where the app keeps its data. Running from the project, BANDICROC_DATA_DIR can point it at a test folder instead. */
+export const dataDir = (): string => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || join(app.getPath('appData'), 'BandicrocProjector')
 /** Data folder from before the app was renamed from Class Materials. */
 const oldDataDir = (): string => join(app.getPath('appData'), 'ClassMaterials')
 
@@ -98,6 +100,7 @@ export async function loadSettings(): Promise<Settings> {
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
+  settings.toursSeen = cleanToursSeen(saved.toursSeen, saved.mainFolder)
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)
   return settings

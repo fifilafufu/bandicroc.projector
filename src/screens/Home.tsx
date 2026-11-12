@@ -3,6 +3,7 @@ import type { Category } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { CalendarButton } from '../components/CalendarButton'
 import { HiddenPath } from '../components/HiddenPath'
+import { Tour } from '../tour/Tour'
 
 export function Home({
   mainFolder,
@@ -26,7 +27,7 @@ export function Home({
   if (!categories) return null
 
   const folderBar = (
-    <div className="folder-bar">
+    <div className="folder-bar" data-tour="main-folder">
       <span className="helper">
         Folder: <HiddenPath path={mainFolder} />
       </span>
@@ -36,7 +37,12 @@ export function Home({
     </div>
   )
 
-  const calendar = <CalendarButton onClick={onOpenCalendar} />
+  const calendar = (
+    <>
+      <CalendarButton onClick={onOpenCalendar} />
+      <Tour id="home" />
+    </>
+  )
 
   if (categories.length === 0) {
     return (
@@ -56,8 +62,8 @@ export function Home({
       {calendar}
       {folderBar}
       <div className="tile-grid">
-        {categories.map((c) => (
-          <button key={c.path} className="card card-clickable tile" onClick={() => onOpenCategory(c)}>
+        {categories.map((c, i) => (
+          <button key={c.path} className="card card-clickable tile" onClick={() => onOpenCategory(c)} data-tour={i === 0 ? 'first-tile' : undefined}>
             <h3 className="tile-name">{c.name}</h3>
             <div className="tile-count">
               <span className="tile-number">{c.fileCount}</span>

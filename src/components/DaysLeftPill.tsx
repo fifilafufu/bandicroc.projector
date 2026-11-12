@@ -17,7 +17,7 @@ export function DaysLeftPill({ onClick }: { onClick: () => void }) {
   if (!nearest) return null
 
   return (
-    <button className={`goal-pill${nearest.highPriority ? ' high' : ''}`} onClick={onClick} title={[nearest.title, dayLabel(nearest.date, now), goalTimeText(nearest)].filter(Boolean).join(', ')}>
+    <button className={`goal-pill${nearest.highPriority ? ' high' : ''}`} data-tour="days-left" onClick={onClick} title={[nearest.title, dayLabel(nearest.date, now), goalTimeText(nearest)].filter(Boolean).join(', ')}>
       <span className="goal-pill-name">{nearest.title}</span>
       <strong>{daysLeftText(nearest.date, today)}</strong>
     </button>

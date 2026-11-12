@@ -24,6 +24,7 @@ import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { useTestClock } from '../app/dayClock'
 import { TestClock } from './TestClock'
+import { Tour } from '../tour/Tour'
 
 const ALL_HOURS = hourMarks(0, 24)
 /** Further than this and a press is a drag, not a click. */
@@ -509,7 +510,7 @@ export function WeekGrid({
       }}
     >
       <div className="week-head">
-        <div className="week-nav">
+        <div className="week-nav" data-tour="week-nav">
           <button className="icon-btn" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
             <BackIcon />
           </button>
@@ -527,7 +528,7 @@ export function WeekGrid({
           )}
         </div>
         {goalsToShow(goals, today).length > 0 && (
-          <div className="week-goals">
+          <div className="week-goals" data-tour="goal-pills">
             {goalsToShow(goals, today).map((goal) => (
               <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => setSettingGoals(true)} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
                 {goal.title}
@@ -539,38 +540,38 @@ export function WeekGrid({
         <div className="week-range">
           {editMode && (
             <>
-              <label className="lesson-field">
+              <label className="lesson-field" data-tour="calendar-tools">
                 <span className="field-label">Calendar starts</span>
                 <input className="input" type="date" value={beginsOn ?? ''} onChange={(e) => onBeginsOnChange(e.target.value || null)} />
               </label>
-              <label className="lesson-field">
+              <label className="lesson-field" data-tour="calendar-tools">
                 <span className="field-label">From</span>
                 <HourSelect value={range.start} hours={ALL_HOURS.filter((h) => h < range.end)} onChange={(start) => onRangeChange({ ...range, start })} />
               </label>
-              <label className="lesson-field">
+              <label className="lesson-field" data-tour="calendar-tools">
                 <span className="field-label">To</span>
                 <HourSelect value={range.end} hours={ALL_HOURS.filter((h) => h > range.start)} onChange={(end) => onRangeChange({ ...range, end })} />
               </label>
-              <button className="btn week-days-off" onClick={() => setClearing(true)} disabled={data.blocks.length === 0}>
+              <button className="btn week-days-off" onClick={() => setClearing(true)} disabled={data.blocks.length === 0} data-tour="calendar-tools">
                 Clear
               </button>
-              <button className="btn week-days-off" onClick={() => setChoosingPalette(true)}>
+              <button className="btn week-days-off" onClick={() => setChoosingPalette(true)} data-tour="calendar-tools">
                 Colours
               </button>
-              <button className="btn week-days-off" onClick={() => setSettingDaysOff(true)}>
+              <button className="btn week-days-off" onClick={() => setSettingDaysOff(true)} data-tour="calendar-tools">
                 Days off
               </button>
-              <button className="btn week-days-off" onClick={() => setSettingGoals(true)}>
+              <button className="btn week-days-off" onClick={() => setSettingGoals(true)} data-tour="calendar-tools">
                 Goals
               </button>
             </>
           )}
           {!editMode && (
-            <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene">
+            <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene" data-tour="zen-button">
               Zen
             </button>
           )}
-          <button className={`btn week-days-off${editMode ? ' btn-primary' : ''}`} onClick={toggleEditMode}>
+          <button className={`btn week-days-off${editMode ? ' btn-primary' : ''}`} onClick={toggleEditMode} data-tour="edit-calendar">
             {editMode ? 'Done editing' : 'Edit calendar'}
           </button>
         </div>
@@ -598,7 +599,8 @@ export function WeekGrid({
           onExport={exportPresets}
         />
       )}
-      <div className="week-scroll">
+      {editMode ? <Tour id="calendarEdit" /> : <Tour id="calendar" />}
+      <div className="week-scroll" data-tour="week-grid">
         <div
           ref={week}
           className={`week${picked ? ' placing' : ''}${editMode ? '' : ' viewing'}`}
@@ -643,6 +645,7 @@ export function WeekGrid({
                   className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${isCovered ? ' covered' : ''}${item.cancelled ? ' cancelled' : hasPassed(weekDates[item.weekday], item.end, today, minuteNow) ? ' past' : ''}${selected.includes(item.key) ? ' selected' : ''}${beingDragged(item) ? ' dragging' : ''}`}
                   style={{ ...position(item, lane, count), ...colored(colorOf(block)) } as React.CSSProperties}
                   data-key={item.key}
+                  data-tour="block"
                   role="button"
                   tabIndex={0}
                   title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
@@ -736,14 +739,14 @@ export function WeekGrid({
       )}
       {editMode && (
         <div className="week-foot">
-          <p className="week-mode" role="status">
+          <p className="week-mode" role="status" data-tour="move-mode">
             <strong>
               {moveMode + 1}. {MOVE_MODES[moveMode].name}
             </strong>
             <span>{MOVE_MODES[moveMode].text}</span>
             <span className="week-mode-hint">Right-click to switch</span>
           </p>
-          <button className="btn btn-small week-plan" onClick={() => setMovingPlan(true)}>
+          <button className="btn btn-small week-plan" onClick={() => setMovingPlan(true)} data-tour="plan-file">
             Plan file
           </button>
         </div>

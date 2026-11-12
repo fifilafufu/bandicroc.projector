@@ -10,6 +10,7 @@ import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
 import { MinusIcon, PlusIcon } from '../components/icons'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
+import { Tour } from '../tour/Tour'
 
 const IDLE_MS = 2000
 const LINE_PX = 16
@@ -196,26 +197,27 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
         </div>
       )}
       <SaveStatus copy={copy} />
+      {image && <Tour id="viewer" />}
       {image && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
-        <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake}>
+        <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake} data-tour="viewer-toolbar">
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />
           <NotesEyeButton a={a} />
           <span className="overlay-sep" />
-          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out">
+          <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= minScale(image, stage) + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out" data-tour="zoom">
             <MinusIcon />
           </button>
-          <span className="zoom-percent" aria-live="polite">
+          <span className="zoom-percent" aria-live="polite" data-tour="zoom">
             {percent}%
           </span>
-          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.scale >= MAX_ZOOM - 0.001} title={tip('zoomIn', 'Zoom in')} aria-label="Zoom in">
+          <button className="overlay-btn" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.scale >= MAX_ZOOM - 0.001} title={tip('zoomIn', 'Zoom in')} aria-label="Zoom in" data-tour="zoom">
             <PlusIcon />
           </button>
           <span className="overlay-sep" />
-          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={atFit} title={tip('fit', 'Fit to window')}>
+          <button className="overlay-btn overlay-text-btn" onClick={fit} disabled={atFit} title={tip('fit', 'Fit to window')} data-tour="zoom">
             Fit
           </button>
-          <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title={tip('actualSize', 'Actual size')}>
+          <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title={tip('actualSize', 'Actual size')} data-tour="zoom">
             100%
           </button>
         </div>

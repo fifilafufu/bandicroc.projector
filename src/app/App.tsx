@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { TourId } from '../../shared/tours'
+import { TourContext } from '../tour/Tour'
 import type { CalendarView, Category, CategoryView, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import type { TimeRange } from '../calendar/WeekGrid'
@@ -35,6 +37,16 @@ export function App() {
   const leaveGuard = useRef<LeaveGuard | null>(null)
   const zenSaves = useRef<Promise<unknown>>(Promise.resolve())
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
+  // The tours seen so far, kept up to date for two tours ending close together.
+  const toursSeen = useRef<TourId[]>([])
+  toursSeen.current = settings?.toursSeen ?? []
+  const onTourSeen = useCallback((id: TourId) => {
+    const next = [...toursSeen.current.filter((seen) => seen !== id), id]
+    toursSeen.current = next
+    setSettings((s) => s && { ...s, toursSeen: next })
+    zenSaves.current = zenSaves.current.then(() => window.api.updateSettings({ toursSeen: next })).catch(() => undefined)
+  }, [])
+  const tours = useMemo(() => ({ seen: settings?.toursSeen ?? [], onSeen: onTourSeen }), [settings?.toursSeen, onTourSeen])
   const onFolderMissing = useCallback(() => setFolderMissing(true), [])
 
   const [themes, setThemes] = useState<Theme[] | null>(null)
@@ -245,67 +257,69 @@ export function App() {
   )
 
   return (
-    <div className="app">
-      {topBar}
-      {current.name === 'viewer' ? (
-        <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
-      ) : (
-        <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
-          <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}`}>
-            {showFirstRun ? (
-              <>
-                <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />
-                <FirstRun
-                  onChosen={chooseFolder}
-                  notice={
-                    folderMissing ? (
-                      <>
-                        Folder not found: <HiddenPath path={settings.mainFolder!} />. It may have been moved or renamed. Pick it again.
-                      </>
-                    ) : undefined
-                  }
+    <TourContext.Provider value={tours}>
+      <div className="app">
+        {topBar}
+        {current.name === 'viewer' ? (
+          <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
+        ) : (
+          <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
+            <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}`}>
+              {showFirstRun ? (
+                <>
+                  <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />
+                  <FirstRun
+                    onChosen={chooseFolder}
+                    notice={
+                      folderMissing ? (
+                        <>
+                          Folder not found: <HiddenPath path={settings.mainFolder!} />. It may have been moved or renamed. Pick it again.
+                        </>
+                      ) : undefined
+                    }
+                  />
+                </>
+              ) : current.name === 'calendar' ? (
+                <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} zen={settings} onZenChange={changeZen} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
+              ) : current.name === 'category' ? (
+                <CategoryScreen
+                  key={current.category.path}
+                  category={current.category}
+                  view={settings.categoryView}
+                  onViewChange={setCategoryView}
+                  onOpenFile={(file, notes) => openFile(current.category, file, notes)}
+                  scrollRef={scrollRef}
+                  initialScroll={categoryScroll.current}
+                  onCategoryGone={goHome}
                 />
-              </>
-            ) : current.name === 'calendar' ? (
-              <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} zen={settings} onZenChange={changeZen} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
-            ) : current.name === 'category' ? (
-              <CategoryScreen
-                key={current.category.path}
-                category={current.category}
-                view={settings.categoryView}
-                onViewChange={setCategoryView}
-                onOpenFile={(file, notes) => openFile(current.category, file, notes)}
-                scrollRef={scrollRef}
-                initialScroll={categoryScroll.current}
-                onCategoryGone={goHome}
-              />
-            ) : (
-              <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} onOpenCategory={openCategory} onOpenCalendar={() => setScreen({ name: 'calendar' })} />
-            )}
-          </main>
-        </div>
-      )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} onClose={closeSettings} />}
-      {appearanceOpen && themes && (
-        <AppearanceDialog
-          themeId={settings.themeId}
-          mode={cleanThemeMode(settings.themeMode)}
-          themes={themes}
-          palette={settings.blockPalette}
-          minute={minute}
-          scene={settings.zenScene}
-          nights={settings.zenNights}
-          draft={themeDraft}
-          onDraftChange={setThemeDraft}
-          onPick={pickTheme}
-          onModeChange={setThemeMode}
-          zenTheme={settings.zenTheme}
-          onZenThemeChange={setZenTheme}
-          onSaveThemes={saveThemes}
-          // Appearance opens from Settings, so closing it goes back there.
-          onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}
-        />
-      )}
-    </div>
+              ) : (
+                <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} onOpenCategory={openCategory} onOpenCalendar={() => setScreen({ name: 'calendar' })} />
+              )}
+            </main>
+          </div>
+        )}
+        {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => changeZen({ toursSeen: [] })} onClose={closeSettings} />}
+        {appearanceOpen && themes && (
+          <AppearanceDialog
+            themeId={settings.themeId}
+            mode={cleanThemeMode(settings.themeMode)}
+            themes={themes}
+            palette={settings.blockPalette}
+            minute={minute}
+            scene={settings.zenScene}
+            nights={settings.zenNights}
+            draft={themeDraft}
+            onDraftChange={setThemeDraft}
+            onPick={pickTheme}
+            onModeChange={setThemeMode}
+            zenTheme={settings.zenTheme}
+            onZenThemeChange={setZenTheme}
+            onSaveThemes={saveThemes}
+            // Appearance opens from Settings, so closing it goes back there.
+            onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}
+          />
+        )}
+      </div>
+    </TourContext.Provider>
   )
 }

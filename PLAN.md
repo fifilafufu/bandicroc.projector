@@ -44,8 +44,10 @@ A finished step keeps one sentence here; its full notes and "done when" checks a
 
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
+Running from the project, the `BANDICROC_DATA_DIR` environment variable points the app at a test data folder instead.
+
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene, zoom, nights and mirroring (`zenScene`, `zenZoom`, `zenNights`, `zenFlip`), breathing seconds (`breath`), latitude (`latitude`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
+- `settings.json` — main folder path, mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene, zoom, nights and mirroring (`zenScene`, `zenZoom`, `zenNights`, `zenFlip`), breathing seconds (`breath`), latitude (`latitude`), tours already seen (`toursSeen`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
 - `themes.json` — `Theme[]` (`shared/theme.ts`): your own themes, and edited built-ins under the built-in's id
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
@@ -158,6 +160,8 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - [x] **4.5 Appearance dialog** Appearance dialog (Settings → Appearance) with Mode for Classic, theme cards, live edits, per-theme "Accent follows the calendar palette", and the theme served as `cmtheme://` before first paint.
 
 - [x] **4.6 Day themes + theme import/export** Koi, Forest and Mountains themes and a "Follows the time of day" switch fade between day and night on a sun clock (`shared/sun.ts`, latitude in Settings), shared with the zen scenes; themes export and import as JSON; Street removed.
+
+- [x] **4.7 First-use tours (added)** Each screen shows a short spotlight tour the first time it opens (`src/tour/`, `toursSeen` in settings), only on new installs, with Show again under Tours in Settings.
 
 ## Phase 5 — Packaging
 

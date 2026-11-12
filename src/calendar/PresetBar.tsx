@@ -26,7 +26,7 @@ export function PresetBar({
   onExport: () => void
 }) {
   return (
-    <section className="preset-bar" aria-label="Presets">
+    <section className="preset-bar" aria-label="Presets" data-tour="presets">
       <div className="preset-head">
         <h3 className="preset-title">Presets</h3>
         <div className="preset-actions">
