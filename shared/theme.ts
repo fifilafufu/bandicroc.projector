@@ -441,7 +441,7 @@ export function nightOf(theme: Theme): NightColors {
 /** The colours at the edges of a zen scene: what the app's background meets. */
 export function sceneEdges(scene: ZenScene, minute: number, nights?: ZenNights): string[] {
   const c = zenColors(scene, minute, nights).scene as Record<string, string>
-  const keys = { koi: ['water', 'deep', 'shade'], forest: ['skyTop', 'skyLow', 'bank', 'pine'], mountain: ['skyTop', 'skyLow', 'near', 'pine', 'shrub'], lagoon: ['skyTop', 'skyLow', 'sea', 'sand', 'frondDark'] }[scene]
+  const keys = { koi: ['water', 'deep', 'shade'], forest: ['skyTop', 'skyLow', 'bank', 'pine'], mountain: ['skyTop', 'skyLow', 'near', 'pine', 'shrub'] }[scene]
   return keys.map((k) => c[k])
 }
 

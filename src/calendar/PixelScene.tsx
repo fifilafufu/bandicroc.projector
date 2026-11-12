@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { ZenScene } from '../../shared/types'
 import type { SceneColors } from '../../shared/zen'
 import { forestScene } from './pixel/forest'
-import { lagoonScene } from './pixel/lagoon'
 import { mountainScene } from './pixel/mountain'
 import { pondScene } from './pixel/pond'
 import { Raster, viewFor, type View } from './pixel/raster'
@@ -17,7 +16,6 @@ const LONGEST_FRAME = 0.25
 function makeScene(scene: ZenScene): Scene {
   if (scene === 'koi') return pondScene()
   if (scene === 'mountain') return mountainScene()
-  if (scene === 'lagoon') return lagoonScene()
   return forestScene()
 }
 

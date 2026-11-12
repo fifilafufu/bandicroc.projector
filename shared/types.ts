@@ -2,9 +2,9 @@ import type { ThemeMode } from './theme'
 
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
-/** What fills the zen view: the forest lake, the mountain ridges, the koi pond seen from above, or a tropical lagoon. */
-export type ZenScene = 'forest' | 'mountain' | 'koi' | 'lagoon'
-export const ZEN_SCENES: ZenScene[] = ['forest', 'mountain', 'koi', 'lagoon']
+/** What fills the zen view: the forest lake, the mountain ridges or the koi pond seen from above. */
+export type ZenScene = 'forest' | 'mountain' | 'koi'
+export const ZEN_SCENES: ZenScene[] = ['forest', 'mountain', 'koi']
 /** How the scenes look after dark: crisp (cool, deep blue) or balmy (warm and lively: violet dusk, turquoise water). */
 export type ZenNights = 'crisp' | 'balmy'
 export const ZEN_NIGHTS: ZenNights[] = ['crisp', 'balmy']

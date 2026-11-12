@@ -49,7 +49,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Before the start date: faint diagonal lines (muted 9%, every 11px), no hour lines, day names 40%, dashed accent line where it starts, a small note when 2+ days wide
 
 ## Zen view
-- Scenes in pixel art (Forest, Mountains, Koi, Lagoon), colours from the time of day and Zen nights (Crisp or Balmy), not the theme; mirrored left to right by a toggle button beside the scene picker (selected state when on; not for Koi); details in `docs/zen-scenes.md`. With reduced motion on in Windows, everything stands still
+- Scenes in pixel art (Forest, Mountains, Koi), colours from the time of day and Zen nights (Crisp or Balmy), not the theme; mirrored left to right by a toggle button beside the scene picker (selected state when on; not for Koi); details in `docs/zen-scenes.md`. With reduced motion on in Windows, everything stands still
 - Text on a plate at 86% in the upper sky's colour (water for Koi), adjusted so text is ≥ 7:1 and secondary ≥ 4.5:1 at every minute: date 12.5px, clock 64px/650, status 16px/600, calm line 13px
 - Breathing circle 96px, only while running; a button beside Breathe shows the seconds (4-4-4-4)
 - Day panel: frosted glass, surface 72% over the scene blurred 6px (day column 55%), at most 420px or 46% of the card

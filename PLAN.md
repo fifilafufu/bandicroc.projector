@@ -182,9 +182,9 @@ Not part of the MVP. Picked up only when asked for.
 
 - [x] **Pixel-art zen scenes** Forest, Koi and Mountains in pixel art, with colours blended minute by minute from keyframes and a text plate kept readable (`src/calendar/pixel/`, `shared/pixel.ts`).
 
-- [ ] **Lagoon scene, balmy nights, mirrored scenes**
-  A tropical Lagoon scene (`src/calendar/pixel/lagoon.ts`), Zen nights Crisp/Balmy in Settings for every scene, and a button that mirrors the scene (not Koi).
-  *Done when:* Lagoon shows turquoise water, a beach and palms that sway, with waves running up the sand; with Balmy, every scene stays warm after sunset (violet sky, turquoise koi water) and with Crisp it looks as before; the mirror button flips Forest, Mountains and Lagoon and is remembered after a restart.
+- [ ] **Balmy nights, mirrored scenes**
+  Zen nights Crisp/Balmy in Settings for every scene, and a button that mirrors the scene (not Koi).
+  *Done when:* with Balmy, every scene stays warm after sunset (violet sky, turquoise koi water) and with Crisp it looks as before; the mirror button flips Forest and Mountains and is remembered after a restart.
 
 - [ ] **Pinned folders (was 3.9, moved here)**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json` as `{ path, blockId }[]`, and the file of a class as `filePath` in `classes.json`; the original files are only read.
