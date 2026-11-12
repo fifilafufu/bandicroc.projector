@@ -120,9 +120,15 @@ export function pondScene(): PixelScene {
   }
 }
 
+/** How far the shallows lean toward the light, and how bright the water must be (brightest channel, 0–1) to get all of it. */
+const SHALLOW_LIGHT = 0.16
+const SHALLOW_FULL_AT = 0.6
+
 /** The pond floor in four tones: lighter shallows, the water, and darker patches where it's deep, with ragged edges. */
 function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof PondColors>>): void {
-  const lit = mix(c.water, c.light, 0.16)
+  // The shallows lean toward the light, less as the water darkens: at night a full step toward the pale moonlight
+  // would read as a reflection, so they stay about as far above the water as the deep patches sit below it.
+  const lit = mix(c.water, c.light, SHALLOW_LIGHT * Math.min(1, Math.max(...c.water) / 255 / SHALLOW_FULL_AT))
   for (let y = 0; y < r.h; y++) {
     for (let x = 0; x < r.w; x++) {
       const X = unitX(view, x)
