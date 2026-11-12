@@ -1,6 +1,6 @@
 import type { PlanFile } from './plan'
 import type { Theme } from './theme'
-import type { CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
+import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
 
 export interface Api {
   /** Running from the project, not from the installer: test tools may show. */
@@ -38,6 +38,10 @@ export interface Api {
   pickPlan(): Promise<PlanFile | 'unreadable' | null>
   /** Replaces the whole calendar. Resolves to the settings after it. */
   applyPlan(plan: PlanFile): Promise<Settings>
+  /** Saves these presets as a file the user picks. Resolves to its name, or null if cancelled. */
+  exportPresets(presets: BlockPreset[]): Promise<string | null>
+  /** Reads a presets file the user picks, changing nothing. Null if cancelled. */
+  pickPresets(): Promise<BlockPreset[] | 'unreadable' | null>
   /** The user's own themes and edited built-ins (themes.json). */
   getThemes(): Promise<Theme[]>
   /** Tells the main process whether the zen view is open, for the theme that follows the zen scene. */

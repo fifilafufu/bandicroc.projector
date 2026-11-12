@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { allPresets, clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { advanceClass, applyMove, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { daysLeftText, followGoal, goalsInWeek, goalsToShow, goalTimeText, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
+import { keepColors, mergePresets } from '../../shared/presets'
 import type { BlockPreset, Goal, MovedClass, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekdayOf, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
@@ -18,6 +19,7 @@ import { PaletteDialog, type ColorTag } from './PaletteDialog'
 import { PlanDialog } from './PlanDialog'
 import { PresetBar } from './PresetBar'
 import { PresetDialog } from './PresetDialog'
+import { ImportPresetsDialog, StarterDialog } from './StarterDialog'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { useTestClock } from '../app/dayClock'
@@ -128,6 +130,12 @@ export function WeekGrid({
   const [choosingPalette, setChoosingPalette] = useState(false)
   const [settingGoals, setSettingGoals] = useState(false)
   const [movingPlan, setMovingPlan] = useState(false)
+  /** The "I'm a…" starter sets are open. */
+  const [choosingStarter, setChoosingStarter] = useState(false)
+  /** Presets read from a file, waiting for Replace or Add. */
+  const [importingPresets, setImportingPresets] = useState<BlockPreset[] | null>(null)
+  const [presetNote, setPresetNote] = useState<{ text: string; error?: boolean } | null>(null)
+  const askedStarter = useRef(false)
   /** Off, the calendar is only to look at: everything that changes it is hidden. */
   const [editMode, setEditMode] = useState(false)
   /** The class open to read. */
@@ -363,21 +371,21 @@ export function WeekGrid({
     const changed = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
     // The name and emoji belong to every block of that name.
     const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
-    const same = allPresets(data!.presets).find((p) => p.title === block.title)
+    const same = data!.presets.find((p) => p.title === block.title)
     const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
-    change({ blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
+    change({ ...data!, blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
     if (records !== classes) changeClasses(records)
     setEditing(null)
   }
 
   /** Saves a preset, and the blocks that had its old name follow it. */
   function savePreset(preset: BlockPreset, oldTitle: string) {
-    change({ blocks: followPreset(data!.blocks, oldTitle, preset), presets: withPreset(data!.presets, preset) })
+    change({ ...data!, blocks: followPreset(data!.blocks, oldTitle, preset), presets: withPreset(data!.presets, preset) })
   }
 
   /** A preset colours the blocks with its name. Blocks of a name with no preset keep a colour of their own. */
   function setTagColor(tag: ColorTag, color: string) {
-    const preset = allPresets(data!.presets).find((p) => p.title === tag.title)
+    const preset = data!.presets.find((p) => p.title === tag.title)
     if (preset) savePreset({ ...preset, color }, preset.title)
     else change({ ...data!, blocks: data!.blocks.map((b) => (b.title === tag.title ? { ...b, color } : b)) })
   }
@@ -400,9 +408,46 @@ export function WeekGrid({
     change({ ...data!, blocks: releaseGoal(data!.blocks, goal.id) })
   }
 
+  // The first time the Calendar opens, it asks who it's for.
+  useEffect(() => {
+    if (data && data.presetsReady === false && !askedStarter.current) {
+      askedStarter.current = true
+      setChoosingStarter(true)
+    }
+  }, [data])
+
+  useEffect(() => {
+    if (!presetNote) return
+    const timer = setTimeout(() => setPresetNote(null), 3500)
+    return () => clearTimeout(timer)
+  }, [presetNote])
+
+  /** Presets from a starter set or a file, in place of mine or added to them. Blocks of a preset that goes keep its colour. */
+  function applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add') {
+    const next = mergePresets(data!.presets, incoming, replaceOrAdd)
+    change({ blocks: keepColors(data!.blocks, data!.presets, next), presets: next, presetsReady: true })
+    setPicked(null)
+  }
+
+  async function exportPresets() {
+    try {
+      const name = await window.api.exportPresets(data!.presets)
+      if (name) setPresetNote({ text: `Presets saved as ${name}` })
+    } catch {
+      setPresetNote({ text: 'Couldn’t save the presets file', error: true })
+    }
+  }
+
+  async function importPresets() {
+    const picked = await window.api.pickPresets()
+    if (picked === 'unreadable') setPresetNote({ text: 'That file isn’t a Bandicroc presets file. Nothing was changed.', error: true })
+    else if (picked && picked.length === 0) setPresetNote({ text: 'That presets file is empty. Nothing was changed.', error: true })
+    else if (picked) setImportingPresets(picked)
+  }
+
   if (!data) return null
 
-  const presets = allPresets(data.presets)
+  const presets = data.presets
   const presetColors = new Map(presets.map((p) => [p.title, p.color]))
   const colorOf = (block: TimeBlock) => presetColors.get(block.title) ?? block.color
   const loose = data.blocks.filter((b, i) => !presetColors.has(b.title) && data.blocks.findIndex((o) => o.title === b.title) === i)
@@ -545,6 +590,12 @@ export function WeekGrid({
             setEditingPreset(preset)
           }}
           onDelete={setDeletingPreset}
+          onStarter={() => {
+            setPicked(null)
+            setChoosingStarter(true)
+          }}
+          onImport={importPresets}
+          onExport={exportPresets}
         />
       )}
       <div className="week-scroll">
@@ -739,7 +790,7 @@ export function WeekGrid({
           }}
         />
       )}
-      {movingPlan && <PlanDialog onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
+      {movingPlan && <PlanDialog presets={data.presets} onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
       {details && <ClassDetails item={details} title={blockName(details.block)} daysOff={daysOff} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
       {settingGoals && (
@@ -834,12 +885,34 @@ export function WeekGrid({
           onClose={() => setDeletingPreset(null)}
           onDelete={() => {
             // Its blocks keep the colour it gave them.
-            change({ blocks: data.blocks.map((b) => (b.title === deletingPreset.title ? { ...b, color: deletingPreset.color } : b)), presets: data.presets.filter((p) => p.id !== deletingPreset.id) })
+            change({ ...data, blocks: data.blocks.map((b) => (b.title === deletingPreset.title ? { ...b, color: deletingPreset.color } : b)), presets: data.presets.filter((p) => p.id !== deletingPreset.id) })
             if (picked?.id === deletingPreset.id) setPicked(null)
             setDeletingPreset(null)
           }}
         />
       )}
+      {choosingStarter && (
+        <StarterDialog
+          hasPresets={data.presets.length > 0}
+          onApply={(chosen, replaceOrAdd) => {
+            applyPresets(chosen, replaceOrAdd)
+            setChoosingStarter(false)
+          }}
+          onClose={() => setChoosingStarter(false)}
+        />
+      )}
+      {importingPresets && (
+        <ImportPresetsDialog
+          presets={importingPresets}
+          hasPresets={data.presets.length > 0}
+          onApply={(replaceOrAdd) => {
+            applyPresets(importingPresets, replaceOrAdd)
+            setImportingPresets(null)
+          }}
+          onClose={() => setImportingPresets(null)}
+        />
+      )}
+      {presetNote && <Toast text={presetNote.text} error={presetNote.error} />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>
   )

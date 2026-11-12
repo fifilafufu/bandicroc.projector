@@ -1,8 +1,10 @@
+import { withLegacyPresets } from './blocks'
 import { BLOCK_PALETTES } from './colors'
 import type { BlockPreset, CalendarBlocks, ClassRecord, Goal, Settings, TimeBlock } from './types'
 
 const KIND = 'bandicroc-plan'
-const VERSION = 1
+/** Version 1 stored only changes to the presets that were built in then. */
+const VERSION = 2
 
 /** The settings that belong to the calendar. The main folder and notifications stay with each PC. */
 export type PlanSettings = Pick<Settings, 'calendarStart' | 'calendarEnd' | 'calendarBeginsOn' | 'daysOff' | 'blockPalette'>
@@ -17,8 +19,8 @@ export interface PlanFile {
   settings: PlanSettings
 }
 
-export function makePlan(calendar: CalendarBlocks, classes: ClassRecord[], goals: Goal[], { calendarStart, calendarEnd, calendarBeginsOn, daysOff, blockPalette }: Settings): PlanFile {
-  return { kind: KIND, version: VERSION, calendar, classes, goals, settings: { calendarStart, calendarEnd, calendarBeginsOn, daysOff, blockPalette } }
+export function makePlan({ blocks, presets }: CalendarBlocks, classes: ClassRecord[], goals: Goal[], { calendarStart, calendarEnd, calendarBeginsOn, daysOff, blockPalette }: Settings): PlanFile {
+  return { kind: KIND, version: VERSION, calendar: { blocks, presets }, classes, goals, settings: { calendarStart, calendarEnd, calendarBeginsOn, daysOff, blockPalette } }
 }
 
 type Fields = Record<string, unknown>
@@ -54,10 +56,10 @@ export function readPlan(text: string): PlanFile | null {
   } catch {
     return null
   }
-  if (!isFields(file) || file.kind !== KIND || file.version !== VERSION || !isFields(file.calendar)) return null
+  if (!isFields(file) || file.kind !== KIND || (file.version !== VERSION && file.version !== 1) || !isFields(file.calendar)) return null
   const { blocks, presets } = file.calendar
   const { classes, goals } = file
   const settings = readSettings(file.settings)
   if (!settings || !listOf<TimeBlock>(blocks, isBlock) || !listOf<BlockPreset>(presets, isPreset) || !listOf<ClassRecord>(classes, isClass) || !listOf<Goal>(goals, isGoal)) return null
-  return { kind: KIND, version: VERSION, calendar: { blocks, presets }, classes, goals, settings }
+  return { kind: KIND, version: VERSION, calendar: { blocks, presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes, goals, settings }
 }

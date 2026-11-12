@@ -18,7 +18,9 @@ export function useBlocks() {
     })
   }, [])
 
-  function change(next: CalendarBlocks) {
+  function change(changed: CalendarBlocks) {
+    // Whether a starter set was picked stays, unless the change says otherwise.
+    const next = { ...changed, presetsReady: changed.presetsReady ?? data?.presetsReady ?? false }
     setData(next)
     window.api.saveBlocks(next).then(() => setFailed(false), () => setFailed(true))
   }

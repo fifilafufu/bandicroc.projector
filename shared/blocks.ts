@@ -12,8 +12,11 @@ export const DEFAULT_BLOCK_COLOR = BLUE
 
 const preset = (title: string, emoji: string, color: string, minutes = 60): BlockPreset => ({ id: `built-in:${title}`, title, emoji, color, minutes })
 
-/** Ready-made blocks. No country flags: Windows shows those as letters. */
-export const BUILT_IN_PRESETS: BlockPreset[] = [
+/**
+ * The presets that were built into the app before starter sets. A calendar made back then, and a plan file of
+ * version 1, only stored changes to these, so they become its own presets.
+ */
+export const LEGACY_PRESETS: BlockPreset[] = [
   preset('German', '🥨', YELLOW),
   preset('English', '☕', BLUE),
   preset('Polish', '🥟', RED),
@@ -29,10 +32,10 @@ export const BUILT_IN_PRESETS: BlockPreset[] = [
   { ...preset('Shower', '🚿', 'teal-light', 30), countsAsLesson: false }
 ]
 
-/** The presets to show: the built-in ones, with any changes made to them, then your own. */
-export function allPresets(saved: BlockPreset[]): BlockPreset[] {
-  const builtIn = new Set(BUILT_IN_PRESETS.map((p) => p.id))
-  return [...BUILT_IN_PRESETS.map((p) => ({ ...p, ...saved.find((s) => s.id === p.id) })), ...saved.filter((p) => !builtIn.has(p.id))]
+/** Presets saved before starter sets: the old built-in ones with any changes made to them, then the saved ones. */
+export function withLegacyPresets(saved: BlockPreset[]): BlockPreset[] {
+  const builtIn = new Set(LEGACY_PRESETS.map((p) => p.id))
+  return [...LEGACY_PRESETS.map((p) => ({ ...p, ...saved.find((s) => s.id === p.id) })), ...saved.filter((p) => !builtIn.has(p.id))]
 }
 
 /** The saved presets with this one added, or changed where it was. */

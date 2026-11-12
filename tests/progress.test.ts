@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allPresets, BUILT_IN_PRESETS, countsAsLesson } from '../shared/blocks'
+import { withLegacyPresets, LEGACY_PRESETS, countsAsLesson } from '../shared/blocks'
 import { advanceClass, changeClass, classesInWeek, type CalendarClass } from '../shared/classes'
 import { nextProgress, progressState } from '../shared/lessons'
 import type { ClassRecord, TimeBlock } from '../shared/types'
@@ -71,7 +71,7 @@ describe('advanceClass', () => {
 })
 
 describe('countsAsLesson', () => {
-  const presets = allPresets([])
+  const presets = withLegacyPresets([])
   it('goes by the switch, with or without an end date', () => {
     expect(countsAsLesson({ title: 'Nap', countsAsLesson: true }, presets)).toBe(true)
     expect(countsAsLesson({ ...weekly, countsAsLesson: false }, presets)).toBe(false)
@@ -86,18 +86,18 @@ describe('countsAsLesson', () => {
 })
 
 describe('presets', () => {
-  const counting = (title: string, saved = allPresets([])) => saved.find((p) => p.title === title)!.countsAsLesson !== false
-  const meal = BUILT_IN_PRESETS.find((p) => p.title === 'Meal')!
+  const counting = (title: string, saved = withLegacyPresets([])) => saved.find((p) => p.title === title)!.countsAsLesson !== false
+  const meal = LEGACY_PRESETS.find((p) => p.title === 'Meal')!
 
   it('count by default, except Meal and Shower', () => {
-    expect(BUILT_IN_PRESETS.filter((p) => p.countsAsLesson === false).map((p) => p.title)).toEqual(['Meal', 'Shower'])
+    expect(LEGACY_PRESETS.filter((p) => p.countsAsLesson === false).map((p) => p.title)).toEqual(['Meal', 'Shower'])
     expect(counting('Maths')).toBe(true)
   })
   it('Meal stays out when it was edited before the switch existed', () => {
     const { countsAsLesson: _gone, ...edited } = { ...meal, emoji: '🍕' }
-    expect(counting('Meal', allPresets([edited]))).toBe(false)
+    expect(counting('Meal', withLegacyPresets([edited]))).toBe(false)
   })
   it('an edit can change it', () => {
-    expect(counting('Meal', allPresets([{ ...meal, countsAsLesson: true }]))).toBe(true)
+    expect(counting('Meal', withLegacyPresets([{ ...meal, countsAsLesson: true }]))).toBe(true)
   })
 })

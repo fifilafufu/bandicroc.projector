@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LEGACY_PRESETS } from '../shared/blocks'
 import { changeClass } from '../shared/classes'
 import { dueReminders } from '../shared/reminders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
@@ -6,7 +7,7 @@ import type { ClassRecord, TimeBlock } from '../shared/types'
 // Thursday 5 November 2026.
 const at = (hour: number, minute: number, second = 0) => new Date(2026, 10, 5, hour, minute, second)
 const history: TimeBlock = { id: 'h', title: 'History', emoji: '🏛️', color: 'blue-mid', weekday: 3, start: 720, end: 780 }
-const due = (blocks: TimeBlock[], now: Date, records: ClassRecord[] = []) => dueReminders(blocks, [], records, [], now)
+const due = (blocks: TimeBlock[], now: Date, records: ClassRecord[] = []) => dueReminders(blocks, LEGACY_PRESETS, records, [], now)
 
 describe('dueReminders', () => {
   it('sends nothing 6 minutes before', () => {
@@ -52,8 +53,8 @@ describe('dueReminders', () => {
     expect(due([{ ...history, countsAsLesson: false }], at(11, 57))).toEqual([])
   })
   it('sends nothing before the calendar starts', () => {
-    expect(dueReminders([history], [], [], [], at(11, 57), '2026-11-06')).toEqual([])
-    expect(dueReminders([history], [], [], [], at(11, 57), '2026-11-05')).toHaveLength(1)
+    expect(dueReminders([history], LEGACY_PRESETS, [], [], at(11, 57), '2026-11-06')).toEqual([])
+    expect(dueReminders([history], LEGACY_PRESETS, [], [], at(11, 57), '2026-11-05')).toHaveLength(1)
   })
   it('sends for a class just after midnight', () => {
     expect(due([{ ...history, weekday: 4, start: 1, end: 60 }], at(23, 58))).toHaveLength(1)

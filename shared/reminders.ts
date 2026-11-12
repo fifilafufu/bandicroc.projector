@@ -1,4 +1,4 @@
-import { allPresets, countsAsLesson, DAY_MINUTES, timeLabel } from './blocks'
+import { countsAsLesson, DAY_MINUTES, timeLabel } from './blocks'
 import { addDays, classesInWeek } from './classes'
 import { dayKey } from './lessons'
 import type { ClassRecord, BlockPreset, TimeBlock } from './types'
@@ -17,7 +17,7 @@ export interface Reminder {
 export function dueReminders(blocks: TimeBlock[], presets: BlockPreset[], records: ClassRecord[], daysOff: number[], now: Date, beginsOn: string | null = null): Reminder[] {
   const today = dayKey(now)
   const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60
-  const known = allPresets(presets)
+  const known = presets
 
   // Tomorrow too: a class just after midnight is due just before it.
   return classesInWeek(blocks, records, daysOff, [today, addDays(today, 1)])

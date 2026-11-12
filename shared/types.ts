@@ -169,8 +169,9 @@ export interface BlockPreset extends BlockLook {
 
 export interface CalendarBlocks {
   blocks: TimeBlock[]
-  /** The ones you saved yourself; the built-in ones aren't stored. */
   presets: BlockPreset[]
+  /** A starter set was picked, or the presets came from before starter sets. Until then the Calendar asks "I'm a…". */
+  presetsReady?: boolean
 }
 
 export type FolderCheck = 'ok' | 'missing' | 'not-a-folder'

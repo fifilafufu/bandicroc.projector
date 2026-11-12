@@ -3,7 +3,8 @@ import { promises as fs } from 'node:fs'
 import { basename, join } from 'node:path'
 import { dayKey } from '../shared/lessons'
 import { makePlan, readPlan, type PlanFile } from '../shared/plan'
-import type { Settings } from '../shared/types'
+import { makePresetsFile, readPresetsFile } from '../shared/presets'
+import type { BlockPreset, Settings } from '../shared/types'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, saveBlocks, saveClasses, saveGoals, updateSettings } from './store'
 
 const FILTERS = [{ name: 'Bandicroc plan', extensions: ['json'] }]
@@ -31,6 +32,28 @@ export async function pickPlan(win: BrowserWindow): Promise<PlanFile | 'unreadab
 
 /** Replaces the calendar on this PC with the plan. */
 export async function applyPlan({ calendar, classes, goals, settings }: PlanFile): Promise<Settings> {
-  await Promise.all([saveBlocks(calendar), saveClasses(classes), saveGoals(goals)])
+  await Promise.all([saveBlocks({ ...calendar, presetsReady: true }), saveClasses(classes), saveGoals(goals)])
   return updateSettings(settings)
+}
+
+const PRESET_FILTERS = [{ name: 'Bandicroc presets', extensions: ['json'] }]
+
+/** Saves the presets as a file the user picks. Resolves to its name, or null if cancelled. */
+export async function exportPresets(win: BrowserWindow, presets: BlockPreset[]): Promise<string | null> {
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: 'Export your presets',
+    defaultPath: join(app.getPath('documents'), `Bandicroc presets ${dayKey(new Date())}.json`),
+    filters: PRESET_FILTERS
+  })
+  if (canceled || !filePath) return null
+  await fs.writeFile(filePath, JSON.stringify(makePresetsFile(presets), null, 2), 'utf8')
+  return basename(filePath)
+}
+
+/** Reads a presets file the user picks, without changing anything. Null if cancelled. */
+export async function pickPresets(win: BrowserWindow): Promise<BlockPreset[] | 'unreadable' | null> {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, { title: 'Import presets', properties: ['openFile'], filters: PRESET_FILTERS })
+  if (canceled || !filePaths[0]) return null
+  const text = await fs.readFile(filePaths[0], 'utf8').catch(() => '')
+  return readPresetsFile(text) ?? 'unreadable'
 }

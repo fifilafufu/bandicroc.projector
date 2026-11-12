@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUILT_IN_PRESETS } from '../shared/blocks'
+import { LEGACY_PRESETS } from '../shared/blocks'
 import { BLOCK_PALETTES, blockColor, blockInk, colorTag, contrast, HUES, paletteAccent, SHADES, tagOf } from '../shared/colors'
 
 const tags = HUES.flatMap((hue) => SHADES.map((shade) => colorTag(hue, shade)))
@@ -20,7 +20,7 @@ describe('palettes', () => {
     expect(blockColor('blue-mid', 'Gone')).toBe(blockColor('blue-mid', 'Classic'))
   })
   it('tags every built-in preset', () => {
-    for (const { color } of BUILT_IN_PRESETS) expect(tagOf(color)).toBe(color)
+    for (const { color } of LEGACY_PRESETS) expect(tagOf(color)).toBe(color)
   })
 })
 

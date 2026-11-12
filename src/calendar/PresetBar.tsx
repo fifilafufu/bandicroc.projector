@@ -9,7 +9,10 @@ export function PresetBar({
   onPress,
   onAdd,
   onEdit,
-  onDelete
+  onDelete,
+  onStarter,
+  onImport,
+  onExport
 }: {
   presets: BlockPreset[]
   picked: BlockPreset | null
@@ -18,43 +21,51 @@ export function PresetBar({
   onAdd: () => void
   onEdit: (preset: BlockPreset) => void
   onDelete: (preset: BlockPreset) => void
+  onStarter: () => void
+  onImport: () => void
+  onExport: () => void
 }) {
-  const chip = (preset: BlockPreset) => (
-    <button
-      key={preset.id}
-      className={`preset-chip${picked?.id === preset.id ? ' picked' : ''}`}
-      onPointerDown={(e) => onPress(e, preset)}
-      onClick={() => onPick(picked?.id === preset.id ? null : preset)}
-      onDoubleClick={() => onEdit(preset)}
-      aria-pressed={picked?.id === preset.id}
-    >
-      {preset.emoji && <span aria-hidden="true">{preset.emoji}</span>}
-      {preset.title}
-    </button>
-  )
-
   return (
-    <div className="preset-bar">
+    <section className="preset-bar" aria-label="Presets">
+      <div className="preset-head">
+        <h3 className="preset-title">Presets</h3>
+        <div className="preset-actions">
+          <button className="btn btn-small" onClick={onStarter} title="Start from a set for a job, school or free time">
+            Starter sets
+          </button>
+          <button className="btn btn-small" onClick={onImport}>
+            Import…
+          </button>
+          <button className="btn btn-small" onClick={onExport} disabled={presets.length === 0}>
+            Export…
+          </button>
+        </div>
+      </div>
       <div className="preset-list">
-        {presets.map((preset) =>
-          preset.id.startsWith('built-in:') ? (
-            chip(preset)
-          ) : (
-            <span key={preset.id} className="preset-saved">
-              {chip(preset)}
-              <button className="preset-delete" onClick={() => onDelete(preset)} title="Delete this preset" aria-label={`Delete preset ${preset.title}`}>
-                <CloseIcon />
-              </button>
-            </span>
-          )
-        )}
+        {presets.map((preset) => (
+          <span key={preset.id} className="preset-saved">
+            <button
+              className={`preset-chip${picked?.id === preset.id ? ' picked' : ''}`}
+              onPointerDown={(e) => onPress(e, preset)}
+              onClick={() => onPick(picked?.id === preset.id ? null : preset)}
+              onDoubleClick={() => onEdit(preset)}
+              aria-pressed={picked?.id === preset.id}
+            >
+              {preset.emoji && <span aria-hidden="true">{preset.emoji}</span>}
+              {preset.title}
+            </button>
+            <button className="preset-delete" onClick={() => onDelete(preset)} title="Delete this preset" aria-label={`Delete preset ${preset.title}`}>
+              <CloseIcon />
+            </button>
+          </span>
+        ))}
         <button className="preset-chip preset-add" onClick={onAdd} title="Add a preset" aria-label="Add a preset">
           <PlusIcon />
         </button>
       </div>
       <p className="helper">
-        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : 'Drag a preset onto the calendar. Click empty time for a new block, drag to select several, double-click a block or preset to edit it.'}
+        {picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : presets.length === 0 ? 'No presets yet. Add one with +, or pick a starter set.' : 'Drag a preset onto the calendar. Click empty time for a new block, drag to select several, double-click a block or preset to edit it.'}
       </p>
-    </div>
+    </section>
   )
 }

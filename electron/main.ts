@@ -5,10 +5,10 @@ import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
-import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
+import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
-import { applyPlan, exportPlan, pickPlan } from './plan'
+import { applyPlan, exportPlan, exportPresets, pickPlan, pickPresets } from './plan'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
@@ -188,6 +188,8 @@ function registerIpc(): void {
   ipcMain.handle('plan:export', (e) => exportPlan(BrowserWindow.fromWebContents(e.sender)!))
   ipcMain.handle('plan:pick', (e) => pickPlan(BrowserWindow.fromWebContents(e.sender)!))
   ipcMain.handle('plan:apply', (_e, plan: PlanFile) => applyPlan(plan))
+  ipcMain.handle('presets:export', (e, presets: BlockPreset[]) => exportPresets(BrowserWindow.fromWebContents(e.sender)!, presets))
+  ipcMain.handle('presets:pick', (e) => pickPresets(BrowserWindow.fromWebContents(e.sender)!))
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
   ipcMain.handle('folder:pick', async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)

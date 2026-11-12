@@ -40,7 +40,7 @@ describe('plan file', () => {
     expect(readPlan(text({ kind: 'theme' }))).toBeNull()
   })
   it('refuses a newer version', () => {
-    expect(readPlan(text({ version: 2 }))).toBeNull()
+    expect(readPlan(text({ version: 3 }))).toBeNull()
   })
   it('refuses broken parts', () => {
     expect(readPlan(text({ calendar: { blocks: [{ id: 'h' }], presets: [] } }))).toBeNull()
@@ -55,5 +55,14 @@ describe('plan file', () => {
     expect(readPlan(broken({ daysOff: [0, 1, 2, 3, 4, 5, 6] }))).toBeNull()
     expect(readPlan(broken({ blockPalette: 'Nope' }))).toBeNull()
     expect(readPlan(broken({ calendarBeginsOn: 'soon' }))).toBeNull()
+  })
+})
+
+describe('plan files from before starter sets', () => {
+  it('bring the presets that were built in then', () => {
+    const old = readPlan(text({ version: 1 }))!
+    expect(old.version).toBe(2)
+    expect(old.calendar.presets.map((p) => p.title)).toContain('German')
+    expect(old.calendar.presets.map((p) => p.title)).toContain('History')
   })
 })

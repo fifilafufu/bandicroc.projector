@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { allPresets, countsAsLesson, coveredCancelled, layoutDay, timeLabel } from '../../shared/blocks'
+import { countsAsLesson, coveredCancelled, layoutDay, timeLabel } from '../../shared/blocks'
 import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -71,7 +71,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const inRange = ({ start, end }: Span) => start < last && end > first
   const started = (shownOn: string) => !beginsOn || shownOn >= beginsOn
 
-  const presets = allPresets(data.presets)
+  const presets = data.presets
   const presetColors = new Map(presets.map((p) => [p.title, p.color]))
   const colored = (block: TimeBlock) => {
     const shown = blockColor(presetColors.get(block.title) ?? block.color, palette)

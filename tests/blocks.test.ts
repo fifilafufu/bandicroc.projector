@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { durationLabel, allPresets, BUILT_IN_PRESETS, clamp, followPreset, withPreset, firstCharacter, coveredCancelled, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
+import { durationLabel, withLegacyPresets, LEGACY_PRESETS, clamp, followPreset, withPreset, firstCharacter, coveredCancelled, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
-    expect(BUILT_IN_PRESETS).toHaveLength(13)
-    expect(new Set(BUILT_IN_PRESETS.map((p) => p.id)).size).toBe(13)
+    expect(LEGACY_PRESETS).toHaveLength(13)
+    expect(new Set(LEGACY_PRESETS.map((p) => p.id)).size).toBe(13)
   })
 })
 
 describe('editing presets', () => {
-  const maths = BUILT_IN_PRESETS.find((p) => p.title === 'Maths')!
+  const maths = LEGACY_PRESETS.find((p) => p.title === 'Maths')!
   const changed = { ...maths, title: 'Algebra', color: 'pink-dark' }
   const own = { id: 'x', title: 'Astronomy', emoji: '', color: 'blue-mid', minutes: 60 }
 
   it('shows a changed built-in preset in its own place, once', () => {
-    const presets = allPresets([own, changed])
+    const presets = withLegacyPresets([own, changed])
     expect(presets).toHaveLength(14)
-    expect(presets[BUILT_IN_PRESETS.indexOf(maths)]).toEqual(changed)
+    expect(presets[LEGACY_PRESETS.indexOf(maths)]).toEqual(changed)
     expect(presets[13]).toEqual(own)
   })
   it('changes a saved preset where it is', () => {

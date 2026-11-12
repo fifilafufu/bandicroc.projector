@@ -1441,16 +1441,109 @@ button.home-calendar {
   background-color: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
 }
 
-/* Calendar: presets */
+/* Calendar: presets, a section of their own under the editing row */
 .preset-bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.preset-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.preset-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+.preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .preset-list {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.preset-bar > .helper {
+  margin: 0;
+  padding-bottom: 6px;
+}
+
+/* Starter sets: "I'm a…" cards, then a grid of presets to tick */
+.starter-dialog {
+  max-width: 680px;
+}
+.starter-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.starter-kind {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.starter-kind:hover {
+  border-color: var(--muted);
+}
+.starter-kind-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.starter-kind-emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+.starter-kind .helper {
+  margin: 0;
+}
+.starter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.starter-grid .preset-chip {
+  cursor: pointer;
+}
+.starter-grid .preset-chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.starter-tick {
+  font-weight: 700;
+}
+.starter-preset-list {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+@media (max-width: 560px) {
+  .starter-kinds {
+    grid-template-columns: 1fr;
+  }
 }
 .preset-chip {
   font: inherit;

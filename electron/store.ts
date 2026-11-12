@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
-import { EMPTY_CALENDAR } from '../shared/blocks'
+import { EMPTY_CALENDAR, withLegacyPresets } from '../shared/blocks'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 
@@ -60,7 +60,12 @@ function writeInTurn(name: string, value: unknown): Promise<void> {
 
 export async function loadBlocks(): Promise<CalendarBlocks> {
   const data = await readJson<CalendarBlocks>('blocks.json', EMPTY_CALENDAR)
-  return { blocks: Array.isArray(data?.blocks) ? data.blocks : [], presets: Array.isArray(data?.presets) ? data.presets : [] }
+  const blocks = Array.isArray(data?.blocks) ? data.blocks : []
+  const presets = Array.isArray(data?.presets) ? data.presets : []
+  if (typeof data?.presetsReady === 'boolean') return { blocks, presets, presetsReady: data.presetsReady }
+  // A calendar from before starter sets keeps the presets that were built in then, as its own.
+  if (blocks.length > 0 || presets.length > 0) return { blocks, presets: withLegacyPresets(presets), presetsReady: true }
+  return { blocks, presets, presetsReady: false }
 }
 
 export function saveBlocks(data: CalendarBlocks): Promise<void> {

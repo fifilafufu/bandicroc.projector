@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { BUILT_IN_PRESETS } from '../../shared/blocks'
+import { LEGACY_PRESETS } from '../../shared/blocks'
 import { EMOJI_GROUPS, findEmojis, type Emoji } from './emojis'
 
-const QUICK_EMOJIS = [...new Set([...BUILT_IN_PRESETS.map((p) => p.emoji), '📚', '✏️', '🧪', '🎵', '🏃', '😴', '⭐'])]
+const QUICK_EMOJIS = [...new Set([...LEGACY_PRESETS.map((p) => p.emoji), '📚', '✏️', '🧪', '🎵', '🏃', '😴', '⭐'])]
 
 /** Leaves out emojis made of several parts that this Windows draws side by side instead of as one. */
 function drawnAsOne(emojis: Emoji[]): Emoji[] {
