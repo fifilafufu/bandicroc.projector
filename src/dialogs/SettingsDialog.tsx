@@ -38,69 +38,90 @@ export function SettingsDialog({
   const [latText, setLatText] = useState(String(latitude))
   const sun = sunTimes(new Date(), latitude)
   return (
-    <Dialog title="Settings" onClose={onClose}>
-      <label className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Interface size</div>
-          <div className="helper">Makes everything in the app bigger or smaller.</div>
+    <Dialog title="Settings" onClose={onClose} className="dialog-settings">
+      <section className="settings-section">
+        <div className="section-title">
+          <span>General</span>
         </div>
-        <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
-          {UI_SCALES.map((scale) => (
-            <option key={scale} value={scale}>
-              {Math.round(scale * 100)}%
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Appearance</div>
-          <div className="helper">Theme, light or dark, colours, fonts and corner roundness.</div>
-        </div>
-        <button className="btn btn-small" onClick={onOpenAppearance}>
-          Open…
-        </button>
-      </div>
-      <div className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Main folder</div>
-          <div className="helper">
-            {mainFolder ? <HiddenPath path={mainFolder} /> : <code className="path">Not chosen yet</code>}
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Interface size</div>
+            <div className="helper">Makes everything in the app bigger or smaller.</div>
+          </div>
+          <div className="setting-control">
+            <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
+              {UI_SCALES.map((scale) => (
+                <option key={scale} value={scale}>
+                  {Math.round(scale * 100)}%
+                </option>
+              ))}
+            </select>
+          </div>
+        </label>
+        <div className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Appearance</div>
+            <div className="helper">Theme, colours, fonts and corner roundness.</div>
+          </div>
+          <div className="setting-control">
+            <button className="btn btn-small" onClick={onOpenAppearance}>
+              Open…
+            </button>
           </div>
         </div>
-        <button className="btn btn-small" onClick={onChangeFolder}>
-          Change…
-        </button>
-      </div>
-      <label className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Sun: how far north</div>
-          <div className="helper">
-            Latitude in degrees (south is negative), for when the zen scenes and day themes turn to evening. Today: sunrise {timeLabel(sun.sunrise)}, sunset {timeLabel(sun.sunset)}.
+        <div className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Main folder</div>
+            <div className="helper">{mainFolder ? <HiddenPath path={mainFolder} /> : <code className="path">Not chosen yet</code>}</div>
+          </div>
+          <div className="setting-control">
+            <button className="btn btn-small" onClick={onChangeFolder}>
+              Change…
+            </button>
           </div>
         </div>
-        <input
-          className="input every-days"
-          type="number"
-          min={-LATITUDE_MAX}
-          max={LATITUDE_MAX}
-          step={1}
-          value={latText}
-          onChange={(e) => {
-            setLatText(e.target.value)
-            const value = Number(e.target.value)
-            if (e.target.value.trim() !== '' && Number.isInteger(value) && cleanLatitude(value) === value) onLatitudeChange(value)
-          }}
-          onBlur={() => setLatText(String(latitude))}
-        />
-      </label>
-      <label className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Notifications</div>
-          <div className="helper">A Windows notification 5 minutes before a class that counts as a lesson. Only while the app is open.</div>
+      </section>
+      <section className="settings-section">
+        <div className="section-title">
+          <span>Calendar</span>
         </div>
-        <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
-      </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Latitude</div>
+            <div className="helper">
+              When evening comes in the zen scenes and day themes. Today: sunrise {timeLabel(sun.sunrise)}, sunset {timeLabel(sun.sunset)}.
+            </div>
+          </div>
+          <div className="setting-control">
+            <input
+              className="input"
+              type="number"
+              min={-LATITUDE_MAX}
+              max={LATITUDE_MAX}
+              step={1}
+              value={latText}
+              aria-label="Latitude in degrees, negative for south"
+              title="Degrees north; negative for south"
+              onChange={(e) => {
+                setLatText(e.target.value)
+                const value = Number(e.target.value)
+                if (e.target.value.trim() !== '' && Number.isInteger(value) && cleanLatitude(value) === value) onLatitudeChange(value)
+              }}
+              onBlur={() => setLatText(String(latitude))}
+            />
+            <span className="setting-unit">°N</span>
+          </div>
+        </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Notifications</div>
+            <div className="helper">5 minutes before a class that counts as a lesson, while the app is open.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
+          </div>
+        </label>
+      </section>
       <ShortcutsEditor shortcuts={shortcuts} onChange={onShortcutsChange} />
     </Dialog>
   )

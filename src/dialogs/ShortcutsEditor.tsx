@@ -34,16 +34,16 @@ export function ShortcutsEditor({ shortcuts, onChange }: { shortcuts: ShortcutMa
   const changed = SHORTCUT_ACTIONS.some((a) => shortcuts[a.id] !== DEFAULT_SHORTCUTS[a.id])
 
   return (
-    <div className="shortcuts">
-      <div className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Keyboard shortcuts</div>
-          <div className="helper">Click a key and press the new one. Esc cancels.</div>
-        </div>
-        <button className="btn btn-small" onClick={() => onChange(DEFAULT_SHORTCUTS)} disabled={!changed}>
-          Reset all
-        </button>
+    <section className="settings-section shortcuts">
+      <div className="section-title">
+        <span>Keyboard shortcuts</span>
+        <span className="section-actions">
+          <button className="btn btn-small btn-ghost" onClick={() => onChange(DEFAULT_SHORTCUTS)} disabled={!changed}>
+            Reset all
+          </button>
+        </span>
       </div>
+      <p className="helper">Click a key and press the new one. Esc cancels.</p>
       <ul className="shortcut-list">
         {SHORTCUT_ACTIONS.map(({ id, name, where }) => {
           const mine = waiting?.id === id ? waiting : null
@@ -53,9 +53,6 @@ export function ShortcutsEditor({ shortcuts, onChange }: { shortcuts: ShortcutMa
                 <span>{name}</span>
                 <span className="helper">{where}</span>
               </div>
-              <button className={`kbd-btn${mine ? ' recording' : ''}`} onClick={() => setWaiting(mine && !mine.conflict ? null : { id })} aria-label={`Change the key for ${name}`}>
-                {mine && !mine.conflict ? 'Press a key…' : shortcuts[id] || 'None'}
-              </button>
               {shortcuts[id] !== DEFAULT_SHORTCUTS[id] ? (
                 <button className="btn btn-small btn-ghost" onClick={() => onChange(swapShortcut(shortcuts, id, DEFAULT_SHORTCUTS[id]))} title={`Back to ${DEFAULT_SHORTCUTS[id]}`}>
                   Reset
@@ -63,6 +60,9 @@ export function ShortcutsEditor({ shortcuts, onChange }: { shortcuts: ShortcutMa
               ) : (
                 <span className="shortcut-reset-space" />
               )}
+              <button className={`kbd-btn${mine ? ' recording' : ''}`} onClick={() => setWaiting(mine && !mine.conflict ? null : { id })} aria-label={`Change the key for ${name}`}>
+                {mine && !mine.conflict ? 'Press a key…' : shortcuts[id] || 'None'}
+              </button>
               {mine?.fixed && (
                 <p className="shortcut-note" role="alert">
                   <kbd>{mine.key}</kbd> can’t be used. {mine.fixed} Press another key.
@@ -91,6 +91,6 @@ export function ShortcutsEditor({ shortcuts, onChange }: { shortcuts: ShortcutMa
           )
         })}
       </ul>
-    </div>
+    </section>
   )
 }

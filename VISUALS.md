@@ -67,6 +67,6 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Toasts and badges: fully rounded, dark translucent
 
 ## Settings model
-- Settings rows: label and one-line muted description left, control right
-- Appearance: Mode (System / Light / Dark), theme cards (bg swatch, panel with "Aa" in the heading font, accent bar), fields for Background, Panels, Text, Accent, Body font, Heading font, Corner roundness, Overlay style, Follows the time of day, and Import theme / Export buttons
+- Settings and Appearance are sections (`.settings-section`): a section-title heading with its actions on the right (Import…, Export…, Reset all), then rows split by 1px border lines. Rows: label and a short muted description left, control right in one 132px column (checkboxes 18px, accent)
+- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Main folder), Calendar (Latitude with °N, Notifications), Keyboard shortcuts
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top

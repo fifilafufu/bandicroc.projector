@@ -256,6 +256,68 @@
   gap: 2px;
   min-width: 0;
 }
+/* Settings and Appearance: sections with a small heading, rows split by a thin line, controls in one column. */
+.settings-section {
+  display: flex;
+  flex-direction: column;
+}
+.settings-section + .settings-section {
+  margin-top: 6px;
+}
+.settings-section > .section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+.section-actions {
+  display: flex;
+  gap: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.settings-section > .setting-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-section > .setting-row:last-child {
+  border-bottom: none;
+}
+.settings-section > .helper {
+  margin: 8px 0 6px;
+}
+.setting-control {
+  flex: none;
+  width: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.setting-control-wide {
+  width: 240px;
+}
+.setting-control > .btn,
+.setting-control > select,
+.setting-control > .input {
+  width: 100%;
+  min-width: 0;
+}
+.setting-control input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.setting-unit {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 
 /* Category tiles (Home) */
 .tile-grid {
@@ -1961,7 +2023,7 @@ button.home-calendar {
 }
 .shortcut-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 56px;
+  grid-template-columns: minmax(0, 1fr) 56px 120px;
   align-items: center;
   gap: 4px 10px;
   padding: 6px 10px;
@@ -1979,6 +2041,7 @@ button.home-calendar {
 }
 .kbd-btn {
   min-width: 96px;
+  width: 100%;
   padding: 4px 10px;
   color: var(--text);
   background: var(--surface);
@@ -2021,10 +2084,14 @@ button.home-calendar {
 .dialog.dialog-wide {
   max-width: 760px;
 }
+.dialog.dialog-settings {
+  max-width: 600px;
+}
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 10px;
+  padding: 10px 0 4px;
 }
 .theme-card {
   display: flex;
@@ -2033,7 +2100,7 @@ button.home-calendar {
 }
 .theme-card-pick {
   position: relative;
-  height: 64px;
+  height: 56px;
   border: 1px solid var(--border);
   padding: 10px;
   cursor: pointer;
@@ -2076,10 +2143,24 @@ button.home-calendar {
 }
 .theme-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px 14px;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.theme-fields-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.theme-fields-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .theme-fields-4,
+  .theme-fields-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.theme-status {
+  margin: 0 0 6px;
 }
 .theme-field {
   display: flex;
@@ -2131,12 +2212,4 @@ button.home-calendar {
   border-radius: 999px;
   border: 1px solid var(--border);
   flex: none;
-}
-
-/* Appearance: theme import/export (4.6). */
-.theme-file-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
 }

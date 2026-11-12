@@ -274,7 +274,8 @@ export function App() {
           onPick={pickTheme}
           onModeChange={setThemeMode}
           onSaveThemes={saveThemes}
-          onClose={() => setAppearanceOpen(false)}
+          // Appearance opens from Settings, so closing it goes back there.
+          onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}
         />
       )}
     </div>

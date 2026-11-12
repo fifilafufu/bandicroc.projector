@@ -196,99 +196,136 @@ export function AppearanceDialog({
 
   return (
     <Dialog title="Appearance" onClose={close} className="dialog-wide">
-      <div className="setting-row">
-        <div className="setting-text">
-          <div className="field-label">Mode</div>
-          <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : current.followDay ? `${current.name} follows the time of day: dimmer in the evening, fading to dark around sunset and back around sunrise. Mode is for Classic.` : `${current.name} is always ${isDarkTheme(current) ? 'dark' : 'light'}. Mode is for Classic.`}</div>
-        </div>
-        <div className="segmented" role="group" aria-label="Mode">
-          {MODES.map(({ mode: m, label }) => (
-            <button key={m} className={mode === m ? 'active' : ''} disabled={!isClassic} onClick={() => leave(() => onModeChange(m))}>
-              {label}
+      <section className="settings-section">
+        <div className="section-title">
+          <span>Theme</span>
+          <span className="section-actions">
+            <button className="btn btn-small btn-ghost" onClick={() => leave(() => void importFile())}>
+              Import…
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="theme-grid" role="listbox" aria-label="Themes">
-        {themeCards(themes).map((card) => {
-          const shown = themeFor(card.id, themes, scheme)
-          const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
-          const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
-          return (
-            <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
-              <button
-                className="theme-card-pick"
-                role="option"
-                aria-selected={picked}
-                onClick={() => !picked && leave(() => onPick(card.id))}
-                style={{ background: look['--bg'], borderRadius: look['--radius-sm'] }}
-              >
-                <span className="theme-card-panel" style={{ background: look['--surface'], color: look['--text'], borderColor: look['--border'], borderRadius: look['--radius-xs'], fontFamily: look['--font-heading'] }}>
-                  Aa
-                </span>
-                <span className="theme-card-accent" style={{ background: look['--accent'] }} />
-              </button>
-              <div className="theme-card-name">
-                <span>{card.name}</span>
-                {card.custom && (
-                  <button className="icon-btn icon-btn-small" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
-                    ×
-                  </button>
-                )}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="theme-file-row">
-        <button className="btn btn-small" onClick={() => leave(() => void importFile())}>
-          Import theme…
-        </button>
-        <button className="btn btn-small" onClick={() => void exportCurrent()}>
-          Export {current.name}…
-        </button>
-        {status && (
-          <span className="helper" role="status">
-            {status}
+            <button className="btn btn-small btn-ghost" onClick={() => void exportCurrent()} title={`Save ${current.name} as a file`}>
+              Export…
+            </button>
           </span>
+        </div>
+        <div className="theme-grid" role="listbox" aria-label="Themes">
+          {themeCards(themes).map((card) => {
+            const shown = themeFor(card.id, themes, scheme)
+            const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
+            const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
+            return (
+              <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
+                <button
+                  className="theme-card-pick"
+                  role="option"
+                  aria-selected={picked}
+                  onClick={() => !picked && leave(() => onPick(card.id))}
+                  style={{ background: look['--bg'], borderRadius: look['--radius-sm'] }}
+                >
+                  <span className="theme-card-panel" style={{ background: look['--surface'], color: look['--text'], borderColor: look['--border'], borderRadius: look['--radius-xs'], fontFamily: look['--font-heading'] }}>
+                    Aa
+                  </span>
+                  <span className="theme-card-accent" style={{ background: look['--accent'] }} />
+                </button>
+                <div className="theme-card-name">
+                  <span>{card.name}</span>
+                  {card.custom && (
+                    <button className="icon-btn icon-btn-small" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+        {status && (
+          <p className="helper theme-status" role="status">
+            {status}
+          </p>
         )}
-      </div>
-
-      <div className="theme-fields">
         {!builtIn && (
-          <label className="theme-field theme-field-wide">
-            <span className="field-label">Name</span>
-            <input className="input" value={current.name} maxLength={40} onChange={(e) => edit({ name: e.target.value })} />
+          <label className="setting-row">
+            <div className="setting-text">
+              <div className="field-label">Name</div>
+            </div>
+            <div className="setting-control setting-control-wide">
+              <input className="input" value={current.name} maxLength={40} onChange={(e) => edit({ name: e.target.value })} />
+            </div>
           </label>
         )}
-        {COLOR_FIELDS.map(({ key, label }) => {
-          const value = key === 'accent' ? withPaletteAccent(current, palette).accent : current[key]
-          return (
-            <label key={key} className="theme-field">
-              <span className="field-label">{label}</span>
-              <span className="color-field">
-                <input type="color" value={value} onChange={(e) => edit({ [key]: e.target.value })} />
-                <code>{value}</code>
-              </span>
-            </label>
-          )
-        })}
-        <label className="theme-field theme-field-wide theme-check">
-          <input type="checkbox" checked={current.followPalette === true} onChange={(e) => onDraftChange({ ...current, followPalette: e.target.checked })} />
-          <span>
-            Accent follows the calendar palette <span className="helper">(now “{palette}”, set in the Calendar’s Colours panel)</span>
-          </span>
+        <div className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Mode</div>
+            <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : 'Only for Classic.'}</div>
+          </div>
+          <div className="segmented" role="group" aria-label="Mode">
+            {MODES.map(({ mode: m, label }) => (
+              <button key={m} className={mode === m ? 'active' : ''} disabled={!isClassic} onClick={() => leave(() => onModeChange(m))}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {canFollowDay && (
+          <label className="setting-row">
+            <div className="setting-text">
+              <div className="field-label">Follows the time of day</div>
+              <div className="helper">Dims in the evening and fades to dark around sunset, back around sunrise.</div>
+            </div>
+            <div className="setting-control">
+              <input type="checkbox" checked={current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
+            </div>
+          </label>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <div className="section-title">
+          <span>{current.followDay ? 'Colours (daytime)' : 'Colours'}</span>
+        </div>
+        <div className="theme-fields theme-fields-4">
+          {COLOR_FIELDS.map(({ key, label }) => {
+            const value = key === 'accent' ? withPaletteAccent(current, palette).accent : current[key]
+            return (
+              <label key={key} className="theme-field">
+                <span className="field-label">{label}</span>
+                <span className="color-field">
+                  <input type="color" value={value} onChange={(e) => edit({ [key]: e.target.value })} />
+                  <code>{value}</code>
+                </span>
+              </label>
+            )
+          })}
+        </div>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Accent follows the calendar palette</div>
+            <div className="helper">Now “{palette}”, set in the Calendar’s Colours panel.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={current.followPalette === true} onChange={(e) => onDraftChange({ ...current, followPalette: e.target.checked })} />
+          </div>
         </label>
-        <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
-        <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
-        <label className="theme-field">
-          <span className="field-label">Corner roundness: {current.radius}</span>
-          <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
-        </label>
-        <div className="theme-field">
-          <span className="field-label">Overlay style</span>
+      </section>
+
+      <section className="settings-section">
+        <div className="section-title">
+          <span>Text and shape</span>
+        </div>
+        <div className="theme-fields theme-fields-3">
+          <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
+          <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
+          <label className="theme-field">
+            <span className="field-label">Corner roundness: {current.radius}</span>
+            <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
+          </label>
+        </div>
+        <div className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Overlay style</div>
+            <div className="helper">The floating toolbars over a document.</div>
+          </div>
           <div className="segmented" role="group" aria-label="Overlay style">
             {(['dark', 'light'] as const).map((o) => (
               <button key={o} className={current.overlay === o ? 'active' : ''} onClick={() => edit({ overlay: o })}>
@@ -297,15 +334,7 @@ export function AppearanceDialog({
             ))}
           </div>
         </div>
-        {canFollowDay && (
-          <label className="theme-field theme-field-wide theme-check">
-            <input type="checkbox" checked={current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
-            <span>
-              Follows the time of day <span className="helper">(dims in the evening and fades to dark around sunset, back around sunrise; the colours above are the daytime ones)</span>
-            </span>
-          </label>
-        )}
-      </div>
+      </section>
 
       {adjusted.length > 0 && (
         <div className="theme-adjusted">
