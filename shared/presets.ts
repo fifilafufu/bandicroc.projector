@@ -28,7 +28,7 @@ const BASE = [on(preset('Meal', '🍎', 'green-light', 30, false)), on(preset('S
 export const STARTER_SETS: StarterSet[] = [
   {
     kind: 'job',
-    title: 'I have a job',
+    title: 'employed',
     emoji: '💼',
     text: 'Work, meetings and the time around them. For any kind of work.',
     choices: [
@@ -46,7 +46,7 @@ export const STARTER_SETS: StarterSet[] = [
   },
   {
     kind: 'student',
-    title: 'Student',
+    title: 'a student',
     emoji: '🎒',
     text: 'Tick the subjects you have. Each one becomes a lesson preset.',
     choices: [
@@ -74,7 +74,7 @@ export const STARTER_SETS: StarterSet[] = [
   },
   {
     kind: 'free',
-    title: 'Someone with free time',
+    title: 'free',
     emoji: '🌿',
     text: 'Tick what fills your days.',
     choices: [
@@ -95,7 +95,7 @@ export const STARTER_SETS: StarterSet[] = [
   },
   {
     kind: 'own',
-    title: 'Let me create my own',
+    title: 'creative',
     emoji: '✏️',
     text: 'Start with the basics, or untick them to start empty, and add your own with +.',
     choices: [...BASE]

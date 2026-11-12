@@ -26,7 +26,7 @@ export function StarterDialog({ hasPresets, onApply, onClose }: { hasPresets: bo
 
   if (!set) {
     return (
-      <Dialog title="I’m a…" onClose={onClose} className="starter-dialog">
+      <Dialog title="I’m…" onClose={onClose} className="starter-dialog">
         <p className="helper">Pick what fits you best to get ready-made presets. You can change, delete or add presets any time, and come back here with Starter sets.</p>
         <div className="starter-kinds">
           {STARTER_SETS.map((s) => (
@@ -47,7 +47,7 @@ export function StarterDialog({ hasPresets, onApply, onClose }: { hasPresets: bo
   const count = chosen.length === 1 ? '1 preset' : `${chosen.length} presets`
 
   return (
-    <Dialog title={`${set.emoji} ${set.title}`} onClose={onClose} className="starter-dialog">
+    <Dialog title={`${set.emoji} I’m ${set.title}`} onClose={onClose} className="starter-dialog">
       <p className="helper">{set.text} Click a chip to tick or untick it.</p>
       <div className="starter-grid">
         {set.choices.map(({ preset }) => (
