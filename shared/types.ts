@@ -40,6 +40,8 @@ export interface Settings {
   zenNights: ZenNights
   /** The scene mirrored left to right (not the koi pond, which is seen from above). */
   zenFlip: boolean
+  /** While the zen view is open, the app wears the theme of its scene (Koi, Forest, Mountains); elsewhere the chosen theme. */
+  zenTheme: boolean
   /** Seconds of breathing in, holding, breathing out and holding. */
   breath: number[]
   /** Degrees north (negative is south): when the sun rises and sets, for the zen scenes and day themes. */
@@ -75,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   zenZoom: 'day',
   zenNights: 'crisp',
   zenFlip: false,
+  zenTheme: false,
   breath: [4, 4, 4, 4],
   latitude: 50,
   shortcuts: {}

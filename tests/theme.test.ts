@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contrast, paletteAccent } from '../shared/colors'
-import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, themeCards, themeCss, themeFor, themeSource, withPaletteAccent, type Theme } from '../shared/theme'
+import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, shownThemeId, themeCards, themeCss, themeFor, themeSource, withPaletteAccent, type Theme } from '../shared/theme'
 
 /** Every contrast target from VISUALS.md, checked on the derived tokens. */
 function expectTargets(tokens: Record<string, string>) {
@@ -178,5 +178,14 @@ describe('choosing a theme (4.5)', () => {
     expect(cleanThemes('nope')).toEqual([])
     expect(cleanThemeMode('dark')).toBe('dark')
     expect(cleanThemeMode('purple')).toBe('system')
+  })
+})
+
+describe('theme that follows the zen scene', () => {
+  it('wears the scene theme only while zen is open and the switch is on', () => {
+    expect(shownThemeId('sage', [], true, true, 'koi')).toBe('koi')
+    expect(shownThemeId('sage', [], true, true, 'mountain')).toBe('mountain')
+    expect(shownThemeId('sage', [], true, false, 'koi')).toBe('sage')
+    expect(shownThemeId('sage', [], false, true, 'forest')).toBe('sage')
   })
 })

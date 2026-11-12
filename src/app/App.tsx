@@ -8,7 +8,7 @@ import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
-import { cleanThemeMode, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
+import { cleanThemeMode, shownThemeId, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
 import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
@@ -43,7 +43,9 @@ export function App() {
   const [appearanceOpen, setAppearanceOpen] = useState(false)
 
   // The theme as a <style> after the cmtheme:// sheet (which covers the first paint), so changes show at once.
-  const themeId = settings?.themeId
+  // With "Theme follows the zen scene", the zen view wears its scene's theme; the Appearance dialog shows the chosen one to edit.
+  const zenOpen = screen.name === 'calendar' && settings?.calendarView === 'zen' && !appearanceOpen
+  const themeId = settings && themes ? shownThemeId(settings.themeId, themes, settings.zenTheme, zenOpen, settings.zenScene) : undefined
   const palette = settings?.blockPalette
   const scene = settings?.zenScene
   const nights = settings?.zenNights
@@ -62,6 +64,10 @@ export function App() {
   useEffect(() => {
     window.api.getThemes().then(setThemes)
   }, [])
+
+  useEffect(() => {
+    void window.api.setZenOpen(zenOpen)
+  }, [zenOpen])
 
   useEffect(() => {
     window.api.getSettings().then(async (s) => {
@@ -156,6 +162,11 @@ export function App() {
   async function pickTheme(themeId: string) {
     setSettings((s) => s && { ...s, themeId })
     setSettings(await window.api.updateSettings({ themeId }))
+  }
+
+  async function setZenTheme(zenTheme: boolean) {
+    setSettings((s) => s && { ...s, zenTheme })
+    setSettings(await window.api.updateSettings({ zenTheme }))
   }
 
   async function setThemeMode(themeMode: ThemeMode) {
@@ -275,6 +286,8 @@ export function App() {
           onDraftChange={setThemeDraft}
           onPick={pickTheme}
           onModeChange={setThemeMode}
+          zenTheme={settings.zenTheme}
+          onZenThemeChange={setZenTheme}
           onSaveThemes={saveThemes}
           // Appearance opens from Settings, so closing it goes back there.
           onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
-import { cleanThemeMode, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
+import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
 import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
@@ -15,23 +15,28 @@ import { exportTheme, importTheme } from './themes'
 import { watchMainFolder } from './watch'
 
 // The theme, read when the window starts and after every change to it.
-let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50 }
+let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false }
+// Whether the zen view is on screen (the renderer says so), for the theme that follows the zen scene.
+let zenOpen = false
+
+/** The theme on screen: the chosen one, or the zen scene's while zen is open and that switch is on. */
+const shownId = (): string => shownThemeId(theme.id, theme.saved, theme.zenTheme, zenOpen, theme.scene)
 
 /** Now on the sun clock: the minute of the scenes' reference day (shared/sun.ts). */
 const minuteNow = (): number => sunClock(theme.latitude)
 
 // Drives prefers-color-scheme in the page: Mode for Classic, the theme's own for the others (by the time of day for day themes).
 const applyThemeSource = (): void => {
-  nativeTheme.themeSource = themeSource(theme.id, theme.saved, theme.mode, minuteNow())
+  nativeTheme.themeSource = themeSource(shownId(), theme.saved, theme.mode, minuteNow())
 }
 
 async function loadTheme(): Promise<void> {
   const [settings, saved] = await Promise.all([loadSettings(), loadThemes()])
-  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude) }
+  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude), zenTheme: settings.zenTheme }
   applyThemeSource()
 }
 
-const themeBackground = (): string => windowBackground(theme.id, theme.saved, nativeTheme.shouldUseDarkColors, minuteNow())
+const themeBackground = (): string => windowBackground(shownId(), theme.saved, nativeTheme.shouldUseDarkColors, minuteNow())
 
 /** Day themes change with the time: light/dark and the window background are brought up to date every minute. */
 function followTheClock(): void {
@@ -68,7 +73,7 @@ function registerFileProtocol(): void {
 function registerThemeProtocol(): void {
   protocol.handle('cmtheme', async () => {
     await loadTheme().catch(() => {})
-    const css = themeCss({ themeId: theme.id, saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights })
+    const css = themeCss({ themeId: shownId(), saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights })
     return new Response(css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' } })
   })
 }
@@ -124,10 +129,15 @@ function registerIpc(): void {
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
-    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined || patch.zenScene !== undefined || patch.zenNights !== undefined || patch.latitude !== undefined) await updateTheme(e.sender)
+    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined || patch.zenScene !== undefined || patch.zenNights !== undefined || patch.latitude !== undefined || patch.zenTheme !== undefined) await updateTheme(e.sender)
     return settings
   })
   ipcMain.handle('themes:get', () => loadThemes())
+  ipcMain.handle('theme:zen-open', (e, open: boolean) => {
+    zenOpen = open === true
+    applyThemeSource()
+    BrowserWindow.fromWebContents(e.sender)?.setBackgroundColor(themeBackground())
+  })
   ipcMain.handle('themes:save', async (e, themes: Theme[]) => {
     await saveThemes(themes)
     await updateTheme(e.sender)

@@ -92,6 +92,7 @@ export async function loadSettings(): Promise<Settings> {
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
+  if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)
   return settings

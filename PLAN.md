@@ -186,6 +186,10 @@ Not part of the MVP. Picked up only when asked for.
   Zen nights Crisp/Balmy in Settings for every scene, and a button that mirrors the scene (not Koi).
   *Done when:* with Balmy, every scene stays warm after sunset (violet sky, turquoise koi water) and with Crisp it looks as before; the mirror button flips Forest and Mountains and is remembered after a restart.
 
+- [ ] **Theme follows the zen scene**
+  A "Theme follows the zen scene" switch in Appearance (`zenTheme` in settings): while zen is open, the app wears the Koi, Forest or Mountains theme of the scene; everywhere else, and while Appearance is open, the chosen theme.
+  *Done when:* with the switch on and Sage chosen, picking Koi, Forest and Mountains in zen changes the whole app to that theme; going to Week, Home or a category shows Sage again; with the switch off, zen keeps Sage; the switch is remembered after a restart.
+
 - [ ] **Pinned folders (was 3.9, moved here)**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json` as `{ path, blockId }[]`, and the file of a class as `filePath` in `classes.json`; the original files are only read.
   *Done when:* a folder of 5 files linked to a weekly block puts one file on each of the next 5 classes, in order; a class opens its file; marks survive a restart; the files in the folder are unchanged.

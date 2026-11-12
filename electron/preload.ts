@@ -24,6 +24,7 @@ const api: Api = {
   pickPlan: () => ipcRenderer.invoke('plan:pick'),
   applyPlan: (plan) => ipcRenderer.invoke('plan:apply', plan),
   getThemes: () => ipcRenderer.invoke('themes:get'),
+  setZenOpen: (open) => ipcRenderer.invoke('theme:zen-open', open),
   saveThemes: (themes) => ipcRenderer.invoke('themes:save', themes),
   exportTheme: (theme) => ipcRenderer.invoke('themes:export', theme),
   importTheme: () => ipcRenderer.invoke('themes:import'),

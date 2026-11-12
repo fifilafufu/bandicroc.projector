@@ -40,6 +40,8 @@ export interface Api {
   applyPlan(plan: PlanFile): Promise<Settings>
   /** The user's own themes and edited built-ins (themes.json). */
   getThemes(): Promise<Theme[]>
+  /** Tells the main process whether the zen view is open, for the theme that follows the zen scene. */
+  setZenOpen(open: boolean): Promise<void>
   /** Replaces all saved themes; light/dark and the window background follow straight away. */
   saveThemes(themes: Theme[]): Promise<void>
   /** Saves the theme as a file the user picks. Resolves to its path, or null if cancelled. */

@@ -59,6 +59,8 @@ export function AppearanceDialog({
   onDraftChange,
   onPick,
   onModeChange,
+  zenTheme,
+  onZenThemeChange,
   onSaveThemes,
   onClose
 }: {
@@ -75,6 +77,9 @@ export function AppearanceDialog({
   onDraftChange: (draft: Theme | null) => void
   onPick: (id: string) => void
   onModeChange: (mode: ThemeMode) => void
+  /** While zen is open, the app wears the theme of its scene. */
+  zenTheme: boolean
+  onZenThemeChange: (on: boolean) => void
   /** Saves the themes, then picks `pick` if given. */
   onSaveThemes: (themes: Theme[], pick?: string) => Promise<void>
   onClose: () => void
@@ -280,6 +285,15 @@ export function AppearanceDialog({
             </div>
           </label>
         )}
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Theme follows the zen scene</div>
+            <div className="helper">In zen, the app wears the Koi, Forest or Mountains theme of the scene. Everywhere else it goes back to the theme picked above.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={zenTheme} onChange={(e) => onZenThemeChange(e.target.checked)} />
+          </div>
+        </label>
       </section>
 
       <section className="settings-section">

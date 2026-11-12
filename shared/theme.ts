@@ -286,6 +286,14 @@ export function savedTheme(id: string, saved: Theme[]): Theme | undefined {
   return saved.find((t) => t.id === id) ?? presetOf(id)
 }
 
+/**
+ * The theme on screen: the zen scene's own theme (Koi, Forest, Mountains) while the zen view is open and the
+ * "Theme follows the zen scene" switch is on, otherwise the chosen one.
+ */
+export function shownThemeId(themeId: string, saved: Theme[], zenTheme: boolean, zenOpen: boolean, scene: ZenScene): string {
+  return zenTheme && zenOpen && savedTheme(scene, saved) ? scene : themeId
+}
+
 /** The cards of the theme grid: Classic, the other built-ins, then the user's own in the order they were made. */
 export function themeCards(saved: Theme[]): { id: string; name: string; custom: boolean }[] {
   const builtIn = [{ id: CLASSIC, name: 'Classic', custom: false }, ...PRESET_THEMES.filter((t) => !t.id.startsWith('classic')).map((t) => ({ id: t.id, name: savedTheme(t.id, saved)!.name, custom: false }))]
