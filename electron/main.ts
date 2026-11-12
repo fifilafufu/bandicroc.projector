@@ -13,6 +13,8 @@ import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOl
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { watchMainFolder } from './watch'
+// The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
+import appIcon from '../build/icon.ico?asset'
 
 // The theme, read when the window starts and after every change to it.
 let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false }
@@ -85,6 +87,7 @@ function createWindow(): void {
     minWidth: 640,
     minHeight: 480,
     title: 'Bandicroc Projector',
+    icon: appIcon,
     // Match the theme background so the window never flashes white before first paint.
     backgroundColor: themeBackground(),
     show: false,

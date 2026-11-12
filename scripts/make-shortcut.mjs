@@ -17,7 +17,7 @@ $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
 $link.TargetPath = $env:CM_ELECTRON
 $link.Arguments = '"' + $env:CM_PROJECT + '"'
 $link.WorkingDirectory = $env:CM_PROJECT
-$link.IconLocation = $env:CM_ELECTRON + ',0'
+$link.IconLocation = (Join-Path (Join-Path $env:CM_PROJECT 'build') 'icon.ico') + ',0'
 $link.Description = 'Bandicroc Projector (dev build)'
 $link.Save()
 Write-Output "Shortcut created: $path"

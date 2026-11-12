@@ -1,7 +1,7 @@
 {
   "name": "bandicroc-projector",
   "productName": "Bandicroc Projector",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Folder browser for PDFs and images, with viewer, test mode and study calendar",
   "main": "out/main/main.js",
@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "shortcut": "node scripts/make-shortcut.mjs",
+    "icon": "node scripts/make-icon.mjs",
     "dist": "electron-vite build && electron-builder --win",
     "postinstall": "install-electron"
   },
@@ -20,7 +21,8 @@
     "appId": "com.fifilafufu.bandicrocprojector",
     "productName": "Bandicroc Projector",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "out/**/*",
@@ -33,7 +35,8 @@
       "THIRD-PARTY-LICENSES.txt"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": true,
@@ -41,7 +44,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Bandicroc Projector",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     }
   },
   "dependencies": {
