@@ -1,4 +1,4 @@
-import { hash, seeded, type Rgb } from '../../../shared/pixel'
+import { hash, raggedBand, seeded, type Rgb } from '../../../shared/pixel'
 import { skyBody, starsShown } from '../../../shared/zen'
 import { mix, px, py, unitY, type Palette, type Raster, type View } from './raster'
 
@@ -65,13 +65,13 @@ export function streakyClouds(seed: number): Cloud[] {
   })
 }
 
-/** How far down the cloud each pixel is, from 0 (its lit top) to 1 (its shaded underside); below 0 is no cloud. */
+/** 0 nothing, 1 shaded underside, 2 cloud, 3 lit top, 4 softly lit, 5 softly shaded. */
 interface CloudMask {
   w: number
   h: number
   left: number
   top: number
-  cells: Float32Array
+  cells: Uint8Array
 }
 
 function maskOf(cloud: Cloud, s: number): CloudMask {
@@ -81,22 +81,28 @@ function maskOf(cloud: Cloud, s: number): CloudMask {
   const bottom = Math.ceil(Math.max(...cloud.puffs.map((p) => (p.y + p.ry) * s))) + 1
   const w = right - left
   const h = bottom - top
-  const cells = new Float32Array(w * h).fill(-1)
-  for (let i = 0; i < w; i++) {
-    const x = (left + i + 0.5) / s
-    const solid = (j: number) => {
+  const solid = new Uint8Array(w * h)
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const x = (left + i + 0.5) / s
       const y = (top + j + 0.5) / s
       // Flat along the bottom, like a real cloud.
-      if (cloud.flatBelow !== undefined && y > cloud.flatBelow) return false
-      return cloud.puffs.some((p) => ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 <= 1)
+      if (cloud.flatBelow !== undefined && y > cloud.flatBelow) continue
+      if (cloud.puffs.some((p) => ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 <= 1)) solid[j * w + i] = 1
     }
-    // Each run of cloud down this column is shaded from its top to its bottom, so every billow is lit on top.
-    for (let j = 0; j < h; j++) {
-      if (!solid(j)) continue
-      let end = j
-      while (end + 1 < h && solid(end + 1)) end++
-      for (let k = j; k <= end; k++) cells[k * w + i] = end === j ? 0.5 : (k - j) / (end - j)
-      j = end
+  }
+  const cells = new Uint8Array(w * h)
+  const at = (i: number, j: number) => i >= 0 && j >= 0 && i < w && j < h && solid[j * w + i] === 1
+  // How far each pixel is from the top and the bottom of the cloud, for a few close shades in steps.
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      if (!at(i, j)) continue
+      let fromTop = 0
+      while (fromTop < 4 && at(i, j - fromTop - 1)) fromTop++
+      let fromBottom = 0
+      while (fromBottom < 4 && at(i, j + fromBottom + 1)) fromBottom++
+      const step = hash(Math.floor(i / 2), 0, 3) < 0.5 ? 1 : 2
+      cells[j * w + i] = fromTop === 0 ? 3 : fromTop <= step ? 4 : fromBottom === 0 ? 1 : fromBottom <= step ? 5 : 2
     }
   }
   return { w, h, left, top, cells }
@@ -122,16 +128,17 @@ const STARS = (() => {
  * the stars, the sun or moon, and the clouds drifting by.
  */
 export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: number, minute: number, t: number, clouds: Cloud[]): void {
+  const BANDS = 8
   // The top starts a little towards the horizon colour, so the bands sit close together in value.
   const top = mix(pal.skyTop, pal.skyLow, 0.18)
   const at = (u: number): Rgb => {
     const base = mix(top, pal.skyLow, Math.pow(u, 1.4))
     return u > 0.72 ? mix(base, pal.glow, ((u - 0.72) / 0.28) * 0.7) : base
   }
-  // One smooth wash from the top down to the horizon, as painted.
+  const bands = Array.from({ length: BANDS + 2 }, (_, k) => at(Math.min(1, k / BANDS)))
   for (let y = 0; y < r.h; y++) {
-    const color = at(Math.min(1, Math.max(0, unitY(view, y + 0.5) / horizon)))
-    for (let x = 0; x < r.w; x++) r.set(x, y, color)
+    const v = Math.min(1, Math.max(0, unitY(view, y + 0.5) / horizon)) * BANDS
+    for (let x = 0; x < r.w; x++) r.set(x, y, bands[Math.min(BANDS + 1, Math.max(0, raggedBand(v, x, 31, 0.3)))])
   }
 
   const stars = starsShown(minute)
@@ -156,17 +163,22 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     for (let j = Math.floor(cy - R * 3); j <= cy + R * 3; j++) {
       for (let i = Math.floor(cx - R * 3); i <= cx + R * 3; i++) {
         const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy) / R
-        // A soft glow that fades out smoothly.
-        if (d < 3) r.blend(i, j, pal.halo, 0.6 * (1 - Math.max(0, d - 1) / 2) ** 2)
+        // Solid rings of light, fainter outwards, as in pixel art.
+        if (d < 1.4) r.blend(i, j, pal.halo, 0.55)
+        else if (d < 2) r.blend(i, j, pal.halo, 0.28)
+        else if (d < 2.7) r.blend(i, j, pal.halo, 0.12)
       }
     }
     r.disc(cx, cy, R, pal.light)
+    // A faint ring of light around it, as through a camera.
+    r.ring(cx, cy, R * 3.6, pal.halo, 0.22)
   } else {
     const R = Math.max(3, 30 * view.s)
     for (let j = Math.floor(cy - R * 2.4); j <= cy + R * 2.4; j++) {
       for (let i = Math.floor(cx - R * 2.4); i <= cx + R * 2.4; i++) {
         const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy) / R
-        if (d < 2.4) r.blend(i, j, pal.halo, 0.25 * (1 - Math.max(0, d - 1) / 1.4) ** 2)
+        if (d < 1.6) r.blend(i, j, pal.halo, 0.2)
+        else if (d < 2.4) r.blend(i, j, pal.halo, 0.08)
       }
     }
     const bx = cx + R * 0.42
@@ -174,8 +186,8 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     r.disc(cx, cy, R, pal.light, (i, j) => Math.hypot(i + 0.5 - bx, j + 0.5 - by) < R * 0.86)
   }
 
-  // Lit on top, shading smoothly into the underside.
-  const shade = (f: number): Rgb => (f < 0.45 ? mix(pal.cloudLit, pal.cloud, f / 0.45) : mix(pal.cloud, pal.cloudShade, ((f - 0.45) / 0.55) * 0.8))
+  // Close shades: the rims only lean towards the light and the shade.
+  const shades = [pal.cloud, mix(pal.cloud, pal.cloudShade, 0.6), pal.cloud, mix(pal.cloud, pal.cloudLit, 0.75), mix(pal.cloud, pal.cloudLit, 0.38), mix(pal.cloud, pal.cloudShade, 0.3)]
   for (const cloud of clouds) {
     const mask = cloudMask(cloud, view.s)
     const along = (((t / cloud.seconds + cloud.start) % 1) + 1) % 1
@@ -184,7 +196,7 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
     for (let j = 0; j < mask.h; j++) {
       for (let i = 0; i < mask.w; i++) {
         const cell = mask.cells[j * mask.w + i]
-        if (cell >= 0) r.set(left + i, top + j, shade(cell))
+        if (cell) r.set(left + i, top + j, shades[cell])
       }
     }
   }

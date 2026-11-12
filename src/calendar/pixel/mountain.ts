@@ -10,8 +10,8 @@ const HORIZON = 560
 const RIDGES: { key: 'far' | 'far2' | 'mid' | 'near'; ridge: Ridge; forest?: boolean }[] = [
   { key: 'far', ridge: { base: 540, rise: 34, span: 420, seed: 11, fog: 0.3 } },
   { key: 'far2', ridge: { base: 585, rise: 46, span: 260, seed: 23, fog: 0.55 } },
-  { key: 'mid', ridge: { base: 640, rise: 62, span: 190, seed: 37, fog: 0.6 }, forest: true },
-  { key: 'near', ridge: { base: 712, rise: 66, span: 150, seed: 51, fog: 0.35 }, forest: true }
+  { key: 'mid', ridge: { base: 640, rise: 62, span: 190, seed: 37, fog: 0.6, treetops: 3 }, forest: true },
+  { key: 'near', ridge: { base: 712, rise: 66, span: 150, seed: 51, fog: 0.35, treetops: 7 }, forest: true }
 ]
 
 /** Spruces in front: where, how tall and how wide, in scene units. Mostly at the sides, so the middle stays open. */
@@ -51,7 +51,7 @@ function drawLand(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyo
     drawRidge(
       layer,
       view,
-      forest ? { ...ridge, patches: [[c.forestB, 0.3]], specks: c.forestA } : ridge,
+      forest ? { ...ridge, patches: [[c.forestB, 0.16], [mix(c[key], c.forestA, 0.5), 0.3]], specks: c.forestA } : ridge,
       c[key],
       c.haze,
       c.glow
