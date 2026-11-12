@@ -1,7 +1,7 @@
-import { bayer, hash } from '../../../shared/pixel'
+import { bayer, dabs, hash, toneOf } from '../../../shared/pixel'
 import type { ForestColors } from '../../../shared/zen'
 import { skyBody } from '../../../shared/zen'
-import { drawRidge, type Ridge } from './land'
+import { paintRidge, type Ridge } from './land'
 import { mix, paletteOf, px, py, Raster, unitX, unitY, type View } from './raster'
 import type { PixelScene } from './scene'
 import { drawSky, drawSpruce, puffyClouds, windLean } from './sky'
@@ -10,7 +10,7 @@ const HORIZON = 640
 const SHORE = 684
 
 const FAR: Ridge = { base: 548, rise: 40, span: 300, seed: 3, fog: 0.25 }
-const MID: Ridge = { base: 622, rise: 34, span: 210, seed: 8, fog: 0.4, treetops: 5 }
+const MID: Ridge = { base: 622, rise: 34, span: 210, seed: 8, fog: 0.4 }
 
 /** Spruces on the near bank: where they stand, and how big, in scene units. */
 const SPRUCES: [number, number, number][] = [
@@ -42,9 +42,9 @@ export function forestScene(): PixelScene {
         hills = new Raster(view.w, view.h)
         bank = new Raster(view.w, view.h)
         key = now
-        drawRidge(hills, view, FAR, c.far, c.skyLow, c.glow)
-        drawRidge(hills, view, { ...MID, patches: [[c.forestB, 0.07], [c.forestA, 0.3]] }, c.mid, c.skyLow, c.glow)
-        drawBank(bank, view, c, minute)
+        paintRidge(hills, view, FAR, [mix(c.far, c.mid, 0.4), c.far, mix(c.far, c.glow, 0.15), mix(c.far, c.glow, 0.3)], c.skyLow, [80, 34])
+        paintRidge(hills, view, MID, [c.forestA, mix(c.mid, c.forestA, 0.45), c.mid, mix(c.mid, c.forestB, 0.35)], c.skyLow, [56, 26])
+        drawBank(bank, view, c)
       }
       drawSky(r, view, c, HORIZON, minute, t, clouds)
       r.over(hills)
@@ -60,14 +60,16 @@ export function forestScene(): PixelScene {
   }
 }
 
-function drawBank(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyof ForestColors>>, minute: number): void {
+/** The near bank in four greens laid in clusters: lit along its top edge, deepening towards the front. */
+function drawBank(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyof ForestColors>>): void {
+  const tones = [mix(c.forestA, c.pine, 0.35), c.forestA, c.bank, mix(c.bank, c.forestB, 0.4)]
   for (let x = 0; x < layer.w; x++) {
     const X = unitX(view, x + 0.5)
     if (X > 640) break
-    const top = Math.round(py(view, bankTop(X)))
-    for (let y = Math.max(0, top); y < layer.h; y++) {
-      const grass = y === top ? mix(c.bank, c.glow, 0.3) : hash(x, y, 4) > 0.8 ? c.forestA : c.bank
-      layer.set(x, y, grass)
+    const line = bankTop(X)
+    for (let y = Math.max(0, Math.round(py(view, line))); y < layer.h; y++) {
+      const below = unitY(view, y + 0.5) - line
+      layer.set(x, y, tones[toneOf(0.8 - below / 110, dabs(X / 40, below / 12, 4), 0.3, 4)])
     }
   }
 }

@@ -19,12 +19,14 @@ export interface Ridge {
   specks?: Rgb
   /** How much higher the ridge rises at the left edge of the scene, less and less towards the right. */
   tilt?: number
+  /** How far to the right the tilt reaches, in scene units (all the way across when left out). */
+  tiltSpan?: number
 }
 
 /** The height of a ridge line at one place, in scene units. */
 export function ridgeTop(ridge: Ridge, x: number): number {
   let top = ridge.base - ridge.rise * (fractal(x / ridge.span, ridge.seed) - 0.5) * 2.4
-  if (ridge.tilt) top -= ridge.tilt * Math.max(0, 1 - x / 1200) ** 1.5
+  if (ridge.tilt) top -= ridge.tilt * Math.max(0, 1 - x / (ridge.tiltSpan ?? 1200)) ** 1.5
   if (ridge.treetops) {
     const cell = Math.floor(x / 6)
     const f = (x / 6) % 1
@@ -71,6 +73,18 @@ export function drawRidge(r: Raster, view: View, ridge: Ridge, color: Rgb, haze:
   }
 }
 
+/** Low bushes along the bottom in four tones, lit along their tops and darker below, laid in clusters. */
+export function paintBushes(r: Raster, view: View, top: number, tones: Rgb[], seed: number): void {
+  for (let x = 0; x < r.w; x++) {
+    const X = unitX(view, x + 0.5)
+    const line = top - 26 * fractal(X / 45, seed, 3)
+    for (let y = Math.max(0, Math.round(py(view, line))); y < r.h; y++) {
+      const below = unitY(view, y + 0.5) - line
+      r.set(x, y, tones[toneOf(0.85 - below / 30, dabs(X / 18, below / 7, seed), 0.3, tones.length)])
+    }
+  }
+}
+
 /** A row of low bushes along the bottom, with their tops this high in scene units. */
 export function drawBushes(r: Raster, view: View, top: number, color: Rgb, dark: Rgb, seed: number): void {
   for (let x = 0; x < r.w; x++) {
@@ -95,9 +109,10 @@ export function paintRidge(r: Raster, view: View, ridge: Ridge, tones: Rgb[], ha
     for (let y = Math.max(0, top); y < r.h; y++) {
       const Y = unitY(view, y + 0.5)
       const below = Y - line
-      const light = 0.42 + facing * 0.22 + 0.4 * Math.exp(-below / 14) - Math.min(0.2, below / 500)
-      const dab = 0.65 * dabs(X / sx, Y / sy, ridge.seed) + 0.35 * dabs(X / (sx * 0.45), Y / (sy * 0.45), ridge.seed + 7)
-      let c = tones[toneOf(light, dab, 0.6, tones.length)]
+      // The light decides the tone; the dabs only break up the edges between tones into clusters.
+      const light = 0.45 + facing * 0.3 + 0.35 * Math.exp(-below / 16) - Math.min(0.3, below / 350)
+      const dab = 0.7 * dabs(X / sx, Y / sy, ridge.seed) + 0.3 * dabs(X / (sx * 0.5), Y / (sy * 0.5), ridge.seed + 7)
+      let c = tones[toneOf(light, dab, 0.3, tones.length)]
       const fog = toneOf(Math.min(1, (below / 90) * ridge.fog), dabs(X / sx, Y / sy, ridge.seed + 3), 0.5, 3)
       if (fog > 0) c = mix(c, haze, fog * 0.22)
       r.set(x, y, c)
