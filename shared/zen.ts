@@ -30,26 +30,26 @@ const FOREST_SKY: Record<Moment, string> = {
 }
 
 const MOUNTAIN_KEYS = ['far', 'far2', 'mid', 'near', 'forestA', 'forestB', 'haze', 'pine', 'pineRim', 'shrub'] as const
-/** Mountains has its own sky: pale teal above a golden haze, as in a warm evening in the hills. */
+/** Mountains: Larch dusk. A pale blue sky with a peach band low down, lavender-grey far ridges, ochre larch slopes, dark forest. */
 const MOUNTAIN_SKY: Record<Moment, string> = {
-  night: '#0d1326 #1d2a48 #24304f #e9e6d6 #8e9ab8 #1e2740 #3a4766 #151c30 #f2efe0',
-  dawn: '#7a96b0 #f0c08a #f4c87a #fff0cc #f4d0a0 #a8a0a8 #f6d4a8 #6c7088 #fff4e0',
-  morning: '#94c0c8 #f0dca0 #f4cc78 #fff6d8 #f6e0a8 #c4c0b0 #f6e2a8 #8a98a0 #ffffff',
-  day: '#8ec4d4 #d8e4c4 #eee6b8 #fffef0 #f2ecc8 #eceadc #fbf6e0 #a8b4b8 #ffffff',
-  afternoon: '#9ccad0 #e8dca0 #f0d27a #fff8dc #f4e2a4 #d8d4c0 #f6e8b8 #9aa4a8 #ffffff',
-  golden: '#9cc6c4 #f0d68a #f2c055 #fff4c8 #f6dc8a #b8b4a0 #f4dc96 #7f8c94 #fff4e0',
-  sunset: '#7a9cb0 #f4b45a #f49a42 #ffdc98 #f6b866 #a48a7a #f8c278 #6a6670 #fff0dc',
-  blue: '#24345a #6a7298 #8a7e98 #f0ead6 #7e86aa #3c4466 #6c7094 #2a3256 #f2efe0'
+  night: '#0f1628 #1e2a46 #26324e #e9e6d6 #8e9ab8 #1c2438 #36425e #141a2c #f2efe0',
+  dawn: '#56607e #e4b49a #ecc0a0 #fff0d4 #f0c8a8 #a8939e #f6d6c0 #6e6478 #fff4e0',
+  morning: '#86a4c0 #dcd8cc #f0d8b0 #fff6e4 #f2e2c8 #eaeae4 #fffcf4 #a4aab6 #ffffff',
+  day: '#8aa6c0 #e2d2bc #eecb98 #fff2d8 #f2dcb8 #ece6dc #fff8ec #a8a8b4 #ffffff',
+  afternoon: '#8e9cb4 #e8cfae #f0c488 #ffeecc #f2d6a8 #ece0d0 #fff4e2 #aaa2aa #ffffff',
+  golden: '#8a8ea8 #ecc290 #f4b670 #ffe6b4 #f2c890 #dcc4ac #ffe6c4 #928496 #fff4e0',
+  sunset: '#6a6a8a #e8a07a #f0a064 #ffd49a #eca478 #b08484 #f4b484 #5e5068 #fff0dc',
+  blue: '#2e3a5c #626a8c #86789a #f0e6d0 #7e819c #384260 #6a6888 #283050 #f2efe0'
 }
 const MOUNTAIN: Record<Moment, string> = {
-  night: '#26314f #1e2843 #182434 #12202a #0b141a #1a2a2a #2a3656 #070d0e #1c2638 #101c18',
-  dawn: '#b49a8a #94826e #6a6e48 #3e5030 #1e2e1c #7a8040 #d8b89a #121a16 #7a6e44 #283c20',
-  morning: '#c4b07a #a89a5e #80883e #4c6628 #243c1e #9aa83e #dcc88a #14221a #7a8c32 #30491e',
-  day: '#a8b89a #8ca07a #6a8a44 #44662c #22401e #94ae48 #ccd8bc #12221a #5c7e30 #2e4c1e',
-  afternoon: '#b8b070 #9ca05a #7c8a3c #4e6a2a #263f1e #9cae44 #d8d4a0 #142218 #6e8a30 #34501f',
-  golden: '#d2a84a #b89038 #8c8a36 #5a7028 #2c4420 #a6b03c #e2bc5c #17261a #8f9a34 #3a5222',
-  sunset: '#d88e48 #b4743a #7c6a30 #465424 #1e2c16 #9a8a30 #eaa456 #10180f #b47a2c #2c3a18',
-  blue: '#44507a #36426a #2a3a4e #1e2e36 #121e22 #2a3a34 #525e88 #0a1210 #26304a #18241e'
+  night: '#24304a #1c2438 #141a1e #1a1c1c #0c1014 #2a2620 #2a3452 #0d0f15 #22263a #181a18',
+  dawn: '#8e8aa2 #6c6a84 #343a34 #7a5a2e #12201a #c08a44 #c8b0b0 #0e1a14 #c88a46 #806a48',
+  morning: '#9ca2b6 #767e94 #3e4a3c #9a6c26 #142a22 #e09c3a #d0ccce #0e2018 #dc983e #a49060',
+  day: '#9a9cb0 #74788e #3e463a #a06e24 #142820 #e89c34 #cfc6c4 #0e2018 #e2943a #a88e5c',
+  afternoon: '#9c98ac #767288 #40443a #a86c22 #162620 #ec9830 #d0c2bc #0e1e18 #e8903a #ae8a54',
+  golden: '#9c8ea6 #786a86 #40403a #b0661e #18241e #f0902c #d4b4a8 #0e1a16 #ec8a34 #b4824a',
+  sunset: '#86769a #625478 #36342e #8a4e1c #141c18 #d0742a #c09a98 #0a120e #e07a30 #8a6038',
+  blue: '#4c4c70 #3c3e5c #222628 #3a3024 #10161a #5e4a34 #5a5a7c #0d0f15 #5a4838 #3a3428'
 }
 
 const FOREST_KEYS = ['far', 'mid', 'bank', 'forestA', 'forestB', 'water', 'pine', 'pineRim'] as const
@@ -103,12 +103,11 @@ const LAGOON: Record<Moment, string> = {
  * Balmy nights: the blue hour and the night of each scene, warm and lively instead of cool. A violet sky with a
  * rosy glow instead of navy, and water that stays turquoise.
  */
-const BALMY_SKY = {
-  blue: '#3a2a62 #b06a80 #d08a78 #ffe6c0 #e8a08a #5a3e70 #d88a90 #3a2a5e #fff0dc',
-  night: '#1c1640 #3e2a5e #5a3466 #fff0d0 #c08aaa #2e2656 #6a4a7e #20184a #fff4e0'
-}
-const BALMY: Record<'sky' | 'forestSky' | 'forest' | 'mountain' | 'pond' | 'lagoonSky' | 'lagoon', Partial<Record<Moment, string>>> = {
-  sky: BALMY_SKY,
+const BALMY: Record<'forestSky' | 'mountainSky' | 'forest' | 'mountain' | 'pond' | 'lagoonSky' | 'lagoon', Partial<Record<Moment, string>>> = {
+  mountainSky: {
+    blue: '#3a2c62 #b06a80 #d08a78 #ffe6c0 #e8a08a #5a3e70 #d88a90 #3a2a5e #fff0dc',
+    night: '#1c1640 #3e2a5e #5a3466 #fff0d0 #c08aaa #2e2656 #6a4a7e #20184a #fff4e0'
+  },
   forestSky: {
     blue: '#3a2c5c #a8687a #c88878 #ffe6c0 #e0a088 #5a4068 #c88890 #3a2a58 #fff0dc',
     night: '#1c1638 #3a2a52 #523460 #fff0d0 #c08aaa #2c2450 #644a78 #20184a #fff4e0'
@@ -118,8 +117,8 @@ const BALMY: Record<'sky' | 'forestSky' | 'forest' | 'mountain' | 'pond' | 'lago
     night: '#3a2c52 #2a2230 #32302a #18141e #3a3028 #22445a #0c0a12 #3a3030'
   },
   mountain: {
-    blue: '#7a5a7a #5e4a6a #3e3a4e #2a2e36 #1a2222 #3a3a34 #a07088 #0e1210 #5a3a50 #20241e',
-    night: '#4a3a62 #3a2e52 #2a2a3e #1e2430 #121a1e #222a2a #5a4470 #080c0e #3a2a48 #141a18'
+    blue: '#7a5a7a #5e4a6a #3a3438 #6a4a30 #1a1a1e #a06a3a #a07088 #0e1210 #8a5a40 #4a3a2e',
+    night: '#4a3a62 #3a2e52 #242030 #2a2224 #121218 #3a2c28 #5a4470 #0d0f15 #3a2a48 #1e1a1c'
   },
   pond: {
     blue: '#2a7a88 #1e6a7a #165a6a #f0c8b0 #2e6a52 #1e4a3c #4a8a6a #24503e #f0a0b8 #fbd0dc #f6d07a #ffe6c0',
@@ -147,7 +146,7 @@ const LAGOON_FRAMES = frames([...SKY_KEYS, ...LAGOON_KEYS], join(LAGOON_SKY, LAG
 const SCENE_FRAMES: Record<ZenNights, Record<ZenScene, Keyframe<string>[]>> = {
   crisp: { mountain: MOUNTAIN_FRAMES, forest: FOREST_FRAMES, koi: POND_FRAMES, lagoon: LAGOON_FRAMES },
   balmy: {
-    mountain: frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(balmy(MOUNTAIN_SKY, BALMY.sky), balmy(MOUNTAIN, BALMY.mountain))),
+    mountain: frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(balmy(MOUNTAIN_SKY, BALMY.mountainSky), balmy(MOUNTAIN, BALMY.mountain))),
     forest: frames([...SKY_KEYS, ...FOREST_KEYS], join(balmy(FOREST_SKY, BALMY.forestSky), balmy(FOREST, BALMY.forest))),
     koi: frames(POND_KEYS, balmy(POND, BALMY.pond)),
     lagoon: frames([...SKY_KEYS, ...LAGOON_KEYS], join(balmy(LAGOON_SKY, BALMY.lagoonSky), balmy(LAGOON, BALMY.lagoon)))
