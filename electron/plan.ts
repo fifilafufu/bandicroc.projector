@@ -3,8 +3,9 @@ import { promises as fs } from 'node:fs'
 import { basename, join } from 'node:path'
 import { dayKey } from '../shared/lessons'
 import { makePlan, readPlan, type PlanFile } from '../shared/plan'
+import { makeGoalsFile, readGoalsFile } from '../shared/goals'
 import { makePresetsFile, readPresetsFile } from '../shared/presets'
-import type { BlockPreset, Settings } from '../shared/types'
+import type { BlockPreset, Goal, Settings } from '../shared/types'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, saveBlocks, saveClasses, saveGoals, updateSettings } from './store'
 
 const FILTERS = [{ name: 'Bandicroc plan', extensions: ['json'] }]
@@ -56,4 +57,26 @@ export async function pickPresets(win: BrowserWindow): Promise<BlockPreset[] | '
   if (canceled || !filePaths[0]) return null
   const text = await fs.readFile(filePaths[0], 'utf8').catch(() => '')
   return readPresetsFile(text) ?? 'unreadable'
+}
+
+const GOAL_FILTERS = [{ name: 'Bandicroc goals', extensions: ['json'] }]
+
+/** Saves the goals as a file the user picks. Resolves to its name, or null if cancelled. */
+export async function exportGoals(win: BrowserWindow, goals: Goal[]): Promise<string | null> {
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: 'Export your goals',
+    defaultPath: join(app.getPath('documents'), `Bandicroc goals ${dayKey(new Date())}.json`),
+    filters: GOAL_FILTERS
+  })
+  if (canceled || !filePath) return null
+  await fs.writeFile(filePath, JSON.stringify(makeGoalsFile(goals), null, 2), 'utf8')
+  return basename(filePath)
+}
+
+/** Reads a goals file the user picks, without changing anything. Null if cancelled. */
+export async function pickGoals(win: BrowserWindow): Promise<Goal[] | 'unreadable' | null> {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, { title: 'Import goals', properties: ['openFile'], filters: GOAL_FILTERS })
+  if (canceled || !filePaths[0]) return null
+  const text = await fs.readFile(filePaths[0], 'utf8').catch(() => '')
+  return readGoalsFile(text) ?? 'unreadable'
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { advanceClass, applyMove, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
-import { daysLeftText, followGoal, goalsInWeek, goalsToShow, goalTimeText, releaseGoal, withGoal } from '../../shared/goals'
+import { daysLeftText, followGoal, goalsInWeek, goalsToShow, goalTimeText, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import { keepColors, mergePresets } from '../../shared/presets'
 import type { BlockPreset, Goal, MovedClass, Settings, TimeBlock } from '../../shared/types'
@@ -402,6 +402,13 @@ export function WeekGrid({
   function saveGoal(goal: Goal) {
     changeGoals(withGoal(goals, goal))
     change({ ...data!, blocks: followGoal(data!.blocks, goal) })
+  }
+
+  /** Goals from a file, in place of mine or added to them; blocks follow or let go of the goals they end at. */
+  function importGoals(incoming: Goal[], mode: 'replace' | 'add') {
+    const merged = mergeGoals(goals, incoming, data!.blocks, mode)
+    changeGoals(merged.goals)
+    if (merged.blocks !== data!.blocks) change({ ...data!, blocks: merged.blocks })
   }
 
   function deleteGoal(goal: Goal) {
@@ -804,6 +811,7 @@ export function WeekGrid({
           blocksEndingAt={(goal) => data.blocks.filter((b) => b.schedule?.untilGoal === goal.id).length}
           onSave={saveGoal}
           onDelete={deleteGoal}
+          onImport={importGoals}
           onClose={() => setSettingGoals(false)}
         />
       )}

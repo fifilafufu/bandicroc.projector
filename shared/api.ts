@@ -42,6 +42,10 @@ export interface Api {
   exportPresets(presets: BlockPreset[]): Promise<string | null>
   /** Reads a presets file the user picks, changing nothing. Null if cancelled. */
   pickPresets(): Promise<BlockPreset[] | 'unreadable' | null>
+  /** Saves these goals as a file the user picks. Resolves to its name, or null if cancelled. */
+  exportGoals(goals: Goal[]): Promise<string | null>
+  /** Reads a goals file the user picks, changing nothing. Null if cancelled. */
+  pickGoals(): Promise<Goal[] | 'unreadable' | null>
   /** The user's own themes and edited built-ins (themes.json). */
   getThemes(): Promise<Theme[]>
   /** Tells the main process whether the zen view is open, for the theme that follows the zen scene. */

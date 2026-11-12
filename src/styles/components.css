@@ -501,6 +501,10 @@ button.card {
   gap: 8px;
   margin-top: 16px;
 }
+/* Pushes the buttons after it to the right, leaving the ones before it on the left. */
+.dialog-spacer {
+  flex: 1;
+}
 /* A file with notes: the original on the left, its notes version on the right. */
 .file-pair {
   display: grid;

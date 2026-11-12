@@ -68,3 +68,66 @@ export function releaseGoal(blocks: TimeBlock[], goalId: string): TimeBlock[] {
     return { ...b, schedule: { ...schedule, ...(lastDayGone && { until: addDays(schedule.until!, -1) }) } }
   })
 }
+
+const GOALS_KIND = 'bandicroc-goals'
+const GOALS_VERSION = 1
+
+export interface GoalsFile {
+  kind: typeof GOALS_KIND
+  version: typeof GOALS_VERSION
+  goals: Goal[]
+}
+
+export const makeGoalsFile = (goals: Goal[]): GoalsFile => ({ kind: GOALS_KIND, version: GOALS_VERSION, goals })
+
+const isMinute = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 24 * 60
+
+function isGoal(g: unknown): g is Goal {
+  if (typeof g !== 'object' || g === null) return false
+  const { id, title, date, highPriority, start, end } = g as Record<string, unknown>
+  const timed = start !== undefined || end !== undefined
+  return (
+    typeof id === 'string' &&
+    typeof title === 'string' &&
+    title.trim() !== '' &&
+    typeof date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    (highPriority === undefined || typeof highPriority === 'boolean') &&
+    (!timed || (isMinute(start) && isMinute(end) && start < end))
+  )
+}
+
+/** The goals in a file's text. Null if it isn't a goals file, so a wrong file never touches them. */
+export function readGoalsFile(text: string): Goal[] | null {
+  let file: unknown
+  try {
+    file = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (typeof file !== 'object' || file === null) return null
+  const { kind, version, goals } = file as Record<string, unknown>
+  if (kind !== GOALS_KIND || version !== GOALS_VERSION || !Array.isArray(goals) || !goals.every(isGoal)) return null
+  return goals.map((g) => ({ id: g.id, title: g.title.trim(), date: g.date, highPriority: g.highPriority === true, ...(g.start !== undefined && { start: g.start, end: g.end }) }))
+}
+
+const sameGoal = (a: Goal, b: Goal): boolean => a.date === b.date && a.title.trim().toLowerCase() === b.title.trim().toLowerCase()
+
+/**
+ * Goals from a file in place of mine, or added after them. Add skips one I already have (same name and date) and gives
+ * a new id to one whose id is taken, so it never attaches to my blocks. Replace keeps the file's ids: a goal of mine
+ * that comes back with its id stays the goal its blocks end at, and they follow its date; blocks ending at a goal that
+ * goes keep their end date, as when it's deleted.
+ */
+export function mergeGoals(mine: Goal[], incoming: Goal[], blocks: TimeBlock[], mode: 'replace' | 'add'): { goals: Goal[]; blocks: TimeBlock[] } {
+  const unique = incoming.filter((g, i) => incoming.findIndex((o) => o.id === g.id || sameGoal(o, g)) === i)
+  if (mode === 'add') {
+    const ids = new Set(mine.map((g) => g.id))
+    const added = unique.filter((g) => !mine.some((m) => sameGoal(m, g))).map((g) => (ids.has(g.id) ? { ...g, id: crypto.randomUUID() } : g))
+    return { goals: [...mine, ...added], blocks }
+  }
+  let next = blocks
+  for (const gone of mine.filter((m) => !unique.some((g) => g.id === m.id))) next = releaseGoal(next, gone.id)
+  for (const kept of unique.filter((g) => mine.some((m) => m.id === g.id))) next = followGoal(next, kept)
+  return { goals: unique, blocks: next }
+}

@@ -14,6 +14,7 @@ export function GoalsDialog({
   blocksEndingAt,
   onSave,
   onDelete,
+  onImport,
   onClose
 }: {
   goals: Goal[]
@@ -23,10 +24,75 @@ export function GoalsDialog({
   blocksEndingAt: (goal: Goal) => number
   onSave: (goal: Goal) => void
   onDelete: (goal: Goal) => void
+  /** Goals from a file, in place of mine or added to them. */
+  onImport: (goals: Goal[], mode: 'replace' | 'add') => void
   onClose: () => void
 }) {
   const [editing, setEditing] = useState<Goal | null>(null)
   const [deleting, setDeleting] = useState<Goal | null>(null)
+  // Goals read from a file, waiting for Replace or Add.
+  const [importing, setImporting] = useState<Goal[] | null>(null)
+  const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null)
+
+  async function exportGoals() {
+    try {
+      const name = await window.api.exportGoals(goals)
+      if (name) setNote({ text: `Saved as ${name}.` })
+    } catch {
+      setNote({ text: 'Couldn’t save the goals file.', error: true })
+    }
+  }
+
+  async function importGoals() {
+    const picked = await window.api.pickGoals()
+    if (picked === 'unreadable') setNote({ text: 'That file isn’t a Bandicroc goals file. Nothing was changed.', error: true })
+    else if (picked && picked.length === 0) setNote({ text: 'That goals file is empty. Nothing was changed.', error: true })
+    else if (picked) setImporting(picked)
+  }
+
+  if (importing) {
+    const apply = (mode: 'replace' | 'add') => {
+      onImport(importing, mode)
+      setImporting(null)
+      setNote({ text: mode === 'replace' ? 'Your goals were replaced.' : 'The goals were added.' })
+    }
+    const has = goals.length > 0
+    return (
+      <Dialog title="Import goals" onClose={() => setImporting(null)}>
+        <p className="helper">This file has {importing.length === 1 ? '1 goal' : `${importing.length} goals`}:</p>
+        <div className="goal-list">
+          {importing.map((goal) => (
+            <div key={goal.id} className="goal-row">
+              <div className="goal-text">
+                <span className="goal-title" title={goal.title}>
+                  {goal.title}
+                </span>
+                <span className="helper">
+                  {dayLabel(goal.date, new Date())}
+                  {goal.start !== undefined && ` · ${goalTimeText(goal)}`}
+                  {goal.highPriority && ' · High priority'}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+        {has && <p className="helper">Replace swaps your goals for these; Add keeps yours and adds the ones you don’t have. Blocks that end at a goal that goes keep their end date.</p>}
+        <div className="dialog-actions">
+          <button className="btn" onClick={() => setImporting(null)}>
+            Cancel
+          </button>
+          {has && (
+            <button className="btn" onClick={() => apply('replace')}>
+              Replace mine
+            </button>
+          )}
+          <button className="btn btn-primary" autoFocus onClick={() => apply('add')}>
+            {has ? 'Add to mine' : 'Import'}
+          </button>
+        </div>
+      </Dialog>
+    )
+  }
   const upcoming = upcomingGoals(goals, today)
   const passed = passedGoals(goals, today)
 
@@ -105,7 +171,17 @@ export function GoalsDialog({
           <div className="goal-list">{passed.map((goal) => row(goal, false))}</div>
         </>
       )}
+      {note && <p className={`helper${note.error ? ' error' : ''}`}>{note.text}</p>}
       <div className="dialog-actions">
+        {!readOnly && (
+          <button className="btn" onClick={importGoals}>
+            Import…
+          </button>
+        )}
+        <button className="btn" onClick={exportGoals} disabled={goals.length === 0}>
+          Export…
+        </button>
+        <span className="dialog-spacer" />
         <button className="btn btn-primary" onClick={onClose}>
           Done
         </button>
