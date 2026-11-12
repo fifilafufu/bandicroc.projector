@@ -1,4 +1,4 @@
-import { fractal, hash, noise2, raggedBand, type Rgb } from '../../../shared/pixel'
+import { dabs, fractal, hash, noise2, raggedBand, toneOf, type Rgb } from '../../../shared/pixel'
 import { mix, py, unitX, unitY, type Raster, type View } from './raster'
 
 export interface Ridge {
@@ -77,5 +77,30 @@ export function drawBushes(r: Raster, view: View, top: number, color: Rgb, dark:
     const X = unitX(view, x + 0.5)
     const line = Math.round(py(view, top - 26 * fractal(X / 35, seed, 3) - 6 * hash(Math.floor(X / 5), 0, seed)))
     for (let y = Math.max(0, line); y < r.h; y++) r.set(x, y, noise2(x / 3, y / 2, seed + 1) > 0.62 && y < line + 6 ? color : dark)
+  }
+}
+
+/**
+ * A ridge painted in clusters, like dabs of paint: four `tones` from dark to lit, placed by the light (a lit crest,
+ * slopes facing the light from the left lighter, deeper down darker) and nudged by brush dabs `cell` scene units big,
+ * so the tones meet in angular clusters instead of specks or smooth gradients. Haze settles into the valley in two steps.
+ */
+export function paintRidge(r: Raster, view: View, ridge: Ridge, tones: Rgb[], haze: Rgb, cell: [number, number]): void {
+  const [sx, sy] = cell
+  for (let x = 0; x < r.w; x++) {
+    const X = unitX(view, x + 0.5)
+    const line = ridgeTop(ridge, X)
+    const top = Math.round(py(view, line))
+    const facing = Math.max(-1, Math.min(1, (ridgeTop(ridge, X - 50) - ridgeTop(ridge, X + 50)) / 70))
+    for (let y = Math.max(0, top); y < r.h; y++) {
+      const Y = unitY(view, y + 0.5)
+      const below = Y - line
+      const light = 0.42 + facing * 0.22 + 0.4 * Math.exp(-below / 14) - Math.min(0.2, below / 500)
+      const dab = 0.65 * dabs(X / sx, Y / sy, ridge.seed) + 0.35 * dabs(X / (sx * 0.45), Y / (sy * 0.45), ridge.seed + 7)
+      let c = tones[toneOf(light, dab, 0.6, tones.length)]
+      const fog = toneOf(Math.min(1, (below / 90) * ridge.fog), dabs(X / sx, Y / sy, ridge.seed + 3), 0.5, 3)
+      if (fog > 0) c = mix(c, haze, fog * 0.22)
+      r.set(x, y, c)
+    }
   }
 }

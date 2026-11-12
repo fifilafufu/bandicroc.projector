@@ -1,7 +1,7 @@
-import { bayer, hash, noise2, raggedBand, type Rgb } from '../../../shared/pixel'
+import { bayer, dabs, hash, noise2, toneOf, type Rgb } from '../../../shared/pixel'
 import type { LagoonColors } from '../../../shared/zen'
-import { skyBody } from '../../../shared/zen'
-import { drawRidge, type Ridge } from './land'
+import { skyBody, sunShown } from '../../../shared/zen'
+import { paintRidge, type Ridge } from './land'
 import { mix, paletteOf, px, py, Raster, unitX, unitY, type Palette, type View } from './raster'
 import type { PixelScene } from './scene'
 import { drawSky, puffyClouds, windLean } from './sky'
@@ -13,7 +13,7 @@ const HORIZON = 600
 
 /** Green peaks behind the lagoon: tall on the left, sloping down to open sea on the right. */
 const FAR: Ridge = { base: 545, rise: 80, span: 200, seed: 61, fog: 0.45, tilt: 230 }
-const NEAR: Ridge = { base: 590, rise: 34, span: 160, seed: 73, fog: 0.35, treetops: 6, tilt: 120 }
+const NEAR: Ridge = { base: 590, rise: 34, span: 160, seed: 73, fog: 0.35, tilt: 120 }
 
 /** Palms on the beach: where the trunk stands, how tall, and how far its top leans out over the water, in scene units. */
 const PALMS: [number, number, number, number][] = [
@@ -37,43 +37,53 @@ function coast(Y: number): number {
 /** How wide the sand is behind the waterline. Thin far away, wide in front. */
 const sandWidth = (Y: number) => 30 + Math.max(0, Y - HORIZON) * 1.25
 
+/** Where the jungle gives way to sand, with a bushy, clustered edge. */
+const jungleEdge = (X: number, Y: number) => coast(Y) - sandWidth(Y) + (noise2(X / 140, Y / 50, 8) - 0.5) * 50 + (dabs(X / 22, Y / 10, 8) - 0.5) * 26
+
 /** How far a wave runs up the sand at time `t`, in scene units: slow sets that come and go, a little out of step along the shore. */
 const waveReach = (Y: number, t: number) => 10 + 9 * Math.sin((t / 7) * Math.PI * 2 + Y * 0.03) + 4 * Math.sin((t / 3.1) * Math.PI * 2 + Y * 0.05)
 
-/** A warm tropical lagoon: turquoise shallows, a sandy beach with palms that sway, green peaks and drifting clouds. */
+/**
+ * A warm tropical lagoon, painted in clusters of a few tones like dabs of paint: turquoise shallows, a sandy beach with
+ * palms that sway and cast dappled shade, green peaks and drifting clouds.
+ */
 export function lagoonScene(): PixelScene {
   const clouds = puffyClouds(5)
   let hills: Raster | null = null
   let land: Raster | null = null
+  let sand: Uint8Array | null = null
   let key = ''
   return {
     draw(r, view, colors, minute, t) {
       const c = paletteOf(colors as LagoonColors)
       const now = `${view.w}x${view.h}@${minute}`
-      if (!hills || !land || key !== now) {
+      if (!hills || !land || !sand || key !== now) {
         hills = new Raster(view.w, view.h)
         land = new Raster(view.w, view.h)
+        sand = new Uint8Array(view.w * view.h)
         key = now
-        drawRidge(hills, view, { ...FAR, patches: [[c.near, 0.1]] }, c.far, c.skyLow, c.glow)
-        drawRidge(hills, view, { ...NEAR, patches: [[c.frondDark, 0.12], [c.nearLit, 0.28]], specks: c.frondDark }, c.near, c.far, c.glow)
-        drawLand(land, view, c)
+        paintRidge(hills, view, FAR, [mix(c.far, c.skyLow, 0.35), mix(c.far, c.skyLow, 0.18), c.far, mix(c.far, c.nearLit, 0.3)], c.skyLow, [70, 34])
+        paintRidge(hills, view, NEAR, [c.frondDark, c.near, mix(c.near, c.nearLit, 0.5), c.nearLit], c.far, [46, 24])
+        drawLand(land, sand, view, c)
       }
       drawSky(r, view, c, HORIZON, minute, t, clouds)
       r.over(hills)
       drawSea(r, view, c, minute, t)
       r.over(land)
       drawSurf(r, view, c, t)
-      // The palms are drawn every frame, so they can sway.
       const sunX = skyBody(minute).x * 1200
+      drawShade(r, sand, view, c, minute, t, sunX)
+      // The palms are drawn every frame, so they can sway.
       for (const [x, y, height, bend] of PALMS) drawPalm(r, view, c, x, y, height, bend, t, sunX < x + bend)
     }
   }
 }
 
-/** The water: flat bands from deep blue far out to bright turquoise in the shallows, their edges slowly moving, with drifting glints. */
+/** The water in four tones, from deep blue far out to bright turquoise in the shallows, in long sideways dabs that drift, and glints. */
 function drawSea(r: Raster, view: View, c: C, minute: number, t: number): void {
   const top = Math.max(0, Math.round(py(view, HORIZON)))
-  const bands: Rgb[] = [c.shallow, mix(c.shallow, c.sea, 0.5), c.sea, mix(c.sea, c.deep, 0.5), c.deep]
+  const tones = [c.deep, c.sea, mix(c.sea, c.shallow, 0.5), c.shallow]
+  const crestTone = mix(c.shallow, c.foam, 0.45)
   for (let y = top; y < r.h; y++) {
     const Y = unitY(view, y + 0.5)
     const near = Math.min(1, (Y - HORIZON) / 200)
@@ -81,10 +91,13 @@ function drawSea(r: Raster, view: View, c: C, minute: number, t: number): void {
     for (let x = 0; x < r.w; x++) {
       const X = unitX(view, x + 0.5)
       const out = Math.max(0, X - shore)
-      // Shallow by the beach and in front, deep towards the horizon; slow swells move the edges between the bands.
-      const swell = 0.35 * Math.sin(X / 70 + t * 0.5 + Y / 18) + 0.25 * (noise2(X / 120 + t * 0.03, Y / 40, 4) - 0.5)
-      const level = (1 - near) * 3.6 + Math.min(1, out / 420) * 1.6 + swell
-      r.set(x, y, bands[Math.min(4, Math.max(0, raggedBand(level, x, 12, 0.5)))])
+      const shallow = 1 - Math.min(1, Math.max(0, (1 - near) * 0.85 + Math.min(1, out / 500) * 0.4 - 0.05))
+      const dab = 0.6 * dabs((X + t * 5) / 60, Y / 8, 21) + 0.4 * dabs((X - t * 3) / 26, Y / 4, 22)
+      let color = tones[toneOf(shallow, dab, 0.55, 4)]
+      // Wave crests rolling in, as short light dabs near the shore.
+      const crest = Math.sin(Y / 9 - t * 0.9 + X / 160 + Math.sin(X / 90) * 0.8)
+      if (near > 0.35 && crest > 0.86 && dab > 0.45) color = crestTone
+      r.set(x, y, color)
     }
     if (y === top) for (let x = 0; x < r.w; x++) r.blend(x, y, c.light, 0.2)
   }
@@ -119,24 +132,29 @@ function drawSea(r: Raster, view: View, c: C, minute: number, t: number): void {
   }
 }
 
-/** The land on the left: jungle coming down from the hills, and the beach in front of it. Only drawn when the minute changes. */
-function drawLand(layer: Raster, view: View, c: C): void {
+/** The jungle and the beach on the left, each in four tones laid in clusters. Marks which pixels are sand, for the palm shade. */
+function drawLand(layer: Raster, sand: Uint8Array, view: View, c: C): void {
   const top = Math.max(0, Math.round(py(view, HORIZON)))
+  const jungle = [c.frondDark, c.near, c.frond, c.nearLit]
+  const beach = [mix(c.sandShade, c.frondDark, 0.12), c.sandShade, c.sand, mix(c.sand, c.light, 0.35)]
   for (let y = top; y < layer.h; y++) {
     const Y = unitY(view, y + 0.5)
     const shore = coast(Y)
-    const sandFrom = shore - sandWidth(Y)
     for (let x = 0; x < layer.w; x++) {
       const X = unitX(view, x + 0.5)
       if (X > shore) break
-      // The edge of the jungle is ragged, as bushes reaching onto the sand.
-      const edge = sandFrom + (noise2(X / 30, Y / 12, 8) - 0.5) * 50
+      const edge = jungleEdge(X, Y)
       if (X < edge) {
-        const n = noise2(X / 14, Y / 8, 9)
-        layer.set(x, y, n > 0.68 ? c.frondLit : n > 0.45 ? c.frond : n > 0.25 ? c.near : c.frondDark)
+        // Lit on the upper slopes, darker lower down and where it meets the sand.
+        const light = 0.62 - Math.min(1, (Y - HORIZON) / 220) * 0.3 - Math.max(0, 1 - (edge - X) / 45) * 0.35
+        const dab = 0.65 * dabs(X / 38, Y / 22, 31) + 0.35 * dabs(X / 22, Y / 13, 32)
+        layer.set(x, y, jungle[toneOf(light, dab, 0.6, 4)])
       } else {
-        const grain = hash(x, y, 6)
-        layer.set(x, y, grain > 0.9 ? mix(c.sand, c.sandShade, 0.5) : grain < 0.05 ? mix(c.sand, c.light, 0.4) : c.sand)
+        // Paler by the water, warmer and shaded under the jungle.
+        const fromWater = Math.min(1, (shore - X) / Math.max(1, shore - edge))
+        const dab = 0.6 * dabs(X / 70, Y / 12, 33) + 0.4 * dabs(X / 26, Y / 6, 34)
+        layer.set(x, y, beach[toneOf(0.85 - fromWater * 0.6, dab, 0.45, 4)])
+        sand[y * layer.w + x] = 1
       }
     }
   }
@@ -145,24 +163,49 @@ function drawLand(layer: Raster, view: View, c: C): void {
 /** Waves running up the sand and back: wet sand behind them and a line of foam on their edge. */
 function drawSurf(r: Raster, view: View, c: C, t: number): void {
   const top = Math.max(0, Math.round(py(view, HORIZON)) + 1)
-  const wet = mix(c.sand, c.sandShade, 0.7)
+  const wet = mix(c.sand, c.sandShade, 0.75)
+  const wash = mix(c.shallow, c.foam, 0.45)
+  const wetTo = Math.round(px(view, 24))
   for (let y = top; y < r.h; y++) {
     const Y = unitY(view, y + 0.5)
     const shore = Math.round(px(view, coast(Y)))
     const reach = Math.max(1, Math.round(px(view, waveReach(Y, t))))
     // How far the last wave reached: the sand stays wet a little beyond the foam.
-    const wetTo = Math.round(px(view, 24))
-    for (let x = shore - wetTo; x < shore - reach; x++) r.blend(x, y, wet, 0.6)
-    for (let x = shore - reach; x < shore; x++) r.set(x, y, mix(c.shallow, c.foam, 0.35))
+    for (let x = shore - wetTo; x < shore - reach; x++) r.set(x, y, wet)
+    for (let x = shore - reach; x < shore; x++) r.set(x, y, wash)
     r.set(shore - reach, y, c.foam)
-    if (hash(y, 0, Math.floor(t * 2)) > 0.5) r.set(shore - reach + 1, y, c.foam)
+    r.set(shore - reach + 1, y, c.foam)
   }
 }
 
-/** A line of single pixels from one point to another. */
-function line(r: Raster, x0: number, y0: number, x1: number, y1: number, color: Rgb): void {
-  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))))
-  for (let i = 0; i <= steps; i++) r.set(Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), color)
+/**
+ * The shade of the palms on the sand, thrown away from the sun, with dapples of light coming through the fronds
+ * that shift as they sway. It fades with the sun and is gone at night.
+ */
+function drawShade(r: Raster, sand: Uint8Array, view: View, c: C, minute: number, t: number, sunX: number): void {
+  const sun = sunShown(minute)
+  if (sun < 0.3) return
+  const shade = mix(c.sandShade, c.frondDark, 0.32)
+  for (const [x, y, height, bend] of PALMS) {
+    const away = sunX < x + bend ? 1 : -1
+    const cx = x + bend * 0.45 + away * height * 0.1
+    const cy = y - 22
+    const rx = height * 0.38
+    const ry = height * 0.09
+    const sway = windLean(t, x) * 10
+    for (let j = Math.floor(py(view, cy - ry)); j <= py(view, cy + ry); j++) {
+      for (let i = Math.floor(px(view, cx - rx)); i <= px(view, cx + rx); i++) {
+        if (!r.inside(i, j) || !sand[j * r.w + i]) continue
+        const X = unitX(view, i + 0.5)
+        const Y = unitY(view, j + 0.5)
+        const d = ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2
+        if (d > 1) continue
+        // Light comes through in clusters, more of it towards the edge of the shade.
+        if (dabs((X + sway) / 16, Y / 5, x) > 0.38 + (1 - d) * 0.3) continue
+        r.set(i, j, shade)
+      }
+    }
+  }
 }
 
 /** Which way each frond points from the top, in radians (0 is right, up is positive), and how long it is. */
@@ -170,9 +213,20 @@ const FRONDS: [number, number][] = [
   [-0.25, 1], [0.35, 0.95], [0.95, 0.8], [1.55, 0.6], [2.2, 0.8], [2.8, 0.95], [3.4, 1], [3.95, 0.7]
 ]
 
+/** A stroke from one point to another, coloured pixel by pixel by `paint`, given how far along the stroke it is. */
+function stroke(r: Raster, x0: number, y0: number, x1: number, y1: number, paint: (x: number, y: number, along: number) => Rgb): void {
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))))
+  for (let i = 0; i <= steps; i++) {
+    const x = Math.round(x0 + ((x1 - x0) * i) / steps)
+    const y = Math.round(y0 + ((y1 - y0) * i) / steps)
+    r.set(x, y, paint(x, y, i / steps))
+  }
+}
+
 /**
- * A palm: a slim trunk with rings, curving out over the water, and a crown of drooping fronds that sway in the wind.
- * `bend` is how far the top leans to the right, in scene units. `sunLeft` puts the lit side of the trunk on the left.
+ * A palm in clusters of paint: a trunk in three tones, lit on the side of the sun with patches of light, and a crown
+ * of solid drooping fronds, lit along the top and shaded underneath, with leafy edges, that sway in the wind.
+ * `bend` is how far the top leans to the right, in scene units. `sunLeft` puts the lit side on the left.
  */
 function drawPalm(r: Raster, view: View, c: C, x: number, y: number, height: number, bend: number, t: number, sunLeft: boolean): void {
   const bx = px(view, x)
@@ -182,18 +236,18 @@ function drawPalm(r: Raster, view: View, c: C, x: number, y: number, height: num
   const reach = bend * view.s + sway
   const at = (p: number) => ({ x: bx + reach * p ** 1.7, y: by - H * p })
   const thick = (p: number) => Math.max(1, (16 - 7 * p) * view.s)
+  const bark = [c.trunkDark, c.trunk, mix(c.trunk, c.light, 0.3)]
 
-  // The trunk, row by row from the ground up.
   for (let j = 0; j <= Math.ceil(H); j++) {
     const p = j / H
     const { x: cx, y: cy } = at(p)
     const half = thick(p) / 2
     const from = Math.round(cx - half)
     const to = Math.round(cx + half)
-    const ring = Math.floor(j / Math.max(2, Math.round(10 * view.s))) % 2 === 0
     for (let i = from; i <= to; i++) {
-      const shade = sunLeft ? i === to : i === from
-      r.set(i, Math.round(cy), shade || ring ? c.trunkDark : c.trunk)
+      const across = to === from ? 0.5 : (i - from) / (to - from)
+      const light = sunLeft ? 1 - across : across
+      r.set(i, Math.round(cy), bark[toneOf(light * 0.9, dabs(i / 1.5, (by - cy) / 3, x), 0.6, 3)])
     }
   }
 
@@ -203,6 +257,7 @@ function drawPalm(r: Raster, view: View, c: C, x: number, y: number, height: num
   const nut = Math.max(1, 5 * view.s)
   for (const dx of [-1.2, 0.4, 1.6]) r.disc(crown.x + dx * nut, crown.y + nut * 1.2, nut, c.trunkDark)
 
+  const leaves = [c.frondDark, mix(c.frondDark, c.frond, 0.5), c.frond, c.frondLit]
   FRONDS.forEach(([angle, size], i) => {
     const a = angle + windLean(t, x + i * 13) * 0.1
     const long = length * size
@@ -210,26 +265,24 @@ function drawPalm(r: Raster, view: View, c: C, x: number, y: number, height: num
     const dx = Math.cos(a)
     const dy = -Math.sin(a)
     const point = (u: number) => ({ x: crown.x + dx * u * long, y: crown.y + dy * u * long + droop * u * u * long })
-    const steps = Math.max(4, Math.ceil(long))
+    // Twice as many strokes as pixels along the spine, so the frond is solid.
+    const steps = Math.max(8, Math.ceil(long * 2))
     for (let k = 1; k <= steps; k++) {
       const u = k / steps
       const p = point(u)
       const q = point(Math.max(0, u - 1 / steps))
-      // The way down from the spine, square to it.
       let nx = -(p.y - q.y)
       let ny = p.x - q.x
       if (ny < 0) (nx = -nx), (ny = -ny)
       const norm = Math.hypot(nx, ny) || 1
       nx /= norm
       ny /= norm
-      const leaf = Math.max(1, long * 0.24 * Math.sin(Math.PI * Math.min(1, u * 1.1)) * (1 - u * 0.4))
-      // Leaflets hang down and a little forward, a shorter row on top.
-      const tx = (p.x - q.x) * steps * 0.02
-      const ty = (p.y - q.y) * steps * 0.02
-      if (k % 2 === 0) line(r, p.x, p.y, p.x + (nx + tx) * leaf, p.y + (ny + ty) * leaf, c.frondDark)
-      else line(r, p.x, p.y, p.x + (nx + tx) * leaf * 0.8, p.y + (ny + ty) * leaf * 0.8, c.frond)
-      if (k % 3 === 0) line(r, p.x, p.y, p.x - nx * leaf * 0.35, p.y - ny * leaf * 0.35, c.frond)
-      r.set(Math.round(p.x), Math.round(p.y), u < 0.75 ? c.frondLit : c.frond)
+      // Widest a third of the way out, tapering to a point, with a leafy edge in clusters.
+      const leafy = 0.7 + 0.5 * dabs(k / (steps / 9), i, 51)
+      const leaf = Math.max(1, long * 0.2 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * leafy)
+      const paint = (side: number) => (px2: number, py2: number, along: number) => leaves[toneOf(0.8 - along * 0.55 * side - u * 0.25, dabs(px2 / 3, py2 / 3, 52 + i), 0.5, 4)]
+      stroke(r, p.x, p.y, p.x + nx * leaf, p.y + ny * leaf, paint(1))
+      stroke(r, p.x, p.y, p.x - nx * leaf * 0.35, p.y - ny * leaf * 0.35, paint(-0.3))
     }
   })
 }

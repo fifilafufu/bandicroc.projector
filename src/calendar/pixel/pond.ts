@@ -1,4 +1,4 @@
-import { bayer, hexRgb, noise2, type Rgb } from '../../../shared/pixel'
+import { bayer, dabs, hash, hexRgb, noise2, toneOf, type Rgb } from '../../../shared/pixel'
 import type { PondColors } from '../../../shared/zen'
 import { KOI_BEDS, koiAsleep, koiSpot, koiSpotApart, koiStep, skyBody, type Koi } from '../../../shared/zen'
 import { glyph, mix, paletteOf, px, py, Raster, unitX, unitY, type View } from './raster'
@@ -120,8 +120,9 @@ export function pondScene(): PixelScene {
   }
 }
 
-/** The pond floor: darker patches where it's deep, in flat bands with ragged edges. */
+/** The pond floor in four tones: lighter shallows, the water, and darker patches where it's deep, with ragged edges. */
 function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof PondColors>>): void {
+  const lit = mix(c.water, c.light, 0.16)
   for (let y = 0; y < r.h; y++) {
     for (let x = 0; x < r.w; x++) {
       const X = unitX(view, x)
@@ -131,7 +132,8 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof P
       const deep = Math.min(2, Math.max(0, (0.54 - n) / 0.07))
       // A little fine noise on the edge, so it steps raggedly instead of running smooth.
       const level = Math.min(2, Math.max(0, Math.floor(deep + (noise2(x / 6, y / 6, 13) - 0.5) * 0.35)))
-      r.set(x, y, level === 0 ? c.water : level === 1 ? c.deep : c.shade)
+      const shallow = n + (noise2(x / 6, y / 6, 14) - 0.5) * 0.05 > 0.66
+      r.set(x, y, level === 0 ? (shallow ? lit : c.water) : level === 1 ? c.deep : c.shade)
     }
   }
 }
@@ -161,9 +163,10 @@ function drawLily(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof Po
       const angle = Math.atan2(dy, dx)
       const off = Math.atan2(Math.sin(angle - notch), Math.cos(angle - notch))
       if (Math.abs(off) < 0.2 && d > 1) continue
-      let color = c.pad
+      // Lit towards the top left, shaded towards the bottom right, in clusters of three greens; the rim and veins make four.
+      const light = 0.5 - ((dx + dy) / R) * 0.42
+      let color = [c.padDark, c.pad, c.padLight][toneOf(light, dabs(i / 2.2, j / 2.2, Math.round(hash(x, y, 3) * 999)), 0.55, 3)]
       if (d > R - 1.2) color = c.padDark
-      else if (dx + dy < -R * 0.35 && bayer(i, j) < 0.35) color = c.padLight
       for (const vein of veins) {
         const along = Math.atan2(Math.sin(angle - vein), Math.cos(angle - vein))
         if (d > 1.5 && d < R * 0.8 && Math.abs(along) * d < 0.5) color = c.vein

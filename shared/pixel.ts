@@ -135,3 +135,32 @@ export function seeded(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+
+/**
+ * Brush dabs: the plane cut into irregular, angular cells around jittered points, each cell with its own value from 0
+ * up to 1. Added to a smooth light value before it is cut into a few tones, it makes the tones meet in clusters of
+ * paint, like hand-placed dabs, instead of single stray pixels or smooth gradients. Stretch the cells by scaling x and y.
+ */
+export function dabs(x: number, y: number, seed = 0): number {
+  const ix = Math.floor(x)
+  const iy = Math.floor(y)
+  let best = Infinity
+  let value = 0
+  for (let j = iy - 1; j <= iy + 1; j++) {
+    for (let i = ix - 1; i <= ix + 1; i++) {
+      const dx = i + hash(i, j, seed) - x
+      const dy = j + hash(i, j, seed + 1) - y
+      const d = dx * dx + dy * dy
+      if (d < best) {
+        best = d
+        value = hash(i, j, seed + 2)
+      }
+    }
+  }
+  return value
+}
+
+/** Which of `tones` tones a pixel gets: its light `value` (0 dark, 1 lit) nudged by brush dabs of `amount`, cut into steps. */
+export function toneOf(value: number, dab: number, amount: number, tones: number): number {
+  return Math.min(tones - 1, Math.max(0, Math.floor((value + (dab - 0.5) * amount) * tones)))
+}
