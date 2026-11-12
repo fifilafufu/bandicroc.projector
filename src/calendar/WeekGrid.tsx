@@ -18,6 +18,7 @@ import { MoveClassDialog } from './MoveClassDialog'
 import { PaletteDialog, type ColorTag } from './PaletteDialog'
 import { PlanDialog } from './PlanDialog'
 import { PresetBar } from './PresetBar'
+import { applyChange, BulkPresetDialog } from './BulkPresetDialog'
 import { PresetDialog } from './PresetDialog'
 import { ImportPresetsDialog, StarterDialog } from './StarterDialog'
 import { ProgressCircle } from './ProgressCircle'
@@ -153,6 +154,8 @@ export function WeekGrid({
   const [deletingPreset, setDeletingPreset] = useState<BlockPreset | null>(null)
   /** The preset in its dialog: null for a new one. */
   const [editingPreset, setEditingPreset] = useState<BlockPreset | null | undefined>(undefined)
+  /** The presets picked with Select, getting the same settings. */
+  const [changingPresets, setChangingPresets] = useState<BlockPreset[] | null>(null)
   const now = useNow()
   const week = useRef<HTMLDivElement>(null)
   // A drag that started on a preset ends in a click on it, which must not pick it.
@@ -610,6 +613,10 @@ export function WeekGrid({
           }}
           onImport={importPresets}
           onExport={exportPresets}
+          onChangeMany={(chosen) => {
+            setPicked(null)
+            setChangingPresets(chosen)
+          }}
         />
       )}
       {editMode ? <Tour id="calendarEdit" /> : <Tour id="calendar" />}
@@ -896,6 +903,18 @@ export function WeekGrid({
           }}
         />
       )}
+      {changingPresets && (
+        <BulkPresetDialog
+          presets={changingPresets}
+          palette={palette}
+          onClose={() => setChangingPresets(null)}
+          onSave={(changes) => {
+            const ids = new Set(changingPresets.map((p) => p.id))
+            change({ ...data, presets: data.presets.map((p) => (ids.has(p.id) ? applyChange(p, changes) : p)) })
+            setChangingPresets(null)
+          }}
+        />
+      )}
       {deletingPreset && (
         <ConfirmDelete
           title="Delete this preset?"
@@ -912,6 +931,7 @@ export function WeekGrid({
       {choosingStarter && (
         <StarterDialog
           hasPresets={data.presets.length > 0}
+          palette={palette}
           onApply={(chosen, replaceOrAdd) => {
             applyPresets(chosen, replaceOrAdd)
             setChoosingStarter(false)

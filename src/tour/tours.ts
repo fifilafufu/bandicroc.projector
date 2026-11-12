@@ -55,7 +55,8 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
   ],
   calendarEdit: [
-    { target: 'presets', title: 'Presets', text: 'Click a preset, then click empty time to place it, or drag it onto the week. Starter sets, Import and Export are on this line.' },
+    { target: 'presets', title: 'Presets', text: 'Click a preset, then click empty time to place it, or drag it onto the week. Double-click one to edit it. Starter sets, Import and Export are on this line.' },
+    { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets, and Change… gives them all the same length, colour or lesson setting.' },
     { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, and drag a block to move it.' },
     { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
     { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and goals with their countdowns. Clear empties the calendar (presets stay).' },
@@ -71,6 +72,12 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'theme-adjusted', title: 'Kept readable', text: 'When a colour would make text hard to read, it is nudged until it’s clear again, and listed here.' },
     { target: 'theme-save', title: 'Save or undo', text: 'Changes show live. Save keeps them in this theme, Save as new theme makes your own copy, and the two Resets undo unsaved changes or go back to the original.' },
     { target: 'theme-files', title: 'Share a theme', text: 'Export saves the theme as a file. Import adds a theme from a file as one of your own.' }
+  ],
+  starter: [
+    { target: 'starter-grid', title: 'Tick what you need', text: 'Ticked presets are added. Each shows its length: classes are 45 minutes; lectures, seminars, labs, studios and workshops 90.' },
+    { target: 'starter-grid', title: 'Change them first', text: 'None of these is fixed. Double-click a chip to change its name, emoji, length, colour or whether it counts as a lesson before you add it.' },
+    { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or lesson setting.' },
+    { target: 'starter-apply', title: 'Edit them any time', text: 'Once added they sit in Presets under Edit calendar: double-click one to edit it, use Select to change several, × to delete, and Starter sets to come back here.' }
   ],
   zen: [
     { target: 'week-button', title: 'Week', text: 'Back to the whole week. The Calendar opens in the view you left it in.' },

@@ -1542,11 +1542,60 @@ button.home-calendar {
 .starter-kind .helper {
   margin: 0;
 }
+.starter-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.starter-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(52vh, 460px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.starter-group-name {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .starter-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 4px;
+}
+.preset-length {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.starter-grid .preset-chip[aria-pressed='true'] .preset-length {
+  color: inherit;
+  opacity: 0.75;
+}
+/* Select: the selected chips get a dashed accent ring, ticked ones keep a hint of their tick */
+.selecting .preset-chip[aria-pressed='true'],
+.starter-groups.selecting .starter-grid .preset-chip[aria-pressed='true'] {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.starter-groups.selecting .preset-chip.ticked {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+.preset-list.selecting .preset-chip {
+  cursor: pointer;
+}
+.preset-list.selecting .preset-delete,
+.preset-list.selecting .preset-add {
+  display: none;
 }
 .starter-grid .preset-chip {
   cursor: pointer;

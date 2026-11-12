@@ -19,9 +19,18 @@ describe('starter sets', () => {
   })
   it('tick the suggested ones', () => {
     const ticked = (kind: string) => STARTER_SETS.find((s) => s.kind === kind)!.choices.filter((c) => c.ticked).map((c) => c.preset.title).slice(3)
-    expect(ticked('job')).toEqual(['Work', 'Meetings', 'Commute', 'Break', 'Errands'])
-    expect(ticked('student')).toEqual(['Maths', 'English', 'Polish', 'History', 'Homework'])
+    expect(ticked('job')).toEqual(['Errands', 'Work', 'Meeting', 'Lunch break', 'Commute'])
+    expect(ticked('student')).toEqual(['Maths', 'English', 'History', 'Homework'])
     expect(ticked('own')).toEqual([])
+  })
+  it('give classes 45 minutes and lectures, seminars, labs, studios and workshops 90', () => {
+    const student = STARTER_SETS.find((s) => s.kind === 'student')!.choices
+    const minutes = (title: string) => student.find((c) => c.preset.title === title)!.preset.minutes
+    for (const c of student.filter((c) => c.group === 'School subjects')) expect(c.preset.minutes, c.preset.title).toBe(45)
+    for (const title of ['Lecture', 'Seminar', 'Lab', 'Studio', 'Workshop']) expect(minutes(title), title).toBe(90)
+  })
+  it('split x/y names into one preset each', () => {
+    for (const set of STARTER_SETS) for (const { preset } of set.choices) expect(preset.title, preset.title).not.toContain('/')
   })
   it('have each name once, with a colour tag', () => {
     for (const set of STARTER_SETS) {

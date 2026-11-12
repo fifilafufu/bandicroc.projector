@@ -7,6 +7,8 @@ export interface StarterChoice {
   preset: BlockPreset
   /** Ticked when the grid opens. */
   ticked: boolean
+  /** The heading it shows under in the grid. */
+  group: string
 }
 
 export interface StarterSet {
@@ -17,14 +19,34 @@ export interface StarterSet {
   choices: StarterChoice[]
 }
 
+type Choice = Omit<StarterChoice, 'group'>
+
 const preset = (title: string, emoji: string, color: string, minutes: number, countsAsLesson = true): BlockPreset => ({ id: `starter:${title}`, title, emoji, color, minutes, countsAsLesson })
-const on = (p: BlockPreset): StarterChoice => ({ preset: p, ticked: true })
-const off = (p: BlockPreset): StarterChoice => ({ preset: p, ticked: false })
+const on = (p: BlockPreset): Choice => ({ preset: p, ticked: true })
+const off = (p: BlockPreset): Choice => ({ preset: p, ticked: false })
+const group = (name: string, choices: Choice[]): StarterChoice[] => choices.map((c) => ({ ...c, group: name }))
 
 /** In every set, ticked, and can be unticked like the rest. */
 const BASE = [on(preset('Meal', '🍎', 'green-light', 30, false)), on(preset('Sleep', '😴', 'purple-light', 480, false)), on(preset('Shower', '🚿', 'teal-light', 30, false))]
 
-/** No country flags: Windows shows those as letters. */
+/** Everyday life, in both the job and the student sets. */
+const LIFE = [
+  off(preset('Gym', '🏋️', 'red-mid', 60, false)),
+  off(preset('Exercise', '🤸', 'red-light', 45, false)),
+  off(preset('Chores', '🧹', 'yellow-mid', 60, false)),
+  off(preset('Shopping', '🛒', 'orange-mid', 60, false)),
+  off(preset('Doctor', '🩺', 'teal-mid', 60, false)),
+  off(preset('Dentist', '🦷', 'blue-light', 60, false)),
+  off(preset('Family time', '🏡', 'green-mid', 120, false)),
+  off(preset('Social', '🎉', 'pink-mid', 120, false)),
+  off(preset('Friends', '🫶', 'orange-light', 120, false)),
+  off(preset('Hobby', '🧶', 'pink-light', 60, false)),
+  off(preset('Rest', '🛋️', 'purple-light', 60, false)),
+  off(preset('Free time', '🌿', 'green-light', 120, false)),
+  off(preset('Side project', '🚀', 'blue-mid', 120, false))
+]
+
+/** No country flags: Windows shows those as letters. Classes are 45 minutes; lectures, seminars, labs, studios and workshops 90. */
 export const STARTER_SETS: StarterSet[] = [
   {
     kind: 'job',
@@ -32,44 +54,105 @@ export const STARTER_SETS: StarterSet[] = [
     emoji: '💼',
     text: 'Work, meetings and the time around them. For any kind of work.',
     choices: [
-      ...BASE,
-      on(preset('Work', '💼', 'blue-mid', 480)),
-      on(preset('Meetings', '🤝', 'purple-mid', 60)),
-      on(preset('Commute', '🚌', 'yellow-light', 30, false)),
-      on(preset('Break', '☕', 'orange-light', 15, false)),
-      on(preset('Errands', '🛒', 'orange-mid', 60)),
-      off(preset('Shift', '🕗', 'blue-dark', 480)),
-      off(preset('Emails', '📧', 'teal-mid', 30)),
-      off(preset('Calls', '📞', 'green-mid', 30)),
-      off(preset('Overtime', '⏰', 'red-mid', 60))
+      ...group('Every day', [...BASE, on(preset('Errands', '📮', 'orange-dark', 60, false)), ...LIFE]),
+      ...group('Work', [
+        on(preset('Work', '💼', 'blue-mid', 480)),
+        off(preset('Deep work', '🧠', 'purple-dark', 120)),
+        off(preset('Focus time', '🎧', 'purple-mid', 90)),
+        on(preset('Meeting', '🗣️', 'purple-light', 60)),
+        off(preset('1:1', '👥', 'teal-mid', 30)),
+        off(preset('Standup', '🧍', 'teal-light', 15)),
+        off(preset('Email', '📧', 'teal-dark', 30)),
+        off(preset('Admin', '🗂️', 'yellow-mid', 30)),
+        off(preset('Calls', '📞', 'green-mid', 30)),
+        off(preset('Client meeting', '🤝', 'orange-mid', 60)),
+        off(preset('Planning', '🗓️', 'blue-light', 60)),
+        off(preset('Review', '🔍', 'blue-dark', 60)),
+        off(preset('Training', '🏅', 'green-dark', 60)),
+        off(preset('Learning', '📚', 'green-light', 60)),
+        off(preset('Deadline', '🚩', 'red-mid', 30, false))
+      ]),
+      ...group('Breaks and travel', [
+        on(preset('Lunch break', '🥪', 'green-light', 30, false)),
+        on(preset('Commute', '🚌', 'yellow-light', 30, false)),
+        off(preset('Business travel', '✈️', 'blue-mid', 480, false))
+      ]),
+      ...group('Shifts and days', [
+        off(preset('Morning shift', '🌅', 'orange-light', 480)),
+        off(preset('Afternoon shift', '🌇', 'orange-mid', 480)),
+        off(preset('Night shift', '🌙', 'purple-dark', 480)),
+        off(preset('On-call', '📟', 'red-mid', 480)),
+        off(preset('Overtime', '⏰', 'red-dark', 60)),
+        off(preset('Remote day', '🏠', 'teal-mid', 480, false)),
+        off(preset('Office day', '🏢', 'blue-dark', 480, false)),
+        off(preset('Vacation', '🏖️', 'yellow-light', 480, false)),
+        off(preset('PTO', '🌴', 'green-light', 480, false)),
+        off(preset('Sick day', '🤒', 'red-light', 480, false))
+      ])
     ]
   },
   {
     kind: 'student',
     title: 'a student',
     emoji: '🎒',
-    text: 'Tick the subjects you have. Each one becomes a lesson preset.',
+    text: 'Tick the subjects and classes you have. Each one becomes a lesson preset.',
     choices: [
-      ...BASE,
-      on(preset('Maths', '📐', 'purple-mid', 45)),
-      on(preset('English', '☕', 'blue-mid', 45)),
-      on(preset('Polish', '🥟', 'red-mid', 45)),
-      on(preset('History', '🏛️', 'orange-mid', 45)),
-      on(preset('Homework', '📝', 'yellow-light', 60)),
-      off(preset('German', '🥨', 'yellow-mid', 45)),
-      off(preset('French', '🥐', 'orange-light', 45)),
-      off(preset('Spanish', '💃', 'red-light', 45)),
-      off(preset('Geography', '🌍', 'green-mid', 45)),
-      off(preset('Biology', '🧬', 'green-dark', 45)),
-      off(preset('Chemistry', '🧪', 'teal-mid', 45)),
-      off(preset('Physics', '⚛️', 'blue-dark', 45)),
-      off(preset('Computer science', '💻', 'blue-light', 45)),
-      off(preset('Art', '🖌️', 'pink-mid', 45)),
-      off(preset('Art history', '🎨', 'pink-dark', 45)),
-      off(preset('Music', '🎵', 'purple-light', 45)),
-      off(preset('PE', '🏃', 'orange-dark', 45)),
-      off(preset('Religion / Ethics', '🕊️', 'yellow-dark', 45)),
-      off(preset('Study', '📚', 'teal-dark', 60))
+      ...group('Every day', [...BASE, off(preset('Errands', '📮', 'orange-dark', 60, false)), ...LIFE]),
+      ...group('School subjects', [
+        on(preset('Maths', '📐', 'purple-mid', 45)),
+        off(preset('Polish', '🥟', 'red-mid', 45)),
+        off(preset('Literature', '📜', 'red-dark', 45)),
+        on(preset('English', '☕', 'blue-mid', 45)),
+        off(preset('German', '🥨', 'yellow-mid', 45)),
+        off(preset('French', '🥐', 'orange-light', 45)),
+        off(preset('Spanish', '💃', 'red-light', 45)),
+        off(preset('Biology', '🧬', 'green-dark', 45)),
+        off(preset('Chemistry', '🧪', 'teal-mid', 45)),
+        off(preset('Physics', '⚛️', 'blue-dark', 45)),
+        off(preset('Geography', '🌍', 'green-mid', 45)),
+        on(preset('History', '🏛️', 'orange-mid', 45)),
+        off(preset('Civics', '⚖️', 'purple-dark', 45)),
+        off(preset('Social studies', '🗳️', 'pink-light', 45)),
+        off(preset('Computer science', '💻', 'blue-light', 45)),
+        off(preset('Art', '🖌️', 'pink-mid', 45)),
+        off(preset('Art history', '🎨', 'pink-dark', 45)),
+        off(preset('Music', '🎵', 'purple-light', 45)),
+        off(preset('PE', '🏃', 'orange-dark', 45)),
+        off(preset('Religion', '🕊️', 'yellow-dark', 45)),
+        off(preset('Ethics', '🤔', 'yellow-light', 45)),
+        off(preset('Homeroom', '🏫', 'teal-light', 45)),
+        off(preset('Form time', '🔔', 'green-light', 45))
+      ]),
+      ...group('University', [
+        off(preset('Lecture', '🎓', 'blue-mid', 90)),
+        off(preset('Seminar', '💬', 'teal-mid', 90)),
+        off(preset('Lab', '🔬', 'green-mid', 90)),
+        off(preset('Studio', '🖼️', 'pink-mid', 90)),
+        off(preset('Workshop', '🛠️', 'orange-dark', 90)),
+        off(preset('Tutorial', '🧩', 'purple-mid', 45)),
+        off(preset('Recitation', '🗣️', 'orange-mid', 45)),
+        off(preset('Exam', '✍️', 'red-dark', 90)),
+        off(preset('Office hours', '🚪', 'yellow-mid', 30)),
+        off(preset('Consultation', '🙋', 'yellow-light', 30)),
+        off(preset('Group project', '👥', 'teal-dark', 60)),
+        off(preset('Thesis work', '📑', 'purple-dark', 120))
+      ]),
+      ...group('Study and activities', [
+        on(preset('Homework', '📝', 'yellow-light', 60)),
+        off(preset('Revision', '🔁', 'teal-light', 60)),
+        off(preset('Exam prep', '🎯', 'red-mid', 60)),
+        off(preset('Reading', '📖', 'teal-mid', 60)),
+        off(preset('Tutoring', '🤓', 'blue-light', 60)),
+        off(preset('Club', '♟️', 'purple-light', 60)),
+        off(preset('Sports training', '⚽', 'green-mid', 90)),
+        off(preset('Instrument lesson', '🎻', 'pink-light', 45)),
+        off(preset('Language course', '🗺️', 'blue-dark', 90))
+      ]),
+      ...group('Breaks and travel', [
+        off(preset('Commute', '🚌', 'yellow-light', 30, false)),
+        off(preset('Break', '🧃', 'orange-light', 15, false)),
+        off(preset('Lunch', '🥪', 'green-light', 30, false))
+      ])
     ]
   },
   {
@@ -78,19 +161,21 @@ export const STARTER_SETS: StarterSet[] = [
     emoji: '🌿',
     text: 'Tick what fills your days.',
     choices: [
-      ...BASE,
-      on(preset('Hobby', '🧶', 'pink-mid', 60)),
-      on(preset('Exercise', '🏋️', 'red-mid', 60)),
-      on(preset('Friends', '🫶', 'orange-mid', 120)),
-      on(preset('Reading', '📖', 'teal-mid', 60)),
-      on(preset('Chores', '🧹', 'yellow-mid', 60)),
-      off(preset('Gaming', '🎮', 'purple-mid', 60)),
-      off(preset('Walk', '🚶', 'green-mid', 45)),
-      off(preset('Cooking', '🍳', 'orange-light', 60)),
-      off(preset('Learning', '🧠', 'blue-mid', 60)),
-      off(preset('Music', '🎸', 'purple-light', 60)),
-      off(preset('Films', '🎬', 'blue-dark', 120)),
-      off(preset('Garden', '🌱', 'green-dark', 60))
+      ...group('Every day', BASE),
+      ...group('Your time', [
+        on(preset('Hobby', '🧶', 'pink-mid', 60)),
+        on(preset('Exercise', '🏋️', 'red-mid', 60)),
+        on(preset('Friends', '🫶', 'orange-mid', 120)),
+        on(preset('Reading', '📖', 'teal-mid', 60)),
+        on(preset('Chores', '🧹', 'yellow-mid', 60)),
+        off(preset('Gaming', '🎮', 'purple-mid', 60)),
+        off(preset('Walk', '🚶', 'green-mid', 45)),
+        off(preset('Cooking', '🍳', 'orange-light', 60)),
+        off(preset('Learning', '🧠', 'blue-mid', 60)),
+        off(preset('Music', '🎸', 'purple-light', 60)),
+        off(preset('Films', '🎬', 'blue-dark', 120)),
+        off(preset('Garden', '🌱', 'green-dark', 60))
+      ])
     ]
   },
   {
@@ -98,7 +183,7 @@ export const STARTER_SETS: StarterSet[] = [
     title: 'creative',
     emoji: '✏️',
     text: 'Start with the basics, or untick them to start empty, and add your own with +.',
-    choices: [...BASE]
+    choices: group('Every day', BASE)
   }
 ]
 
