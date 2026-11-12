@@ -7,7 +7,7 @@ import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, MovedClass, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekdayOf, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
-import { BackIcon, ForwardIcon, PencilIcon, TrashIcon } from '../components/icons'
+import { BackIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { ClassDetails } from './ClassDetails'
@@ -645,6 +645,16 @@ export function WeekGrid({
                 {chosenItems.length === 1 && (
                   <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
                     <PencilIcon />
+                  </button>
+                )}
+                {chosenItems.some((c) => c.cancelled) && (
+                  <button
+                    className="icon-btn icon-btn-small"
+                    onClick={() => changeClasses(chosenItems.filter((c) => c.cancelled).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: false }), classes))}
+                    title="Bring back (un-cancel)"
+                    aria-label={chosenItems.length === 1 ? `Bring back ${chosen.block.title}` : 'Bring back the cancelled classes'}
+                  >
+                    <UndoIcon />
                   </button>
                 )}
                 <button className="icon-btn icon-btn-small" onClick={() => askDelete(chosenItems)} title="Delete (Del)" aria-label={chosenItems.length === 1 ? `Delete ${chosen.block.title}` : `Delete ${chosenItems.length} blocks`}>

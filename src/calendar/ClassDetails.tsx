@@ -21,6 +21,7 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
           {left !== null && ` · ${durationLabel(left)} left`}
         </p>
         {note && <p>{note}</p>}
+        {item.cancelled && <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>}
         <p className="helper">{repeats}</p>
         {marked && !item.cancelled && <p className="helper">{STATES[progressState(item)]}</p>}
       </div>
