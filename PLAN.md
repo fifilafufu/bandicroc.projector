@@ -45,7 +45,7 @@ A finished step keeps one sentence here; its full notes and "done when" checks a
 The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folder path, mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene and zoom (`zenScene`, `zenZoom`), breathing seconds (`breath`), latitude (`latitude`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
+- `settings.json` — main folder path, mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene, zoom, nights and mirroring (`zenScene`, `zenZoom`, `zenNights`, `zenFlip`), breathing seconds (`breath`), latitude (`latitude`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off
 - `themes.json` — `Theme[]` (`shared/theme.ts`): your own themes, and edited built-ins under the built-in's id
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
@@ -181,6 +181,10 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Zen view** Zen view: the calendar beside a quiet scene that follows the time of day, with clock, what's next, a calm line and box breathing (`shared/zen.ts`).
 
 - [x] **Pixel-art zen scenes** Forest, Koi and Mountains in pixel art, with colours blended minute by minute from keyframes and a text plate kept readable (`src/calendar/pixel/`, `shared/pixel.ts`).
+
+- [ ] **Lagoon scene, balmy nights, mirrored scenes**
+  A tropical Lagoon scene (`src/calendar/pixel/lagoon.ts`), Zen nights Crisp/Balmy in Settings for every scene, and a button that mirrors the scene (not Koi).
+  *Done when:* Lagoon shows turquoise water, a beach and palms that sway, with waves running up the sand; with Balmy, every scene stays warm after sunset (violet sky, turquoise koi water) and with Crisp it looks as before; the mirror button flips Forest, Mountains and Lagoon and is remembered after a restart.
 
 - [ ] **Pinned folders (was 3.9, moved here)**
   Pin a folder from the materials to a block, in file name order with numbers sorted as numbers (2 before 10). Its files become the topics of the block's classes, so the schedule decides the dates and each class opens its file. Files added later join at the end; a class whose file was deleted is marked "File not found". Pins are stored in `pinned-folders.json` as `{ path, blockId }[]`, and the file of a class as `filePath` in `classes.json`; the original files are only read.

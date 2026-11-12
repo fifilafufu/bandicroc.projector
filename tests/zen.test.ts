@@ -3,7 +3,7 @@ import { contrast } from '../shared/colors'
 import { DEFAULT_SETTINGS } from '../shared/types'
 import { BOX_BREATH, BREATH_REST, breathSteps, calmLine, cleanBreath, clockHour, dayShift, dayStatus, koiAsleep, KOI_BEDS, KOI_POND, koiSpot, koiSpotApart, koiStep, nowWindow, skyBody, starsShown, sunShown, windowHours, zenColors, type Koi } from '../shared/zen'
 import { blendAt, hexRgb, readableOn } from '../shared/pixel'
-import type { ZenScene } from '../shared/types'
+import type { ZenNights, ZenScene } from '../shared/types'
 
 const at = (hour: number, minute = 0) => hour * 60 + minute
 const inPond = ({ x, y }: { x: number; y: number }) => Math.hypot((x - KOI_POND.x) / KOI_POND.rx, (y - KOI_POND.y) / KOI_POND.ry) <= 1.001
@@ -232,30 +232,42 @@ describe('zen 2 window', () => {
 })
 
 describe('scene colours', () => {
-  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi']
+  const SCENES: ZenScene[] = ['forest', 'mountain', 'koi', 'lagoon']
+  const NIGHTS: ZenNights[] = ['crisp', 'balmy']
 
   it('keeps the text readable on its plate at every minute of the day, in every scene', () => {
-    for (const scene of SCENES) {
-      for (let minute = 0; minute < 1440; minute++) {
-        const { plate, ink, ink2 } = zenColors(scene, minute)
-        expect(contrast(ink, plate), `${scene} at ${minute}`).toBeGreaterThanOrEqual(7)
-        expect(contrast(ink2, plate), `${scene} at ${minute}`).toBeGreaterThanOrEqual(4.5)
+    for (const nights of NIGHTS) {
+      for (const scene of SCENES) {
+        for (let minute = 0; minute < 1440; minute++) {
+          const { plate, ink, ink2 } = zenColors(scene, minute, nights)
+          expect(contrast(ink, plate), `${scene} ${nights} at ${minute}`).toBeGreaterThanOrEqual(7)
+          expect(contrast(ink2, plate), `${scene} ${nights} at ${minute}`).toBeGreaterThanOrEqual(4.5)
+        }
       }
     }
   })
 
   it('changes slowly: no colour jumps from one minute to the next, also past midnight', () => {
-    for (const scene of SCENES) {
-      for (let minute = 0; minute < 1440; minute++) {
-        const now = zenColors(scene, minute).scene as Record<string, string>
-        const next = zenColors(scene, (minute + 1) % 1440).scene as Record<string, string>
-        for (const key of Object.keys(now)) {
-          const a = hexRgb(now[key])
-          const b = hexRgb(next[key])
-          expect(Math.max(...a.map((v, i) => Math.abs(v - b[i]))), `${scene} ${key} at ${minute}`).toBeLessThanOrEqual(8)
+    for (const nights of NIGHTS) {
+      for (const scene of SCENES) {
+        for (let minute = 0; minute < 1440; minute++) {
+          const now = zenColors(scene, minute, nights).scene as Record<string, string>
+          const next = zenColors(scene, (minute + 1) % 1440, nights).scene as Record<string, string>
+          for (const key of Object.keys(now)) {
+            const a = hexRgb(now[key])
+            const b = hexRgb(next[key])
+            expect(Math.max(...a.map((v, i) => Math.abs(v - b[i]))), `${scene} ${nights} ${key} at ${minute}`).toBeLessThanOrEqual(8)
+          }
         }
       }
     }
+  })
+
+  it('balmy nights change only the evening and night, and keep the koi water turquoise', () => {
+    for (const scene of SCENES) expect(zenColors(scene, at(12, 30), 'balmy')).toEqual(zenColors(scene, at(12, 30)))
+    const [r, g, b] = hexRgb((zenColors('koi', at(23), 'balmy').scene as Record<string, string>).water)
+    expect(g).toBeGreaterThan(r * 2)
+    expect(b).toBeGreaterThan(r * 2)
   })
 
   it('looks different at noon and at night', () => {

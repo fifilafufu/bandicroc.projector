@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { ZenScene } from '../../shared/types'
 import type { SceneColors } from '../../shared/zen'
 import { forestScene } from './pixel/forest'
+import { lagoonScene } from './pixel/lagoon'
 import { mountainScene } from './pixel/mountain'
 import { pondScene } from './pixel/pond'
 import { Raster, viewFor, type View } from './pixel/raster'
@@ -16,14 +17,15 @@ const LONGEST_FRAME = 0.25
 function makeScene(scene: ZenScene): Scene {
   if (scene === 'koi') return pondScene()
   if (scene === 'mountain') return mountainScene()
+  if (scene === 'lagoon') return lagoonScene()
   return forestScene()
 }
 
 /**
  * A zen scene in pixel art. It's drawn small on a canvas and scaled up by a whole number of screen pixels,
- * so every art pixel is the same size and stays sharp. It fills the card from the bottom left.
+ * so every art pixel is the same size and stays sharp. It fills the card from the bottom left, or mirrored from the bottom right.
  */
-export function PixelScene({ scene, minute, clock, colors }: { scene: ZenScene; minute: number; clock: number; colors: SceneColors }) {
+export function PixelScene({ scene, minute, clock, colors, flipped = false }: { scene: ZenScene; minute: number; clock: number; colors: SceneColors; flipped?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const drawer = useMemo(() => makeScene(scene), [scene])
   const latest = useRef({ minute, clock, colors })
@@ -98,5 +100,5 @@ export function PixelScene({ scene, minute, clock, colors }: { scene: ZenScene; 
     redrawStill.current?.()
   }, [minute, colors])
 
-  return <canvas ref={canvas} className="zen-scene" aria-hidden="true" />
+  return <canvas ref={canvas} className={`zen-scene${flipped ? ' flipped' : ''}`} aria-hidden="true" />
 }

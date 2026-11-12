@@ -46,6 +46,7 @@ export function App() {
   const themeId = settings?.themeId
   const palette = settings?.blockPalette
   const scene = settings?.zenScene
+  const nights = settings?.zenNights
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
   useLayoutEffect(() => {
     if (!themeId || !palette || !themes) return
@@ -55,8 +56,8 @@ export function App() {
       style.id = 'live-theme'
       document.head.appendChild(style)
     }
-    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene })
-  }, [themeId, palette, themes, themeDraft, minute, scene])
+    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights })
+  }, [themeId, palette, themes, themeDraft, minute, scene, nights])
 
   useEffect(() => {
     window.api.getThemes().then(setThemes)
@@ -260,7 +261,7 @@ export function App() {
           </main>
         </div>
       )}
-      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} onClose={closeSettings} />}
       {appearanceOpen && themes && (
         <AppearanceDialog
           themeId={settings.themeId}
@@ -269,6 +270,7 @@ export function App() {
           palette={settings.blockPalette}
           minute={minute}
           scene={settings.zenScene}
+          nights={settings.zenNights}
           draft={themeDraft}
           onDraftChange={setThemeDraft}
           onPick={pickTheme}

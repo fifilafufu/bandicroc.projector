@@ -16,7 +16,7 @@ import {
   type Theme,
   type ThemeMode
 } from '../../shared/theme'
-import type { ZenScene } from '../../shared/types'
+import type { ZenNights, ZenScene } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 
 const MODES: { mode: ThemeMode; label: string }[] = [
@@ -54,6 +54,7 @@ export function AppearanceDialog({
   palette,
   minute,
   scene,
+  nights,
   draft,
   onDraftChange,
   onPick,
@@ -68,6 +69,7 @@ export function AppearanceDialog({
   /** The minute of the day that day themes show (the zen Test time while set), and the zen scene they keep apart from. */
   minute: number
   scene: ZenScene
+  nights: ZenNights
   /** Unsaved edits, shown live in the app. */
   draft: Theme | null
   onDraftChange: (draft: Theme | null) => void
@@ -90,7 +92,7 @@ export function AppearanceDialog({
   const isClassic = themeId === CLASSIC || !savedTheme(themeId, themes)
   const builtIn = isPresetId(current.id)
   const hasSavedEdit = builtIn && themes.some((t) => t.id === current.id)
-  const shownNow = (theme: Theme) => withPaletteAccent(themeAt(theme, minute, scene), palette)
+  const shownNow = (theme: Theme) => withPaletteAccent(themeAt(theme, minute, scene, nights), palette)
   const { adjusted } = deriveTheme(shownNow(current))
   // Only light themes can follow the time of day: dark ones already are night themes.
   const canFollowDay = !isClassic && !isDarkTheme(current)

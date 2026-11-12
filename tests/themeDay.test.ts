@@ -49,11 +49,11 @@ describe('day themes (4.6)', () => {
   it('keeps the background apart from the edges of the zen scene, but in the same light', () => {
     for (const theme of DAY_THEMES) {
       for (const scene of ZEN_SCENES) {
-        for (let minute = 0; minute < 1440; minute += 5) {
+        for (const nights of ['crisp', 'balmy'] as const) for (let minute = 0; minute < 1440; minute += 5) {
           // During the fade the background is on its way between two that are both apart.
           if (fading(minute)) continue
-          const bg = themeAt(theme, minute, scene).bg
-          const edges = sceneEdges(scene, minute)
+          const bg = themeAt(theme, minute, scene, nights).bg
+          const edges = sceneEdges(scene, minute, nights)
           // APART, or as far as black gets from a nearly black night sky (the card's border still sets them apart).
           const goal = apartTarget(edges, isDark(bg))
           expect(goal, `${theme.id} in ${scene} at ${minute}`).toBeGreaterThanOrEqual(isDark(bg) ? 1.05 : APART)

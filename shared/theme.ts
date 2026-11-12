@@ -1,6 +1,6 @@
 import { contrast, mix, paletteAccent } from './colors'
 import { FONTS, fontStack, isFontName, type FontName } from './fonts'
-import { ZEN_SCENES, type ZenScene } from './types'
+import { ZEN_SCENES, type ZenNights, type ZenScene } from './types'
 import { zenColors } from './zen'
 
 /**
@@ -343,8 +343,8 @@ const block = (tokens: Record<string, string>, scheme: string): string =>
  * The stylesheet of the chosen theme. Classic gives both versions, the light one in a media query, so it
  * follows prefers-color-scheme (which Mode drives). `draft` is an unsaved edit shown live in its place.
  */
-export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene }): string {
-  const pick = (id: string) => themeAt(draft && draft.id === id ? draft : savedTheme(id, saved)!, minute, scene)
+export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene, nights }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene; nights?: ZenNights }): string {
+  const pick = (id: string) => themeAt(draft && draft.id === id ? draft : savedTheme(id, saved)!, minute, scene, nights)
   const css = (theme: Theme) => {
     const { scheme, tokens } = deriveTheme(withPaletteAccent(theme, palette))
     return block(tokens, scheme)
@@ -439,9 +439,9 @@ export function nightOf(theme: Theme): NightColors {
 }
 
 /** The colours at the edges of a zen scene: what the app's background meets. */
-export function sceneEdges(scene: ZenScene, minute: number): string[] {
-  const c = zenColors(scene, minute).scene as Record<string, string>
-  const keys = scene === 'koi' ? ['water', 'deep', 'shade'] : scene === 'forest' ? ['skyTop', 'skyLow', 'bank', 'pine'] : ['skyTop', 'skyLow', 'near', 'pine', 'shrub']
+export function sceneEdges(scene: ZenScene, minute: number, nights?: ZenNights): string[] {
+  const c = zenColors(scene, minute, nights).scene as Record<string, string>
+  const keys = { koi: ['water', 'deep', 'shade'], forest: ['skyTop', 'skyLow', 'bank', 'pine'], mountain: ['skyTop', 'skyLow', 'near', 'pine', 'shrub'], lagoon: ['skyTop', 'skyLow', 'sea', 'sand', 'frondDark'] }[scene]
   return keys.map((k) => c[k])
 }
 
@@ -478,12 +478,12 @@ const EXACT = ['surface2', 'border', 'text2', 'muted', 'accentInk', 'accentText'
  * sunrise, takes in its own scene's sky, and keeps its background apart from the zen scene in use (`scene`,
  * else its own, else Forest).
  */
-export function themeAt(theme: Theme, minute: number, scene?: ZenScene): Theme {
+export function themeAt(theme: Theme, minute: number, scene?: ZenScene, nights?: ZenNights): Theme {
   if (!theme.followDay) return theme
   const night = nightOf(theme)
   const d = darkness(minute)
-  const edges = sceneEdges(scene ?? theme.scene ?? 'forest', minute)
-  const sky = theme.scene ? zenColors(theme.scene, minute).sky : null
+  const edges = sceneEdges(scene ?? theme.scene ?? 'forest', minute, nights)
+  const sky = theme.scene ? zenColors(theme.scene, minute, nights).sky : null
   // The scene's sky in, then the background apart from the scene.
   const dress = (t: Theme): Theme => {
     let shown = t

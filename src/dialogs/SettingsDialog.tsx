@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ShortcutMap } from '../../shared/shortcuts'
 import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
 import { timeLabel } from '../../shared/blocks'
-import { UI_SCALES } from '../../shared/types'
+import { UI_SCALES, type ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { HiddenPath } from '../components/HiddenPath'
 import { ShortcutsEditor } from './ShortcutsEditor'
@@ -13,6 +13,8 @@ export function SettingsDialog({
   uiScale,
   latitude,
   onLatitudeChange,
+  nights,
+  onNightsChange,
   shortcuts,
   onChangeFolder,
   onNotificationsChange,
@@ -26,6 +28,8 @@ export function SettingsDialog({
   uiScale: number
   latitude: number
   onLatitudeChange: (latitude: number) => void
+  nights: ZenNights
+  onNightsChange: (nights: ZenNights) => void
   shortcuts: ShortcutMap
   onChangeFolder: () => void
   onNotificationsChange: (on: boolean) => void
@@ -110,6 +114,18 @@ export function SettingsDialog({
               onBlur={() => setLatText(String(latitude))}
             />
             <span className="setting-unit">°N</span>
+          </div>
+        </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Zen nights</div>
+            <div className="helper">How the zen scenes look after sunset. Balmy stays warm and lively: a violet dusk and turquoise water instead of deep blue.</div>
+          </div>
+          <div className="setting-control">
+            <select className="input" value={nights} onChange={(e) => onNightsChange(e.target.value as ZenNights)}>
+              <option value="crisp">Crisp</option>
+              <option value="balmy">Balmy</option>
+            </select>
           </div>
         </label>
         <label className="setting-row">

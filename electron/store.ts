@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR } from '../shared/blocks'
 import { cleanThemes, type Theme } from '../shared/theme'
-import { DEFAULT_SETTINGS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 
 export const dataDir = (): string => join(app.getPath('appData'), 'BandicrocProjector')
 /** Data folder from before the app was renamed from Class Materials. */
@@ -90,6 +90,8 @@ export async function loadSettings(): Promise<Settings> {
   const settings = { ...DEFAULT_SETTINGS, ...saved }
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
+  if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
+  if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)
   return settings

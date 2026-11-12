@@ -2,9 +2,12 @@ import type { ThemeMode } from './theme'
 
 export type CategoryView = 'list' | 'grid'
 export type CalendarView = 'week' | 'zen'
-/** What fills the zen view: the forest lake, the mountain ridges, or the koi pond seen from above. */
-export type ZenScene = 'forest' | 'mountain' | 'koi'
-export const ZEN_SCENES: ZenScene[] = ['forest', 'mountain', 'koi']
+/** What fills the zen view: the forest lake, the mountain ridges, the koi pond seen from above, or a tropical lagoon. */
+export type ZenScene = 'forest' | 'mountain' | 'koi' | 'lagoon'
+export const ZEN_SCENES: ZenScene[] = ['forest', 'mountain', 'koi', 'lagoon']
+/** How the scenes look after dark: crisp (cool, deep blue) or balmy (warm and lively: violet dusk, turquoise water). */
+export type ZenNights = 'crisp' | 'balmy'
+export const ZEN_NIGHTS: ZenNights[] = ['crisp', 'balmy']
 /** Zen 1 shows the whole day, Zen 2 the two hours on each side of now. */
 export type ZenZoom = 'day' | 'now'
 
@@ -34,6 +37,9 @@ export interface Settings {
   calendarView: CalendarView
   zenScene: ZenScene
   zenZoom: ZenZoom
+  zenNights: ZenNights
+  /** The scene mirrored left to right (not the koi pond, which is seen from above). */
+  zenFlip: boolean
   /** Seconds of breathing in, holding, breathing out and holding. */
   breath: number[]
   /** Degrees north (negative is south): when the sun rises and sets, for the zen scenes and day themes. */
@@ -67,6 +73,8 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarView: 'week',
   zenScene: 'forest',
   zenZoom: 'day',
+  zenNights: 'crisp',
+  zenFlip: false,
   breath: [4, 4, 4, 4],
   latitude: 50,
   shortcuts: {}

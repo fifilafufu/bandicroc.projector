@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
-import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenScene } from '../shared/types'
+import { clampUiScale, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportPlan, pickPlan } from './plan'
@@ -15,7 +15,7 @@ import { exportTheme, importTheme } from './themes'
 import { watchMainFolder } from './watch'
 
 // The theme, read when the window starts and after every change to it.
-let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, mode: 'system' as ThemeMode, latitude: 50 }
+let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50 }
 
 /** Now on the sun clock: the minute of the scenes' reference day (shared/sun.ts). */
 const minuteNow = (): number => sunClock(theme.latitude)
@@ -27,7 +27,7 @@ const applyThemeSource = (): void => {
 
 async function loadTheme(): Promise<void> {
   const [settings, saved] = await Promise.all([loadSettings(), loadThemes()])
-  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude) }
+  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude) }
   applyThemeSource()
 }
 
@@ -68,7 +68,7 @@ function registerFileProtocol(): void {
 function registerThemeProtocol(): void {
   protocol.handle('cmtheme', async () => {
     await loadTheme().catch(() => {})
-    const css = themeCss({ themeId: theme.id, saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene })
+    const css = themeCss({ themeId: theme.id, saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights })
     return new Response(css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' } })
   })
 }
@@ -124,7 +124,7 @@ function registerIpc(): void {
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
-    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined || patch.zenScene !== undefined || patch.latitude !== undefined) await updateTheme(e.sender)
+    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined || patch.zenScene !== undefined || patch.zenNights !== undefined || patch.latitude !== undefined) await updateTheme(e.sender)
     return settings
   })
   ipcMain.handle('themes:get', () => loadThemes())

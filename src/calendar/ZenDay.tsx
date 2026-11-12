@@ -9,7 +9,7 @@ import { hourLabel, hourMarks, weekDays } from '../../shared/week'
 import { cleanLatitude, sunClock } from '../../shared/sun'
 import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, windowHours, zenColors } from '../../shared/zen'
 import { useTestClock } from '../app/dayClock'
-import { BackIcon, ForwardIcon } from '../components/icons'
+import { BackIcon, FlipIcon, ForwardIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
 import { PixelScene } from './PixelScene'
@@ -24,7 +24,7 @@ interface Span {
   end: number
 }
 
-export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'breath' | 'latitude'>
+export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'zenNights' | 'zenFlip' | 'breath' | 'latitude'>
 
 const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
   { zoom: 'day', name: 'Zen 1', text: 'The whole day' },
@@ -33,7 +33,8 @@ const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
 const SCENES: { scene: ZenScene; name: string }[] = [
   { scene: 'forest', name: 'Forest' },
   { scene: 'mountain', name: 'Mountains' },
-  { scene: 'koi', name: 'Koi' }
+  { scene: 'koi', name: 'Koi' },
+  { scene: 'lagoon', name: 'Lagoon' }
 ]
 
 /** Today, Tomorrow, Yesterday, or the name of the weekday. */
@@ -128,7 +129,9 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   // The scene follows the sun clock: in winter its evening comes earlier and lasts longer.
   const sunDate = testDate ?? now
   const sceneNow = sunClock(cleanLatitude(zen.latitude), minuteNow, sunDate)
-  const colors = zenColors(zen.zenScene, sceneNow)
+  const colors = zenColors(zen.zenScene, sceneNow, zen.zenNights)
+  // The koi pond is seen from above: it has no sides to swap.
+  const canFlip = zen.zenScene !== 'koi'
   const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-light': colors.light } as React.CSSProperties
   const countdowns = goalsToShow(goals, today)
   const nothing = shown.length === 0 && shownGoals.length === 0
@@ -180,7 +183,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   return (
     <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
-      <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} />
+      <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} flipped={canFlip && zen.zenFlip} />
       <div className="zen-side">
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek}>
@@ -200,6 +203,11 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
               </button>
             ))}
           </div>
+          {canFlip && (
+            <button className="btn btn-small zen-flip" aria-pressed={zen.zenFlip} title="Mirror the scene left to right" aria-label="Mirror the scene" onClick={() => onZenChange({ zenFlip: !zen.zenFlip })}>
+              <FlipIcon />
+            </button>
+          )}
         </div>
         <div className="zen-hero">
           <p className="zen-date">{dayLabel(date, now).replace(/^(Today|Tomorrow), /, '')}</p>

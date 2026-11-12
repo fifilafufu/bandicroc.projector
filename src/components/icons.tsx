@@ -246,3 +246,13 @@ export function EyeOffIcon() {
     </Icon>
   )
 }
+
+/** Two halves facing each other across a dashed line: mirror left to right. */
+export function FlipIcon() {
+  return (
+    <Icon>
+      <path d="M12 3v2M12 9v2M12 13v2M12 19v2" />
+      <path d="M9 6L3 18h6zM15 6l6 12h-6z" />
+    </Icon>
+  )
+}

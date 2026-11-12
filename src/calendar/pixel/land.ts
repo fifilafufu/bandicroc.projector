@@ -17,11 +17,14 @@ export interface Ridge {
   patches?: [Rgb, number][]
   /** Specks of a darker colour, as single trees. */
   specks?: Rgb
+  /** How much higher the ridge rises at the left edge of the scene, less and less towards the right. */
+  tilt?: number
 }
 
 /** The height of a ridge line at one place, in scene units. */
 export function ridgeTop(ridge: Ridge, x: number): number {
   let top = ridge.base - ridge.rise * (fractal(x / ridge.span, ridge.seed) - 0.5) * 2.4
+  if (ridge.tilt) top -= ridge.tilt * Math.max(0, 1 - x / 1200) ** 1.5
   if (ridge.treetops) {
     const cell = Math.floor(x / 6)
     const f = (x / 6) % 1

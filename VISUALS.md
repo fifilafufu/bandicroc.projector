@@ -49,7 +49,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Before the start date: faint diagonal lines (muted 9%, every 11px), no hour lines, day names 40%, dashed accent line where it starts, a small note when 2+ days wide
 
 ## Zen view
-- Scenes in pixel art, colours from the time of day, not the theme; details in `docs/zen-scenes.md`. With reduced motion on in Windows, everything stands still
+- Scenes in pixel art (Forest, Mountains, Koi, Lagoon), colours from the time of day and Zen nights (Crisp or Balmy), not the theme; mirrored left to right by a toggle button beside the scene picker (selected state when on; not for Koi); details in `docs/zen-scenes.md`. With reduced motion on in Windows, everything stands still
 - Text on a plate at 86% in the upper sky's colour (water for Koi), adjusted so text is ≥ 7:1 and secondary ≥ 4.5:1 at every minute: date 12.5px, clock 64px/650, status 16px/600, calm line 13px
 - Breathing circle 96px, only while running; a button beside Breathe shows the seconds (4-4-4-4)
 - Day panel: frosted glass, surface 72% over the scene blurred 6px (day column 55%), at most 420px or 46% of the card
@@ -68,5 +68,5 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Settings model
 - Settings and Appearance are sections (`.settings-section`): a section-title heading with its actions on the right (Import…, Export…, Reset all), then rows split by 1px border lines. Rows: label and a short muted description left, control right in one 132px column (checkboxes 18px, accent)
-- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Main folder), Calendar (Latitude with °N, Notifications), Keyboard shortcuts
+- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Main folder), Calendar (Latitude with °N, Zen nights, Notifications), Keyboard shortcuts
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top

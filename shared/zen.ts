@@ -1,4 +1,4 @@
-import type { ZenScene } from './types'
+import type { ZenNights, ZenScene } from './types'
 import { blendAt, mixHex, readableOn, type Keyframe } from './pixel'
 import { durationLabel, timeLabel } from './blocks'
 
@@ -75,27 +75,96 @@ const POND: Record<Moment, string> = {
   blue: '#2c3858 #222d4b #19223c #8a94b8 #2a4a44 #1b3330 #3c605a #213c36 #c4a4c4 #e0cbe0 #e2cf90 #f0ead6'
 }
 
-const join = (a: Record<Moment, string>, b: Record<Moment, string>) => Object.fromEntries(Object.keys(a).map((m) => [m, `${a[m as Moment]} ${b[m as Moment]}`])) as Record<Moment, string>
+/** Lagoon: deep blue tropical sky, puffy white clouds, green peaks, turquoise shallows, a sandy beach and palms. */
+const LAGOON_SKY: Record<Moment, string> = {
+  night: '#0b1630 #1a2e52 #20385a #e9e6d6 #8e9ab8 #1c2a44 #34486a #121c34 #f2efe0',
+  dawn: '#4a5a98 #f8b8a0 #fcd0a8 #fff0d0 #f8c8a8 #c8a0b8 #ffe0c8 #806888 #fff4e0',
+  morning: '#2f7fd0 #b0dcf0 #f2f0d8 #fffbe8 #fbf4d8 #f2f4f4 #ffffff #a8bccc #ffffff',
+  day: '#1f6fd0 #8fd0f0 #d8f2fa #ffffff #e6f6ff #f6f8fa #ffffff #b8c8d8 #ffffff',
+  afternoon: '#2a6ec0 #a8d4e4 #f0e8c4 #fff6dc #f8ecc4 #f0ece0 #fff6e0 #a8b4c4 #ffffff',
+  golden: '#3a6aa8 #f0c890 #f8d494 #fff2c8 #f8dca0 #e8c8a8 #fff0d0 #a08890 #fff4e0',
+  sunset: '#4a4f98 #f89a6a #fbb46a #ffdca0 #f8a878 #c87888 #ffc890 #6a4a78 #fff0dc',
+  blue: '#1c2a5a #4a6aa0 #7a80b0 #f0ead6 #7e86aa #36406a #6c6f96 #26305a #f2efe0'
+}
+const LAGOON_KEYS = ['far', 'near', 'nearLit', 'deep', 'sea', 'shallow', 'foam', 'sand', 'sandShade', 'trunk', 'trunkDark', 'frond', 'frondDark', 'frondLit'] as const
+const LAGOON: Record<Moment, string> = {
+  night: '#1a2840 #0e2020 #142a26 #081a30 #0e2a40 #164050 #5a6a7a #3a3e4a #2a2e38 #16161c #0c0c10 #0c1e18 #081410 #183028',
+  dawn: '#9a8aa0 #3a6a48 #8a9a5a #3a5a90 #5a8ab0 #8ab8c0 #fff0e8 #f0c8b0 #c8a090 #6a4a3a #40281c #346038 #20402a #8aa050',
+  morning: '#7aa898 #4a904c #8cc050 #2a74b0 #30acc0 #78e0d0 #fffcf0 #f4e2c0 #d8c098 #8a6a4a #5a4430 #44983c #2a6e2e #96c850',
+  day: '#5f9a8a #3a8a48 #7ab848 #1f6fb0 #20a8c0 #5fe0d0 #f4fffc #f2e2c0 #d8c09a #8a6a4a #5a4430 #3a9a3a #24702c #8ccc4a',
+  afternoon: '#80a088 #448a44 #94bc48 #2470a8 #28a4b4 #6ad8c4 #fffaf0 #f2dcb4 #d4b890 #8a6644 #58402c #3e9438 #286a2c #9ac448',
+  golden: '#a09078 #4a7a3a #b0a840 #2a6098 #3a98a8 #80c8b8 #fff0d8 #f4d0a0 #d4a878 #7a5434 #4a3220 #3a7a30 #245624 #b4b044',
+  sunset: '#8a6a7a #3a5a34 #a07a3a #2a4a80 #3a7a98 #7aa8b0 #ffe0c8 #e8b08a #b88a6a #5a3a2a #3a2418 #2c5a2c #1c3c20 #9a7a34',
+  blue: '#3a4a6a #1e3a34 #2e4a3a #142a4a #1e4a66 #2e6a7a #a8b8c8 #6a6a7a #4a4a5a #2a2a30 #18181e #1a3428 #10221a #2a4a34'
+}
 
-export const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(MOUNTAIN_SKY, MOUNTAIN))
-export const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOREST))
-export const POND_FRAMES = frames(POND_KEYS, POND)
+/**
+ * Balmy nights: the blue hour and the night of each scene, warm and lively instead of cool. A violet sky with a
+ * rosy glow instead of navy, and water that stays turquoise.
+ */
+const BALMY_SKY = {
+  blue: '#3a2a62 #b06a80 #d08a78 #ffe6c0 #e8a08a #5a3e70 #d88a90 #3a2a5e #fff0dc',
+  night: '#1c1640 #3e2a5e #5a3466 #fff0d0 #c08aaa #2e2656 #6a4a7e #20184a #fff4e0'
+}
+const BALMY: Record<'sky' | 'forest' | 'mountain' | 'pond' | 'lagoonSky' | 'lagoon', Partial<Record<Moment, string>>> = {
+  sky: BALMY_SKY,
+  forest: {
+    blue: '#6a4a7a #4a3a64 #2c2a44 #222238 #4a3048 #8a6a9a #141022 #5a3a5a',
+    night: '#3a2a5a #2a2248 #1a1830 #141228 #2e2240 #3a3a6e #0c0a18 #3a2a4a'
+  },
+  mountain: {
+    blue: '#7a5a7a #5e4a6a #3e3a4e #2a2e36 #1a2222 #3a3a34 #a07088 #0e1210 #5a3a50 #20241e',
+    night: '#4a3a62 #3a2e52 #2a2a3e #1e2430 #121a1e #222a2a #5a4470 #080c0e #3a2a48 #141a18'
+  },
+  pond: {
+    blue: '#2a7a88 #1e6a7a #165a6a #f0c8b0 #2e6a52 #1e4a3c #4a8a6a #24503e #f0a0b8 #fbd0dc #f6d07a #ffe6c0',
+    night: '#1a6878 #12586a #0c4858 #6ac8c0 #1e4a40 #12322c #2e6a58 #1a3c34 #d098b8 #ecc8dc #ecd08a #f0f0d0'
+  },
+  lagoonSky: {
+    blue: '#3a2a6e #c06a8a #e08a78 #ffe6c0 #f0a090 #6a4a80 #e8909a #40306a #fff0dc',
+    night: '#1e1648 #4a2e6a #6a3a70 #fff0d0 #c890b0 #3a2c62 #7a5288 #261c4c #fff4e0'
+  },
+  lagoon: {
+    blue: '#6a4a78 #2a5a40 #6a7a40 #1a5a7a #1e8a98 #3ab8b0 #ffd8c8 #c88a80 #9a6870 #4a2e2e #2e1a1e #24583a #163a28 #6a8a3a',
+    night: '#3a2c5a #1a3a34 #3a5a3a #0e3a58 #127a88 #2aa8a4 #c8e8e0 #8a6a78 #6a4a5a #3a2228 #22141a #1a4a34 #0e2e22 #3a6a3a'
+  }
+}
+
+const join = (a: Record<Moment, string>, b: Record<Moment, string>) => Object.fromEntries(Object.keys(a).map((m) => [m, `${a[m as Moment]} ${b[m as Moment]}`])) as Record<Moment, string>
+const balmy = (table: Record<Moment, string>, rows: Partial<Record<Moment, string>>) => ({ ...table, ...rows })
+
+const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(MOUNTAIN_SKY, MOUNTAIN))
+const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOREST))
+const POND_FRAMES = frames(POND_KEYS, POND)
+const LAGOON_FRAMES = frames([...SKY_KEYS, ...LAGOON_KEYS], join(LAGOON_SKY, LAGOON))
+
+/** The keyframes of each scene, for crisp and for balmy nights. */
+const SCENE_FRAMES: Record<ZenNights, Record<ZenScene, Keyframe<string>[]>> = {
+  crisp: { mountain: MOUNTAIN_FRAMES, forest: FOREST_FRAMES, koi: POND_FRAMES, lagoon: LAGOON_FRAMES },
+  balmy: {
+    mountain: frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(balmy(MOUNTAIN_SKY, BALMY.sky), balmy(MOUNTAIN, BALMY.mountain))),
+    forest: frames([...SKY_KEYS, ...FOREST_KEYS], join(balmy(SKY, BALMY.sky), balmy(FOREST, BALMY.forest))),
+    koi: frames(POND_KEYS, balmy(POND, BALMY.pond)),
+    lagoon: frames([...SKY_KEYS, ...LAGOON_KEYS], join(balmy(LAGOON_SKY, BALMY.lagoonSky), balmy(LAGOON, BALMY.lagoon)))
+  }
+}
 
 export type MountainColors = Record<(typeof SKY_KEYS)[number] | (typeof MOUNTAIN_KEYS)[number], string>
 export type ForestColors = Record<(typeof SKY_KEYS)[number] | (typeof FOREST_KEYS)[number], string>
 export type PondColors = Record<(typeof POND_KEYS)[number], string>
-export type SceneColors = MountainColors | ForestColors | PondColors
+export type LagoonColors = Record<(typeof SKY_KEYS)[number] | (typeof LAGOON_KEYS)[number], string>
+export type SceneColors = MountainColors | ForestColors | PondColors | LagoonColors
 
 /** The colours of a scene at one minute, and the plate and text that sit on it. `sky` is what the text plate starts from. */
-export function zenColors(scene: ZenScene, minute: number): { scene: SceneColors; sky: string; plate: string; ink: string; ink2: string; light: string } {
+export function zenColors(scene: ZenScene, minute: number, nights: ZenNights = 'crisp'): { scene: SceneColors; sky: string; plate: string; ink: string; ink2: string; light: string } {
+  const colors = blendAt<string>(SCENE_FRAMES[nights][scene], minute)
   if (scene === 'koi') {
-    const pond = blendAt(POND_FRAMES, minute)
+    const pond = colors as PondColors
     return { scene: pond, sky: pond.water, light: pond.light, ...readableOn(pond.water) }
   }
-  const frames: Keyframe<string>[] = scene === 'mountain' ? MOUNTAIN_FRAMES : FOREST_FRAMES
-  const colors = blendAt<string>(frames, minute) as MountainColors & ForestColors
-  const sky = mixHex(colors.skyTop, colors.skyLow, 0.3)
-  return { scene: colors, sky, light: colors.light, ...readableOn(sky) }
+  const land = colors as MountainColors
+  const sky = mixHex(land.skyTop, land.skyLow, 0.3)
+  return { scene: colors as SceneColors, sky, light: land.light, ...readableOn(sky) }
 }
 
 /** How much the sun shines, from 0 up to 1: what lights the rays through the trees and the cast shadows. */

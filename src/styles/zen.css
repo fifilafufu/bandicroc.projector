@@ -15,6 +15,21 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
+/* Mirrored: anchored bottom right instead, so the same part of the scene stays in view. */
+.zen-scene.flipped {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.zen-flip {
+  display: inline-flex;
+  padding: 4px 8px;
+}
+.zen-flip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
 
 .zen-side {
   position: relative;
