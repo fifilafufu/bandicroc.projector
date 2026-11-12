@@ -19,7 +19,7 @@ describe('starter sets', () => {
   })
   it('tick the suggested ones', () => {
     const ticked = (kind: string) => STARTER_SETS.find((s) => s.kind === kind)!.choices.filter((c) => c.ticked).map((c) => c.preset.title).slice(3)
-    expect(ticked('job')).toEqual(['Errands', 'Work', 'Meeting', 'Lunch', 'Commute'])
+    expect(ticked('job')).toEqual(['Errands', 'Work', 'Meeting', 'Commute'])
     expect(ticked('student')).toEqual(['Maths', 'English', 'History', 'Homework'])
     expect(ticked('own')).toEqual([])
   })

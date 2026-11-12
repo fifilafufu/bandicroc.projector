@@ -16,14 +16,14 @@ export const TOURS: Record<TourId, TourStep[]> = {
   firstRun: [
     { target: 'pick-folder', title: 'Your main folder', text: 'Pick the folder that holds your PDFs and images, or drag it here from Explorer. Each folder inside it becomes a category. Your files are only read, never changed.' },
     { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even before you pick a folder.' },
-    { target: 'settings', title: 'Settings', text: 'Interface size, themes and colours (Appearance), keyboard shortcuts, notifications, and these tours again.' }
+    { target: 'settings', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
   ],
   home: [
     { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even without a main folder.' },
     { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
     { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Files you add in Explorer show up here by themselves.' },
     { target: 'main-folder', title: 'Main folder', text: 'The eye shows where it is, and Change folder picks another one. Your original files are only read, never changed.' },
-    { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Interface size, themes and colours (Appearance), keyboard shortcuts, notifications, and these tours again.' }
+    { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
   ],
   category: [
     { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.' },
@@ -59,6 +59,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets: Change… gives them all the same length, colour or lesson setting, and Delete… removes them together.' },
     { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, and drag a block to move it.' },
     { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
+    { target: 'calendar-tools', title: 'No need to plan your sleep', text: 'Set the hours to show so your day starts when you get up and ends when you go to bed. It looks cleaner than Sleep blocks, and with the calendar open all day you can see when your day ends.' },
     { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and goals with their countdowns. Clear empties the calendar (presets stay).' },
     { target: 'plan-file', title: 'Plan file', text: 'Saves the whole calendar as one file, to carry to another PC and open there.' },
     { target: 'edit-calendar', title: 'Done editing', text: 'Back to the read-only calendar.' }

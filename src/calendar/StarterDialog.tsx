@@ -71,7 +71,7 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
 
   return (
     <>
-      <Dialog title={`${set.emoji} I’m ${set.title}`} onClose={onClose} className="starter-dialog">
+      <Dialog title={`${set.emoji} I’m ${set.title}`} onClose={onClose} onBack={() => setSet(null)} className="starter-dialog">
       <p className="helper">
         {set.text} {selecting ? 'Click chips to select them, then Change… gives them all the same settings.' : 'Click a chip to tick or untick it; double-click it to change it first.'}
       </p>

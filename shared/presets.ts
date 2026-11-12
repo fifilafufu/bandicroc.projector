@@ -73,7 +73,6 @@ export const STARTER_SETS: StarterSet[] = [
         off(preset('Deadline', '🚩', 'red-mid', 30, false))
       ]),
       ...group('Breaks and travel', [
-        on(preset('Lunch', '🥪', 'green-light', 30, false)),
         on(preset('Commute', '🚌', 'yellow-light', 30, false)),
         off(preset('Business travel', '✈️', 'blue-mid', 480, false))
       ]),
@@ -150,8 +149,7 @@ export const STARTER_SETS: StarterSet[] = [
       ]),
       ...group('Breaks and travel', [
         off(preset('Commute', '🚌', 'yellow-light', 30, false)),
-        off(preset('Break', '🧃', 'orange-light', 15, false)),
-        off(preset('Lunch', '🥪', 'green-light', 30, false))
+        off(preset('Break', '🧃', 'orange-light', 15, false))
       ])
     ]
   },

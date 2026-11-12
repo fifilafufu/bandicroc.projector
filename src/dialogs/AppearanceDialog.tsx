@@ -16,7 +16,7 @@ import {
   type Theme,
   type ThemeMode
 } from '../../shared/theme'
-import type { ZenNights, ZenScene } from '../../shared/types'
+import { UI_SCALES, type ZenNights, type ZenScene } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { Tour } from '../tour/Tour'
 
@@ -53,6 +53,8 @@ export function AppearanceDialog({
   mode,
   themes,
   palette,
+  uiScale,
+  onUiScaleChange,
   minute,
   scene,
   nights,
@@ -69,6 +71,8 @@ export function AppearanceDialog({
   mode: ThemeMode
   themes: Theme[]
   palette: string
+  uiScale: number
+  onUiScaleChange: (scale: number) => void
   /** The minute of the day that day themes show (the zen Test time while set), and the zen scene they keep apart from. */
   minute: number
   scene: ZenScene
@@ -205,6 +209,23 @@ export function AppearanceDialog({
   return (
     <Dialog title="Appearance" onClose={close} className="dialog-wide">
       <Tour id="appearance" inDialog />
+      <section className="settings-section">
+        <label className="setting-row" data-tour="ui-scale">
+          <div className="setting-text">
+            <div className="field-label">Interface size</div>
+            <div className="helper">Makes everything in the app bigger or smaller.</div>
+          </div>
+          <div className="setting-control">
+            <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
+              {UI_SCALES.map((scale) => (
+                <option key={scale} value={scale}>
+                  {Math.round(scale * 100)}%
+                </option>
+              ))}
+            </select>
+          </div>
+        </label>
+      </section>
       <section className="settings-section">
         <div className="section-title">
           <span>Theme</span>

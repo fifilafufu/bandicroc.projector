@@ -298,13 +298,15 @@ export function App() {
             </main>
           </div>
         )}
-        {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} uiScale={settings.uiScale} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onUiScaleChange={setUiScale} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => changeZen({ toursSeen: [] })} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => changeZen({ toursSeen: [] })} onClose={closeSettings} />}
         {appearanceOpen && themes && (
           <AppearanceDialog
             themeId={settings.themeId}
             mode={cleanThemeMode(settings.themeMode)}
             themes={themes}
             palette={settings.blockPalette}
+            uiScale={settings.uiScale}
+            onUiScaleChange={setUiScale}
             minute={minute}
             scene={settings.zenScene}
             nights={settings.zenNights}

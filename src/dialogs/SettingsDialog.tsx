@@ -2,16 +2,19 @@ import { useState } from 'react'
 import type { ShortcutMap } from '../../shared/shortcuts'
 import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
 import { timeLabel } from '../../shared/blocks'
-import { UI_SCALES, type ZenNights } from '../../shared/types'
+import type { ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { HiddenPath } from '../components/HiddenPath'
 import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
 
+/** A part of Settings in its own window; closing it goes back to Settings. */
+type Page = 'calendar' | 'shortcuts' | 'reset'
+
+/** Settings: one row per part, each opened from its own button. */
 export function SettingsDialog({
   mainFolder,
   notifications,
-  uiScale,
   latitude,
   onLatitudeChange,
   nights,
@@ -19,7 +22,6 @@ export function SettingsDialog({
   shortcuts,
   onChangeFolder,
   onNotificationsChange,
-  onUiScaleChange,
   onShortcutsChange,
   onOpenAppearance,
   toursSeen,
@@ -28,7 +30,6 @@ export function SettingsDialog({
 }: {
   mainFolder: string | null
   notifications: boolean
-  uiScale: number
   latitude: number
   onLatitudeChange: (latitude: number) => void
   nights: ZenNights
@@ -36,7 +37,6 @@ export function SettingsDialog({
   shortcuts: ShortcutMap
   onChangeFolder: () => void
   onNotificationsChange: (on: boolean) => void
-  onUiScaleChange: (scale: number) => void
   onShortcutsChange: (shortcuts: ShortcutMap) => void
   onOpenAppearance: () => void
   /** Some tour was seen already, so there is something to show again. */
@@ -44,70 +44,97 @@ export function SettingsDialog({
   onShowTours: () => void
   onClose: () => void
 }) {
-  // Typed freely, saved when it's a whole number in range.
-  const [latText, setLatText] = useState(String(latitude))
-  const [resetting, setResetting] = useState(false)
-  const sun = sunTimes(new Date(), latitude)
-  if (resetting) return <ResetDialog onClose={() => setResetting(false)} />
+  const [page, setPage] = useState<Page | null>(null)
+  const back = () => setPage(null)
+
+  if (page === 'reset') return <ResetDialog onClose={back} />
+  if (page === 'calendar') return <CalendarSettings latitude={latitude} onLatitudeChange={onLatitudeChange} nights={nights} onNightsChange={onNightsChange} notifications={notifications} onNotificationsChange={onNotificationsChange} onClose={back} />
+  if (page === 'shortcuts')
+    return (
+      <Dialog title="Keyboard shortcuts" onClose={back} className="dialog-settings">
+        <ShortcutsEditor shortcuts={shortcuts} onChange={onShortcutsChange} />
+      </Dialog>
+    )
+
   return (
     <Dialog title="Settings" onClose={onClose} className="dialog-settings">
       <section className="settings-section">
-        <div className="section-title">
-          <span>General</span>
-        </div>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Interface size</div>
-            <div className="helper">Makes everything in the app bigger or smaller.</div>
-          </div>
-          <div className="setting-control">
-            <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
-              {UI_SCALES.map((scale) => (
-                <option key={scale} value={scale}>
-                  {Math.round(scale * 100)}%
-                </option>
-              ))}
-            </select>
-          </div>
-        </label>
-        <div className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Appearance</div>
-            <div className="helper">Theme, colours, fonts and corner roundness.</div>
-          </div>
-          <div className="setting-control">
-            <button className="btn btn-small" onClick={onOpenAppearance}>
-              Open…
-            </button>
-          </div>
-        </div>
-        <div className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Tours</div>
-            <div className="helper">{toursSeen ? 'Each screen shows its short tour again the next time it opens.' : 'Each screen shows its tour the next time it opens.'}</div>
-          </div>
-          <div className="setting-control">
-            <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
-              Show again
-            </button>
-          </div>
-        </div>
-        <div className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Main folder</div>
-            <div className="helper">{mainFolder ? <HiddenPath path={mainFolder} /> : <code className="path">Not chosen yet</code>}</div>
-          </div>
-          <div className="setting-control">
-            <button className="btn btn-small" onClick={onChangeFolder}>
-              Change…
-            </button>
-          </div>
-        </div>
+        <Row title="Appearance" text="Theme, colours, fonts, corner roundness and interface size.">
+          <button className="btn btn-small" onClick={onOpenAppearance}>
+            Open…
+          </button>
+        </Row>
+        <Row title="Calendar" text="Latitude for the zen scenes and day themes, zen nights, and notifications.">
+          <button className="btn btn-small" onClick={() => setPage('calendar')}>
+            Open…
+          </button>
+        </Row>
+        <Row title="Keyboard shortcuts" text="Change the keys for going back, zoom, undo, redo, saving notes and more.">
+          <button className="btn btn-small" onClick={() => setPage('shortcuts')}>
+            Open…
+          </button>
+        </Row>
+        <Row title="Tours" text={toursSeen ? 'Each screen shows its short tour again the next time it opens.' : 'Each screen shows its tour the next time it opens.'}>
+          <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
+            Show again
+          </button>
+        </Row>
+        <Row title="Main folder" text={mainFolder ? <HiddenPath path={mainFolder} /> : <code className="path">Not chosen yet</code>}>
+          <button className="btn btn-small" onClick={onChangeFolder}>
+            Change…
+          </button>
+        </Row>
       </section>
       <section className="settings-section">
         <div className="section-title">
-          <span>Calendar</span>
+          <span>Reset</span>
         </div>
+        <Row title="Reset everything" text="Deletes all settings, themes, the calendar, goals and My notes, and starts again like a new install. Your original files stay.">
+          <button className="btn btn-small btn-danger" onClick={() => setPage('reset')}>
+            Reset…
+          </button>
+        </Row>
+      </section>
+    </Dialog>
+  )
+}
+
+function Row({ title, text, children }: { title: string; text: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="setting-row">
+      <div className="setting-text">
+        <div className="field-label">{title}</div>
+        <div className="helper">{text}</div>
+      </div>
+      <div className="setting-control">{children}</div>
+    </div>
+  )
+}
+
+/** Latitude, zen nights and notifications. */
+function CalendarSettings({
+  latitude,
+  onLatitudeChange,
+  nights,
+  onNightsChange,
+  notifications,
+  onNotificationsChange,
+  onClose
+}: {
+  latitude: number
+  onLatitudeChange: (latitude: number) => void
+  nights: ZenNights
+  onNightsChange: (nights: ZenNights) => void
+  notifications: boolean
+  onNotificationsChange: (on: boolean) => void
+  onClose: () => void
+}) {
+  // Typed freely, saved when it's a whole number in range.
+  const [latText, setLatText] = useState(String(latitude))
+  const sun = sunTimes(new Date(), latitude)
+  return (
+    <Dialog title="Calendar settings" onClose={onClose} className="dialog-settings">
+      <section className="settings-section">
         <label className="setting-row">
           <div className="setting-text">
             <div className="field-label">Latitude</div>
@@ -157,24 +184,6 @@ export function SettingsDialog({
           </div>
         </label>
       </section>
-      <ShortcutsEditor shortcuts={shortcuts} onChange={onShortcutsChange} />
-      <section className="settings-section">
-        <div className="section-title">
-          <span>Reset</span>
-        </div>
-        <div className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Reset everything</div>
-            <div className="helper">Deletes all settings, themes, the calendar, goals and My notes, and starts again like a new install. Your original files stay.</div>
-          </div>
-          <div className="setting-control">
-            <button className="btn btn-small btn-danger" onClick={() => setResetting(true)}>
-              Reset…
-            </button>
-          </div>
-        </div>
-      </section>
     </Dialog>
   )
 }
-

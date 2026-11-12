@@ -7,6 +7,7 @@ import type { BlockSchedule, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { EmojiChooser } from './EmojiChooser'
+import { LENGTHS, lengthLabel } from './PresetDialog'
 import { WeekdayPicker } from './WeekdayPicker'
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -286,6 +287,19 @@ export function BlockDialog({
           <label className="lesson-field">
             <span className="field-label">To</span>
             <input className="input" type="time" value={timeValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
+          </label>
+          <label className="lesson-field">
+            <span className="field-label">How long</span>
+            <select className="input" value={block.end - block.start} onChange={(e) => set({ end: Math.min(block.start + Number(e.target.value), DAY_MINUTES) })}>
+              {[...new Set([...LENGTHS, block.end - block.start])]
+                .filter((length) => length > 0)
+                .sort((a, b) => a - b)
+                .map((length) => (
+                  <option key={length} value={length} disabled={block.start + length > DAY_MINUTES}>
+                    {lengthLabel(length)}
+                  </option>
+                ))}
+            </select>
           </label>
         </div>
         <p className="helper">
