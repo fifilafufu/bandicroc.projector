@@ -97,8 +97,8 @@ export function pondScene(): PixelScene {
       for (let y = Math.floor(by - 72 * view.s); y <= by + 72 * view.s; y++) {
         for (let x = Math.floor(bx - 72 * view.s); x <= bx + 72 * view.s; x++) {
           const d = Math.hypot(x + 0.5 - bx, y + 0.5 - by) / view.s
-          if (d < 42) r.blend(x, y, c.light, 0.16 * glow)
-          else if (d < 70) r.blend(x, y, c.light, 0.07 * glow)
+          if (d < 42) r.blend(x, y, c.light, 0.3 * glow)
+          else if (d < 70) r.blend(x, y, c.light, 0.12 * glow)
         }
       }
       for (const [x, y, late] of RINGS) {
@@ -141,7 +141,7 @@ function drawGlints(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof 
   for (let y = 0; y < r.h; y += 1) {
     for (let x = 0; x < r.w; x++) {
       const n = noise2(unitX(view, x) / 48 + t * 0.02, unitY(view, y) / 40 - t * 0.014, 9)
-      if (Math.abs(n - 0.5) < 0.012 && bayer(x, y) < 0.6) r.blend(x, y, c.glint, 0.45)
+      if (Math.abs(n - 0.5) < 0.012 && bayer(x, y) < 0.6) r.blend(x, y, c.glint, 0.7)
     }
   }
 }

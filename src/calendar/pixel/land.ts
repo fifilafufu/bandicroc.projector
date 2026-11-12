@@ -1,4 +1,4 @@
-import { fractal, hash, noise2, raggedBand, type Rgb } from '../../../shared/pixel'
+import { fractal, hash, noise2, type Rgb } from '../../../shared/pixel'
 import { mix, py, unitX, unitY, type Raster, type View } from './raster'
 
 export interface Ridge {
@@ -33,49 +33,44 @@ export function ridgeTop(ridge: Ridge, x: number): number {
   return top
 }
 
+const smoothstep = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
 /**
- * One ridge from its line down to the bottom of the card: its own colour at the top with a lit edge,
- * patches and strokes of trees in colours close to it, and haze that thickens into the valley below it, in flat bands with ragged edges.
+ * One ridge from its line down to the bottom of the card, painted in broad masses: a softly lit crest, slopes that
+ * face the light a little lighter and the others a little darker (towards `specks`), a slow drift towards the
+ * `patches` colour, and haze that thickens smoothly into the valley below. No single trees or specks.
  */
 export function drawRidge(r: Raster, view: View, ridge: Ridge, color: Rgb, haze: Rgb, edge: Rgb): void {
   const depth = 90
-  const steps = 3
+  const drift = ridge.patches?.[ridge.patches.length - 1]?.[0]
   for (let x = 0; x < r.w; x++) {
     const X = unitX(view, x + 0.5)
-    const top = Math.round(py(view, ridgeTop(ridge, X)))
+    const line = ridgeTop(ridge, X)
+    const top = Math.round(py(view, line))
+    // Rising to the right, the slope faces the light from the left.
+    const facing = Math.max(-1, Math.min(1, (ridgeTop(ridge, X - 50) - ridgeTop(ridge, X + 50)) / 70))
+    let column = facing > 0 ? mix(color, edge, facing * 0.22) : ridge.specks ? mix(color, ridge.specks, -facing * 0.3) : color
     for (let y = Math.max(0, top); y < r.h; y++) {
       const Y = unitY(view, y + 0.5)
-      let c = color
-      if (ridge.patches) {
-        const n = noise2(X / 44, Y / 20, ridge.seed + 5)
-        let from = 1
-        for (const [patch, share] of ridge.patches) {
-          from -= share
-          if (n > from) {
-            c = mix(color, patch, 0.5)
-            break
-          }
-        }
-      }
-      // Trees as short upright strokes, a little darker or lighter than the slope.
-      if (ridge.specks) {
-        if (noise2(X / 3.5, Y / 13, ridge.seed + 9) > 0.66) c = mix(c, ridge.specks, 0.45)
-        else if (noise2(X / 3.5, Y / 13, ridge.seed + 21) > 0.72) c = mix(c, edge, 0.14)
-      }
-      if (y === top) c = mix(c, edge, 0.22)
-      const fog = Math.min(1, Math.max(0, ((Y - ridgeTop(ridge, X)) / depth) * ridge.fog)) * steps
-      const level = Math.min(steps, Math.max(0, raggedBand(fog, x, ridge.seed + 40, 0.5)))
-      if (level > 0) c = mix(c, haze, (level / steps) * 0.6)
+      const below = Y - line
+      let c = column
+      if (drift) c = mix(c, drift, smoothstep(0.35, 0.75, noise2(X / 260, Y / 110, ridge.seed + 5)) * 0.45)
+      c = mix(c, edge, 0.3 * Math.exp(-below / 10))
+      c = mix(c, haze, Math.min(1, (below / depth) * ridge.fog) * 0.6)
       r.set(x, y, c)
     }
+    column = color
   }
 }
 
-/** A row of low bushes along the bottom, with their tops this high in scene units. */
+/** Low bushes along the bottom as one soft mass, lit along the top and darkening downwards. */
 export function drawBushes(r: Raster, view: View, top: number, color: Rgb, dark: Rgb, seed: number): void {
   for (let x = 0; x < r.w; x++) {
     const X = unitX(view, x + 0.5)
-    const line = Math.round(py(view, top - 26 * fractal(X / 35, seed, 3) - 6 * hash(Math.floor(X / 5), 0, seed)))
-    for (let y = Math.max(0, line); y < r.h; y++) r.set(x, y, noise2(x / 3, y / 2, seed + 1) > 0.62 && y < line + 6 ? color : dark)
+    const line = Math.round(py(view, top - 26 * fractal(X / 60, seed, 2)))
+    for (let y = Math.max(0, line); y < r.h; y++) r.set(x, y, mix(color, dark, Math.min(1, (y - line) / Math.max(3, 30 * view.s))))
   }
 }

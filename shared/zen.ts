@@ -65,7 +65,7 @@ const FOREST: Record<Moment, string> = {
 
 const POND_KEYS = ['water', 'deep', 'shade', 'glint', 'pad', 'padDark', 'padLight', 'vein', 'petal', 'petalLight', 'heart', 'light'] as const
 const POND: Record<Moment, string> = {
-  night: '#0f2233 #0a1928 #07121d #3c5a6e #1f4238 #142c25 #2d5848 #16332c #b9a8c2 #d9cde0 #d8cc8e #dfe6e4',
+  night: '#0f2233 #0a1928 #07121d #9ab4c8 #1f4238 #142c25 #2d5848 #16332c #b9a8c2 #d9cde0 #d8cc8e #dfe6e4',
   dawn: '#a9c2bc #93ada9 #7d9894 #ffe6d6 #7d9a6d #5c7a50 #9cb882 #66845a #f4a9b8 #fbd3da #f7df8e #fff1cf',
   morning: '#8fd0c8 #74bcb6 #5aa6a2 #eafcf6 #4f9a5f #377a46 #74b86e #3c8250 #f7b0c6 #fde0ea #f9dd7a #fffbe8',
   day: '#7fc9c9 #66b6b8 #4f9fa4 #f2fffb #4a985a #327842 #70b86a #3a7f4c #f7b6cc #fde4ee #f9dd7a #ffffff',

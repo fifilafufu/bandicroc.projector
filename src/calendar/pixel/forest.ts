@@ -10,7 +10,7 @@ const HORIZON = 640
 const SHORE = 684
 
 const FAR: Ridge = { base: 548, rise: 40, span: 300, seed: 3, fog: 0.25 }
-const MID: Ridge = { base: 622, rise: 34, span: 210, seed: 8, fog: 0.4, treetops: 5 }
+const MID: Ridge = { base: 622, rise: 34, span: 210, seed: 8, fog: 0.4 }
 
 /** Spruces on the near bank: where they stand, and how big, in scene units. */
 const SPRUCES: [number, number, number][] = [
@@ -43,8 +43,8 @@ export function forestScene(): PixelScene {
         bank = new Raster(view.w, view.h)
         key = now
         drawRidge(hills, view, FAR, c.far, c.skyLow, c.glow)
-        drawRidge(hills, view, { ...MID, patches: [[c.forestB, 0.07], [c.forestA, 0.3]] }, c.mid, c.skyLow, c.glow)
-        drawBank(bank, view, c, minute)
+        drawRidge(hills, view, { ...MID, patches: [[c.forestA, 0.3]], specks: c.forestA }, c.mid, c.skyLow, c.glow)
+        drawBank(bank, view, c)
       }
       drawSky(r, view, c, HORIZON, minute, t, clouds)
       r.over(hills)
@@ -60,14 +60,16 @@ export function forestScene(): PixelScene {
   }
 }
 
-function drawBank(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyof ForestColors>>, minute: number): void {
+function drawBank(layer: Raster, view: View, c: ReturnType<typeof paletteOf<keyof ForestColors>>): void {
   for (let x = 0; x < layer.w; x++) {
     const X = unitX(view, x + 0.5)
     if (X > 640) break
-    const top = Math.round(py(view, bankTop(X)))
+    const line = bankTop(X)
+    const top = Math.round(py(view, line))
+    // The grass in one smooth wash: lit along the top, deepening towards the front.
     for (let y = Math.max(0, top); y < layer.h; y++) {
-      const grass = y === top ? mix(c.bank, c.glow, 0.3) : hash(x, y, 4) > 0.8 ? c.forestA : c.bank
-      layer.set(x, y, grass)
+      const below = unitY(view, y + 0.5) - line
+      layer.set(x, y, mix(mix(c.bank, c.forestA, Math.min(1, below / 90) * 0.6), c.glow, 0.3 * Math.exp(-below / 8)))
     }
   }
 }
