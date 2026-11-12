@@ -17,15 +17,16 @@ function frames<K extends string>(keys: readonly K[], table: Record<Moment, stri
 }
 
 const SKY_KEYS = ['skyTop', 'skyLow', 'glow', 'light', 'halo', 'cloud', 'cloudLit', 'cloudShade', 'star'] as const
-const SKY: Record<Moment, string> = {
-  night: '#0d1326 #1d2a48 #24304f #e9e6d6 #8e9ab8 #1e2740 #3a4766 #151c30 #f2efe0',
-  dawn: '#3b4f80 #f0b79a #f7cfa8 #fff0d0 #f6c9a7 #a68ba3 #ffe0c4 #6f5f80 #fff4e0',
-  morning: '#3f6fb8 #c9dbe8 #f4ecd2 #fffbe8 #fbf2d4 #eef2f4 #ffffff #a9b8c9 #ffffff',
-  day: '#2a54a6 #b7cde0 #e8eef2 #ffffff #dfe9f5 #f2f2ee #ffffff #b4bcc8 #ffffff',
-  afternoon: '#355f9e #d9d2bf #f2dfb0 #fff4d6 #f6e2b4 #ece4d4 #fff3d8 #9aa2b4 #ffffff',
-  golden: '#3a5a8c #e9b98f #f6cf9a #fff0c8 #f3d3a2 #67738e #f6e6c8 #3f4a64 #fff4e0',
-  sunset: '#2c3f6e #e7936a #f4b072 #ffd9a0 #f2a774 #5a4f6e #f7c08c #3a3552 #fff0dc',
-  blue: '#1c2a52 #5d6c9a #8a7ea0 #f0ead6 #7e86aa #36406a #6c6f96 #26305a #f2efe0'
+/** Forest: Ochre teal. Muted ochre and brown hills under blue-grey far ridges, a grey-teal sky with a golden band low down, teal water. */
+const FOREST_SKY: Record<Moment, string> = {
+  night: '#111a2a #22304a #2a3650 #e9e6d6 #8e9ab8 #1e2638 #384660 #151c2c #f2efe0',
+  dawn: '#4a5470 #e0b49a #eec4a0 #fff0d4 #f0c8a8 #a6909a #f6d8c0 #6c6276 #fff4e0',
+  morning: '#7c97a6 #d8dacc #f0dcb0 #fff8e4 #f2e6c8 #e6e4dc #fffcf2 #a4a8b0 #ffffff',
+  day: '#8299a2 #ddd6c2 #eed8a8 #fff4dc #f0e0c0 #e8e2d8 #fffaf0 #aaa6aa #ffffff',
+  afternoon: '#8a9a9c #e2d4b8 #f0d29a #fff0d0 #f0dcb4 #e8dccc #fff6e6 #aca2a2 #ffffff',
+  golden: '#8a8e94 #e8c79a #f2c27a #ffe8b8 #f2cf98 #d8c2a8 #ffecc8 #8e8490 #fff4e0',
+  sunset: '#6e6a80 #e2a27a #eca468 #ffd49a #eca878 #b48a86 #f6bc8c #5e5266 #fff0dc',
+  blue: '#33405e #6a6f8a #8c7e8e #f0e6d0 #7e819c #3c4460 #6c6a86 #2a3050 #f2efe0'
 }
 
 const MOUNTAIN_KEYS = ['far', 'far2', 'mid', 'near', 'forestA', 'forestB', 'haze', 'pine', 'pineRim', 'shrub'] as const
@@ -53,14 +54,14 @@ const MOUNTAIN: Record<Moment, string> = {
 
 const FOREST_KEYS = ['far', 'mid', 'bank', 'forestA', 'forestB', 'water', 'pine', 'pineRim'] as const
 const FOREST: Record<Moment, string> = {
-  night: '#232c50 #1a2140 #10152a #0c1124 #1d2440 #18203f #080b18 #232b4a',
-  dawn: '#c49aae #957a9b #5e5274 #4a4262 #8a6a84 #e0b2a8 #2e2840 #9a7a92',
-  morning: '#a3c7b4 #78ad8e #4f8a69 #3a6e52 #9bb36a #b4d8e2 #24443a #6f9a6a',
-  day: '#9fcab3 #72ad8a #4a8a64 #346b4c #a6b65e #9fd0e0 #1f3d30 #6a9a5e',
-  afternoon: '#b5c3a3 #86a57e #557d5a #3d6248 #b49a52 #c0cfc8 #22372c #8a8a54',
-  golden: '#a39aa8 #7c7f8e #4e5466 #383d50 #7a5a46 #d6b49a #161b26 #7a5c4c',
-  sunset: '#8a6c88 #63506f #3c3150 #2c243e #5a3440 #d9957a #0f0e1c #6a3c4a',
-  blue: '#3e4874 #2f3760 #1e2442 #161b34 #2a2440 #4e5a8a #0a0d1c #2a3050'
+  night: '#26304a #181c22 #22221e #101214 #2a2820 #18283a #0d0f15 #2a2a2a',
+  dawn: '#8a8698 #4e4632 #7a6a40 #2a2a1e #a0884a #567888 #18201c #b8905a',
+  morning: '#8c9aa6 #6a6036 #a2883e #30301e #c8a04c #45888c #1a2220 #cfa456',
+  day: '#8a96a2 #6e5e34 #a8883c #33301e #d0a24a #3f8486 #1c2220 #d0a050',
+  afternoon: '#8e94a0 #725a30 #b08a3a #35301c #d8a446 #3e8082 #1c201e #d8a24a',
+  golden: '#8a8a98 #74522c #b47c34 #34281a #dc9a40 #3c7478 #1a1c1c #e09a40',
+  sunset: '#76708a #5e3e2c #94602e #2a1e18 #c07a38 #36606c #141418 #d4843a',
+  blue: '#4a5070 #2e3036 #3e3a2e #1a1c20 #4e4434 #2a4656 #0e1014 #5a5048'
 }
 
 const POND_KEYS = ['water', 'deep', 'shade', 'glint', 'pad', 'padDark', 'padLight', 'vein', 'petal', 'petalLight', 'heart', 'light'] as const
@@ -106,11 +107,15 @@ const BALMY_SKY = {
   blue: '#3a2a62 #b06a80 #d08a78 #ffe6c0 #e8a08a #5a3e70 #d88a90 #3a2a5e #fff0dc',
   night: '#1c1640 #3e2a5e #5a3466 #fff0d0 #c08aaa #2e2656 #6a4a7e #20184a #fff4e0'
 }
-const BALMY: Record<'sky' | 'forest' | 'mountain' | 'pond' | 'lagoonSky' | 'lagoon', Partial<Record<Moment, string>>> = {
+const BALMY: Record<'sky' | 'forestSky' | 'forest' | 'mountain' | 'pond' | 'lagoonSky' | 'lagoon', Partial<Record<Moment, string>>> = {
   sky: BALMY_SKY,
+  forestSky: {
+    blue: '#3a2c5c #a8687a #c88878 #ffe6c0 #e0a088 #5a4068 #c88890 #3a2a58 #fff0dc',
+    night: '#1c1638 #3a2a52 #523460 #fff0d0 #c08aaa #2c2450 #644a78 #20184a #fff4e0'
+  },
   forest: {
-    blue: '#6a4a7a #4a3a64 #2c2a44 #222238 #4a3048 #8a6a9a #141022 #5a3a5a',
-    night: '#3a2a5a #2a2248 #1a1830 #141228 #2e2240 #3a3a6e #0c0a18 #3a2a4a'
+    blue: '#6a5070 #4a3a40 #5a4a36 #2a2228 #7a5a40 #3a5a6a #141018 #8a6048',
+    night: '#3a2c52 #2a2230 #32302a #18141e #3a3028 #22445a #0c0a12 #3a3030'
   },
   mountain: {
     blue: '#7a5a7a #5e4a6a #3e3a4e #2a2e36 #1a2222 #3a3a34 #a07088 #0e1210 #5a3a50 #20241e',
@@ -134,7 +139,7 @@ const join = (a: Record<Moment, string>, b: Record<Moment, string>) => Object.fr
 const balmy = (table: Record<Moment, string>, rows: Partial<Record<Moment, string>>) => ({ ...table, ...rows })
 
 const MOUNTAIN_FRAMES = frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(MOUNTAIN_SKY, MOUNTAIN))
-const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(SKY, FOREST))
+const FOREST_FRAMES = frames([...SKY_KEYS, ...FOREST_KEYS], join(FOREST_SKY, FOREST))
 const POND_FRAMES = frames(POND_KEYS, POND)
 const LAGOON_FRAMES = frames([...SKY_KEYS, ...LAGOON_KEYS], join(LAGOON_SKY, LAGOON))
 
@@ -143,7 +148,7 @@ const SCENE_FRAMES: Record<ZenNights, Record<ZenScene, Keyframe<string>[]>> = {
   crisp: { mountain: MOUNTAIN_FRAMES, forest: FOREST_FRAMES, koi: POND_FRAMES, lagoon: LAGOON_FRAMES },
   balmy: {
     mountain: frames([...SKY_KEYS, ...MOUNTAIN_KEYS], join(balmy(MOUNTAIN_SKY, BALMY.sky), balmy(MOUNTAIN, BALMY.mountain))),
-    forest: frames([...SKY_KEYS, ...FOREST_KEYS], join(balmy(SKY, BALMY.sky), balmy(FOREST, BALMY.forest))),
+    forest: frames([...SKY_KEYS, ...FOREST_KEYS], join(balmy(FOREST_SKY, BALMY.forestSky), balmy(FOREST, BALMY.forest))),
     koi: frames(POND_KEYS, balmy(POND, BALMY.pond)),
     lagoon: frames([...SKY_KEYS, ...LAGOON_KEYS], join(balmy(LAGOON_SKY, BALMY.lagoonSky), balmy(LAGOON, BALMY.lagoon)))
   }
