@@ -74,7 +74,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'theme-files', title: 'Share a theme', text: 'Export saves the theme as a file. Import adds a theme from a file as one of your own.' }
   ],
   starter: [
-    { target: 'starter-grid', title: 'Tick what you need', text: 'Ticked presets are added. Each shows its length: classes are 45 minutes; lectures, seminars, labs, studios and workshops 90.' },
+    { target: 'starter-grid', title: 'Tick what you need', text: 'Ticked presets are added. Each shows its length: classes are 1 hour; lectures, seminars, labs, studios and workshops 90.' },
     { target: 'starter-grid', title: 'Change them first', text: 'None of these is fixed. Double-click a chip to change its name, emoji, length, colour or whether it counts as a lesson before you add it.' },
     { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or lesson setting.' },
     { target: 'starter-apply', title: 'Edit them any time', text: 'Once added they sit in Presets under Edit calendar: double-click one to edit it, use Select to change several, × to delete, and Starter sets to come back here.' }

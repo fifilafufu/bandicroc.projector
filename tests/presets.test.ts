@@ -19,14 +19,14 @@ describe('starter sets', () => {
   })
   it('tick the suggested ones', () => {
     const ticked = (kind: string) => STARTER_SETS.find((s) => s.kind === kind)!.choices.filter((c) => c.ticked).map((c) => c.preset.title).slice(3)
-    expect(ticked('job')).toEqual(['Errands', 'Work', 'Meeting', 'Lunch break', 'Commute'])
+    expect(ticked('job')).toEqual(['Errands', 'Work', 'Meeting', 'Lunch', 'Commute'])
     expect(ticked('student')).toEqual(['Maths', 'English', 'History', 'Homework'])
     expect(ticked('own')).toEqual([])
   })
-  it('give classes 45 minutes and lectures, seminars, labs, studios and workshops 90', () => {
+  it('give classes 1 hour and lectures, seminars, labs, studios and workshops 90', () => {
     const student = STARTER_SETS.find((s) => s.kind === 'student')!.choices
     const minutes = (title: string) => student.find((c) => c.preset.title === title)!.preset.minutes
-    for (const c of student.filter((c) => c.group === 'School subjects')) expect(c.preset.minutes, c.preset.title).toBe(45)
+    for (const c of student.filter((c) => c.group === 'School subjects')) expect(c.preset.minutes, c.preset.title).toBe(60)
     for (const title of ['Lecture', 'Seminar', 'Lab', 'Studio', 'Workshop']) expect(minutes(title), title).toBe(90)
   })
   it('split x/y names into one preset each', () => {

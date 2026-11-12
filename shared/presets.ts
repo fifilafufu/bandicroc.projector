@@ -39,14 +39,14 @@ const LIFE = [
   off(preset('Dentist', '🦷', 'blue-light', 60, false)),
   off(preset('Family time', '🏡', 'green-mid', 120, false)),
   off(preset('Social', '🎉', 'pink-mid', 120, false)),
-  off(preset('Friends', '🫶', 'orange-light', 120, false)),
+  off(preset('Friends', '🤗', 'orange-light', 120, false)),
   off(preset('Hobby', '🧶', 'pink-light', 60, false)),
   off(preset('Rest', '🛋️', 'purple-light', 60, false)),
   off(preset('Free time', '🌿', 'green-light', 120, false)),
   off(preset('Side project', '🚀', 'blue-mid', 120, false))
 ]
 
-/** No country flags: Windows shows those as letters. Classes are 45 minutes; lectures, seminars, labs, studios and workshops 90. */
+/** No country flags: Windows shows those as letters. Classes are 1 hour; lectures, seminars, labs, studios and workshops 90. */
 export const STARTER_SETS: StarterSet[] = [
   {
     kind: 'job',
@@ -73,7 +73,7 @@ export const STARTER_SETS: StarterSet[] = [
         off(preset('Deadline', '🚩', 'red-mid', 30, false))
       ]),
       ...group('Breaks and travel', [
-        on(preset('Lunch break', '🥪', 'green-light', 30, false)),
+        on(preset('Lunch', '🥪', 'green-light', 30, false)),
         on(preset('Commute', '🚌', 'yellow-light', 30, false)),
         off(preset('Business travel', '✈️', 'blue-mid', 480, false))
       ]),
@@ -99,29 +99,29 @@ export const STARTER_SETS: StarterSet[] = [
     choices: [
       ...group('Every day', [...BASE, off(preset('Errands', '📮', 'orange-dark', 60, false)), ...LIFE]),
       ...group('School subjects', [
-        on(preset('Maths', '📐', 'purple-mid', 45)),
-        off(preset('Polish', '🥟', 'red-mid', 45)),
-        off(preset('Literature', '📜', 'red-dark', 45)),
-        on(preset('English', '☕', 'blue-mid', 45)),
-        off(preset('German', '🥨', 'yellow-mid', 45)),
-        off(preset('French', '🥐', 'orange-light', 45)),
-        off(preset('Spanish', '💃', 'red-light', 45)),
-        off(preset('Biology', '🧬', 'green-dark', 45)),
-        off(preset('Chemistry', '🧪', 'teal-mid', 45)),
-        off(preset('Physics', '⚛️', 'blue-dark', 45)),
-        off(preset('Geography', '🌍', 'green-mid', 45)),
-        on(preset('History', '🏛️', 'orange-mid', 45)),
-        off(preset('Civics', '⚖️', 'purple-dark', 45)),
-        off(preset('Social studies', '🗳️', 'pink-light', 45)),
-        off(preset('Computer science', '💻', 'blue-light', 45)),
-        off(preset('Art', '🖌️', 'pink-mid', 45)),
-        off(preset('Art history', '🎨', 'pink-dark', 45)),
-        off(preset('Music', '🎵', 'purple-light', 45)),
-        off(preset('PE', '🏃', 'orange-dark', 45)),
-        off(preset('Religion', '🕊️', 'yellow-dark', 45)),
-        off(preset('Ethics', '🤔', 'yellow-light', 45)),
-        off(preset('Homeroom', '🏫', 'teal-light', 45)),
-        off(preset('Form time', '🔔', 'green-light', 45))
+        on(preset('Maths', '📐', 'purple-mid', 60)),
+        off(preset('Polish', '🥟', 'red-mid', 60)),
+        off(preset('Literature', '📜', 'red-dark', 60)),
+        on(preset('English', '☕', 'blue-mid', 60)),
+        off(preset('German', '🥨', 'yellow-mid', 60)),
+        off(preset('French', '🥐', 'orange-light', 60)),
+        off(preset('Spanish', '💃', 'red-light', 60)),
+        off(preset('Biology', '🧬', 'green-dark', 60)),
+        off(preset('Chemistry', '🧪', 'teal-mid', 60)),
+        off(preset('Physics', '⚛️', 'blue-dark', 60)),
+        off(preset('Geography', '🌍', 'green-mid', 60)),
+        on(preset('History', '🏛️', 'orange-mid', 60)),
+        off(preset('Civics', '⚖️', 'purple-dark', 60)),
+        off(preset('Social studies', '🗳️', 'pink-light', 60)),
+        off(preset('Computer science', '💻', 'blue-light', 60)),
+        off(preset('Art', '🖌️', 'pink-mid', 60)),
+        off(preset('Art history', '🎨', 'pink-dark', 60)),
+        off(preset('Music', '🎵', 'purple-light', 60)),
+        off(preset('PE', '🏃', 'orange-dark', 60)),
+        off(preset('Religion', '🕊️', 'yellow-dark', 60)),
+        off(preset('Ethics', '🤔', 'yellow-light', 60)),
+        off(preset('Homeroom', '🏫', 'teal-light', 60)),
+        off(preset('Form time', '🔔', 'green-light', 60))
       ]),
       ...group('University', [
         off(preset('Lecture', '🎓', 'blue-mid', 90)),
@@ -129,8 +129,8 @@ export const STARTER_SETS: StarterSet[] = [
         off(preset('Lab', '🔬', 'green-mid', 90)),
         off(preset('Studio', '🖼️', 'pink-mid', 90)),
         off(preset('Workshop', '🛠️', 'orange-dark', 90)),
-        off(preset('Tutorial', '🧩', 'purple-mid', 45)),
-        off(preset('Recitation', '🗣️', 'orange-mid', 45)),
+        off(preset('Tutorial', '🧩', 'purple-mid', 60)),
+        off(preset('Recitation', '🗣️', 'orange-mid', 60)),
         off(preset('Exam', '✍️', 'red-dark', 90)),
         off(preset('Office hours', '🚪', 'yellow-mid', 30)),
         off(preset('Consultation', '🙋', 'yellow-light', 30)),
@@ -145,7 +145,7 @@ export const STARTER_SETS: StarterSet[] = [
         off(preset('Tutoring', '🤓', 'blue-light', 60)),
         off(preset('Club', '♟️', 'purple-light', 60)),
         off(preset('Sports training', '⚽', 'green-mid', 90)),
-        off(preset('Instrument lesson', '🎻', 'pink-light', 45)),
+        off(preset('Instrument lesson', '🎻', 'pink-light', 60)),
         off(preset('Language course', '🗺️', 'blue-dark', 90))
       ]),
       ...group('Breaks and travel', [
@@ -165,7 +165,7 @@ export const STARTER_SETS: StarterSet[] = [
       ...group('Your time', [
         on(preset('Hobby', '🧶', 'pink-mid', 60)),
         on(preset('Exercise', '🏋️', 'red-mid', 60)),
-        on(preset('Friends', '🫶', 'orange-mid', 120)),
+        on(preset('Friends', '🤗', 'orange-mid', 120)),
         on(preset('Reading', '📖', 'teal-mid', 60)),
         on(preset('Chores', '🧹', 'yellow-mid', 60)),
         off(preset('Gaming', '🎮', 'purple-mid', 60)),
