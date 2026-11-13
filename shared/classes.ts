@@ -136,8 +136,8 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       end: at.end,
       cancelled: record?.cancelled === true,
       moved: record?.movedTo !== undefined,
-      topic: record?.topic,
-      link: record?.link,
+      topic: (block.date ? progress : record)?.topic,
+      link: (block.date ? progress : record)?.link,
       files: record?.files,
       startedAt: progress?.startedAt,
       doneAt: progress?.doneAt
@@ -174,22 +174,56 @@ export function advanceClass(records: ClassRecord[], { block, date, startedAt, d
   return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: next.startedAt, doneAt: next.doneAt })
 }
 
-/** The dates of `count` classes, `date` first. Cancelled classes after it don't take a place. */
-export function classesFrom(block: TimeBlock, records: ClassRecord[], daysOff: number[], date: string, count: number): string[] {
-  const open = (d: string) => d === date || !records.some((r) => sameClass(r, block.id, d) && r.cancelled)
+/** One class of a block: what's set on it is kept under `date`; it shows on `shownOn` (where it was moved to). */
+export interface ClassRef {
+  block: TimeBlock
+  date: string
+  shownOn: string
+}
+
+/** How far back to look for a class moved to after the clicked one. */
+const MOVED_LOOK_BACK_DAYS = 62
+
+/**
+ * `count` classes from the one on `date` on, as the calendar shows them: across every part of a block that was split
+ * by a move, and in the order they show (a moved class counts where it was moved to). Cancelled ones after it don't take a place.
+ * `blocks`: all blocks, so the other parts are found; `block` wins over its saved version.
+ */
+export function classesFrom(block: TimeBlock, records: ClassRecord[], daysOff: number[], date: string, count: number, blocks: TimeBlock[] = [block]): ClassRef[] {
+  if (block.date) return count > 0 ? [{ block, date: ONE_TIME_RECORD, shownOn: block.date }] : []
+  const parts = [block, ...blocks.filter((b) => b.id !== block.id && !b.date && sameSeries(b, block))]
+  const placed = (part: TimeBlock, d: string) => {
+    const moved = records.find((r) => sameClass(r, part.id, d))?.movedTo
+    return { block: part, date: d, shownOn: moved?.date ?? d, start: moved?.start ?? part.start }
+  }
+  const clicked = placed(block, date)
+  const after = (c: { shownOn: string; start: number }) => c.shownOn > clicked.shownOn || (c.shownOn === clicked.shownOn && c.start > clicked.start)
+  const cancelled = (part: TimeBlock, d: string) => records.some((r) => sameClass(r, part.id, d) && r.cancelled)
+  const from = addDays(earlier(date, clicked.shownOn), -MOVED_LOOK_BACK_DAYS)
   for (let days = 32; ; days *= 2) {
-    const dates = classDates(block, daysOff, date, addDays(date, days)).filter(open)
-    if (dates.length >= count || days >= MAX_LOOK_AHEAD_DAYS) return dates.slice(0, count)
+    const to = addDays(later(date, clicked.shownOn), days)
+    const others = parts
+      .flatMap((part) => classDates(part, daysOff, from, to).map((d) => placed(part, d)))
+      .filter((c) => !(c.block.id === block.id && c.date === date) && !cancelled(c.block, c.date) && after(c))
+      .sort((a, b) => (a.shownOn === b.shownOn ? a.start - b.start : a.shownOn < b.shownOn ? -1 : 1))
+    const found = [clicked, ...others]
+    if (found.length >= count || days >= MAX_LOOK_AHEAD_DAYS) return found.slice(0, count).map(({ block, date, shownOn }) => ({ block, date, shownOn }))
   }
 }
 
+/** "Mini test 3" goes on as Mini test 3, 4, 5; "Mini test" as Mini test 1, 2, 3. */
+export function numberedTopic(topic: string, i: number): string {
+  const match = /^(.*\S)\s+(\d+)$/.exec(topic)
+  return match ? `${match[1]} ${Number(match[2]) + i}` : `${topic} ${i + 1}`
+}
+
 /** Records with a topic and/or link on one class and the ones after it. An empty topic takes it away. */
-export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, link, following, numbered }: TopicEdit): ClassRecord[] {
+export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, link, following, numbered }: TopicEdit, blocks: TimeBlock[] = [block]): ClassRecord[] {
   const topic = text?.trim()
-  return classesFrom(block, records, daysOff, date, following + 1).reduce(
-    (next, classDate, i) =>
-      changeClass(next, block.id, classDate, {
-        ...(text !== undefined && { topic: !topic ? undefined : numbered ? `${topic} ${i + 1}` : topic }),
+  return classesFrom(block, records, daysOff, date, following + 1, blocks).reduce(
+    (next, c, i) =>
+      changeClass(next, c.block.id, c.date, {
+        ...(text !== undefined && { topic: !topic ? undefined : numbered ? numberedTopic(topic, i) : topic }),
         ...(link !== undefined && { link: link ?? undefined })
       }),
     records

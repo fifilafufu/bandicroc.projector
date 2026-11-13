@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { DAY_MINUTES, firstCharacter, parseTime, timeBoxValue } from '../../shared/blocks'
-import { addDays, extraWeeks, isWebLink, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
@@ -183,7 +183,7 @@ export function BlockDialog({
     const left = dates.length <= following ? ` That’s all that’s left of this block.` : ''
     const name = topic.trim()
     const parts = [
-      topicGoes && (name ? (numbered ? `${name} 1 to ${name} ${dates.length}` : name) : 'No topic'),
+      topicGoes && (name ? (numbered && dates.length > 1 ? `${numberedTopic(name, 0)} to ${numberedTopic(name, dates.length - 1)}` : name) : 'No topic'),
       linkGoes && (linkNow ? `the link “${linkNow.label || linkNow.url}”` : 'no link')
     ].filter(Boolean)
     return `${parts.join(' and ')} on ${dates.length} classes, up to ${last}.${left}`.replace(/^./, (c) => c.toUpperCase())

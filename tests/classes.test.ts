@@ -161,7 +161,7 @@ describe('topics', () => {
     expect(topicOn(records, '2026-11-19')).toBe('Clay 2')
   })
   it('stops where the schedule ends', () => {
-    expect(classesFrom(daily, [], [], '2026-11-12', 5)).toEqual(['2026-11-12', '2026-11-13'])
+    expect(classesFrom(daily, [], [], '2026-11-12', 5).map((c) => c.shownOn)).toEqual(['2026-11-12', '2026-11-13'])
   })
   it('finds classes far ahead on a block with no end', () => {
     expect(classesFrom(block(), [], WEEKENDS, '2026-11-05', 30)).toHaveLength(30)

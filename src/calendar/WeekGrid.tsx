@@ -569,7 +569,7 @@ export function WeekGrid({
           weekDates={weekDates}
           daysOff={daysOff}
           goals={goals}
-          reach={(count) => (editing.item ? classesFrom(editing.item.block, classes, daysOff, editing.item.date, count) : [])}
+          reach={(count) => (editing.item ? classesFrom(editing.item.block, classes, daysOff, editing.item.date, count, data.blocks).map((c) => c.shownOn) : [])}
           onClose={() => setEditing(null)}
           onSave={(...args) => {
             edits.saveBlock(editing, ...args)
