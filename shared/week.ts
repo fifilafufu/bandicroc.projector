@@ -39,3 +39,9 @@ export function hourMarks(start: number, end: number): number[] {
 }
 
 export const hourLabel = (hour: number): string => `${String(hour).padStart(2, '0')}:00`
+
+/** The hours the calendar shows, from and to. */
+export interface TimeRange {
+  start: number
+  end: number
+}

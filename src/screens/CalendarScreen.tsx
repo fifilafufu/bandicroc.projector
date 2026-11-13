@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { cleanLatitude } from '../../shared/sun'
 import type { CalendarView, Settings } from '../../shared/types'
 import { setTestDate, setTestMinute } from '../app/dayClock'
-import { WeekGrid, type TimeRange } from '../calendar/WeekGrid'
+import { WeekGrid } from '../calendar/WeekGrid'
+import type { TimeRange } from '../../shared/week'
 import { ZenDay, type ZenSettings } from '../calendar/ZenDay'
 
 /** The calendar: the whole week, or the zen view. */

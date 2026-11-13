@@ -1,0 +1,161 @@
+import { useEffect, useRef, useState } from 'react'
+import { clamp, shiftInside, SNAP_MINUTES, snapMinutes } from '../../shared/blocks'
+import type { CalendarClass } from '../../shared/classes'
+import type { BlockPreset } from '../../shared/types'
+
+/** Further than this and a press is a drag, not a click. */
+const DRAG_PIXELS = 4
+
+export interface Span {
+  weekday: number
+  start: number
+  end: number
+}
+
+/** What a press on the grid is doing. `span` is where the block would end up. */
+export interface Drag {
+  kind: 'select' | 'move' | 'resize-start' | 'resize-end' | 'preset'
+  /** The class being moved or resized. */
+  item?: CalendarClass
+  /** Every class moving with it, itself included, for 'move'. */
+  group?: CalendarClass[]
+  /** The preset being dragged onto the grid. */
+  preset?: BlockPreset
+  /** The mouse is over the grid. */
+  over?: boolean
+  /** Where the mouse is now. */
+  mouseX?: number
+  mouseY?: number
+  /** How far into the block the press began, for 'move'. */
+  anchor: number
+  x: number
+  y: number
+  moved: boolean
+  span: Span
+}
+
+export type Press = Pick<Drag, 'kind' | 'item' | 'group' | 'preset' | 'anchor' | 'span'>
+
+/** Where a class ends up when the block being dragged has gone where `span` says. */
+export function shifted(c: CalendarClass, { item, span }: Drag): Span {
+  const minutes = span.start - item!.start
+  // Another class of a moved block can go past the end of the week: it comes back at the start.
+  return { weekday: (c.weekday + span.weekday - item!.weekday + 7) % 7, start: c.start + minutes, end: c.end + minutes }
+}
+
+interface Options {
+  week: React.RefObject<HTMLDivElement | null>
+  /** The minutes the grid shows, from and to. */
+  first: number
+  last: number
+  /** Days at the start of the week before the calendar starts: nothing can go there. */
+  blankDays: number
+  /** A box drag touches these blocks (their data-key). */
+  onSelect: (keys: string[]) => void
+  /** The press or drag is over. */
+  onEnd: (drag: Drag) => void
+}
+
+/**
+ * Pressing and dragging on the week: boxes to select, blocks to move or resize, presets to drop. A drag can end anywhere
+ * in the window, so the window listens; the handlers always see the newest options.
+ */
+export function useWeekDrag(options: Options) {
+  const latest = useRef(options)
+  latest.current = options
+  const [drag, showDrag] = useState<Drag | null>(null)
+  // The drag as it is right now: the mouse can be faster than React draws.
+  const live = useRef<Drag | null>(null)
+  const setDrag = (next: Drag | null) => {
+    live.current = next
+    showDrag(next)
+  }
+
+  /** The day and minute under the mouse. */
+  function pointAt(e: { clientX: number; clientY: number }) {
+    const { week, first, last, blankDays } = latest.current
+    const columns = [...week.current!.querySelectorAll('.week-column')].map((c) => c.getBoundingClientRect())
+    const found = columns.findIndex((c) => e.clientX < c.right)
+    const weekday = found < 0 ? columns.length - 1 : found
+    const { top, height, bottom } = columns[weekday]
+    const over = weekday >= blankDays && e.clientX >= columns[0].left && e.clientX <= columns[columns.length - 1].right && e.clientY >= top && e.clientY <= bottom
+    return { weekday, over, minute: first + ((e.clientY - top) / height) * (last - first) }
+  }
+
+  /** The keys of the blocks that touch the box between two points of the screen. */
+  function blocksIn(x1: number, y1: number, x2: number, y2: number): string[] {
+    const blocks = [...latest.current.week.current!.querySelectorAll<HTMLElement>('.block[data-key]')]
+    return blocks
+      .filter((block) => {
+        const r = block.getBoundingClientRect()
+        return r.left < Math.max(x1, x2) && r.right > Math.min(x1, x2) && r.top < Math.max(y1, y2) && r.bottom > Math.min(y1, y2)
+      })
+      .map((block) => block.dataset.key!)
+  }
+
+  function press(e: React.PointerEvent, next: Press) {
+    if (e.button !== 0) return
+    e.stopPropagation()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDrag({ ...next, x: e.clientX, y: e.clientY, moved: false })
+  }
+
+  function onMove(e: PointerEvent) {
+    const drag = live.current
+    // A cancelled class stays where it is: it can only be opened.
+    if (!drag || drag.item?.cancelled) return
+    const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PIXELS
+    if (!moved) return
+    const { first, last, blankDays } = latest.current
+    const { weekday, minute, over } = pointAt(e)
+    const { span, anchor } = drag
+    const next = (): Span => {
+      switch (drag.kind) {
+        case 'select':
+          return span
+        case 'move': {
+          const { days, minutes } = shiftInside(drag.group!, weekday - drag.item!.weekday, snapMinutes(minute - anchor) - drag.item!.start, first, last, blankDays)
+          return { weekday: drag.item!.weekday + days, start: drag.item!.start + minutes, end: drag.item!.end + minutes }
+        }
+        case 'resize-start':
+          return { ...span, start: clamp(snapMinutes(minute), first, span.end - SNAP_MINUTES) }
+        case 'resize-end':
+          return { ...span, end: clamp(snapMinutes(minute), span.start + SNAP_MINUTES, last) }
+        case 'preset': {
+          // The block hangs from the mouse by its middle.
+          const minutes = drag.preset!.minutes
+          const start = clamp(snapMinutes(minute - minutes / 2), first, last - minutes)
+          return { weekday, start, end: Math.min(start + minutes, last) }
+        }
+      }
+    }
+    setDrag({ ...drag, moved, over, mouseX: e.clientX, mouseY: e.clientY, span: next() })
+    if (drag.kind === 'select') latest.current.onSelect(blocksIn(drag.x, drag.y, e.clientX, e.clientY))
+  }
+
+  function onUp() {
+    const drag = live.current
+    if (!drag) return
+    setDrag(null)
+    latest.current.onEnd(drag)
+  }
+
+  const handlers = useRef({ onMove, onUp })
+  handlers.current = { onMove, onUp }
+
+  useEffect(() => {
+    const move = (e: PointerEvent) => handlers.current.onMove(e)
+    const up = () => handlers.current.onUp()
+    const cancel = () => setDrag(null)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+    }
+  }, [])
+
+  return { drag, press, pointAt }
+}

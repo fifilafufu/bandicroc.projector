@@ -1,0 +1,176 @@
+import { followPreset, withPreset } from '../../shared/blocks'
+import { advanceClass, applyMove, changeClass, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
+import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
+import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
+import { dayKey } from '../../shared/lessons'
+import { keepColors, mergePresets } from '../../shared/presets'
+import type { BlockPreset, CalendarBlocks, ClassRecord, Goal, MovedClass, TimeBlock } from '../../shared/types'
+import type { BlockDraft } from './BlockDialog'
+import { applyChange, type PresetChange } from './BulkPresetDialog'
+import { fillPinnedFolders } from './files'
+import type { ColorTag } from './PaletteDialog'
+
+/** What useBlocks gives, once the calendar is read. */
+export interface CalendarStore {
+  data: CalendarBlocks
+  change: (next: CalendarBlocks) => void
+  classes: ClassRecord[]
+  changeClasses: (next: ClassRecord[]) => void
+  goals: Goal[]
+  changeGoals: (next: Goal[]) => void
+}
+
+/** A block in the block dialog, and the class it was opened from. */
+export interface Editing {
+  draft: BlockDraft
+  item?: CalendarClass
+}
+
+/**
+ * Every change the Week view makes to blocks, classes, presets and goals, kept apart from how they are shown.
+ * Each one works on the calendar as it is when called and saves at once.
+ */
+export function calendarEdits({ data, change, classes, changeClasses, goals, changeGoals }: CalendarStore, daysOff: number[]) {
+  /** Changes what is set on one class. */
+  const changeOne = (item: CalendarClass, patch: Partial<ClassRecord>) => changeClasses(changeClass(classes, item.block.id, item.date, patch))
+
+  /** Removes the blocks of these classes, with every part they were split into. */
+  function deleteSeries(items: CalendarClass[]) {
+    const gone = new Set(data.blocks.filter((b) => items.some((c) => sameSeries(b, c.block))).map((b) => b.id))
+    change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
+    changeClasses(classes.filter((c) => !gone.has(c.blockId)))
+  }
+
+  /** Saves a preset, and the blocks that had its old name follow it. */
+  function savePreset(preset: BlockPreset, oldTitle: string) {
+    change({ ...data, blocks: followPreset(data.blocks, oldTitle, preset), presets: withPreset(data.presets, preset) })
+  }
+
+  return {
+    changeOne,
+    deleteSeries,
+    savePreset,
+
+    add(block: Omit<TimeBlock, 'id'>) {
+      change({ ...data, blocks: [...data.blocks, { ...block, id: crypto.randomUUID() }] })
+    },
+
+    /** Saves the block dialog. */
+    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) {
+      const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
+      const withTopics = topic ? setTopics(classes, saved, daysOff, editing.item!.date, topic) : classes
+      const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
+      // The note and the pinned folder belong to every part of a split block.
+      const { note, folder, folderStart, perClass, leftOut } = block
+      const changed = draft.id
+        ? data.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, folder, folderStart, perClass, leftOut } : b))
+        : [...data.blocks, block]
+      // The name and emoji belong to every block of that name.
+      const blocks = draft.id ? followPreset(changed, editing.draft.title, block) : changed
+      const same = data.presets.find((p) => p.title === block.title)
+      const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
+      change({ ...data, blocks, presets: asPreset ? withPreset(data.presets, preset) : data.presets })
+      // A folder pinned, changed or unpinned: the files come off the classes from today on, and the new folder's go
+      // on, as laid out in the Files dialog. Then the clicked class gets the files picked for it.
+      const today = dayKey(new Date())
+      const item = editing.item
+      const repinned = (editing.draft.folder ?? '') !== (block.folder ?? '')
+      let next = records
+      if (block.folder && files?.layout) next = applyLayout(blocks, next, daysOff, block, files.layout, today)
+      else if (repinned && draft.id) next = clearFiles(blocks, next, block, today)
+      if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })
+      if (next !== classes) changeClasses(next)
+      if (repinned && block.folder && !files?.layout) {
+        fillPinnedFolders(blocks, next, daysOff, today, block).then((filled) => {
+          if (filled !== next) changeClasses(filled)
+        })
+      }
+    },
+
+    /** Puts dragged classes where they were dropped. Returns the key each one has afterwards. */
+    move(mode: MoveMode, moves: { item: CalendarClass; to: MovedClass }[], cutOf: (item: CalendarClass) => string): Map<string, string> {
+      const result = applyMove(data.blocks, classes, daysOff, mode, moves, cutOf, () => crypto.randomUUID())
+      if (result.records !== classes) changeClasses(result.records)
+      if (result.blocks !== data.blocks) change({ ...data, blocks: result.blocks })
+      return result.keys
+    },
+
+    moveOne(item: CalendarClass, to: MovedClass) {
+      changeClasses(moveClass(classes, item.block, item.date, to))
+    },
+
+    /** The next state of a class's circle: not started, started, done. */
+    advance(item: CalendarClass) {
+      changeClasses(advanceClass(classes, item, new Date().toISOString()))
+    },
+
+    /** Brings back the cancelled ones among these classes. */
+    bringBack(items: CalendarClass[]) {
+      changeClasses(items.filter((c) => c.cancelled).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: false }), classes))
+    },
+
+    /** "Only these classes": repeating ones are cancelled, one-time blocks among them removed. */
+    cancelOnly(items: CalendarClass[]) {
+      const gone = new Set(items.filter((c) => c.block.date).map((c) => c.block.id))
+      const cancelled = items.filter((c) => !c.block.date).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: true }), classes)
+      change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
+      changeClasses(cancelled.filter((c) => !gone.has(c.blockId)))
+    },
+
+    /** Empties the calendar; presets and goals stay. */
+    clearAll() {
+      change({ ...data, blocks: [] })
+      changeClasses([])
+    },
+
+    /** A preset colours the blocks with its name. Blocks of a name with no preset keep a colour of their own. */
+    setTagColor(tag: ColorTag, color: string) {
+      const preset = data.presets.find((p) => p.title === tag.title)
+      if (preset) savePreset({ ...preset, color }, preset.title)
+      else change({ ...data, blocks: data.blocks.map((b) => (b.title === tag.title ? { ...b, color } : b)) })
+    },
+
+    /** Presets from a starter set or a file, in place of mine or added to them. Blocks of a preset that goes keep its colour. */
+    applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add') {
+      const next = mergePresets(data.presets, incoming, replaceOrAdd)
+      change({ blocks: keepColors(data.blocks, data.presets, next), presets: next, presetsReady: true })
+    },
+
+    /** The same length, colour or lesson setting for several presets. */
+    changePresets(chosen: BlockPreset[], changes: PresetChange) {
+      const ids = new Set(chosen.map((p) => p.id))
+      change({ ...data, presets: data.presets.map((p) => (ids.has(p.id) ? applyChange(p, changes) : p)) })
+    },
+
+    /** Deletes presets; their blocks keep the colour the preset gave them. */
+    deletePresets(chosen: BlockPreset[]) {
+      const gone = new Map(chosen.map((p) => [p.title, p.color]))
+      const ids = new Set(chosen.map((p) => p.id))
+      change({ ...data, blocks: data.blocks.map((b) => (gone.has(b.title) ? { ...b, color: gone.get(b.title)! } : b)), presets: data.presets.filter((p) => !ids.has(p.id)) })
+    },
+
+    /** Saves a goal, and the blocks ending at it follow its date. */
+    saveGoal(goal: Goal) {
+      changeGoals(withGoal(goals, goal))
+      change({ ...data, blocks: followGoal(data.blocks, goal) })
+    },
+
+    /** Goals from a file, in place of mine or added to them; blocks follow or let go of the goals they end at. */
+    importGoals(incoming: Goal[], mode: 'replace' | 'add') {
+      const merged = mergeGoals(goals, incoming, data.blocks, mode)
+      changeGoals(merged.goals)
+      if (merged.blocks !== data.blocks) change({ ...data, blocks: merged.blocks })
+    },
+
+    /** Deletes every goal; blocks ending at one keep ending on its date. */
+    clearGoals() {
+      changeGoals([])
+      change({ ...data, blocks: goals.reduce((blocks, goal) => releaseGoal(blocks, goal.id), data.blocks) })
+    },
+
+    deleteGoal(goal: Goal) {
+      changeGoals(goals.filter((g) => g.id !== goal.id))
+      change({ ...data, blocks: releaseGoal(data.blocks, goal.id) })
+    }
+  }
+}

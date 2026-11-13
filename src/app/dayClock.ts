@@ -48,3 +48,20 @@ export function useDayMinute(latitude: number): number {
   const { testMinute: minute, testDate: date } = useTestClock()
   return sunClock(latitude, minute ?? realMinute(), date ?? new Date())
 }
+
+/** The time, updated as each minute starts. */
+export function useNow(): Date {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const wait = () => {
+      timer = setTimeout(() => {
+        setNow(new Date())
+        wait()
+      }, 60000 - (Date.now() % 60000))
+    }
+    wait()
+    return () => clearTimeout(timer)
+  }, [])
+  return now
+}
