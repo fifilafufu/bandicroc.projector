@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR, withLegacyPresets } from '../shared/blocks'
+import { withFileLists } from '../shared/folders'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
@@ -94,7 +95,7 @@ export function saveBlocks(data: CalendarBlocks): Promise<void> {
 
 export async function loadClasses(): Promise<ClassRecord[]> {
   const classes = await readJson<ClassRecord[]>('classes.json', [])
-  return Array.isArray(classes) ? classes : []
+  return Array.isArray(classes) ? withFileLists(classes) : []
 }
 
 export function saveClasses(classes: ClassRecord[]): Promise<void> {

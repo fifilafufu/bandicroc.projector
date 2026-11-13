@@ -1297,6 +1297,80 @@ button.home-calendar {
   font-size: 13px;
   color: var(--text-2);
 }
+/* The Files dialog: a pinned folder's files, class by class (FolderFilesDialog.tsx). */
+.folder-files-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.folder-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.folder-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  background: var(--surface-2);
+}
+.folder-group.drop-into {
+  border-color: var(--accent);
+}
+.folder-group-new {
+  border-style: dashed;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 10px;
+}
+.folder-left-out {
+  opacity: 0.8;
+}
+.folder-group-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.folder-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.folder-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  border-top: 2px solid transparent;
+  background: var(--surface);
+  cursor: grab;
+  font-size: 13px;
+}
+.folder-file.dragging {
+  opacity: 0.4;
+}
+.folder-file.drop-before {
+  border-top-color: var(--accent);
+}
+.folder-file-handle {
+  color: var(--muted);
+  letter-spacing: -2px;
+}
+.folder-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .class-note {
   white-space: pre-wrap;
   color: var(--text-2);

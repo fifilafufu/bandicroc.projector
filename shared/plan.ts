@@ -1,5 +1,6 @@
 import { withLegacyPresets } from './blocks'
 import { BLOCK_PALETTES } from './colors'
+import { withFileLists } from './folders'
 import type { BlockPreset, CalendarBlocks, ClassRecord, Goal, Settings, TimeBlock } from './types'
 
 const KIND = 'bandicroc-plan'
@@ -61,5 +62,5 @@ export function readPlan(text: string): PlanFile | null {
   const { classes, goals } = file
   const settings = readSettings(file.settings)
   if (!settings || !listOf<TimeBlock>(blocks, isBlock) || !listOf<BlockPreset>(presets, isPreset) || !listOf<ClassRecord>(classes, isClass) || !listOf<Goal>(goals, isGoal)) return null
-  return { kind: KIND, version: VERSION, calendar: { blocks, presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes, goals, settings }
+  return { kind: KIND, version: VERSION, calendar: { blocks, presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes: withFileLists(classes), goals, settings }
 }

@@ -21,7 +21,7 @@ Screens:
   - Time blocks with name, emoji and colour, repeating on weekdays, every few days or every few weeks (one gap can be longer), or one-time. Presets add them quickly and set their colour, name and emoji for every block of that name. Colours are tags whose look comes from the palette in the Colours panel
   - Click empty time to add, drag to select several, drag a block to move. Right-click switches what a drag changes: only this block, this weekday from now on, or all days from now on. Every mode works on every block, however it was moved or resized before. "From now on" sets every class it covers to the dropped time and length, undoing single-block changes: this weekday from the dragged class on, all days from today on, wherever the drag is (earlier days stay)
   - A cancelled class stays crossed out; with another block or goal over it, it hides (faint in Edit calendar, so it can be brought back), and the dialogs say so
-  - A block can have a note and a pinned folder from the materials: the folder's files become the topics of its next classes, one each in name order (2 before 10), skipping cancelled classes and ones with a typed topic; files added later join at the end. Clicking a class shows the note and opens its file in the viewer (Back returns to the Calendar), or says "File not found"
+  - A block can have a note and a pinned folder from the materials: the folder's files go on its next classes in name order (2 before 10), skipping cancelled classes and ones with a typed topic, and name the class. A Files dialog leaves files out, drags them into another order or class, sets how many go on each class and which class gets the first; one class's files can be changed on their own; files added later join at the end. Clicking a class lists its files, each opening in the viewer (Back returns to the Calendar), or says "File not found"
   - Each class can have a topic ("History: Mini test 1"); classes of blocks that count as lessons have a circle: not started, started, done
   - Goals: dated, optionally high priority and timed. Pills above the week count down to the nearest and each high-priority goal. A timed goal shows on its date in an alert colour, and a schedule can end at a goal. Export… saves the goals to a goals file; Import… (Edit calendar) adds them with Replace or Add to mine; Clear all (Edit calendar) deletes every goal after asking
   - Clear empties the calendar after asking (presets stay). Plan file exports the whole calendar to one file and imports it on another PC, replacing after asking; my presets stay and it asks whether to add the plan's presets I don't have (if not, their blocks are left out); the main folder, notifications and notes stay out of it
@@ -35,7 +35,7 @@ Stored data:
 - Themes: my own themes and edits of the built-in ones
 - Notes: the marks of each file as a small file in "My notes" (next to the main folder, mirroring its folders); exported copies go there too
 - Annotation index: original path, copy path, last edited
-- Time blocks (with note and pinned folder) and presets; classes (topic, file, started, done, cancelled, moved); goals (title, date, high priority, optional times)
+- Time blocks (with note and pinned folder) and presets; classes (topic, files, started, done, cancelled, moved); goals (title, date, high priority, optional times)
 
 ## 3. Definition of done (MVP)
 I can open the app and get to any file in my class materials in 2 clicks, without the folder being asked for again after the first run.

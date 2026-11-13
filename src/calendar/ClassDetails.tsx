@@ -2,7 +2,7 @@ import { durationLabel, timeLabel } from '../../shared/blocks'
 import { minutesLeft, scheduleText, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { useContext, useEffect, useState } from 'react'
-import { fullPath, shownTopic } from '../../shared/folders'
+import { fileName, fullPath, shownTopic } from '../../shared/folders'
 import { Dialog } from '../components/Dialog'
 import { CalendarFiles } from './files'
 
@@ -15,16 +15,6 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const note = item.cancelled ? 'Cancelled' : item.moved ? `Moved from ${dayLabel(item.date, now)}` : null
   const topic = shownTopic(item)
-  const { mainFolder, openFile } = useContext(CalendarFiles)
-  const { filePath } = item
-  // Whether the class's file is still there: null while checking.
-  const [found, setFound] = useState<boolean | null>(null)
-  useEffect(() => {
-    if (!mainFolder || !filePath) return void setFound(false)
-    let current = true
-    window.api.checkFolder(fullPath(mainFolder, filePath)).then((check) => current && setFound(check === 'not-a-folder'))
-    return () => void (current = false)
-  }, [mainFolder, filePath])
 
   return (
     <Dialog title={title} onClose={onClose}>
@@ -37,30 +27,44 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
         {note && <p>{note}</p>}
         {item.cancelled && <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>}
         {block.note && <p className="class-note">{block.note}</p>}
-        {filePath && (
-          <div className="class-file">
-            <span className="class-file-name" title={filePath}>
-              📄 {filePath.split(/[\\/]/).pop()}
-            </span>
-            {found === false ? (
-              <span className="helper">File not found</span>
-            ) : (
-              <button
-                className="btn btn-small btn-primary"
-                disabled={found === null}
-                onClick={() => {
-                  onClose()
-                  void openFile(filePath).then((opened) => opened || setFound(false))
-                }}
-              >
-                Open
-              </button>
-            )}
-          </div>
-        )}
+        {item.files?.map((path) => <ClassFile key={path} path={path} onOpened={onClose} />)}
         <p className="helper">{repeats}</p>
         {marked && !item.cancelled && <p className="helper">{STATES[progressState(item)]}</p>}
       </div>
     </Dialog>
+  )
+}
+
+/** One file of a class, with Open, or "File not found" when it was moved or deleted. */
+export function ClassFile({ path, onOpened }: { path: string; onOpened: () => void }) {
+  const { mainFolder, openFile } = useContext(CalendarFiles)
+  // Whether the file is still there: null while checking.
+  const [found, setFound] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!mainFolder) return void setFound(false)
+    let current = true
+    window.api.checkFolder(fullPath(mainFolder, path)).then((check) => current && setFound(check === 'not-a-folder'))
+    return () => void (current = false)
+  }, [mainFolder, path])
+
+  return (
+    <div className="class-file">
+      <span className="class-file-name" title={path}>
+        📄 {fileName(path)}
+      </span>
+      {found === false ? (
+        <span className="helper">File not found</span>
+      ) : (
+        <button
+          className="btn btn-small btn-primary"
+          disabled={found === null}
+          onClick={() => {
+            void openFile(path).then((opened) => (opened ? onOpened() : setFound(false)))
+          }}
+        >
+          Open
+        </button>
+      )}
+    </div>
   )
 }

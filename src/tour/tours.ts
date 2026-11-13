@@ -84,10 +84,11 @@ export const TOURS: Record<TourId, TourStep[]> = {
   ],
   blockEdit: [
     { target: 'block-class', title: 'This class only', text: 'Opened from a class, the top part is about that one class: cancel it, move it, or give it a topic such as “Mini test”. Also the next puts the same topic on the classes after it, and Number them counts them: Mini test 1, 2, 3.' },
+    { target: 'block-class-files', title: 'Files of this class', text: 'The files from the pinned folder that go with this class. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other classes stay as they are.' },
     { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
     { target: 'block-repeat', title: 'When it repeats', text: 'Weekly on chosen days, every few working days, every few weeks, or one time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or pick How long and To follows.' },
-    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click a class. Pin a folder from your materials and its files become the topics of the next classes, one each, so a class opens its file with one click.', tryIt: 'Type a note to try it.' },
+    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click a class. Pin a folder from your materials and its files go on the next classes, so a class opens its files with one click. Files… lets you leave files out, drag them into your own order, put several on one class and pick the first class.', tryIt: 'Type a note to try it.' },
     { target: 'block-lesson', title: 'Counts as a lesson', text: 'Gives its classes a circle in the calendar: click once for started, again for done.' },
     { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block with all its classes.' }
   ],

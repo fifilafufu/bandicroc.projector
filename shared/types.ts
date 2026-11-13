@@ -145,6 +145,12 @@ export interface TimeBlock extends BlockLook {
   note?: string
   /** A folder pinned to the block, from the main folder on ("Geography\Unit 2"): its files go on the classes one by one. */
   folder?: string
+  /** The date of the class that got the folder's first files. */
+  folderStart?: string
+  /** How many of the folder's files go on each class; 1 when not set. */
+  perClass?: number
+  /** Files of the pinned folder that never go on a class. */
+  leftOut?: string[]
 }
 
 /** Where one class went. */
@@ -162,8 +168,8 @@ export interface ClassRecord {
   movedTo?: MovedClass
   /** What this class is about, such as Mini test 1. */
   topic?: string
-  /** The file of the block's pinned folder that goes with this class, from the main folder on. */
-  filePath?: string
+  /** The files of the block's pinned folder that go with this class, from the main folder on. */
+  files?: string[]
   /** ISO date and time it was started and marked done. */
   startedAt?: string
   doneAt?: string

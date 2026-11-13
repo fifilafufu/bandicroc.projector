@@ -23,7 +23,7 @@ import { PresetDialog } from './PresetDialog'
 import { ImportPresetsDialog, StarterDialog } from './StarterDialog'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
-import { clearFiles, shownTopic } from '../../shared/folders'
+import { applyLayout, clearFiles, shownTopic, type FolderLayout } from '../../shared/folders'
 import { CalendarFiles, fillPinnedFolders } from './files'
 import { useTestClock } from '../app/dayClock'
 import { TestClock } from './TestClock'
@@ -372,27 +372,33 @@ export function WeekGrid({
     change({ ...data!, blocks: [...data!.blocks, { ...block, id: crypto.randomUUID() }] })
   }
 
-  function save(draft: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number) {
+  function save(draft: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) {
     const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
     const withTopics = topic ? setTopics(classes, saved, daysOff, editing!.item!.date, topic) : classes
     const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing!.item!.date, gap)
     // The note and the pinned folder belong to every part of a split block.
+    const { note, folder, folderStart, perClass, leftOut } = block
     const changed = draft.id
-      ? data!.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note: block.note, folder: block.folder } : b))
+      ? data!.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, folder, folderStart, perClass, leftOut } : b))
       : [...data!.blocks, block]
     // The name and emoji belong to every block of that name.
     const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
     const same = data!.presets.find((p) => p.title === block.title)
     const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
     change({ ...data!, blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
-    // A folder pinned, changed or unpinned: the files come off the classes from today on, and the new folder's go on.
+    // A folder pinned, changed or unpinned: the files come off the classes from today on, and the new folder's go
+    // on, as laid out in the Files dialog. Then the clicked class gets the files picked for it.
     const today = dayKey(new Date())
+    const item = editing!.item
     const repinned = (editing!.draft.folder ?? '') !== (block.folder ?? '')
-    const unpinned = repinned && draft.id ? clearFiles(blocks, records, block, today) : records
-    if (unpinned !== classes) changeClasses(unpinned)
-    if (repinned && block.folder) {
-      fillPinnedFolders(mainFolder, blocks, unpinned, daysOff, today, block).then((filled) => {
-        if (filled !== unpinned) changeClasses(filled)
+    let next = records
+    if (block.folder && files?.layout) next = applyLayout(blocks, next, daysOff, block, files.layout, today)
+    else if (repinned && draft.id) next = clearFiles(blocks, next, block, today)
+    if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })
+    if (next !== classes) changeClasses(next)
+    if (repinned && block.folder && !files?.layout) {
+      fillPinnedFolders(mainFolder, blocks, next, daysOff, today, block).then((filled) => {
+        if (filled !== next) changeClasses(filled)
       })
     }
     setEditing(null)
@@ -802,6 +808,8 @@ export function WeekGrid({
           reach={(count) => (editing.item ? classesFrom(editing.item.block, classes, daysOff, editing.item.date, count) : [])}
           onClose={() => setEditing(null)}
           onSave={save}
+          blocks={data.blocks}
+          records={classes}
           onDelete={() => {
             setDeleting(editing.item!)
             setEditing(null)

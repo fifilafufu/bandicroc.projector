@@ -21,7 +21,7 @@ export interface CalendarClass {
   /** Typed on this class. */
   topic?: string
   /** From the block's pinned folder, from the main folder on. */
-  filePath?: string
+  files?: string[]
   startedAt?: string
   doneAt?: string
 }
@@ -126,7 +126,7 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       cancelled: record?.cancelled === true,
       moved: record?.movedTo !== undefined,
       topic: record?.topic,
-      filePath: record?.filePath,
+      files: record?.files,
       startedAt: progress?.startedAt,
       doneAt: progress?.doneAt
     }

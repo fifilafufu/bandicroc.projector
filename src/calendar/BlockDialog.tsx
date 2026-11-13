@@ -3,11 +3,12 @@ import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/
 import { addDays, extraWeeks, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockSchedule, Goal, TimeBlock } from '../../shared/types'
+import type { BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour } from '../tour/Tour'
-import { fullPath, insideMainFolder } from '../../shared/folders'
+import { clearFiles, fileName, fullPath, insideMainFolder, startingLayout, upcomingClasses, type ClassSlot, type FolderLayout } from '../../shared/folders'
+import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
 import { LENGTHS, lengthLabel } from './PresetDialog'
@@ -43,7 +44,9 @@ export function BlockDialog({
   onDelete,
   onCancelClass,
   onMoveClass,
-  onPutBack
+  onPutBack,
+  blocks,
+  records
 }: {
   draft: BlockDraft
   /** The class that was clicked to get here. */
@@ -58,11 +61,15 @@ export function BlockDialog({
   reach: (count: number) => string[]
   onClose: () => void
   /** `gap`: the weeks on top of the usual gap after this class, if there's a choice. */
-  onSave: (block: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number) => void
+  /** `files`: how the pinned folder's files go on the classes, when set in the Files dialog; `classFiles`: the files of the clicked class, when changed. */
+  onSave: (block: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) => void
   onDelete: () => void
   onCancelClass: (cancelled: boolean) => void
   onMoveClass: () => void
   onPutBack: () => void
+  /** All blocks and class records, to show which classes get which files. */
+  blocks: TimeBlock[]
+  records: ClassRecord[]
 }) {
   const [block, setBlock] = useState(draft)
   const [asPreset, setAsPreset] = useState(false)
@@ -72,14 +79,35 @@ export function BlockDialog({
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
   const { mainFolder } = useContext(CalendarFiles)
   const [folderNote, setFolderNote] = useState<string | null>(null)
-  // How many files the pinned folder has, or null when it can't be read.
-  const [fileCount, setFileCount] = useState<number | null>(null)
+  // The pinned folder's files (null while reading, 'missing' when it can't be read).
+  const [folderList, setFolderList] = useState<string[] | 'missing' | null>(null)
   useEffect(() => {
     let current = true
-    setFileCount(null)
-    if (mainFolder && block.folder) folderFiles(mainFolder, block.folder).then((files) => current && setFileCount(files?.length ?? -1))
+    setFolderList(null)
+    if (mainFolder && block.folder) folderFiles(mainFolder, block.folder).then((files) => current && setFolderList(files ?? 'missing'))
     return () => void (current = false)
   }, [mainFolder, block.folder])
+  // How the files go on the classes, once set in the Files dialog.
+  const [layout, setLayout] = useState<FolderLayout | undefined>(undefined)
+  // The Files dialog, open with the layout it starts from.
+  const [arranging, setArranging] = useState<{ folder: string; initial: FolderLayout; classes: ClassSlot[] } | null>(null)
+  // The files of the clicked class, as changed here.
+  const [classFiles, setClassFiles] = useState(item?.files ?? [])
+  const classFilesChanged = classFiles.join('|') !== (item?.files ?? []).join('|')
+
+  /** Opens the Files dialog for `folder` with the block as set now. `fresh`: a folder just picked, which starts clean. */
+  async function arrange(folder: string, fresh: boolean) {
+    if (!mainFolder) return
+    const files = await folderFiles(mainFolder, folder)
+    if (!files) return setFolderNote('This folder can’t be read.')
+    const today = dayKey(new Date())
+    const now = { ...result(), id: draft.id ?? 'new', folder, ...(fresh && { folderStart: undefined, leftOut: undefined }) } as TimeBlock
+    // The files on classes from today on are the old folder's.
+    const current = fresh ? clearFiles(blocks, records, now, today) : records
+    const initial = layout && !fresh ? layout : startingLayout(blocks, current, daysOff, now, files, today)
+    const classes = upcomingClasses(blocks, current, daysOff, now, today, files.length * 2 + 20).filter((c) => !c.topic)
+    setArranging({ folder, initial, classes })
+  }
 
   async function pinFolder() {
     if (!mainFolder) return
@@ -87,7 +115,7 @@ export function BlockDialog({
     if (!picked) return
     const folder = insideMainFolder(mainFolder, picked)
     setFolderNote(folder ? null : 'Pick a folder inside your main folder.')
-    if (folder) set({ folder })
+    if (folder) await arrange(folder, folder !== block.folder)
   }
 
   const saved = draft.schedule
@@ -125,10 +153,11 @@ export function BlockDialog({
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
-    const { date: _date, schedule: _schedule, note: _note, folder: _folder, ...rest } = block
+    const { date: _date, schedule: _schedule, note: _note, folder: _folder, folderStart, perClass, leftOut, ...rest } = block
     const title = block.title.trim()
     const note = block.note?.trim()
-    const details = { ...(note && { note }), ...(block.folder && repeat !== 'once' && { folder: block.folder }) }
+    const pinned = block.folder && repeat !== 'once' ? { folder: block.folder, ...(folderStart && { folderStart }), ...(perClass && perClass > 1 && { perClass }), ...(leftOut?.length && { leftOut }) } : {}
+    const details = { ...(note && { note }), ...pinned }
     if (repeat === 'once') return { ...rest, ...details, title, date, weekday: weekdayOf(date) }
     const weekday = repeat === 'weekly' ? weekdays[0] : weekdayOf(startDate)
     return { ...rest, ...details, title, weekday, ...(schedule && { schedule }) }
@@ -159,7 +188,7 @@ export function BlockDialog({
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave(result(), asPreset, topicEdit(), gapShown ? gap : undefined)
+          if (ready) onSave(result(), asPreset, topicEdit(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined })
         }}
       >
         {item && !item.block.date && (
@@ -182,6 +211,51 @@ export function BlockDialog({
               )}
             </div>
             <p className="helper">{item.cancelled ? 'Cancelled classes stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled class stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
+            {block.folder && Array.isArray(folderList) && (
+              <div className="lesson-field" data-tour="block-class-files">
+                <span className="field-label">Files of this class</span>
+                {classFiles.map((file) => (
+                  <div key={file} className="block-folder">
+                    <span className="block-folder-name" title={file}>
+                      📄 {fileName(file)}
+                    </span>
+                    <button
+                      className="icon-btn icon-btn-small"
+                      type="button"
+                      title="Take it off this class"
+                      aria-label={`Take ${fileName(file)} off this class`}
+                      onClick={() => {
+                        setClassFiles(classFiles.filter((f) => f !== file))
+                        // Taken off by hand, it doesn't come back by itself.
+                        set({ leftOut: [...new Set([...(block.leftOut ?? []), file])] })
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <select
+                  className="input"
+                  value=""
+                  onChange={(e) => {
+                    const file = e.target.value
+                    if (!file) return
+                    setClassFiles([...classFiles, file])
+                    set({ leftOut: (block.leftOut ?? []).filter((f) => f !== file) })
+                  }}
+                  aria-label="Add a file from the folder"
+                >
+                  <option value="">Add from the folder…</option>
+                  {folderList
+                    .filter((f) => !classFiles.includes(f))
+                    .map((f) => (
+                      <option key={f} value={f}>
+                        {fileName(f)}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
             <div className="block-fields">
               <label className="lesson-field lesson-field-title">
                 <span className="field-label">Topic of this class</span>
@@ -336,11 +410,24 @@ export function BlockDialog({
           {repeat !== 'once' && (
             <div className="block-folder">
               <span className="block-folder-name">{block.folder ? `📁 ${block.folder}` : 'No folder pinned'}</span>
+              {block.folder && (
+                <button className="btn btn-small" type="button" onClick={() => void arrange(block.folder!, false)} disabled={!Array.isArray(folderList)}>
+                  Files…
+                </button>
+              )}
               <button className="btn btn-small" type="button" onClick={() => void pinFolder()} disabled={!mainFolder}>
                 {block.folder ? 'Change…' : 'Pin a folder…'}
               </button>
               {block.folder && (
-                <button className="btn btn-small btn-ghost" type="button" onClick={() => set({ folder: undefined })}>
+                <button
+                  className="btn btn-small btn-ghost"
+                  type="button"
+                  onClick={() => {
+                    set({ folder: undefined, folderStart: undefined, perClass: undefined, leftOut: undefined })
+                    setLayout(undefined)
+                    setClassFiles(item?.files ?? [])
+                  }}
+                >
                   Unpin
                 </button>
               )}
@@ -353,9 +440,9 @@ export function BlockDialog({
                   ? 'Pick a main folder first to pin one of its folders here.'
                   : !block.folder
                     ? 'Its files go on the classes one by one, in name order, as their topics.'
-                    : fileCount === -1
+                    : folderList === 'missing'
                       ? 'This folder can’t be found. It may have been moved or renamed.'
-                      : `${fileCount === null ? 'Its files go' : fileCount === 1 ? 'Its 1 file goes' : `Its ${fileCount} files go`} on the classes from the next one on, one each. Files added later join at the end; a class with a typed topic, such as a test, is skipped.`)}
+                      : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the classes, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per class${layout ? ', as set in Files… once you Save' : ''}. Files… picks which ones, their order and the first class. Files added later join at the end.`)}
             </p>
           )}
         </div>
@@ -384,6 +471,19 @@ export function BlockDialog({
         </div>
       </form>
       <Tour id="blockEdit" inDialog />
+      {arranging && (
+        <FolderFilesDialog
+          folder={arranging.folder}
+          initial={arranging.initial}
+          classes={arranging.classes}
+          onClose={() => setArranging(null)}
+          onSave={(next) => {
+            set({ folder: arranging.folder, folderStart: next.start, perClass: next.perClass, leftOut: next.leftOut })
+            setLayout(next)
+            setArranging(null)
+          }}
+        />
+      )}
     </Dialog>
   )
 }

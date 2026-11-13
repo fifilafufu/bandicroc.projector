@@ -7,19 +7,21 @@ const MAX_LOOK_AHEAD_DAYS = 4000
 /** File names in the order they go on classes: numbers as numbers, so 2 comes before 10. */
 export const byFileName = (a: string, b: string): number => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 
-/** What a class shows as its topic: the one typed on it, else the name of its file without the extension. */
-export function shownTopic({ topic, filePath }: { topic?: string; filePath?: string }): string | undefined {
+/** The name of a file without its folders. */
+export const fileName = (path: string): string => path.split(/[\\/]/).pop()!
+
+/** What a class shows as its topic: the one typed on it, else the name of its first file without the extension (+ how many more). */
+export function shownTopic({ topic, files }: { topic?: string; files?: string[] }): string | undefined {
   if (topic) return topic
-  if (!filePath) return undefined
-  const name = filePath.split(/[\\/]/).pop()!
-  return name.replace(/\.[^.]+$/, '')
+  if (!files?.length) return undefined
+  const first = fileName(files[0]).replace(/\.[^.]+$/, '')
+  return files.length > 1 ? `${first} +${files.length - 1}` : first
 }
 
 /** `path` from `mainFolder` on, or null when it isn't inside it. Windows paths: case doesn't matter. */
 export function insideMainFolder(mainFolder: string, path: string): string | null {
   const base = mainFolder.replace(/[\\/]+$/, '')
-  const lower = path.toLowerCase()
-  if (!lower.startsWith(base.toLowerCase())) return null
+  if (!path.toLowerCase().startsWith(base.toLowerCase())) return null
   const rest = path.slice(base.length)
   if (!/^[\\/]./.test(rest)) return null
   return rest.slice(1)
@@ -28,44 +30,114 @@ export function insideMainFolder(mainFolder: string, path: string): string | nul
 /** A path from the main folder on, as a full path. */
 export const fullPath = (mainFolder: string, relative: string): string => `${mainFolder.replace(/[\\/]+$/, '')}\\${relative}`
 
-/** The parts of the block's series that carry the same pinned folder. */
-const pinnedParts = (blocks: TimeBlock[], block: TimeBlock): TimeBlock[] => blocks.filter((b) => !b.date && b.folder && b.folder === block.folder && sameSeries(b, block))
-
-/**
- * Puts the files of a block's pinned folder that aren't on a class yet on its next free classes, one each, in
- * order: after the last class that has a file, and never before `today`. A cancelled class, or one with a topic
- * typed on it (such as a test), is skipped. Files that are on a class stay there.
- */
-export function assignFiles(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, files: string[], today: string): ClassRecord[] {
-  const parts = pinnedParts(blocks, block)
-  if (parts.length === 0) return records
-  const ids = new Set(parts.map((p) => p.id))
-  const withFile = records.filter((r) => ids.has(r.blockId) && r.filePath)
-  const placed = new Set(withFile.map((r) => r.filePath))
-  const todo = files.filter((f) => !placed.has(f))
-  if (todo.length === 0) return records
-
-  const lastDate = withFile.map((r) => r.date).sort().pop()
-  const from = lastDate && addDays(lastDate, 1) > today ? addDays(lastDate, 1) : today
-  const free = (blockId: string, date: string) => !records.some((r) => r.blockId === blockId && r.date === date && (r.cancelled || r.filePath || r.topic))
-
-  let slots: { blockId: string; date: string; start: number }[] = []
-  for (let days = 32; ; days *= 2) {
-    slots = parts
-      .flatMap((p) => classDates(p, daysOff, from, addDays(from, days)).map((date) => ({ blockId: p.id, date, start: p.start })))
-      .filter((s) => free(s.blockId, s.date))
-      .sort((a, b) => (a.date === b.date ? a.start - b.start : a.date < b.date ? -1 : 1))
-    if (slots.length >= todo.length || days >= MAX_LOOK_AHEAD_DAYS) break
-  }
-  return slots.slice(0, todo.length).reduce((next, slot, i) => changeClass(next, slot.blockId, slot.date, { filePath: todo[i] }), records)
+/** Records from before a class could have several files: `filePath` becomes a list of one. */
+export function withFileLists(records: ClassRecord[]): ClassRecord[] {
+  return records.map((r) => {
+    const { filePath, ...rest } = r as ClassRecord & { filePath?: unknown }
+    if (typeof filePath !== 'string') return r
+    return { ...rest, files: [...new Set([...(rest.files ?? []), filePath])] }
+  })
 }
 
-/** Takes the files of the block's series off its classes from `today` on. Classes before today keep theirs. */
+/** One class a pinned folder can put files on. */
+export interface ClassSlot {
+  blockId: string
+  date: string
+  start: number
+  files: string[]
+  /** Typed on it: such a class (a test, say) gets no files. */
+  topic?: string
+}
+
+/** The blocks of `block`'s series, with `block` as it is now (it may be a draft not saved yet). One-time blocks have none. */
+function seriesParts(blocks: TimeBlock[], block: TimeBlock): TimeBlock[] {
+  if (block.date) return []
+  const others = blocks.filter((b) => !b.date && b.id !== block.id && sameSeries(b, block))
+  return [block, ...others]
+}
+
+/**
+ * The classes of a block's series from `from` on, in order, leaving out cancelled ones, at least `count` of them
+ * when there are that many.
+ */
+export function upcomingClasses(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, from: string, count: number): ClassSlot[] {
+  const parts = seriesParts(blocks, block)
+  const recordOf = (blockId: string, date: string) => records.find((r) => r.blockId === blockId && r.date === date)
+  let slots: ClassSlot[] = []
+  for (let days = 32; ; days *= 2) {
+    slots = parts
+      .flatMap((p) =>
+        classDates(p, daysOff, from, addDays(from, days)).map((date) => {
+          const record = recordOf(p.id, date)
+          return { blockId: p.id, date, start: p.start, files: record?.files ?? [], topic: record?.topic, cancelled: record?.cancelled === true }
+        })
+      )
+      .filter((s) => !s.cancelled)
+      .map(({ cancelled: _cancelled, ...slot }) => slot)
+      .sort((a, b) => (a.date === b.date ? a.start - b.start : a.date < b.date ? -1 : 1))
+    if (slots.length >= count || days >= MAX_LOOK_AHEAD_DAYS) return slots
+  }
+}
+
+/** Files in groups of `size`, in order. */
+export function chunk(files: string[], size: number): string[][] {
+  const groups: string[][] = []
+  for (let i = 0; i < files.length; i += Math.max(1, size)) groups.push(files.slice(i, i + Math.max(1, size)))
+  return groups
+}
+
+/** How a pinned folder's files are laid out on the classes, as set in the Files dialog. */
+export interface FolderLayout {
+  /** The date of the class that gets the first group. */
+  start: string
+  /** The files of each class in turn, from `start` on. */
+  groups: string[][]
+  leftOut: string[]
+  perClass: number
+}
+
+/** Takes the files off the series' classes from `today` on. Classes before today keep theirs. */
 export function clearFiles(blocks: TimeBlock[], records: ClassRecord[], block: TimeBlock, today: string): ClassRecord[] {
   const ids = new Set(blocks.filter((b) => sameSeries(b, block)).map((b) => b.id))
+  ids.add(block.id)
   return records
-    .filter((r) => ids.has(r.blockId) && r.filePath && r.date >= today)
-    .reduce((next, r) => changeClass(next, r.blockId, r.date, { filePath: undefined }), records)
+    .filter((r) => ids.has(r.blockId) && r.files && r.date >= today)
+    .reduce((next, r) => changeClass(next, r.blockId, r.date, { files: undefined }), records)
+}
+
+/**
+ * Puts a layout on the classes: every file comes off the classes from today on, then the groups go one by one on
+ * the classes from `layout.start` on. A class with a typed topic (a test, say) is skipped.
+ */
+export function applyLayout(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, layout: FolderLayout, today: string): ClassRecord[] {
+  const groups = layout.groups.filter((g) => g.length > 0)
+  const cleared = clearFiles(blocks, records, block, today)
+  const from = layout.start > today ? layout.start : today
+  const slots = upcomingClasses(blocks, cleared, daysOff, block, from, groups.length * 2 + 8).filter((s) => !s.topic)
+  return slots.slice(0, groups.length).reduce((next, slot, i) => changeClass(next, slot.blockId, slot.date, { files: groups[i] }), cleared)
+}
+
+/**
+ * Puts the files of a block's pinned folder that aren't on a class and aren't left out on its next free classes,
+ * `perClass` each, in order: after the last class that has files, never before today or the folder's start.
+ * Files that are on a class stay there.
+ */
+export function assignFiles(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, files: string[], today: string): ClassRecord[] {
+  if (!block.folder || block.date) return records
+  const ids = new Set(seriesParts(blocks, block).map((p) => p.id))
+  const withFiles = records.filter((r) => ids.has(r.blockId) && r.files?.length)
+  const placed = new Set(withFiles.flatMap((r) => r.files!))
+  const leftOut = new Set(block.leftOut ?? [])
+  const todo = files.filter((f) => !placed.has(f) && !leftOut.has(f))
+  if (todo.length === 0) return records
+
+  const lastDate = withFiles.map((r) => r.date).sort().pop()
+  let from = today
+  if (block.folderStart && block.folderStart > from) from = block.folderStart
+  if (lastDate && addDays(lastDate, 1) > from) from = addDays(lastDate, 1)
+  const groups = chunk(todo, block.perClass ?? 1)
+  const slots = upcomingClasses(blocks, records, daysOff, block, from, groups.length * 2 + 8).filter((s) => !s.topic && s.files.length === 0)
+  return slots.slice(0, groups.length).reduce((next, slot, i) => changeClass(next, slot.blockId, slot.date, { files: groups[i] }), records)
 }
 
 /** One block of each series with a pinned folder, to fill its classes from. */
@@ -77,4 +149,23 @@ export function pinnedBlocks(blocks: TimeBlock[]): TimeBlock[] {
     seen.add(key)
     return true
   })
+}
+
+/**
+ * The layout the Files dialog starts with: the files already on classes from `start` on, class by class, then the
+ * folder's other files (not left out, not on an earlier class) in groups of `perClass`.
+ */
+export function startingLayout(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, files: string[], today: string): FolderLayout {
+  const perClass = block.perClass ?? 1
+  const leftOut = (block.leftOut ?? []).filter((f) => files.includes(f))
+  const ids = new Set(seriesParts(blocks, block).map((p) => p.id))
+  const earlier = new Set(records.filter((r) => ids.has(r.blockId) && r.date < today).flatMap((r) => r.files ?? []))
+  const upcoming = upcomingClasses(blocks, records, daysOff, block, today, files.length * 2 + 8).filter((s) => !s.topic)
+  const start = upcoming.find((s) => s.files.length > 0)?.date ?? (block.folderStart && block.folderStart >= today ? block.folderStart : (upcoming[0]?.date ?? today))
+  const fromStart = upcoming.filter((s) => s.date >= start)
+  const lastWithFiles = fromStart.map((s) => s.files.length > 0).lastIndexOf(true)
+  const existing = fromStart.slice(0, lastWithFiles + 1).map((s) => s.files.filter((f) => files.includes(f)))
+  const shown = new Set(existing.flat())
+  const rest = files.filter((f) => !shown.has(f) && !earlier.has(f) && !leftOut.includes(f))
+  return { start, perClass, leftOut, groups: [...existing, ...chunk(rest, perClass)] }
 }
