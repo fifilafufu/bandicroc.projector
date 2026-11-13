@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { followGoal } from '../../shared/goals'
+import { dayKey } from '../../shared/lessons'
 import type { CalendarBlocks, ClassRecord, Goal } from '../../shared/types'
+import { CalendarFiles, fillPinnedFolders } from './files'
 
-/** The time blocks, saved presets, what was set on single classes, and the goals. Every change is saved straight away. */
-export function useBlocks() {
+/**
+ * The time blocks, saved presets, what was set on single classes, and the goals. Every change is saved straight away.
+ * On opening, files added to pinned folders go on the next free classes.
+ */
+export function useBlocks(daysOff: number[]) {
+  const { mainFolder } = useContext(CalendarFiles)
   const [data, setData] = useState<CalendarBlocks | null>(null)
   const [classes, setClasses] = useState<ClassRecord[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
@@ -14,7 +20,11 @@ export function useBlocks() {
       setClasses(saved)
       setGoals(savedGoals)
       // Blocks saved before they followed the time of their goal catch up.
-      setData({ ...blocks, blocks: savedGoals.reduce(followGoal, blocks.blocks) })
+      const shown = savedGoals.reduce(followGoal, blocks.blocks)
+      setData({ ...blocks, blocks: shown })
+      fillPinnedFolders(mainFolder, shown, saved, daysOff, dayKey(new Date())).then((filled) => {
+        if (filled !== saved) changeClasses(filled)
+      })
     })
   }, [])
 

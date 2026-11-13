@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
 import { addDays, extraWeeks, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
@@ -6,7 +6,9 @@ import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
+import { fullPath, insideMainFolder } from '../../shared/folders'
 import { EmojiChooser } from './EmojiChooser'
+import { CalendarFiles, folderFiles } from './files'
 import { LENGTHS, lengthLabel } from './PresetDialog'
 import { WeekdayPicker } from './WeekdayPicker'
 
@@ -67,6 +69,25 @@ export function BlockDialog({
   const [following, setFollowing] = useState(0)
   const [numbered, setNumbered] = useState(false)
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
+  const { mainFolder } = useContext(CalendarFiles)
+  const [folderNote, setFolderNote] = useState<string | null>(null)
+  // How many files the pinned folder has, or null when it can't be read.
+  const [fileCount, setFileCount] = useState<number | null>(null)
+  useEffect(() => {
+    let current = true
+    setFileCount(null)
+    if (mainFolder && block.folder) folderFiles(mainFolder, block.folder).then((files) => current && setFileCount(files?.length ?? -1))
+    return () => void (current = false)
+  }, [mainFolder, block.folder])
+
+  async function pinFolder() {
+    if (!mainFolder) return
+    const picked = await window.api.pickFolder({ title: 'Choose a folder to pin to this block', defaultPath: block.folder ? fullPath(mainFolder, block.folder) : mainFolder })
+    if (!picked) return
+    const folder = insideMainFolder(mainFolder, picked)
+    setFolderNote(folder ? null : 'Pick a folder inside your main folder.')
+    if (folder) set({ folder })
+  }
 
   const saved = draft.schedule
   const clickedDate = item?.shownOn ?? weekDates[draft.weekday]
@@ -103,11 +124,13 @@ export function BlockDialog({
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
-    const { date: _date, schedule: _schedule, ...rest } = block
+    const { date: _date, schedule: _schedule, note: _note, folder: _folder, ...rest } = block
     const title = block.title.trim()
-    if (repeat === 'once') return { ...rest, title, date, weekday: weekdayOf(date) }
+    const note = block.note?.trim()
+    const details = { ...(note && { note }), ...(block.folder && repeat !== 'once' && { folder: block.folder }) }
+    if (repeat === 'once') return { ...rest, ...details, title, date, weekday: weekdayOf(date) }
     const weekday = repeat === 'weekly' ? weekdays[0] : weekdayOf(startDate)
-    return { ...rest, title, weekday, ...(schedule && { schedule }) }
+    return { ...rest, ...details, title, weekday, ...(schedule && { schedule }) }
   }
 
   function topicText(): string {
@@ -306,6 +329,35 @@ export function BlockDialog({
           {repeatsText()}
           {block.end <= block.start ? ' The block must end after it starts.' : ''}
         </p>
+        <div className="lesson-field" data-tour="block-details">
+          <span className="field-label">Details</span>
+          <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Note, such as the room or the teacher" aria-label="Note" />
+          {repeat !== 'once' && (
+            <div className="block-folder">
+              <span className="block-folder-name">{block.folder ? `📁 ${block.folder}` : 'No folder pinned'}</span>
+              <button className="btn btn-small" type="button" onClick={() => void pinFolder()} disabled={!mainFolder}>
+                {block.folder ? 'Change…' : 'Pin a folder…'}
+              </button>
+              {block.folder && (
+                <button className="btn btn-small btn-ghost" type="button" onClick={() => set({ folder: undefined })}>
+                  Unpin
+                </button>
+              )}
+            </div>
+          )}
+          {repeat !== 'once' && (
+            <p className="helper">
+              {folderNote ??
+                (!mainFolder
+                  ? 'Pick a main folder first to pin one of its folders here.'
+                  : !block.folder
+                    ? 'Its files go on the classes one by one, in name order, as their topics.'
+                    : fileCount === -1
+                      ? 'This folder can’t be found. It may have been moved or renamed.'
+                      : `${fileCount === null ? 'Its files go' : fileCount === 1 ? 'Its 1 file goes' : `Its ${fileCount} files go`} on the classes from the next one on, one each. Files added later join at the end; a class with a typed topic, such as a test, is skipped.`)}
+            </p>
+          )}
+        </div>
         <label className="check-row">
           <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
           Counts as a lesson

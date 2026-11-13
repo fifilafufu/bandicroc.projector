@@ -141,6 +141,10 @@ export interface TimeBlock extends BlockLook {
   end: number
   /** Its classes have a circle for started and done. Not set on older blocks, which follow their preset. */
   countsAsLesson?: boolean
+  /** Free text about the block, such as the room or the teacher. */
+  note?: string
+  /** A folder pinned to the block, from the main folder on ("Geography\Unit 2"): its files go on the classes one by one. */
+  folder?: string
 }
 
 /** Where one class went. */
@@ -158,6 +162,8 @@ export interface ClassRecord {
   movedTo?: MovedClass
   /** What this class is about, such as Mini test 1. */
   topic?: string
+  /** The file of the block's pinned folder that goes with this class, from the main folder on. */
+  filePath?: string
   /** ISO date and time it was started and marked done. */
   startedAt?: string
   doneAt?: string

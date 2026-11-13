@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+import { assignFiles, byFileName, clearFiles, insideMainFolder, pinnedBlocks, shownTopic } from '../shared/folders'
+import type { ClassRecord, TimeBlock } from '../shared/types'
+
+const WEEKENDS = [5, 6]
+// Thursday 5 November 2026: the block is on Thursdays.
+const TODAY = '2026-11-05'
+const block = (patch: Partial<TimeBlock> = {}): TimeBlock => ({ id: 'b', title: 'Geo', emoji: '', color: '#000', weekday: 3, start: 600, end: 660, folder: 'Geo', ...patch })
+const files = (n: number) => Array.from({ length: n }, (_, i) => `Geo\\${i + 1}.pdf`)
+const onClasses = (records: ClassRecord[]) => records.filter((r) => r.filePath).map((r) => [r.date, r.filePath])
+
+describe('assignFiles', () => {
+  it('puts one file on each of the next classes, in order, from today', () => {
+    const b = block()
+    expect(onClasses(assignFiles([b], [], WEEKENDS, b, files(3), TODAY))).toEqual([
+      ['2026-11-05', 'Geo\\1.pdf'],
+      ['2026-11-12', 'Geo\\2.pdf'],
+      ['2026-11-19', 'Geo\\3.pdf']
+    ])
+  })
+
+  it('adds files that came later after the last class with a file', () => {
+    const b = block()
+    const first = assignFiles([b], [], WEEKENDS, b, files(2), TODAY)
+    const later = assignFiles([b], first, WEEKENDS, b, files(3), '2026-11-06')
+    expect(onClasses(later)).toEqual([
+      ['2026-11-05', 'Geo\\1.pdf'],
+      ['2026-11-12', 'Geo\\2.pdf'],
+      ['2026-11-19', 'Geo\\3.pdf']
+    ])
+  })
+
+  it('skips cancelled classes and classes with a typed topic', () => {
+    const b = block()
+    const records: ClassRecord[] = [
+      { blockId: 'b', date: '2026-11-05', cancelled: true },
+      { blockId: 'b', date: '2026-11-12', topic: 'Test' }
+    ]
+    expect(onClasses(assignFiles([b], records, WEEKENDS, b, files(1), TODAY))).toEqual([['2026-11-19', 'Geo\\1.pdf']])
+  })
+
+  it('fills the classes of every part of a split block in date order', () => {
+    const early = block({ id: 'a', series: 'a', schedule: { kind: 'weekdays', weekdays: [3], until: '2026-11-11' } })
+    const late = block({ id: 'c', series: 'a', weekday: 0, schedule: { kind: 'weekdays', weekdays: [0], from: '2026-11-12' } })
+    const result = assignFiles([early, late], [], WEEKENDS, late, files(3), TODAY)
+    expect(result.map((r) => [r.blockId, r.date])).toEqual([
+      ['a', '2026-11-05'],
+      ['c', '2026-11-16'],
+      ['c', '2026-11-23']
+    ])
+  })
+
+  it('does nothing without a pinned folder', () => {
+    const b = block({ folder: undefined })
+    expect(assignFiles([b], [], WEEKENDS, b, files(2), TODAY)).toEqual([])
+  })
+})
+
+describe('clearFiles', () => {
+  it('takes the files off classes from today on and keeps the rest of the record', () => {
+    const b = block()
+    const records: ClassRecord[] = [
+      { blockId: 'b', date: '2026-10-29', filePath: 'Geo\\0.pdf' },
+      { blockId: 'b', date: '2026-11-05', filePath: 'Geo\\1.pdf', doneAt: '2026-11-05T11:00' },
+      { blockId: 'b', date: '2026-11-12', filePath: 'Geo\\2.pdf' }
+    ]
+    expect(clearFiles([b], records, b, TODAY)).toEqual([
+      { blockId: 'b', date: '2026-10-29', filePath: 'Geo\\0.pdf' },
+      { blockId: 'b', date: '2026-11-05', filePath: undefined, doneAt: '2026-11-05T11:00' }
+    ])
+  })
+})
+
+describe('helpers', () => {
+  it('sorts numbers as numbers', () => {
+    expect(['10.pdf', '2.pdf', '1.pdf'].sort(byFileName)).toEqual(['1.pdf', '2.pdf', '10.pdf'])
+  })
+  it('shows the typed topic first, else the file name', () => {
+    expect(shownTopic({ topic: 'Test', filePath: 'Geo\\1 Rivers.pdf' })).toBe('Test')
+    expect(shownTopic({ filePath: 'Geo\\1 Rivers.pdf' })).toBe('1 Rivers')
+    expect(shownTopic({})).toBeUndefined()
+  })
+  it('gives a path from the main folder on, only inside it', () => {
+    expect(insideMainFolder('D:\\School', 'D:\\school\\Geo\\Unit 2')).toBe('Geo\\Unit 2')
+    expect(insideMainFolder('D:\\School\\', 'D:\\School\\Geo')).toBe('Geo')
+    expect(insideMainFolder('D:\\School', 'D:\\Schoolwork\\Geo')).toBeNull()
+    expect(insideMainFolder('D:\\School', 'D:\\School')).toBeNull()
+  })
+  it('gives one block per pinned series', () => {
+    const a = block({ id: 'a', series: 'a' })
+    const c = block({ id: 'c', series: 'a' })
+    const other = block({ id: 'd', folder: undefined })
+    expect(pinnedBlocks([a, c, other]).map((b) => b.id)).toEqual(['a'])
+  })
+})

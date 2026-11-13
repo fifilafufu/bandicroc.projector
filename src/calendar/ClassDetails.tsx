@@ -1,7 +1,10 @@
 import { durationLabel, timeLabel } from '../../shared/blocks'
 import { minutesLeft, scheduleText, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
+import { useContext, useEffect, useState } from 'react'
+import { fullPath, shownTopic } from '../../shared/folders'
 import { Dialog } from '../components/Dialog'
+import { CalendarFiles } from './files'
 
 const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', started: 'Started', done: 'Done' }
 
@@ -11,17 +14,50 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
   const repeats = block.date ? 'One time' : block.schedule ? scheduleText(block.schedule, daysOff, dayKey(now), block.end) : 'Every week'
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const note = item.cancelled ? 'Cancelled' : item.moved ? `Moved from ${dayLabel(item.date, now)}` : null
+  const topic = shownTopic(item)
+  const { mainFolder, openFile } = useContext(CalendarFiles)
+  const { filePath } = item
+  // Whether the class's file is still there: null while checking.
+  const [found, setFound] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!mainFolder || !filePath) return void setFound(false)
+    let current = true
+    window.api.checkFolder(fullPath(mainFolder, filePath)).then((check) => current && setFound(check === 'not-a-folder'))
+    return () => void (current = false)
+  }, [mainFolder, filePath])
 
   return (
     <Dialog title={title} onClose={onClose}>
       <div className="class-details">
-        {item.topic && <p className="block-tag">{item.topic}</p>}
+        {topic && <p className="block-tag">{topic}</p>}
         <p>
           {dayLabel(item.shownOn, now)}, {timeLabel(item.start)}–{timeLabel(item.end)} · {durationLabel(item.end - item.start)}
           {left !== null && ` · ${durationLabel(left)} left`}
         </p>
         {note && <p>{note}</p>}
         {item.cancelled && <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>}
+        {block.note && <p className="class-note">{block.note}</p>}
+        {filePath && (
+          <div className="class-file">
+            <span className="class-file-name" title={filePath}>
+              📄 {filePath.split(/[\\/]/).pop()}
+            </span>
+            {found === false ? (
+              <span className="helper">File not found</span>
+            ) : (
+              <button
+                className="btn btn-small btn-primary"
+                disabled={found === null}
+                onClick={() => {
+                  onClose()
+                  void openFile(filePath).then((opened) => opened || setFound(false))
+                }}
+              >
+                Open
+              </button>
+            )}
+          </div>
+        )}
         <p className="helper">{repeats}</p>
         {marked && !item.cancelled && <p className="helper">{STATES[progressState(item)]}</p>}
       </div>

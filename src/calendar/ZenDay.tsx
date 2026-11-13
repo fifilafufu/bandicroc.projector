@@ -16,6 +16,7 @@ import { ClassDetails } from './ClassDetails'
 import { PixelScene } from './PixelScene'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
+import { shownTopic } from '../../shared/folders'
 import { blockName, classTitle, useNow, type TimeRange } from './WeekGrid'
 import { TestClock } from './TestClock'
 import { ZenBreath } from './ZenBreath'
@@ -49,7 +50,7 @@ function dayTitle(date: string, daysFromToday: number): string {
 
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
 export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
-  const { data, classes, changeClasses, goals, failed } = useBlocks()
+  const { data, classes, changeClasses, goals, failed } = useBlocks(daysOff)
   const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
   /** Test time and Test date (dev only, TestClock). */
@@ -122,7 +123,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   const status = dayStatus(
     [
-      ...items.map((c) => ({ title: classTitle(blockName(c.block), c.topic), start: c.start, end: c.end, cancelled: c.cancelled })),
+      ...items.map((c) => ({ title: classTitle(blockName(c.block), shownTopic(c)), start: c.start, end: c.end, cancelled: c.cancelled })),
       ...dayGoals.map((g) => ({ title: g.goal.title, start: g.start, end: g.end }))
     ],
     isToday ? minuteNow : null
@@ -154,18 +155,18 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         style={{ ...position(item, item.shownOn, item.key), ...colored(block) } as React.CSSProperties}
         role="button"
         tabIndex={0}
-        title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+        title={`${classTitle(block.title, shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
         onClick={() => setDetails(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
         <div className="block-body">
-          <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
+          <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
           <span className="block-time">
             {timeLabel(item.start)}–{timeLabel(item.end)}
             {note && <span className="block-note"> · {note}</span>}
           </span>
         </div>
-        {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+        {circle && <ProgressCircle progress={item} name={classTitle(block.title, shownTopic(item))} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
       </div>
     )
   }

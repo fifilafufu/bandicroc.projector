@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, followPreset, layoutDay, shiftInside, withPreset, SNAP_MINUTES, snapMinutes, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { advanceClass, applyMove, changeClass, classesFrom, classesInWeek, hasPassed, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type TopicEdit } from '../../shared/classes'
@@ -23,6 +23,8 @@ import { PresetDialog } from './PresetDialog'
 import { ImportPresetsDialog, StarterDialog } from './StarterDialog'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
+import { clearFiles, shownTopic } from '../../shared/folders'
+import { CalendarFiles, fillPinnedFolders } from './files'
 import { useTestClock } from '../app/dayClock'
 import { TestClock } from './TestClock'
 import { Tour } from '../tour/Tour'
@@ -116,7 +118,8 @@ export function WeekGrid({
   /** For the Test date's sunrise and sunset (dev only). */
   latitude: number
 }) {
-  const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks()
+  const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks(daysOff)
+  const { mainFolder } = useContext(CalendarFiles)
   const [picked, setPicked] = useState<BlockPreset | null>(null)
   const [weeksFromNow, setWeeksFromNow] = useState(0)
   const [drag, showDrag] = useState<Drag | null>(null)
@@ -373,13 +376,25 @@ export function WeekGrid({
     const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
     const withTopics = topic ? setTopics(classes, saved, daysOff, editing!.item!.date, topic) : classes
     const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing!.item!.date, gap)
-    const changed = draft.id ? data!.blocks.map((b) => (b.id === draft.id ? block : b)) : [...data!.blocks, block]
+    // The note and the pinned folder belong to every part of a split block.
+    const changed = draft.id
+      ? data!.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note: block.note, folder: block.folder } : b))
+      : [...data!.blocks, block]
     // The name and emoji belong to every block of that name.
     const blocks = draft.id ? followPreset(changed, editing!.draft.title, block) : changed
     const same = data!.presets.find((p) => p.title === block.title)
     const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
     change({ ...data!, blocks, presets: asPreset ? withPreset(data!.presets, preset) : data!.presets })
-    if (records !== classes) changeClasses(records)
+    // A folder pinned, changed or unpinned: the files come off the classes from today on, and the new folder's go on.
+    const today = dayKey(new Date())
+    const repinned = (editing!.draft.folder ?? '') !== (block.folder ?? '')
+    const unpinned = repinned && draft.id ? clearFiles(blocks, records, block, today) : records
+    if (unpinned !== classes) changeClasses(unpinned)
+    if (repinned && block.folder) {
+      fillPinnedFolders(mainFolder, blocks, unpinned, daysOff, today, block).then((filled) => {
+        if (filled !== unpinned) changeClasses(filled)
+      })
+    }
     setEditing(null)
   }
 
@@ -670,7 +685,7 @@ export function WeekGrid({
                   data-tour="block"
                   role="button"
                   tabIndex={0}
-                  title={`${classTitle(block.title, item.topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+                  title={`${classTitle(block.title, shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
                   onPointerDown={editMode ? (e) => pressBlock(e, item, 'move') : undefined}
                   onClick={editMode ? undefined : () => setDetails(item)}
                   onDoubleClick={editMode ? () => setEditing({ draft: block, item }) : undefined}
@@ -678,14 +693,14 @@ export function WeekGrid({
                 >
                   {editMode && !item.cancelled && <span className="block-edge block-edge-start" onPointerDown={(e) => pressBlock(e, item, 'resize-start')} />}
                   <div className="block-body">
-                    <span className="block-title">{classTitle(blockName(block), item.topic)}</span>
+                    <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
                     <span className="block-time">
                       {timeLabel(item.start)}–{timeLabel(item.end)}
                       {note && <span className="block-note"> · {note}</span>}
                     </span>
                   </div>
                   {editMode && !item.cancelled && <span className="block-edge block-edge-end" onPointerDown={(e) => pressBlock(e, item, 'resize-end')} />}
-                  {circle && <ProgressCircle progress={item} name={classTitle(block.title, item.topic)} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+                  {circle && <ProgressCircle progress={item} name={classTitle(block.title, shownTopic(item))} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
                 </div>
               )
             })}

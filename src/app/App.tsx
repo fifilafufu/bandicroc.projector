@@ -11,6 +11,8 @@ import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { cleanThemeMode, nightSide, shownThemeId, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
+import { CalendarFiles } from '../calendar/files'
+import { fullPath } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
@@ -21,7 +23,8 @@ import { cleanLatitude } from '../../shared/sun'
 import { useDayMinute } from './dayClock'
 import { pressed, setShortcutMap } from './shortcuts'
 
-type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean }
+/** A viewer opened from a class goes back to the calendar. */
+type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean; fromCalendar?: boolean }
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -109,7 +112,7 @@ export function App() {
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
 
   const goBack = useCallback(() => {
-    const leave = () => setScreen((s) => (s.name === 'viewer' ? { name: 'category', category: s.category } : { name: 'home' }))
+    const leave = () => setScreen((s) => (s.name === 'viewer' ? (s.fromCalendar ? { name: 'calendar' } : { name: 'category', category: s.category }) : { name: 'home' }))
     if (!leaveGuard.current?.(leave)) leave()
   }, [])
 
@@ -225,6 +228,24 @@ export function App() {
     setScreen({ name: 'category', category })
   }
 
+  /** Opens a file of a class (from the main folder on) in the viewer. False when it isn't there. */
+  const openClassFile = useCallback(
+    async (relative: string): Promise<boolean> => {
+      const mainFolder = settings?.mainFolder
+      if (!mainFolder) return false
+      const path = fullPath(mainFolder, relative)
+      const name = relative.split(/[\\/]/)[0]
+      const category = { name, path: fullPath(mainFolder, name), fileCount: 0 }
+      const sections = await window.api.listCategoryFiles(category.path).catch(() => [])
+      const file = sections.flatMap((s) => s.files).find((f) => f.path.toLowerCase() === path.toLowerCase())
+      if (!file) return false
+      setScreen({ name: 'viewer', category, file, notes: false, fromCalendar: true })
+      return true
+    },
+    [settings?.mainFolder]
+  )
+  const calendarFiles = useMemo(() => ({ mainFolder: (!folderMissing && settings?.mainFolder) || null, openFile: openClassFile }), [folderMissing, settings?.mainFolder, openClassFile])
+
   function openFile(category: Category, file: FileEntry, notes: boolean) {
     categoryScroll.current = scrollRef.current?.scrollTop ?? 0
     setScreen({ name: 'viewer', category, file, notes })
@@ -249,7 +270,7 @@ export function App() {
         current.name === 'category' || current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
           : current.name === 'viewer'
-            ? { label: current.category.name, onClick: goBack }
+            ? { label: current.fromCalendar ? 'Calendar' : current.category.name, onClick: goBack }
             : undefined
       }
       onOpenSettings={() => setSettingsOpen(true)}
@@ -280,7 +301,9 @@ export function App() {
                   />
                 </>
               ) : current.name === 'calendar' ? (
+                <CalendarFiles.Provider value={calendarFiles}>
                 <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} zen={settings} onZenChange={changeZen} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
+                </CalendarFiles.Provider>
               ) : current.name === 'category' ? (
                 <CategoryScreen
                   key={current.category.path}

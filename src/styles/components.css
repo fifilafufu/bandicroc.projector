@@ -1272,6 +1272,35 @@ button.home-calendar {
   flex-direction: column;
   gap: 6px;
 }
+/* A block's note and pinned folder, in the block dialog and a class's details. */
+.block-note {
+  resize: vertical;
+  height: auto;
+  min-height: 52px;
+  font: inherit;
+  line-height: 1.4;
+}
+.block-folder,
+.class-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.block-folder-name,
+.class-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.class-note {
+  white-space: pre-wrap;
+  color: var(--text-2);
+}
 
 /* The mode line stays centred, whatever sits next to it. */
 .week-foot {

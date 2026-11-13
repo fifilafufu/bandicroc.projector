@@ -7,8 +7,8 @@ export interface Api {
   isDev(): Promise<boolean>
   getSettings(): Promise<Settings>
   updateSettings(patch: Partial<Settings>): Promise<Settings>
-  /** Opens the Windows folder picker. Resolves to null if cancelled. */
-  pickFolder(): Promise<string | null>
+  /** Opens the Windows folder picker (by default to choose the main folder). Resolves to null if cancelled. */
+  pickFolder(options?: { title: string; defaultPath?: string }): Promise<string | null>
   checkFolder(path: string): Promise<FolderCheck>
   listCategories(mainFolder: string): Promise<Category[]>
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>

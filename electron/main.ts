@@ -198,9 +198,9 @@ function registerIpc(): void {
   ipcMain.handle('goals:export', (e, goals: Goal[]) => exportGoals(BrowserWindow.fromWebContents(e.sender)!, goals))
   ipcMain.handle('goals:pick', (e) => pickGoals(BrowserWindow.fromWebContents(e.sender)!))
   ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
-  ipcMain.handle('folder:pick', async (e) => {
+  ipcMain.handle('folder:pick', async (e, asked?: { title: string; defaultPath?: string }) => {
     const win = BrowserWindow.fromWebContents(e.sender)
-    const options = { title: 'Choose your main folder', properties: ['openDirectory' as const] }
+    const options = { title: asked?.title ?? 'Choose your main folder', defaultPath: asked?.defaultPath, properties: ['openDirectory' as const] }
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     return result.canceled ? null : result.filePaths[0]
   })
