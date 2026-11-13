@@ -1,6 +1,6 @@
 import type { PlanFile } from './plan'
 import type { Theme } from './theme'
-import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
+import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileEntry, FileSection, FolderCheck, Goal, NotesOpened, Settings } from './types'
 
 export interface Api {
   /** Running from the project, not from the installer: test tools may show. */
@@ -12,6 +12,8 @@ export interface Api {
   checkFolder(path: string): Promise<FolderCheck>
   listCategories(mainFolder: string): Promise<Category[]>
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>
+  /** One level of a folder: its subfolders (with file counts at any depth) and the files right in it, with their notes. */
+  listFolder(path: string): Promise<{ folders: Category[]; files: FileEntry[] }>
   /** Bytes of a PDF/PNG/JPG inside the main folder or "My notes" (read-only; anything else is refused). */
   readFile(path: string): Promise<Uint8Array>
   /**

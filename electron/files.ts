@@ -77,6 +77,19 @@ export function isInside(folder: string, path: string): boolean {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
 
+/** One level of a folder: its subfolders (with how many files each holds, at any depth) and the files right in it. */
+export async function listFolder(dir: string): Promise<{ folders: Category[]; files: FileEntry[] }> {
+  const entries = await fs.readdir(dir, { withFileTypes: true })
+  const files: FileEntry[] = []
+  for (const entry of entries) {
+    if (isHidden(entry.name) || !entry.isFile() || !isSupportedFile(entry.name)) continue
+    const path = join(dir, entry.name)
+    const stat = await fs.stat(path)
+    files.push({ name: entry.name, path, type: extname(entry.name).toLowerCase() === '.pdf' ? 'pdf' : 'image', size: stat.size, modified: stat.mtimeMs })
+  }
+  return { folders: await listCategories(dir), files: files.sort((a, b) => byName(a.name, b.name)) }
+}
+
 /** One category per subfolder of the main folder, sorted by name. */
 export async function listCategories(mainFolder: string): Promise<Category[]> {
   const entries = await fs.readdir(mainFolder, { withFileTypes: true })

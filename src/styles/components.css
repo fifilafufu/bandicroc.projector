@@ -512,6 +512,51 @@ button.card {
   justify-content: space-between;
   gap: 12px;
 }
+/* A category's path down to the folder on screen: earlier steps are links, the last is the heading. */
+.path-bar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.path-step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.path-link {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.path-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.path-sep {
+  color: var(--muted);
+}
+.tile-folder {
+  min-height: 92px;
+}
+.tile-folder .tile-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tile-folder .tile-name svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
 .screen-heading {
   font-size: 26px;
   font-weight: 700;

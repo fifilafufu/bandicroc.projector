@@ -23,7 +23,15 @@ import { useDayMinute } from './dayClock'
 import { pressed, setShortcutMap } from './shortcuts'
 
 /** A viewer opened from a class goes back to the calendar. */
-type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; category: Category } | { name: 'viewer'; category: Category; file: FileEntry; notes: boolean; fromCalendar?: boolean }
+/** `folder`: a folder inside the category, when the screen is deeper than the category itself. */
+type Screen =
+  | { name: 'home' }
+  | { name: 'calendar' }
+  | { name: 'category'; category: Category; folder?: string }
+  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean }
+
+/** The folder `path` is in. */
+const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -107,7 +115,17 @@ export function App() {
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
 
   const goBack = useCallback(() => {
-    const leave = () => setScreen((s) => (s.name === 'viewer' ? (s.fromCalendar ? { name: 'calendar' } : { name: 'category', category: s.category }) : { name: 'home' }))
+    const leave = () =>
+      setScreen((s) => {
+        if (s.name === 'viewer') return s.fromCalendar ? { name: 'calendar' } : { name: 'category', category: s.category, folder: s.folder }
+        // Inside a category, Back goes up one folder at a time.
+        if (s.name === 'category' && s.folder && s.folder !== s.category.path) {
+          categoryScroll.current = 0
+          const up = parentOf(s.folder)
+          return { name: 'category', category: s.category, folder: up === s.category.path ? undefined : up }
+        }
+        return { name: 'home' }
+      })
     if (!leaveGuard.current?.(leave)) leave()
   }, [])
 
@@ -265,19 +283,25 @@ export function App() {
       const found = mainFolders && categoryOf(mainFolders, path)
       if (!found) return false
       const category = { ...found, fileCount: 0 }
+      const folder = parentOf(path)
       const sections = await window.api.listCategoryFiles(category.path).catch(() => [])
       const file = sections.flatMap((s) => s.files).find((f) => f.path.toLowerCase() === path.toLowerCase())
       if (!file) return false
-      setScreen({ name: 'viewer', category, file, notes: false, fromCalendar: true })
+      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: true })
       return true
     },
     [mainFolders]
   )
   const calendarFiles = useMemo(() => ({ mainFolders: mainFolders ?? [], openFile: openClassFile }), [mainFolders, openClassFile])
 
-  function openFile(category: Category, file: FileEntry, notes: boolean) {
+  function openFile(category: Category, folder: string | undefined, file: FileEntry, notes: boolean) {
     categoryScroll.current = scrollRef.current?.scrollTop ?? 0
-    setScreen({ name: 'viewer', category, file, notes })
+    setScreen({ name: 'viewer', category, folder, file, notes })
+  }
+
+  function openFolder(category: Category, path: string) {
+    categoryScroll.current = 0
+    setScreen({ name: 'category', category, folder: path === category.path ? undefined : path })
   }
 
   // Background colour is already painted; render nothing until settings are read.
@@ -298,10 +322,12 @@ export function App() {
       stat={current.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} /> : undefined}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
-        current.name === 'category' || current.name === 'calendar'
+        current.name === 'category' && current.folder
+          ? { label: parentOf(current.folder) === current.category.path ? shownCategory(current.category).name : parentOf(current.folder).split(/[\\/]/).pop()!, onClick: goBack }
+          : current.name === 'category' || current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
           : current.name === 'viewer'
-            ? { label: current.fromCalendar ? 'Calendar' : shownCategory(current.category).name, onClick: goBack }
+            ? { label: current.fromCalendar ? 'Calendar' : current.folder ? current.folder.split(/[\\/]/).pop()! : shownCategory(current.category).name, onClick: goBack }
             : undefined
       }
       onOpenSettings={() => setSettingsOpen(true)}
@@ -328,11 +354,13 @@ export function App() {
                 </CalendarFiles.Provider>
               ) : current.name === 'category' ? (
                 <CategoryScreen
-                  key={current.category.path}
+                  key={current.folder ?? current.category.path}
                   category={shownCategory(current.category)}
+                  folder={current.folder ?? current.category.path}
+                  onOpenFolder={(path) => openFolder(current.category, path)}
                   view={settings.categoryView}
                   onViewChange={setCategoryView}
-                  onOpenFile={(file, notes) => openFile(current.category, file, notes)}
+                  onOpenFile={(file, notes) => openFile(current.category, current.folder, file, notes)}
                   scrollRef={scrollRef}
                   initialScroll={categoryScroll.current}
                   onCategoryGone={goHome}

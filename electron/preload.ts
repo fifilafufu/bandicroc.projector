@@ -10,6 +10,7 @@ const api: Api = {
   checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
   listCategories: (mainFolder) => ipcRenderer.invoke('folder:categories', mainFolder),
   listCategoryFiles: (categoryPath) => ipcRenderer.invoke('folder:files', categoryPath),
+  listFolder: (path) => ipcRenderer.invoke('folder:level', path),
   readFile: (path) => ipcRenderer.invoke('file:read', path),
   saveNotes: (original, marks, fromBase) => ipcRenderer.invoke('notes:save', original, marks, fromBase),
   exportNoteCopy: (original, bytes) => ipcRenderer.invoke('notes:export', original, bytes),

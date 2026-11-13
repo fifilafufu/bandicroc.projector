@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { fileUrl, type Category, type CategoryView, type FileEntry, type FileSection, type NotesEntry } from '../../shared/types'
+import { fileUrl, type Category, type CategoryView, type FileEntry, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
-import { ExportIcon, FileIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
+import { ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 
@@ -73,6 +73,8 @@ function ExportButton({ file, busy, onExport, tour }: { file: FileEntry; busy: b
 
 export function CategoryScreen({
   category,
+  folder,
+  onOpenFolder,
   view,
   onViewChange,
   onOpenFile,
@@ -81,6 +83,10 @@ export function CategoryScreen({
   onCategoryGone
 }: {
   category: Category
+  /** The folder on screen: the category itself or a folder somewhere inside it. */
+  folder: string
+  /** Goes into a folder inside the category, or back up to one on the path. */
+  onOpenFolder: (path: string) => void
   view: CategoryView
   onViewChange: (view: CategoryView) => void
   /** `notes`: open the file's notes version instead of the original. */
@@ -89,13 +95,17 @@ export function CategoryScreen({
   initialScroll: number
   onCategoryGone: () => void
 }) {
-  const [sections, setSections] = useState<FileSection[] | null>(null)
+  const [level, setLevel] = useState<{ folders: Category[]; files: FileEntry[] } | null>(null)
   const [exporting, setExporting] = useState<string | null>(null)
   const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
 
-  // The category folder itself may have been renamed or deleted; go back Home in that case.
-  const load = () => window.api.listCategoryFiles(category.path).then(setSections, onCategoryGone)
-  useFolderRefresh(load, [category.path, onCategoryGone])
+  // The category folder itself may have been renamed or deleted: back Home then. A folder inside it: back to the category.
+  const load = () =>
+    window.api.listFolder(folder).then(setLevel, () => {
+      if (folder === category.path) onCategoryGone()
+      else onOpenFolder(category.path)
+    })
+  useFolderRefresh(load, [folder, category.path, onCategoryGone])
 
   useEffect(() => {
     if (!toast) return
@@ -119,21 +129,41 @@ export function CategoryScreen({
 
   // Coming back from the viewer: return to where you were in the list.
   useLayoutEffect(() => {
-    if (sections && scrollRef.current) scrollRef.current.scrollTop = initialScroll
+    if (level && scrollRef.current) scrollRef.current.scrollTop = initialScroll
     // Only once, when the files first arrive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections !== null])
+  }, [level !== null])
 
-  if (!sections) return null
+  if (!level) return null
+  const { folders, files } = level
   // The first file, and the first one with notes, are what the tour points at.
-  const files = sections.flatMap((section) => section.files)
   const firstFile = files[0]?.path
   const firstNotes = files.find((f) => f.notes)?.path
+  // The path bar: the category, then each folder down to the one on screen.
+  const inside = folder.length > category.path.length ? folder.slice(category.path.length + 1).split(/[\\/]/) : []
+  const steps = [{ name: category.name, path: category.path }, ...inside.map((name, i) => ({ name, path: `${category.path}\\${inside.slice(0, i + 1).join('\\')}` }))]
 
   return (
     <>
       <div className="screen-head">
-        <h2 className="screen-heading">{category.name}</h2>
+        <nav className="path-bar" aria-label="Folder path">
+          {steps.map((step, i) =>
+            i === steps.length - 1 ? (
+              <h2 key={step.path} className="screen-heading">
+                {step.name}
+              </h2>
+            ) : (
+              <span key={step.path} className="path-step">
+                <button className="path-link" onClick={() => onOpenFolder(step.path)}>
+                  {step.name}
+                </button>
+                <span className="path-sep" aria-hidden="true">
+                  ›
+                </span>
+              </span>
+            )
+          )}
+        </nav>
         <div className="segmented" role="group" aria-label="View" data-tour="file-view">
           <button className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => onViewChange('list')} title="List">
             <ListIcon /> List
@@ -144,17 +174,32 @@ export function CategoryScreen({
         </div>
       </div>
 
-      {sections.length === 0 && (
+      {folders.length === 0 && files.length === 0 && (
         <section className="card">
-          <p className="helper">No PDF, PNG or JPG files in this category yet. Add files to the folder in Explorer and they will show up here.</p>
+          <p className="helper">No PDF, PNG or JPG files in this folder yet. Add files to it in Explorer and they will show up here.</p>
         </section>
       )}
 
-      {sections.map((section) => (
-        <section key={section.title} className="file-section">
-          {section.title && <h3 className="section-title">{section.title}</h3>}
+      {folders.length > 0 && (
+        <div className="tile-grid folder-tiles">
+          {folders.map((f, i) => (
+            <button key={f.path} className="card card-clickable tile tile-folder" onClick={() => onOpenFolder(f.path)} data-tour={i === 0 ? 'first-folder' : undefined}>
+              <h3 className="tile-name">
+                <FolderIcon /> {f.name}
+              </h3>
+              <div className="tile-count">
+                <span className="tile-number">{f.fileCount}</span>
+                <span className="pill-label">{f.fileCount === 1 ? 'file' : 'files'}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {files.length > 0 && (
+        <section className="file-section">
           <div className={view === 'list' ? 'file-list' : 'file-grid'}>
-            {section.files.map((f) => {
+            {files.map((f) => {
               const Entry = view === 'list' ? FileRow : FileCard
               const original = <Entry key={f.path} file={f} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} />
               if (!f.notes) return original
@@ -168,7 +213,7 @@ export function CategoryScreen({
             })}
           </div>
         </section>
-      ))}
+      )}
       {toast && <Toast text={toast.text} error={toast.error} />}
       <Tour id="category" />
     </>

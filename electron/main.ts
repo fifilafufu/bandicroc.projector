@@ -6,7 +6,7 @@ import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
 import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
-import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles } from './files'
+import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan, pickPresets } from './plan'
 import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
@@ -161,6 +161,12 @@ function registerIpc(): void {
     const sections = await listCategoryFiles(categoryPath)
     const mainFolder = await mainFolderOf(categoryPath)
     return mainFolder ? withNotes(mainFolder, sections) : sections
+  })
+  ipcMain.handle('folder:level', async (_e, dir: string) => {
+    const { folders, files } = await listFolder(dir)
+    const mainFolder = await mainFolderOf(dir)
+    const withNoteCopies = mainFolder ? (await withNotes(mainFolder, [{ title: '', files }]))[0].files : files
+    return { folders, files: withNoteCopies }
   })
   ipcMain.handle('file:read', async (_e, path: string) => {
     const check = await checkReadable(path)
