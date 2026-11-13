@@ -6,6 +6,7 @@ import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
+import { Tour } from '../tour/Tour'
 import { fullPath, insideMainFolder } from '../../shared/folders'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
@@ -162,7 +163,7 @@ export function BlockDialog({
         }}
       >
         {item && !item.block.date && (
-          <div className="class-actions">
+          <div className="class-actions" data-tour="block-class">
             <span className="field-label">
               This class: {dayLabel(item.shownOn, new Date())}
               {item.cancelled ? ' (cancelled)' : item.moved ? ' (moved)' : ''}
@@ -216,7 +217,7 @@ export function BlockDialog({
           </div>
         )}
         {tagged ? (
-          <div>
+          <div data-tour="block-name">
             <p className="block-tag">
               {block.emoji} {block.title}
             </p>
@@ -224,7 +225,7 @@ export function BlockDialog({
           </div>
         ) : (
           <>
-            <div className="block-fields">
+            <div className="block-fields" data-tour="block-name">
               <label className="lesson-field block-emoji">
                 <span className="field-label">Emoji</span>
                 <input className="input" value={block.emoji} onChange={(e) => set({ emoji: firstCharacter(e.target.value) })} aria-label="Emoji" />
@@ -238,7 +239,7 @@ export function BlockDialog({
             {draft.id && <p className="helper">Changing these changes every block named {draft.title}.</p>}
           </>
         )}
-        <div className="lesson-field">
+        <div className="lesson-field" data-tour="block-repeat">
           <span className="field-label">Repeats</span>
           <div>
             <div className="segmented">
@@ -252,7 +253,7 @@ export function BlockDialog({
         </div>
         {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
         {repeat !== 'once' && (
-          <div className="block-fields">
+          <div className="block-fields" data-tour="block-repeat">
             {repeat === 'weeks' && (
               <label className="lesson-field">
                 <span className="field-label">Every (weeks)</span>
@@ -296,7 +297,7 @@ export function BlockDialog({
             )}
           </div>
         )}
-        <div className="block-fields">
+        <div className="block-fields" data-tour="block-time">
           {repeat === 'once' && (
             <label className="lesson-field lesson-field-title">
               <span className="field-label">Date</span>
@@ -358,7 +359,7 @@ export function BlockDialog({
             </p>
           )}
         </div>
-        <label className="check-row">
+        <label className="check-row" data-tour="block-lesson">
           <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
           Counts as a lesson
         </label>
@@ -368,7 +369,7 @@ export function BlockDialog({
             Also save as a preset
           </label>
         )}
-        <div className="dialog-actions">
+        <div className="dialog-actions" data-tour="block-save">
           {draft.id && (
             <button className="btn dialog-action-left" type="button" onClick={onDelete}>
               Delete
@@ -382,6 +383,7 @@ export function BlockDialog({
           </button>
         </div>
       </form>
+      <Tour id="blockEdit" inDialog />
     </Dialog>
   )
 }

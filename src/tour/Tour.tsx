@@ -147,9 +147,9 @@ function Spotlight({ steps, index, onIndex, onFinish }: { steps: TourStep[]; ind
     const onKey = (e: KeyboardEvent) => {
       e.stopImmediatePropagation()
       const inBubble = bubble.current?.contains(document.activeElement) ?? false
-      // On a try-it step, the highlighted part keeps Enter, Space and Tab while it has the focus.
+      // On a try-it step, the highlighted part keeps every key but Esc while it has the focus, so typing works.
       const inSpot = step.tryIt !== undefined && targetsOf(step).some((el) => el.contains(document.activeElement))
-      if (inSpot && (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab')) return
+      if (inSpot && e.key !== 'Escape') return
       if (e.key === 'Escape') onFinish()
       else if (e.key === 'ArrowRight') goNext()
       else if (e.key === 'ArrowLeft') goBack()

@@ -82,6 +82,15 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or lesson setting.' },
     { target: 'starter-apply', title: 'Edit them any time', text: 'Once added they sit in Presets under Edit calendar: double-click one to edit it, use Select to change several, × to delete, and Starter sets to come back here.' }
   ],
+  blockEdit: [
+    { target: 'block-class', title: 'This class only', text: 'Opened from a class, the top part is about that one class: cancel it, move it, or give it a topic such as “Mini test”. Also the next puts the same topic on the classes after it, and Number them counts them: Mini test 1, 2, 3.' },
+    { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
+    { target: 'block-repeat', title: 'When it repeats', text: 'Weekly on chosen days, every few working days, every few weeks, or one time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
+    { target: 'block-time', title: 'Time', text: 'From and To, or pick How long and To follows.' },
+    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click a class. Pin a folder from your materials and its files become the topics of the next classes, one each, so a class opens its file with one click.', tryIt: 'Type a note to try it.' },
+    { target: 'block-lesson', title: 'Counts as a lesson', text: 'Gives its classes a circle in the calendar: click once for started, again for done.' },
+    { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block with all its classes.' }
+  ],
   zen: [
     { target: 'week-button', title: 'Week', text: 'Back to the whole week. The Calendar opens in the view you left it in.' },
     { target: 'zen-zoom', title: 'Zen 1 and Zen 2', text: 'Zen 1 shows the whole day, Zen 2 the four hours around now.', tryIt: 'Switch between them.' },
