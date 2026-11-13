@@ -1,5 +1,6 @@
 // Makes build/icon.ico (the app, window and installer icon) from the 48×48 pixel art in build/icon-48.png.
-// Run `npm run icon` after editing the PNG. Big sizes are whole-number pixel scales on black, so every pixel stays
+// Run `npm run icon` after editing the PNG. The art's corners are rounded (radius CORNER art pixels, in stepped pixels)
+// and see-through. Big sizes are whole-number pixel scales centred on a see-through square, so every pixel stays
 // square; small sizes are averaged down from those.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -9,7 +10,9 @@ import { deflateSync, inflateSync } from 'node:zlib'
 const build = join(dirname(dirname(fileURLToPath(import.meta.url))), 'build')
 const SOURCE = join(build, 'icon-48.png')
 const OUT = join(build, 'icon.ico')
-const BG = [0, 0, 0, 255]
+const BG = [0, 0, 0, 0]
+/** Corner radius, in pixels of the 48×48 art. */
+const CORNER = 4
 
 /** Reads an 8-bit RGB or RGBA PNG (any row filters) into { size, px: [r,g,b,a][] }. */
 function readPng(file) {
@@ -38,6 +41,16 @@ function readPng(file) {
   return { width, height, px }
 }
 
+/** The art with its corners cut round: a pixel goes see-through when its middle is outside the rounded square. */
+function rounded(art) {
+  const near = (v, size) => Math.min(Math.max(v + 0.5, CORNER), size - CORNER)
+  const px = art.px.map((p, i) => {
+    const x = i % art.width, y = Math.floor(i / art.width)
+    return Math.hypot(x + 0.5 - near(x, art.width), y + 0.5 - near(y, art.height)) > CORNER ? [0, 0, 0, 0] : p
+  })
+  return { ...art, px }
+}
+
 /** The art scaled up by a whole number and centred on black in a size×size square. */
 function scaledUp(art, k, size) {
   const off = Math.floor((size - art.width * k) / 2), px = []
@@ -48,13 +61,16 @@ function scaledUp(art, k, size) {
   return { width: size, height: size, px }
 }
 
-/** Averaged down by a whole number (box filter). */
+/** Averaged down by a whole number (box filter). Colours are weighed by how opaque they are, so see-through corners don't darken the edge. */
 function averagedDown(img, k) {
   const size = img.width / k, px = []
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const sum = [0, 0, 0, 0]
-    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) img.px[(y * k + j) * img.width + x * k + i].forEach((v, c) => (sum[c] += v))
-    px.push(sum.map((v) => Math.round(v / (k * k))))
+    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) {
+      const [r, g, b, a] = img.px[(y * k + j) * img.width + x * k + i]
+      sum[0] += r * a; sum[1] += g * a; sum[2] += b * a; sum[3] += a
+    }
+    px.push(sum[3] ? [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3], sum[3] / (k * k)].map(Math.round) : [0, 0, 0, 0])
   }
   return { width: size, height: size, px }
 }
@@ -68,8 +84,9 @@ function pngBytes({ width, height, px }) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
 }
 
-const art = readPng(SOURCE)
-if (art.width !== 48 || art.height !== 48) throw new Error(`${SOURCE} must be 48×48 (it is ${art.width}×${art.height})`)
+const source = readPng(SOURCE)
+if (source.width !== 48 || source.height !== 48) throw new Error(`${SOURCE} must be 48×48 (it is ${source.width}×${source.height})`)
+const art = rounded(source)
 const big = scaledUp(art, 5, 256)
 const images = [
   big,
