@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { countsAsLesson, coveredCancelled, layoutDay, timeLabel } from '../../shared/blocks'
 import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
@@ -307,7 +307,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         )}
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
-      {details && <ClassDetails item={details} title={blockName(details.block)} daysOff={daysOff} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
+      {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>
   )

@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TourId } from '../../shared/tours'
 import { TourContext } from '../tour/Tour'
-import type { CalendarView, Category, CategoryView, FileEntry, Settings } from '../../shared/types'
+import type { Category, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
-import type { TimeRange } from '../calendar/WeekGrid'
 import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
-import { cleanThemeMode, nightSide, shownThemeId, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
+import { cleanThemeMode, nightSide, shownThemeId, themeCss, type Theme } from '../../shared/theme'
 import { CalendarFiles } from '../calendar/files'
 import { categoryOf, isInsidePath } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
@@ -44,7 +43,13 @@ export function App() {
   const categoryScroll = useRef(0)
   // Set by the viewer, so leaving it can ask about unsaved marks first.
   const leaveGuard = useRef<LeaveGuard | null>(null)
-  const zenSaves = useRef<Promise<unknown>>(Promise.resolve())
+  const saves = useRef<Promise<unknown>>(Promise.resolve())
+  // A change to the settings shows at once; the saves go one at a time, so a late reply never undoes a newer change.
+  const saveSettings = useCallback((patch: Partial<Settings>): Promise<unknown> => {
+    setSettings((s) => s && { ...s, ...patch })
+    saves.current = saves.current.then(() => window.api.updateSettings(patch)).catch(() => undefined)
+    return saves.current
+  }, [])
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
   // The tours seen so far, kept up to date for two tours ending close together.
   const toursSeen = useRef<TourId[]>([])
@@ -52,9 +57,8 @@ export function App() {
   const onTourSeen = useCallback((id: TourId) => {
     const next = [...toursSeen.current.filter((seen) => seen !== id), id]
     toursSeen.current = next
-    setSettings((s) => s && { ...s, toursSeen: next })
-    zenSaves.current = zenSaves.current.then(() => window.api.updateSettings({ toursSeen: next })).catch(() => undefined)
-  }, [])
+    void saveSettings({ toursSeen: next })
+  }, [saveSettings])
   const tours = useMemo(() => ({ seen: settings?.toursSeen ?? [], onSeen: onTourSeen }), [settings?.toursSeen, onTourSeen])
 
   const [themes, setThemes] = useState<Theme[] | null>(null)
@@ -140,7 +144,10 @@ export function App() {
   }, [settingsOpen, goBack])
 
   async function setMainFolders(mainFolders: string[]) {
-    setSettings(await window.api.updateSettings({ mainFolders }))
+    // Shown only once saved: the main process lists only folders inside the saved main folders.
+    saves.current = saves.current.then(() => window.api.updateSettings({ mainFolders })).catch(() => undefined)
+    await saves.current
+    setSettings((s) => s && { ...s, mainFolders })
     setScreen({ name: 'home' })
   }
 
@@ -179,91 +186,20 @@ export function App() {
     void setMainFolders(settings!.mainFolders.filter((_, i) => i !== index))
   }
 
-  async function renameCategory(path: string, name: string) {
+  function renameCategory(path: string, name: string) {
     const { [path]: _old, ...others } = settings!.folderNames
-    setSettings(await window.api.updateSettings({ folderNames: name ? { ...others, [path]: name } : others }))
+    void saveSettings({ folderNames: name ? { ...others, [path]: name } : others })
   }
 
-  async function toggleHidden(path: string) {
+  function toggleHidden(path: string) {
     const hidden = settings!.hiddenNames
-    setSettings(await window.api.updateSettings({ hiddenNames: hidden.includes(path) ? hidden.filter((p) => p !== path) : [...hidden, path] }))
-  }
-
-  async function setCategoryView(categoryView: CategoryView) {
-    setSettings(await window.api.updateSettings({ categoryView }))
-  }
-
-  async function setPdfSidebar(pdfSidebar: boolean) {
-    setSettings((s) => s && { ...s, pdfSidebar })
-    setSettings(await window.api.updateSettings({ pdfSidebar }))
-  }
-
-  async function setCalendarRange({ start, end }: TimeRange) {
-    const patch = { calendarStart: start, calendarEnd: end }
-    setSettings((s) => s && { ...s, ...patch })
-    setSettings(await window.api.updateSettings(patch))
-  }
-
-  async function setCalendarBeginsOn(calendarBeginsOn: string | null) {
-    setSettings((s) => s && { ...s, calendarBeginsOn })
-    setSettings(await window.api.updateSettings({ calendarBeginsOn }))
-  }
-
-  async function setNotifications(notifications: boolean) {
-    setSettings((s) => s && { ...s, notifications })
-    setSettings(await window.api.updateSettings({ notifications }))
-  }
-
-  async function setCalendarView(calendarView: CalendarView) {
-    setSettings((s) => s && { ...s, calendarView })
-    setSettings(await window.api.updateSettings({ calendarView }))
-  }
-
-  // Typing in the breathing fields can change this quickly: the saves go one at a time, and a late reply never undoes a newer change.
-  function changeZen(patch: Partial<Settings>) {
-    setSettings((s) => s && { ...s, ...patch })
-    zenSaves.current = zenSaves.current.then(() => window.api.updateSettings(patch)).catch(() => undefined)
-  }
-
-  async function setLatitude(latitude: number) {
-    setSettings((s) => s && { ...s, latitude })
-    setSettings(await window.api.updateSettings({ latitude }))
-  }
-
-  async function setUiScale(uiScale: number) {
-    setSettings((s) => s && { ...s, uiScale })
-    setSettings(await window.api.updateSettings({ uiScale }))
-  }
-
-  async function pickTheme(themeId: string) {
-    setSettings((s) => s && { ...s, themeId })
-    setSettings(await window.api.updateSettings({ themeId }))
-  }
-
-  async function setZenTheme(zenTheme: boolean) {
-    setSettings((s) => s && { ...s, zenTheme })
-    setSettings(await window.api.updateSettings({ zenTheme }))
-  }
-
-  async function setThemeMode(themeMode: ThemeMode) {
-    setSettings((s) => s && { ...s, themeMode })
-    setSettings(await window.api.updateSettings({ themeMode }))
+    void saveSettings({ hiddenNames: hidden.includes(path) ? hidden.filter((p) => p !== path) : [...hidden, path] })
   }
 
   async function saveThemes(next: Theme[], pick?: string) {
     setThemes(next)
     await window.api.saveThemes(next)
-    if (pick) await pickTheme(pick)
-  }
-
-  async function setBlockPalette(blockPalette: string) {
-    setSettings((s) => s && { ...s, blockPalette })
-    setSettings(await window.api.updateSettings({ blockPalette }))
-  }
-
-  async function setDaysOff(daysOff: number[]) {
-    setSettings((s) => s && { ...s, daysOff })
-    setSettings(await window.api.updateSettings({ daysOff }))
+    if (pick) await saveSettings({ themeId: pick })
   }
 
   function onPlanImported(next: Settings) {
@@ -284,8 +220,8 @@ export function App() {
       if (!found) return false
       const category = { ...found, fileCount: 0 }
       const folder = parentOf(path)
-      const sections = await window.api.listCategoryFiles(category.path).catch(() => [])
-      const file = sections.flatMap((s) => s.files).find((f) => f.path.toLowerCase() === path.toLowerCase())
+      const level = await window.api.listFolder(folder).catch(() => null)
+      const file = level?.files.find((f) => f.path.toLowerCase() === path.toLowerCase())
       if (!file) return false
       setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: true })
       return true
@@ -338,7 +274,7 @@ export function App() {
       <div className="app">
         {topBar}
         {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={setPdfSidebar} />
+          <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
@@ -349,7 +285,7 @@ export function App() {
                 </>
               ) : current.name === 'calendar' ? (
                 <CalendarFiles.Provider value={calendarFiles}>
-                <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={setCalendarView} zen={settings} onZenChange={changeZen} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={setCalendarRange} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={setCalendarBeginsOn} daysOff={settings.daysOff} onDaysOffChange={setDaysOff} palette={settings.blockPalette} onPaletteChange={setBlockPalette} onPlanImported={onPlanImported} />
+                <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
                 </CalendarFiles.Provider>
               ) : current.name === 'category' ? (
                 <CategoryScreen
@@ -358,7 +294,7 @@ export function App() {
                   folder={current.folder ?? current.category.path}
                   onOpenFolder={(path) => openFolder(current.category, path)}
                   view={settings.categoryView}
-                  onViewChange={setCategoryView}
+                  onViewChange={(categoryView) => void saveSettings({ categoryView })}
                   onOpenFile={(file, notes) => openFile(current.category, current.folder, file, notes)}
                   scrollRef={scrollRef}
                   initialScroll={categoryScroll.current}
@@ -374,8 +310,8 @@ export function App() {
                   onAddFolder={addFolder}
                   onChangeFolder={(index) => void changeFolder(index)}
                   onRemoveFolder={removeFolder}
-                  onRename={(path, name) => void renameCategory(path, name)}
-                  onToggleHidden={(path) => void toggleHidden(path)}
+                  onRename={renameCategory}
+                  onToggleHidden={toggleHidden}
                   onOpenCategory={openCategory}
                   onOpenCalendar={() => setScreen({ name: 'calendar' })}
                 />
@@ -383,7 +319,7 @@ export function App() {
             </main>
           </div>
         )}
-        {settingsOpen && <SettingsDialog mainFolders={settings.mainFolders} notifications={settings.notifications} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onNotificationsChange={setNotifications} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => changeZen({ toursSeen: [] })} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog mainFolders={settings.mainFolders} notifications={settings.notifications} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onClose={closeSettings} />}
         {appearanceOpen && themes && (
           <AppearanceDialog
             themeId={settings.themeId}
@@ -391,16 +327,16 @@ export function App() {
             themes={themes}
             palette={settings.blockPalette}
             uiScale={settings.uiScale}
-            onUiScaleChange={setUiScale}
+            onUiScaleChange={(uiScale) => void saveSettings({ uiScale })}
             minute={minute}
             scene={settings.zenScene}
             nights={settings.zenNights}
             draft={themeDraft}
             onDraftChange={setThemeDraft}
-            onPick={pickTheme}
-            onModeChange={setThemeMode}
+            onPick={(themeId) => void saveSettings({ themeId })}
+            onModeChange={(themeMode) => void saveSettings({ themeMode })}
             zenTheme={settings.zenTheme}
-            onZenThemeChange={setZenTheme}
+            onZenThemeChange={(zenTheme) => void saveSettings({ zenTheme })}
             onSaveThemes={saveThemes}
             // Appearance opens from Settings, so closing it goes back there.
             onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}

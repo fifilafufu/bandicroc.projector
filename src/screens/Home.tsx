@@ -91,7 +91,6 @@ export function Home({
       </div>
       {renaming && (
         <RenameDialog
-          category={renaming}
           shown={folderNames[renaming.path] ?? ''}
           onClose={() => setRenaming(null)}
           onSave={(name) => {
@@ -196,7 +195,7 @@ function FolderSection({
 }
 
 /** Sets the name a category shows in the app. The real folder keeps its name. */
-function RenameDialog({ category, shown, onClose, onSave }: { category: Category; shown: string; onClose: () => void; onSave: (name: string) => void }) {
+function RenameDialog({ shown, onClose, onSave }: { shown: string; onClose: () => void; onSave: (name: string) => void }) {
   const [name, setName] = useState(shown)
   return (
     <Dialog title="Name in the app" onClose={onClose}>

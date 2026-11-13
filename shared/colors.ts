@@ -20,8 +20,6 @@ export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; c
   { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'], family: true, complement: '#6aa8e8' }
 ]
 
-export const DEFAULT_PALETTE = BLOCK_PALETTES[0].name
-
 /** The accent of a palette with all colours: it stays out of their way. */
 const NEUTRAL_ON_DARK = '#c9cad0'
 const NEUTRAL_ON_LIGHT = '#55565c'

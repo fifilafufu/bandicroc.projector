@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
+import { DAY_MINUTES, firstCharacter, parseTime, timeBoxValue } from '../../shared/blocks'
 import { addDays, extraWeeks, isWebLink, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -19,9 +19,6 @@ export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
 
 /** A block being added (no id yet) or edited. */
 export type BlockDraft = Omit<TimeBlock, 'id'> & { id?: string }
-
-/** The value of a time box: it has no 24:00, so the end of the day is 00:00. */
-const timeValue = (minutes: number) => timeLabel(minutes % DAY_MINUTES)
 
 type Repeat = 'weekly' | 'every' | 'weeks' | 'once' | 'dates'
 
@@ -415,11 +412,11 @@ export function BlockDialog({
           )}
           <label className="lesson-field">
             <span className="field-label">From</span>
-            <input className="input" type="time" value={timeValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
+            <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
           </label>
           <label className="lesson-field">
             <span className="field-label">To</span>
-            <input className="input" type="time" value={timeValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
+            <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
           </label>
           <label className="lesson-field">
             <span className="field-label">How long</span>

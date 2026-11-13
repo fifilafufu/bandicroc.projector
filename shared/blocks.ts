@@ -64,6 +64,9 @@ export function timeLabel(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
+/** The value of a time box: it has no 24:00, so the end of the day is 00:00, and no time is empty. */
+export const timeBoxValue = (minutes?: number): string => (minutes === undefined ? '' : timeLabel(minutes % DAY_MINUTES))
+
 /** How long something takes: 45 min, 1h, 2,5h, and 1h 40 min when quarters of an hour don't fit. */
 export function durationLabel(minutes: number): string {
   if (minutes < 60) return `${minutes} min`

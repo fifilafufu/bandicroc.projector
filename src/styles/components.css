@@ -88,9 +88,6 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
 }
-.pill-number {
-  font-weight: 650;
-}
 .pill-label {
   font-size: 10.5px;
   letter-spacing: 0.06em;
@@ -122,10 +119,6 @@
 .icon-btn:disabled:hover {
   background: transparent;
   border-color: transparent;
-}
-.icon-btn-large {
-  width: 46px;
-  height: 46px;
 }
 .icon-btn-small {
   width: 26px;
@@ -1839,6 +1832,7 @@ button.home-calendar {
   background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
   background-size: 100% var(--week-row-height);
   border-bottom: 1px solid var(--border);
+  cursor: cell;
 }
 .week-column.off {
   background-color: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
@@ -2065,9 +2059,6 @@ button.home-calendar {
 }
 
 /* Calendar: blocks */
-.week-column {
-  cursor: cell;
-}
 .week.viewing .week-column {
   cursor: default;
 }
@@ -2377,14 +2368,10 @@ button.home-calendar {
   width: 100%;
   text-align: center;
 }
-.emoji-row,
-.color-row {
+.emoji-row {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-}
-.color-row {
-  gap: 6px;
 }
 .emoji-more {
   align-self: center;
@@ -2735,15 +2722,6 @@ button.home-calendar {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-}
-.theme-field-wide {
-  grid-column: 1 / -1;
-}
-.theme-check {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
 }
 .color-field {
   display: flex;

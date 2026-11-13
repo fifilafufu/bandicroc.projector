@@ -276,8 +276,6 @@ export const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark']
 export const CLASSIC = 'classic'
 export const CLASSIC_DARK = 'classic-dark'
 export const CLASSIC_LIGHT = 'classic-light'
-export const DEFAULT_THEME = CLASSIC
-
 const presetOf = (id: string): Theme | undefined => PRESET_THEMES.find((t) => t.id === id)
 export const isPresetId = (id: string): boolean => PRESET_THEMES.some((t) => t.id === id)
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DAY_MINUTES, parseTime, timeLabel } from '../../shared/blocks'
+import { DAY_MINUTES, parseTime, timeBoxValue } from '../../shared/blocks'
 import { daysLeftText, goalTimeText, passedGoals, upcomingGoals } from '../../shared/goals'
 import { dayLabel } from '../../shared/lessons'
 import type { Goal } from '../../shared/types'
@@ -227,15 +227,12 @@ export function GoalsDialog({
   )
 }
 
-/** The value of a time box: it has no 24:00. */
-const timeValue = (minutes?: number) => (minutes === undefined ? '' : timeLabel(minutes % DAY_MINUTES))
-
 function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () => void; onSave: (goal: Goal) => void }) {
   const [title, setTitle] = useState(goal?.title ?? '')
   const [date, setDate] = useState(goal?.date ?? '')
   const [highPriority, setHighPriority] = useState(goal?.highPriority ?? false)
-  const [from, setFrom] = useState(timeValue(goal?.start))
-  const [to, setTo] = useState(timeValue(goal?.end))
+  const [from, setFrom] = useState(timeBoxValue(goal?.start))
+  const [to, setTo] = useState(timeBoxValue(goal?.end))
   // A time box has no 24:00, so 00:00 at the end is the end of the day.
   const start = parseTime(from)
   const end = parseTime(to) || (to ? DAY_MINUTES : null)

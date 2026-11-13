@@ -18,7 +18,7 @@ function lengthLabel(minutes: number): string {
 }
 
 /** What the calendar knows about one class, to read only. */
-export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { item: CalendarClass; title: string; daysOff: number[]; marked: boolean; now: Date; onClose: () => void }) {
+export function ClassDetails({ item, title, marked, now, onClose }: { item: CalendarClass; title: string; marked: boolean; now: Date; onClose: () => void }) {
   const { block } = item
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const topic = shownTopic(item)

@@ -1,7 +1,7 @@
 import type { ZenNights, ZenScene } from './types'
 import { REF_SUNRISE, REF_SUNSET } from './sun'
 import { blendAt, mixHex, readableOn, type Keyframe } from './pixel'
-import { durationLabel, timeLabel } from './blocks'
+import { DAY_MINUTES, durationLabel, timeLabel } from './blocks'
 
 /** When each keyframe of the scene colours is, in minutes from midnight. Between two of them the colours blend minute by minute. */
 const AT = { night: 0, lateNight: 270, dawn: 330, morning: 450, day: 750, afternoon: 990, golden: 1125, sunset: 1200, blue: 1245, evening: 1305 }
@@ -158,7 +158,6 @@ export function starsShown(minute: number): number {
 
 const DAWN = 5 * 60
 const NIGHT = 20 * 60 + 30
-const DAY_MINUTES = 24 * 60
 
 /** Where the sun or moon is, as parts of the scene's width and height: between the text and the day panel, and low enough that a wide window doesn't cut it off. */
 export function skyBody(minute: number): { body: 'sun' | 'moon'; x: number; y: number } {

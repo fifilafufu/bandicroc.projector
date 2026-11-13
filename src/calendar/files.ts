@@ -21,10 +21,11 @@ export async function folderFiles(folder: string): Promise<string[] | null> {
 
 /** Records with every pinned folder's new files put on classes. `only`: just this block's folder. */
 export async function fillPinnedFolders(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], today: string, only?: TimeBlock): Promise<ClassRecord[]> {
-  let next = records
-  for (const block of only ? [only] : pinnedBlocks(blocks)) {
-    const files = block.folder ? await folderFiles(block.folder) : null
-    if (files) next = assignFiles(blocks, next, daysOff, block, files, today)
-  }
-  return next
+  const pinned = only ? [only] : pinnedBlocks(blocks)
+  // The folders are read side by side; their files then go on classes one block after another.
+  const lists = await Promise.all(pinned.map((block) => (block.folder ? folderFiles(block.folder) : null)))
+  return pinned.reduce((next, block, i) => {
+    const files = lists[i]
+    return files ? assignFiles(blocks, next, daysOff, block, files, today) : next
+  }, records)
 }
