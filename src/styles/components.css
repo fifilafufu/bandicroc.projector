@@ -2190,6 +2190,31 @@ button.home-calendar {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+/* A class with a link: a small chain mark after the time. */
+.block-link-mark {
+  display: inline-flex;
+  vertical-align: -1px;
+  margin-left: 4px;
+}
+.class-link .btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.block-link-mark svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.2;
+}
+.class-link .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Too low for two lines: the name gives way so the time stays on the same line. */
 @container (max-height: 31.9px) {
   .block-body {

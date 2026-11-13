@@ -10,6 +10,8 @@ export interface Api {
   /** Opens the Windows folder picker (by default to choose the main folder). Resolves to null if cancelled. */
   pickFolder(options?: { title: string; defaultPath?: string }): Promise<string | null>
   checkFolder(path: string): Promise<FolderCheck>
+  /** Opens an http(s) link in the default browser. Resolves to false if it isn't one. */
+  openLink(url: string): Promise<boolean>
   listCategories(mainFolder: string): Promise<Category[]>
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>
   /** One level of a folder: its subfolders (with file counts at any depth) and the files right in it, with their notes. */

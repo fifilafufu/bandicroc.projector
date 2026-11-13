@@ -1,6 +1,7 @@
 import { withLegacyPresets } from './blocks'
 import { BLOCK_PALETTES } from './colors'
 import { withFileLists } from './folders'
+import { isWebLink } from './classes'
 import type { BlockPreset, CalendarBlocks, ClassRecord, Goal, Settings, TimeBlock } from './types'
 
 const KIND = 'bandicroc-plan'
@@ -38,6 +39,13 @@ const isPreset = (p: Fields): boolean => allText(p, 'id', 'title', 'color') && t
 const isClass = (c: Fields): boolean => allText(c, 'blockId', 'date')
 const isGoal = (g: Fields): boolean => allText(g, 'id', 'title') && isDate(g.date)
 
+/** A class's link only when it is a real http(s) link; anything else in a file is dropped. */
+function withSafeLink(record: ClassRecord): ClassRecord {
+  const { link, ...rest } = record
+  const ok = isFields(link) && typeof link.label === 'string' && typeof link.url === 'string' && isWebLink(link.url)
+  return ok ? { ...rest, link: { label: link.label as string, url: (link.url as string).trim() } } : rest
+}
+
 /** Only the settings of a plan, whatever else the file has in it. Null if one can't be used. */
 function readSettings(value: unknown): PlanSettings | null {
   if (!isFields(value)) return null
@@ -62,5 +70,5 @@ export function readPlan(text: string): PlanFile | null {
   const { classes, goals } = file
   const settings = readSettings(file.settings)
   if (!settings || !listOf<TimeBlock>(blocks, isBlock) || !listOf<BlockPreset>(presets, isPreset) || !listOf<ClassRecord>(classes, isClass) || !listOf<Goal>(goals, isGoal)) return null
-  return { kind: KIND, version: VERSION, calendar: { blocks, presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes: withFileLists(classes), goals, settings }
+  return { kind: KIND, version: VERSION, calendar: { blocks, presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes: withFileLists(classes).map(withSafeLink), goals, settings }
 }

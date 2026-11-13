@@ -1,10 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, shell } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
+import { isWebLink } from '../shared/classes'
 import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
@@ -155,6 +156,12 @@ function registerIpc(): void {
   })
   ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(BrowserWindow.fromWebContents(e.sender)!, t, app.getPath('documents')))
   ipcMain.handle('themes:import', (e) => importTheme(BrowserWindow.fromWebContents(e.sender)!))
+  // A class link, opened in the default browser (which hands Zoom and the like to their app). Only http(s).
+  ipcMain.handle('link:open', async (_e, url: unknown) => {
+    if (typeof url !== 'string' || !isWebLink(url)) return false
+    await shell.openExternal(url.trim())
+    return true
+  })
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:files', async (_e, categoryPath: string) => {

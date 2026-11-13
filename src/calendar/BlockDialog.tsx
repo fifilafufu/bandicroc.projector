@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { DAY_MINUTES, firstCharacter, parseTime, timeLabel } from '../../shared/blocks'
-import { addDays, extraWeeks, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
+import { addDays, extraWeeks, isWebLink, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
@@ -76,6 +76,8 @@ export function BlockDialog({
   const [topic, setTopic] = useState(item?.topic ?? '')
   const [following, setFollowing] = useState(0)
   const [numbered, setNumbered] = useState(false)
+  const [linkLabel, setLinkLabel] = useState(item?.link?.label ?? '')
+  const [linkUrl, setLinkUrl] = useState(item?.link?.url ?? '')
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
   const { mainFolders } = useContext(CalendarFiles)
   const hasFolders = mainFolders.length > 0
@@ -149,7 +151,9 @@ export function BlockDialog({
 
   const periodOk = repeat === 'once' || !until || until >= (counted ? startDate : from)
   const whenOk = repeat === 'once' ? date !== '' : repeat === 'every' ? everyDays >= 1 : repeat === 'weeks' ? everyWeeks >= 1 : weekdays.length > 0
-  const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk
+  // A link needs an http(s) address; "What it says" alone isn't one.
+  const linkProblem = !linkUrl.trim() ? (linkLabel.trim() ? 'Add the link itself under Your link.' : null) : isWebLink(linkUrl) ? null : 'The link must start with http:// or https://.'
+  const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk && linkProblem === null
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
@@ -163,17 +167,31 @@ export function BlockDialog({
     return { ...rest, ...details, title, weekday, ...(schedule && { schedule }) }
   }
 
+  const linkNow = linkUrl.trim() ? { label: linkLabel.trim(), url: linkUrl.trim() } : null
+  const topicChanged = topic.trim() !== (item?.topic ?? '')
+  const linkChanged = (linkNow?.label ?? '') !== (item?.link?.label ?? '') || (linkNow?.url ?? '') !== (item?.link?.url ?? '')
+  // Nothing changed but "Also the next" set: the topic is copied on, and the link too when there is one.
+  const copying = !topicChanged && !linkChanged
+  const topicGoes = topicChanged || copying
+  const linkGoes = linkChanged || (copying && linkNow !== null)
+
   function topicText(): string {
     const dates = reach(following + 1)
     const last = dayLabel(dates[dates.length - 1], new Date())
     const left = dates.length <= following ? ` That’s all that’s left of this block.` : ''
     const name = topic.trim()
-    if (!name) return `Takes the topic off ${dates.length} classes, up to ${last}.${left}`
-    return `${numbered ? `${name} 1 to ${name} ${dates.length}` : name} on ${dates.length} classes, up to ${last}.${left}`
+    const parts = [
+      topicGoes && (name ? (numbered ? `${name} 1 to ${name} ${dates.length}` : name) : 'No topic'),
+      linkGoes && (linkNow ? `the link “${linkNow.label || linkNow.url}”` : 'no link')
+    ].filter(Boolean)
+    return `${parts.join(' and ')} on ${dates.length} classes, up to ${last}.${left}`.replace(/^./, (c) => c.toUpperCase())
   }
 
-  /** What was done to the topic, if anything. */
-  const topicEdit = (): TopicEdit | undefined => (item && (topic.trim() !== (item.topic ?? '') || following > 0) ? { text: topic, following, numbered: numbered && following > 0 } : undefined)
+  /** What was done to the topic and the link, if anything. */
+  const topicEdit = (): TopicEdit | undefined =>
+    item && (topicChanged || linkChanged || following > 0)
+      ? { ...(topicGoes && { text: topic }), ...(linkGoes && { link: linkNow }), following, numbered: numbered && following > 0 }
+      : undefined
 
   function repeatsText(): string {
     if (repeat === 'once') return 'Shows on this date only.'
@@ -263,9 +281,20 @@ export function BlockDialog({
               </label>
               <label className="lesson-field">
                 <span className="field-label">Also the next</span>
-                <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many of the next classes get this topic" />
+                <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many of the next classes get this topic and link" />
               </label>
             </div>
+            <div className="block-fields" data-tour="block-link">
+              <label className="lesson-field">
+                <span className="field-label">What it says</span>
+                <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
+              </label>
+              <label className="lesson-field lesson-field-title">
+                <span className="field-label">Your link</span>
+                <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
+              </label>
+            </div>
+            {linkProblem && <p className="helper error">{linkProblem}</p>}
             {gapShown && (
               <>
                 <label className="lesson-field">

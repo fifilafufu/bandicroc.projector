@@ -65,4 +65,11 @@ describe('plan files from before starter sets', () => {
     expect(old.calendar.presets.map((p) => p.title)).toContain('German')
     expect(old.calendar.presets.map((p) => p.title)).toContain('History')
   })
+  it('carries class links, and drops one that is not http(s)', () => {
+    const zoom = { label: 'Join Zoom', url: 'https://zoom.us/j/123' }
+    const withLinks = makePlan(calendar, [{ blockId: 'h', date: '2026-11-05', link: zoom }, { blockId: 'h', date: '2026-11-12', link: { label: 'Bad', url: 'file:///C:/x.exe' } }], goals, settings)
+    const read = readPlan(JSON.stringify(withLinks))!
+    expect(read.classes[0].link).toEqual(zoom)
+    expect(read.classes[1].link).toBeUndefined()
+  })
 })

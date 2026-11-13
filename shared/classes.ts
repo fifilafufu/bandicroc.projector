@@ -1,5 +1,5 @@
 import { dayKey, nextProgress } from './lessons'
-import type { BlockSchedule, ClassRecord, MovedClass, TimeBlock } from './types'
+import type { BlockSchedule, ClassLink, ClassRecord, MovedClass, TimeBlock } from './types'
 import { weekdayOf } from './week'
 
 const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -20,15 +20,19 @@ export interface CalendarClass {
   moved: boolean
   /** Typed on this class. */
   topic?: string
+  link?: ClassLink
   /** From the block's pinned folder, from the main folder on. */
   files?: string[]
   startedAt?: string
   doneAt?: string
 }
 
-/** A topic typed on one class. */
+/** A topic and/or link typed on one class. */
 export interface TopicEdit {
-  text: string
+  /** Left out: the topics stay as they are. */
+  text?: string
+  /** Left out: the links stay as they are; null takes them off. */
+  link?: ClassLink | null
   /** How many of the classes after it get it too. */
   following: number
   /** Counts the classes: Mini test 1, Mini test 2. */
@@ -126,6 +130,7 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       cancelled: record?.cancelled === true,
       moved: record?.movedTo !== undefined,
       topic: record?.topic,
+      link: record?.link,
       files: record?.files,
       startedAt: progress?.startedAt,
       doneAt: progress?.doneAt
@@ -171,13 +176,27 @@ export function classesFrom(block: TimeBlock, records: ClassRecord[], daysOff: n
   }
 }
 
-/** Records with a topic on one class and the ones after it. An empty topic takes it away. */
-export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, following, numbered }: TopicEdit): ClassRecord[] {
-  const topic = text.trim()
+/** Records with a topic and/or link on one class and the ones after it. An empty topic takes it away. */
+export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, link, following, numbered }: TopicEdit): ClassRecord[] {
+  const topic = text?.trim()
   return classesFrom(block, records, daysOff, date, following + 1).reduce(
-    (next, classDate, i) => changeClass(next, block.id, classDate, { topic: !topic ? undefined : numbered ? `${topic} ${i + 1}` : topic }),
+    (next, classDate, i) =>
+      changeClass(next, block.id, classDate, {
+        ...(text !== undefined && { topic: !topic ? undefined : numbered ? `${topic} ${i + 1}` : topic }),
+        ...(link !== undefined && { link: link ?? undefined })
+      }),
     records
   )
+}
+
+/** Whether `url` is a web address a class link may open: http:// or https:// and nothing else. */
+export function isWebLink(url: string): boolean {
+  if (!/^https?:\/\/\S+$/i.test(url.trim())) return false
+  try {
+    return ['http:', 'https:'].includes(new URL(url.trim()).protocol)
+  } catch {
+    return false
+  }
 }
 
 /** Moves one class. Moving it back to where the schedule has it leaves it not moved. */

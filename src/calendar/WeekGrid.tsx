@@ -8,7 +8,7 @@ import { keepColors, mergePresets } from '../../shared/presets'
 import type { BlockPreset, Goal, MovedClass, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekdayOf, weekLabel, weekTitle } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
-import { BackIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
+import { BackIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon, LinkIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS, type BlockDraft } from './BlockDialog'
 import { ClassDetails } from './ClassDetails'
@@ -701,6 +701,11 @@ export function WeekGrid({
                     <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
                     <span className="block-time">
                       {timeLabel(item.start)}–{timeLabel(item.end)}
+                      {item.link && (
+                        <span className="block-link-mark" title="Has a link">
+                          <LinkIcon />
+                        </span>
+                      )}
                       {note && <span className="block-note"> · {note}</span>}
                     </span>
                   </div>

@@ -5,6 +5,8 @@ import { useContext, useEffect, useState } from 'react'
 import { fileName, shownTopic } from '../../shared/folders'
 import { Dialog } from '../components/Dialog'
 import { CalendarFiles } from './files'
+import { LinkIcon } from '../components/icons'
+import type { ClassLink } from '../../shared/types'
 
 const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', started: 'Started', done: 'Done' }
 
@@ -27,6 +29,7 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
         {note && <p>{note}</p>}
         {item.cancelled && <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>}
         {block.note && <p className="class-note">{block.note}</p>}
+        {item.link && <ClassLinkButton link={item.link} />}
         {item.files?.map((path) => <ClassFile key={path} path={path} onOpened={onClose} />)}
         <p className="helper">{repeats}</p>
         {marked && !item.cancelled && <p className="helper">{STATES[progressState(item)]}</p>}
@@ -64,6 +67,19 @@ export function ClassFile({ path, onOpened }: { path: string; onOpened: () => vo
           Open
         </button>
       )}
+    </div>
+  )
+}
+
+/** A class's link: opens in the default browser only when clicked (Zoom and the like then open their app). */
+function ClassLinkButton({ link }: { link: ClassLink }) {
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className="class-file class-link">
+      <button className="btn btn-primary" title={link.url} onClick={() => void window.api.openLink(link.url).then((opened) => setFailed(!opened), () => setFailed(true))}>
+        <LinkIcon /> {link.label || link.url}
+      </button>
+      {failed && <span className="helper error">Couldn’t open this link.</span>}
     </div>
   )
 }

@@ -167,6 +167,12 @@ export interface MovedClass {
   end: number
 }
 
+/** A web link on a class: the button text (the address when empty) and an http(s) address. */
+export interface ClassLink {
+  label: string
+  url: string
+}
+
 /** What's set on one class of a block. `date` is the date the schedule gave it. */
 export interface ClassRecord {
   blockId: string
@@ -175,6 +181,8 @@ export interface ClassRecord {
   movedTo?: MovedClass
   /** What this class is about, such as Mini test 1. */
   topic?: string
+  /** A web link for this class, such as its Zoom meeting. Opens only when its button is clicked. */
+  link?: ClassLink
   /** The files of the block's pinned folder that go with this class, from the main folder on. */
   files?: string[]
   /** ISO date and time it was started and marked done. */

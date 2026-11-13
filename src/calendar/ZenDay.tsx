@@ -10,7 +10,7 @@ import { moonSky } from '../../shared/moon'
 import { cleanLatitude, sunClock } from '../../shared/sun'
 import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBodies, windowHours, zenColors } from '../../shared/zen'
 import { useTestClock } from '../app/dayClock'
-import { BackIcon, FlipIcon, ForwardIcon } from '../components/icons'
+import { BackIcon, FlipIcon, ForwardIcon, LinkIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
 import { PixelScene } from './PixelScene'
@@ -163,6 +163,11 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
           <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
           <span className="block-time">
             {timeLabel(item.start)}–{timeLabel(item.end)}
+                      {item.link && (
+                        <span className="block-link-mark" title="Has a link">
+                          <LinkIcon />
+                        </span>
+                      )}
             {note && <span className="block-note"> · {note}</span>}
           </span>
         </div>

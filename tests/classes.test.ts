@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, scheduleText, hasPassed, setTopics } from '../shared/classes'
+import { minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, scheduleText, hasPassed, isWebLink, setTopics } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -174,6 +174,40 @@ describe('topics', () => {
     const records = setTopics([], block(), WEEKENDS, '2026-11-05', { text: 'Clay', following: 0, numbered: false })
     expect(classesInWeek([block()], records, WEEKENDS, THIS_WEEK)[0].topic).toBe('Clay')
     expect(classesInWeek([block()], records, WEEKENDS, NEXT_WEEK)[0].topic).toBeUndefined()
+  })
+})
+
+describe('class links', () => {
+  const zoom = { label: 'Join Zoom', url: 'https://zoom.us/j/123' }
+  const linkOn = (records: ClassRecord[], date: string) => records.find((r) => r.date === date)?.link
+
+  it('goes on this class and the next 3, and on no others', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { link: zoom, following: 3, numbered: false })
+    const dates = ['2026-10-29', '2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26', '2026-12-03']
+    expect(dates.map((d) => linkOn(records, d)?.label)).toEqual([undefined, 'Join Zoom', 'Join Zoom', 'Join Zoom', 'Join Zoom', undefined])
+  })
+  it('leaves topics alone when only the link is set, and links alone when only the topic is', () => {
+    const topics = setTopics([], block(), WEEKENDS, '2026-11-05', { text: 'Clay', following: 1, numbered: false })
+    const linked = setTopics(topics, block(), WEEKENDS, '2026-11-05', { link: zoom, following: 1, numbered: false })
+    expect(linked.map((r) => r.topic)).toEqual(['Clay', 'Clay'])
+    const retitled = setTopics(linked, block(), WEEKENDS, '2026-11-05', { text: 'Wood', following: 0, numbered: false })
+    expect(linkOn(retitled, '2026-11-05')).toEqual(zoom)
+  })
+  it('comes off with null and leaves no record behind', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { link: zoom, following: 1, numbered: false })
+    expect(setTopics(records, block(), WEEKENDS, '2026-11-05', { link: null, following: 1, numbered: false })).toEqual([])
+  })
+  it('shows on the class in the week', () => {
+    const records = setTopics([], block(), WEEKENDS, '2026-11-05', { link: zoom, following: 0, numbered: false })
+    expect(classesInWeek([block()], records, WEEKENDS, THIS_WEEK)[0].link).toEqual(zoom)
+  })
+  it('accepts only http and https addresses', () => {
+    expect(isWebLink('https://zoom.us/j/123?pwd=abc')).toBe(true)
+    expect(isWebLink(' http://example.com ')).toBe(true)
+    expect(isWebLink('zoom.us/j/123')).toBe(false)
+    expect(isWebLink('file:///C:/x.exe')).toBe(false)
+    expect(isWebLink('javascript:alert(1)')).toBe(false)
+    expect(isWebLink('https://')).toBe(false)
   })
 })
 
