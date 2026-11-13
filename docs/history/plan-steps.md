@@ -242,6 +242,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   *Done when:* Clear all empties the goals and the pills, and a block that ended at a goal keeps its last class; Reset everything stays greyed until RESET is typed, then the app restarts on the first-run screen with default settings and theme, an empty calendar and no goals, the tours show again, My notes is in the Recycle Bin, and the main folder's files are unchanged.
   Checked by driving the built app on a test data folder: Clear all asked, emptied goals.json and the pills, and the block ending at a goal kept `until`; Reset stayed off for "reset" and on for "RESET"; after it the app restarted on the first-run screen with only default settings, the test My notes was gone to the Recycle Bin, and the materials' files and the real data folders were byte-for-byte unchanged. A first run showed the rename migration pulling the old ClassMaterials settings back in after a reset; fixed as above.
 
+- [x] **4.8 Goals file (added)**
+  The Goals dialog gets Export… (also read-only) and Import… (Edit calendar only), like the presets file: `{ kind: 'bandicroc-goals', version: 1, goals }` (`shared/goals.ts`). Import shows the goals in the file, then Replace mine or Add to mine (Import when there are none); Add skips a goal I already have with the same name and date. With Replace, a block ending at a goal that goes keeps its end date (as when deleting it); a goal with the same id stays attached to its blocks, which follow its date. A file that isn't a goals file changes nothing.
+  *Done when:* exporting my goals, deleting one and importing the file with Add brings it back without doubles; Replace with a file of other goals swaps them and blocks that ended at the old goals keep their dates; a presets or plan file is refused with a note; in read-only mode only Export shows.
+
 ## Phase 5 — Packaging
 
 - [x] **5.1 Final installer**
