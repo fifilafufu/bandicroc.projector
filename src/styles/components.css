@@ -2490,6 +2490,12 @@ button.home-calendar {
   color: var(--text-2);
   line-height: 1.45;
 }
+.tour-try {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.45;
+}
 .tour-actions {
   display: flex;
   align-items: center;

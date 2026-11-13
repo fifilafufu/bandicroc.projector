@@ -37,7 +37,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Spinner 16px ring, accent top, 0.8s. Tooltip inverted, radius-xs, 12px
 - Lists: rows on surface-2, radius-sm, 4–6px gap; key lists striped
 - Themed scrollbars: muted at 60%
-- Tour: the screen dims (rgba(0,0,0,.5)) except the highlighted part, which gets a 2px accent ring; a popover-style bubble (at most 320px) beside it with a step count (stat label style), a 16px/650 title, text-2 text, and Skip tour, Back and Next/Done (primary). The spot moves in 0.25s (none with reduced motion); faded toolbars stay shown during a tour
+- Tour: the screen dims (rgba(0,0,0,.5)) except the highlighted part, which gets a 2px accent ring; a popover-style bubble (at most 320px) beside it with a step count (stat label style), a 16px/650 title, text-2 text, and Skip tour, Back and Next/Done (primary). A try-it step adds a 600-weight accent line and lets clicks through to the spot. The spot moves in 0.25s (none with reduced motion); faded toolbars stay shown during a tour
 
 ## Calendar
 - Week grid fills the window; hour rows share the height (32px at least); day names stay on top when it scrolls
@@ -69,5 +69,5 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Settings model
 - Settings and Appearance are sections (`.settings-section`): a section-title heading with its actions on the right (Import…, Export…, Reset all), then rows split by 1px border lines. Rows: label and a short muted description left, control right in one 132px column (checkboxes 18px, accent)
-- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Tours, Main folder), Calendar (Latitude with °N, Zen nights, Notifications), Keyboard shortcuts
+- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day: switched off with the reason for Classic and dark themes), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Tours, Main folder), Calendar (Latitude with °N, Zen nights, Notifications), Keyboard shortcuts
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top

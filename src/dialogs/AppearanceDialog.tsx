@@ -297,17 +297,21 @@ export function AppearanceDialog({
             ))}
           </div>
         </div>
-        {canFollowDay && (
-          <label className="setting-row" data-tour="theme-follow">
-            <div className="setting-text">
-              <div className="field-label">Follows the time of day</div>
-              <div className="helper">Dims in the evening and fades to dark around sunset, back around sunrise.</div>
+        <label className="setting-row" data-tour="theme-follow">
+          <div className="setting-text">
+            <div className="field-label">Follows the time of day</div>
+            <div className="helper">
+              {canFollowDay
+                ? 'Dims in the evening and fades to dark around sunset, back around sunrise.'
+                : isClassic
+                  ? 'Only for light themes like Sage or Koi. Classic uses Mode instead.'
+                  : `Only for light themes like Sage or Koi. ${current.name} is always dark.`}
             </div>
-            <div className="setting-control">
-              <input type="checkbox" checked={current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
-            </div>
-          </label>
-        )}
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" disabled={!canFollowDay} checked={canFollowDay && current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
+          </div>
+        </label>
         <label className="setting-row" data-tour="theme-follow">
           <div className="setting-text">
             <div className="field-label">Theme follows the zen scene</div>

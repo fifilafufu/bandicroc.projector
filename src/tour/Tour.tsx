@@ -54,6 +54,13 @@ function placeBubble(spot: Box, width: number, height: number): { left: number; 
   return { left: centredX, top: clampY(spot.top + spot.height - height - GAP) }
 }
 
+/** Everything but the spot, so clicks on a try-it step reach the highlighted part. */
+function holeAt(spot: Box): string {
+  const w = window.innerWidth
+  const h = window.innerHeight
+  return `path(evenodd, 'M0 0H${w}V${h}H0Z M${spot.left} ${spot.top}h${spot.width}v${spot.height}h${-spot.width}Z')`
+}
+
 /**
  * A screen's first-use tour: the screen dims except the part being explained, with a bubble beside it. Starts once the
  * screen has settled and no dialog (or other tour) is open, and only if this tour hasn't been seen.
@@ -140,6 +147,9 @@ function Spotlight({ steps, index, onIndex, onFinish }: { steps: TourStep[]; ind
     const onKey = (e: KeyboardEvent) => {
       e.stopImmediatePropagation()
       const inBubble = bubble.current?.contains(document.activeElement) ?? false
+      // On a try-it step, the highlighted part keeps Enter, Space and Tab while it has the focus.
+      const inSpot = step.tryIt !== undefined && targetsOf(step).some((el) => el.contains(document.activeElement))
+      if (inSpot && (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab')) return
       if (e.key === 'Escape') onFinish()
       else if (e.key === 'ArrowRight') goNext()
       else if (e.key === 'ArrowLeft') goBack()
@@ -151,11 +161,11 @@ function Spotlight({ steps, index, onIndex, onFinish }: { steps: TourStep[]; ind
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [onFinish, goNext, goBack])
+  }, [onFinish, goNext, goBack, step])
 
   return (
     <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
-      <div className="tour-catcher" onPointerDown={(e) => e.preventDefault()} />
+      <div className="tour-catcher" style={step.tryIt && spot ? { clipPath: holeAt(spot) } : undefined} onPointerDown={(e) => e.preventDefault()} />
       {spot && <div className="tour-spot" style={spot} />}
       <div className="tour-bubble" ref={bubble} style={bubbleAt ?? { left: -9999, top: 0 }}>
         <p className="tour-count">
@@ -167,6 +177,7 @@ function Spotlight({ steps, index, onIndex, onFinish }: { steps: TourStep[]; ind
         <p className="tour-text" id="tour-text">
           {step.text}
         </p>
+        {step.tryIt && <p className="tour-try">{step.tryIt}</p>}
         <div className="tour-actions">
           {!last && (
             <button className="btn btn-ghost btn-small" onClick={onFinish}>

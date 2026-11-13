@@ -9,6 +9,8 @@ export interface TourStep {
   first?: boolean
   /** Left out when this tour was seen already, because it explained the same part. */
   skipAfter?: TourId
+  /** The highlighted part stays clickable during this step, with this nudge to try it. */
+  tryIt?: string
 }
 
 /** What each screen's first-use tour points at. A step whose part isn't on screen is left out. */
@@ -26,7 +28,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
   ],
   category: [
-    { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.' },
+    { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.', tryIt: 'Switch between them and see which you like.' },
     { target: 'first-file', title: 'Open a file', text: 'Click any PDF, PNG or JPG to open it in the viewer.' },
     { target: 'notes-entry', title: 'Your notes', text: 'A file you have written on gets a “notes” entry beside it. Open it to go on editing your marks.' },
     { target: 'export', title: 'Export', text: 'Merges your notes into a copy (PDF, PNG or JPG) in “My notes”. The original stays as it was.' },
@@ -36,7 +38,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'test-mode', title: 'Test mode', text: 'Write on the file: pen, highlighter, text boxes and an eraser. Your marks are saved as notes, never into the file itself.' },
     { target: 'notes-eye', title: 'Hide your notes', text: 'Hides your marks to see the clean page, and shows them again.' },
     { target: 'thumbnails', title: 'Pages', text: 'Shows or hides the page thumbnails. Click one to jump to that page.' },
-    { target: 'zoom', title: 'Zoom', text: 'Zoom out and in, fit the page to the window, or show it at 100%. Ctrl and the mouse wheel zoom where the mouse is.' },
+    { target: 'zoom', title: 'Zoom', text: 'Zoom out and in, fit the page to the window, or show it at 100%. Ctrl and the mouse wheel zoom where the mouse is.', tryIt: 'Give the buttons a try.' },
     { target: 'page-number', title: 'Go to a page', text: 'Type a page number and press Enter.' },
     { target: 'viewer-toolbar', title: 'This toolbar', text: 'It fades when the mouse stands still. Move the mouse to bring it back.' }
   ],
@@ -65,9 +67,9 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'edit-calendar', title: 'Done editing', text: 'Back to the read-only calendar.' }
   ],
   appearance: [
-    { target: 'theme-grid', title: 'Themes', text: 'Pick a look for the whole app. Koi, Forest and Mountains match the zen scenes. Themes you make yourself show here too, with × to delete them.' },
-    { target: 'theme-mode', title: 'Mode', text: 'Only for Classic: always dark, always light, or System to follow Windows.' },
-    { target: 'theme-follow', title: 'Time of day and zen', text: 'A light theme can dim in the evening and turn dark around sunset. With the zen switch on, the zen view wears the theme of its scene.' },
+    { target: 'theme-grid', title: 'Themes', text: 'Pick a look for the whole app. Koi, Forest and Mountains match the zen scenes. Themes you make yourself show here too, with × to delete them.', tryIt: 'Click a few and see which one you like. Each shows straight away.' },
+    { target: 'theme-mode', title: 'Mode', text: 'Only for Classic: always dark, always light, or System to follow Windows. Other themes are light or dark by themselves.' },
+    { target: 'theme-follow', title: 'Time of day and zen', text: 'Light themes like Sage, Koi or Preppy pink can dim in the evening and turn dark around sunset. Classic (it has Mode) and dark themes like Midnight can’t, so the switch is off for them. With the zen switch on, the zen view wears the theme of its scene.', tryIt: 'Tick a switch to try it. You can untick it again.' },
     { target: 'theme-colours', title: 'Colours', text: 'Background, panels, text and accent. Every other colour is worked out from these four. The accent can also come from the Calendar’s palette.' },
     { target: 'theme-shape', title: 'Text and shape', text: 'Fonts for text and headings, how round the corners are, and whether the toolbars over documents are dark or light.' },
     { target: 'theme-adjusted', title: 'Kept readable', text: 'When a colour would make text hard to read, it is nudged until it’s clear again, and listed here.' },
@@ -82,8 +84,8 @@ export const TOURS: Record<TourId, TourStep[]> = {
   ],
   zen: [
     { target: 'week-button', title: 'Week', text: 'Back to the whole week. The Calendar opens in the view you left it in.' },
-    { target: 'zen-zoom', title: 'Zen 1 and Zen 2', text: 'Zen 1 shows the whole day, Zen 2 the four hours around now.' },
-    { target: 'zen-scene', title: 'Scenes', text: 'Forest, Mountains or Koi, coloured by the real sun where you live (latitude is in Settings). The mirror button flips the scene.' },
+    { target: 'zen-zoom', title: 'Zen 1 and Zen 2', text: 'Zen 1 shows the whole day, Zen 2 the four hours around now.', tryIt: 'Switch between them.' },
+    { target: 'zen-scene', title: 'Scenes', text: 'Forest, Mountains or Koi, coloured by the real sun where you live (latitude is in Settings). The mirror button flips the scene.', tryIt: 'Try each scene and pick your favourite.' },
     { target: 'breathe', title: 'Breathe', text: 'Box breathing: follow the circle. The button beside it sets the seconds of each side.' },
     { target: 'zen-panel', title: 'Your day', text: 'Blocks open here and their circles work too. Changes are made in the Week view.' }
   ]
