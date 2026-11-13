@@ -213,7 +213,7 @@ export function BlockDialog({
           <div className="class-actions" data-tour="block-class">
             <span className="field-label">
               This class: {dayLabel(item.shownOn, new Date())}
-              {item.cancelled ? ' (cancelled)' : item.moved ? ' (moved)' : ''}
+              {item.cancelled ? ' (cancelled)' : ''}
             </span>
             <div className="class-actions-row">
               <button className="btn btn-small" type="button" onClick={() => onCancelClass(!item.cancelled)}>

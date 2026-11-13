@@ -1401,7 +1401,104 @@ button.home-calendar {
 .class-details {
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+/* Topic and status on one line at the top */
+.class-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.class-topic {
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.class-state {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.class-state.started {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.class-state.done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.class-state.cancelled {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+/* When and Repeats: a short label column, values beside it */
+.class-facts {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.class-facts dt {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.class-facts dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.class-time {
+  color: var(--text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.class-time strong {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.class-details .class-note {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+/* The class's link and files: rows to open */
+.class-materials {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+}
+.class-materials .class-file {
+  padding: 6px 6px 6px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.class-materials .class-file-name {
+  color: var(--text);
+}
+.class-materials .class-file-name svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  color: var(--muted);
 }
 /* A block's note and pinned folder, in the block dialog and a class's details. */
 .block-note {
@@ -2196,24 +2293,10 @@ button.home-calendar {
   vertical-align: -1px;
   margin-left: 4px;
 }
-.class-link .btn svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
 .block-link-mark svg {
   width: 11px;
   height: 11px;
   stroke-width: 2.2;
-}
-.class-link .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* Too low for two lines: the name gives way so the time stays on the same line. */
 @container (max-height: 31.9px) {
