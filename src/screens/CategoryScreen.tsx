@@ -150,6 +150,8 @@ export function CategoryScreen({
 
   return (
     <>
+      <h2 className="screen-heading">{steps[steps.length - 1].name}</h2>
+
       <nav className="nav-strip" aria-label="Where you are">
         <button className="btn btn-ghost back-btn" onClick={onBack} title="Back (Esc)" data-tour="back">
           <BackIcon />
@@ -180,8 +182,6 @@ export function CategoryScreen({
         </ol>
       </nav>
 
-      <h2 className="screen-heading">{steps[steps.length - 1].name}</h2>
-
       {folders.length === 0 && files.length === 0 && (
         <section className="card">
           <p className="helper">No PDF, PNG or JPG files in this folder yet. Add files to it in Explorer and they will show up here.</p>
@@ -189,7 +189,7 @@ export function CategoryScreen({
       )}
 
       {folders.length > 0 && (
-        <section className="file-section">
+        <section className="card file-section">
           <div className="section-head">
             <h3 className="section-title">
               Folders <span className="section-count">{folders.length}</span>
@@ -212,7 +212,7 @@ export function CategoryScreen({
       )}
 
       {files.length > 0 && (
-        <section className="file-section">
+        <section className="card file-section">
           <div className="section-head">
             <h3 className="section-title">
               Files <span className="section-count">{files.length}</span>

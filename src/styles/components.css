@@ -573,6 +573,10 @@ button.card {
 .section-head .section-title {
   padding-top: 0;
 }
+/* Tiles inside a framed part sit one step back from the frame. */
+.file-section.card .tile {
+  background: var(--surface-2);
+}
 .section-count {
   font-weight: 400;
   color: var(--muted);
