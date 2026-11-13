@@ -505,43 +505,79 @@ button.card {
   white-space: nowrap;
 }
 
-/* Screen heading row (category name + view switch) */
-.screen-head {
+/* Category navigation: one strip with Back and the path from Home to the folder on screen */
+.nav-strip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  padding: 4px 12px 4px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-width: 0;
 }
-/* A category's path down to the folder on screen: earlier steps are links, the last is the heading. */
+.nav-strip .back-btn {
+  flex-shrink: 0;
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
 .path-bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 6px;
   min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
 }
 .path-step {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 .path-link {
   font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--muted);
+  color: var(--text-2);
   background: none;
   border: 0;
-  padding: 0;
+  padding: 2px 0;
   cursor: pointer;
   overflow-wrap: anywhere;
+  text-align: left;
 }
 .path-link:hover {
   color: var(--text);
   text-decoration: underline;
 }
+.path-current {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
 .path-sep {
   color: var(--muted);
+}
+/* A titled part of a screen (Folders, Files) with its own controls on the right */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.section-head .section-title {
+  padding-top: 0;
+}
+.section-count {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
 }
 .tile-folder {
   min-height: 92px;

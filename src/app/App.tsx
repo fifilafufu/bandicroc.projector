@@ -322,9 +322,8 @@ export function App() {
       stat={current.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} /> : undefined}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
-        current.name === 'category' && current.folder
-          ? { label: parentOf(current.folder) === current.category.path ? shownCategory(current.category).name : parentOf(current.folder).split(/[\\/]/).pop()!, onClick: goBack }
-          : current.name === 'category' || current.name === 'calendar'
+        // The category screen has its own Back beside its path bar.
+        current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
           : current.name === 'viewer'
             ? { label: current.fromCalendar ? 'Calendar' : current.folder ? current.folder.split(/[\\/]/).pop()! : shownCategory(current.category).name, onClick: goBack }
@@ -364,6 +363,8 @@ export function App() {
                   scrollRef={scrollRef}
                   initialScroll={categoryScroll.current}
                   onCategoryGone={goHome}
+                  onBack={goBack}
+                  onHome={goHome}
                 />
               ) : (
                 <Home

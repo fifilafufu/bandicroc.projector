@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { fileUrl, type Category, type CategoryView, type FileEntry, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
-import { ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
+import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 
@@ -80,7 +80,9 @@ export function CategoryScreen({
   onOpenFile,
   scrollRef,
   initialScroll,
-  onCategoryGone
+  onCategoryGone,
+  onBack,
+  onHome
 }: {
   category: Category
   /** The folder on screen: the category itself or a folder somewhere inside it. */
@@ -94,6 +96,9 @@ export function CategoryScreen({
   scrollRef: React.RefObject<HTMLElement | null>
   initialScroll: number
   onCategoryGone: () => void
+  /** One level up: the folder above, or Home from the category itself (same as Esc). */
+  onBack: () => void
+  onHome: () => void
 }) {
   const [level, setLevel] = useState<{ folders: Category[]; files: FileEntry[] } | null>(null)
   const [exporting, setExporting] = useState<string | null>(null)
@@ -145,34 +150,37 @@ export function CategoryScreen({
 
   return (
     <>
-      <div className="screen-head">
-        <nav className="path-bar" aria-label="Folder path">
-          {steps.map((step, i) =>
-            i === steps.length - 1 ? (
-              <h2 key={step.path} className="screen-heading">
-                {step.name}
-              </h2>
-            ) : (
-              <span key={step.path} className="path-step">
+      <nav className="nav-strip" aria-label="Where you are">
+        <button className="btn btn-ghost back-btn" onClick={onBack} title="Back (Esc)" data-tour="back">
+          <BackIcon />
+          <span className="back-label">Back</span>
+        </button>
+        <ol className="path-bar">
+          <li className="path-step">
+            <button className="path-link" onClick={onHome}>
+              Home
+            </button>
+          </li>
+          {steps.map((step, i) => (
+            <li key={step.path} className="path-step">
+              <span className="path-sep" aria-hidden="true">
+                ›
+              </span>
+              {i === steps.length - 1 ? (
+                <span className="path-current" aria-current="location">
+                  {step.name}
+                </span>
+              ) : (
                 <button className="path-link" onClick={() => onOpenFolder(step.path)}>
                   {step.name}
                 </button>
-                <span className="path-sep" aria-hidden="true">
-                  ›
-                </span>
-              </span>
-            )
-          )}
-        </nav>
-        <div className="segmented" role="group" aria-label="View" data-tour="file-view">
-          <button className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => onViewChange('list')} title="List">
-            <ListIcon /> List
-          </button>
-          <button className={view === 'grid' ? 'active' : ''} aria-pressed={view === 'grid'} onClick={() => onViewChange('grid')} title="Grid">
-            <GridIcon /> Grid
-          </button>
-        </div>
-      </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <h2 className="screen-heading">{steps[steps.length - 1].name}</h2>
 
       {folders.length === 0 && files.length === 0 && (
         <section className="card">
@@ -181,6 +189,12 @@ export function CategoryScreen({
       )}
 
       {folders.length > 0 && (
+        <section className="file-section">
+          <div className="section-head">
+            <h3 className="section-title">
+              Folders <span className="section-count">{folders.length}</span>
+            </h3>
+          </div>
         <div className="tile-grid folder-tiles">
           {folders.map((f, i) => (
             <button key={f.path} className="card card-clickable tile tile-folder" onClick={() => onOpenFolder(f.path)} data-tour={i === 0 ? 'first-folder' : undefined}>
@@ -194,10 +208,24 @@ export function CategoryScreen({
             </button>
           ))}
         </div>
+        </section>
       )}
 
       {files.length > 0 && (
         <section className="file-section">
+          <div className="section-head">
+            <h3 className="section-title">
+              Files <span className="section-count">{files.length}</span>
+            </h3>
+            <div className="segmented" role="group" aria-label="View" data-tour="file-view">
+              <button className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => onViewChange('list')} title="List">
+                <ListIcon /> List
+              </button>
+              <button className={view === 'grid' ? 'active' : ''} aria-pressed={view === 'grid'} onClick={() => onViewChange('grid')} title="Grid">
+                <GridIcon /> Grid
+              </button>
+            </div>
+          </div>
           <div className={view === 'list' ? 'file-list' : 'file-grid'}>
             {files.map((f) => {
               const Entry = view === 'list' ? FileRow : FileCard
