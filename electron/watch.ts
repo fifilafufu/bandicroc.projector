@@ -4,26 +4,34 @@ import type { WebContents } from 'electron'
 
 const DEBOUNCE_MS = 300
 
-// One watcher per window: the main folder that window is showing.
-const watchers = new Map<number, { path: string; watcher: FSWatcher | null; timer?: NodeJS.Timeout }>()
+interface Watching {
+  /** The main folders this window is showing, joined, to see whether they changed. */
+  key: string
+  watchers: FSWatcher[]
+  timer?: NodeJS.Timeout
+}
+
+// Per window: the main folders it shows.
+const windows = new Map<number, Watching>()
 
 function stop(id: number): void {
-  const entry = watchers.get(id)
+  const entry = windows.get(id)
   if (!entry) return
-  entry.watcher?.close()
+  for (const w of entry.watchers) w.close()
   clearTimeout(entry.timer)
-  watchers.delete(id)
+  windows.delete(id)
 }
 
 /**
- * Tells the window "folder:changed" whenever anything inside `path` is added, removed or renamed.
+ * Tells the window "folder:changed" whenever anything inside one of `paths` is added, removed or renamed.
  * Bursts (e.g. copying 20 files) are merged into one message.
  */
-export function watchMainFolder(contents: WebContents, path: string): void {
-  if (watchers.get(contents.id)?.path === path) return
+export function watchMainFolders(contents: WebContents, paths: string[]): void {
+  const key = paths.join('\n')
+  if (windows.get(contents.id)?.key === key) return
   stop(contents.id)
 
-  const entry: { path: string; watcher: FSWatcher | null; timer?: NodeJS.Timeout } = { path, watcher: null }
+  const entry: Watching = { key, watchers: [] }
   const notify = () => {
     clearTimeout(entry.timer)
     entry.timer = setTimeout(() => {
@@ -31,25 +39,27 @@ export function watchMainFolder(contents: WebContents, path: string): void {
     }, DEBOUNCE_MS)
   }
 
-  // The folder itself was deleted or became unreadable: stop watching and let the UI show "Folder not found".
-  const gone = () => {
-    entry.watcher?.close()
-    entry.watcher = null
-    notify()
-  }
-
-  try {
-    entry.watcher = watch(path, { recursive: true }, (_event, name) => {
-      // On Windows, deleting the watched folder makes Node repeat an event naming the folder itself
-      // (an absolute path) in a tight loop. Detect that, otherwise the debounce would never fire.
-      if ((!name || isAbsolute(name)) && !existsSync(path)) return gone()
+  for (const path of paths) {
+    try {
+      const watcher = watch(path, { recursive: true }, (_event, name) => {
+        // On Windows, deleting the watched folder makes Node repeat an event naming the folder itself
+        // (an absolute path) in a tight loop. Detect that, otherwise the debounce would never fire.
+        if ((!name || isAbsolute(name)) && !existsSync(path)) return gone()
+        notify()
+      })
+      // The folder itself was deleted or became unreadable: stop watching it and let the UI show "Folder not found".
+      const gone = () => {
+        watcher.close()
+        entry.watchers = entry.watchers.filter((w) => w !== watcher)
+        notify()
+      }
+      watcher.on('error', gone)
+      entry.watchers.push(watcher)
+    } catch {
       notify()
-    })
-    entry.watcher.on('error', gone)
-  } catch {
-    notify()
+    }
   }
 
-  watchers.set(contents.id, entry)
+  windows.set(contents.id, entry)
   contents.once('destroyed', () => stop(contents.id))
 }

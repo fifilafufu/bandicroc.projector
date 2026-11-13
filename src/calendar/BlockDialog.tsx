@@ -7,7 +7,7 @@ import type { BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/t
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour } from '../tour/Tour'
-import { clearFiles, fileName, fullPath, insideMainFolder, startingLayout, upcomingClasses, type ClassSlot, type FolderLayout } from '../../shared/folders'
+import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
@@ -77,16 +77,17 @@ export function BlockDialog({
   const [following, setFollowing] = useState(0)
   const [numbered, setNumbered] = useState(false)
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
-  const { mainFolder } = useContext(CalendarFiles)
+  const { mainFolders } = useContext(CalendarFiles)
+  const hasFolders = mainFolders.length > 0
   const [folderNote, setFolderNote] = useState<string | null>(null)
   // The pinned folder's files (null while reading, 'missing' when it can't be read).
   const [folderList, setFolderList] = useState<string[] | 'missing' | null>(null)
   useEffect(() => {
     let current = true
     setFolderList(null)
-    if (mainFolder && block.folder) folderFiles(mainFolder, block.folder).then((files) => current && setFolderList(files ?? 'missing'))
+    if (block.folder) folderFiles(block.folder).then((files) => current && setFolderList(files ?? 'missing'))
     return () => void (current = false)
-  }, [mainFolder, block.folder])
+  }, [block.folder])
   // How the files go on the classes, once set in the Files dialog.
   const [layout, setLayout] = useState<FolderLayout | undefined>(undefined)
   // The Files dialog, open with the layout it starts from.
@@ -97,8 +98,7 @@ export function BlockDialog({
 
   /** Opens the Files dialog for `folder` with the block as set now. `fresh`: a folder just picked, which starts clean. */
   async function arrange(folder: string, fresh: boolean) {
-    if (!mainFolder) return
-    const files = await folderFiles(mainFolder, folder)
+    const files = await folderFiles(folder)
     if (!files) return setFolderNote('This folder can’t be read.')
     const today = dayKey(new Date())
     const now = { ...result(), id: draft.id ?? 'new', folder, ...(fresh && { folderStart: undefined, leftOut: undefined }) } as TimeBlock
@@ -110,12 +110,12 @@ export function BlockDialog({
   }
 
   async function pinFolder() {
-    if (!mainFolder) return
-    const picked = await window.api.pickFolder({ title: 'Choose a folder to pin to this block', defaultPath: block.folder ? fullPath(mainFolder, block.folder) : mainFolder })
+    if (!hasFolders) return
+    const picked = await window.api.pickFolder({ title: 'Choose a folder to pin to this block', defaultPath: block.folder ?? mainFolders[0] })
     if (!picked) return
-    const folder = insideMainFolder(mainFolder, picked)
-    setFolderNote(folder ? null : 'Pick a folder inside your main folder.')
-    if (folder) await arrange(folder, folder !== block.folder)
+    const inside = ownerOf(mainFolders, picked) !== null
+    setFolderNote(inside ? null : 'Pick a folder inside one of your main folders (they’re on Home; add one there).')
+    if (inside) await arrange(picked, picked.toLowerCase() !== block.folder?.toLowerCase())
   }
 
   const saved = draft.schedule
@@ -409,13 +409,13 @@ export function BlockDialog({
           <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Note, such as the room or the teacher" aria-label="Note" />
           {repeat !== 'once' && (
             <div className="block-folder">
-              <span className="block-folder-name">{block.folder ? `📁 ${block.folder}` : 'No folder pinned'}</span>
+              <span className="block-folder-name">{block.folder ? `📁 ${shownPath(mainFolders, block.folder)}` : 'No folder pinned'}</span>
               {block.folder && (
                 <button className="btn btn-small" type="button" onClick={() => void arrange(block.folder!, false)} disabled={!Array.isArray(folderList)}>
                   Files…
                 </button>
               )}
-              <button className="btn btn-small" type="button" onClick={() => void pinFolder()} disabled={!mainFolder}>
+              <button className="btn btn-small" type="button" onClick={() => void pinFolder()} disabled={!hasFolders}>
                 {block.folder ? 'Change…' : 'Pin a folder…'}
               </button>
               {block.folder && (
@@ -436,7 +436,7 @@ export function BlockDialog({
           {repeat !== 'once' && (
             <p className="helper">
               {folderNote ??
-                (!mainFolder
+                (!hasFolders
                   ? 'Pick a main folder first to pin one of its folders here.'
                   : !block.folder
                     ? 'Its files go on the classes one by one, in name order, as their topics.'
@@ -473,7 +473,7 @@ export function BlockDialog({
       <Tour id="blockEdit" inDialog />
       {arranging && (
         <FolderFilesDialog
-          folder={arranging.folder}
+          folder={shownPath(mainFolders, arranging.folder)}
           initial={arranging.initial}
           classes={arranging.classes}
           onClose={() => setArranging(null)}

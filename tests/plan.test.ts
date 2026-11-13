@@ -8,7 +8,7 @@ const calendar: CalendarBlocks = {
 }
 const classes: ClassRecord[] = [{ blockId: 'h', date: '2026-11-05', topic: 'Mini test 1', doneAt: '2026-11-05T13:00:00.000Z' }]
 const goals: Goal[] = [{ id: 'g', title: 'Finals', date: '2026-12-20', highPriority: true, start: 480, end: 600 }]
-const settings: Settings = { ...DEFAULT_SETTINGS, mainFolder: 'C:\\Materials', notifications: false, calendarStart: 8, calendarEnd: 20, calendarBeginsOn: '2026-11-02', daysOff: [6], blockPalette: 'Sage' }
+const settings: Settings = { ...DEFAULT_SETTINGS, mainFolders: ['C:\\Materials'], notifications: false, calendarStart: 8, calendarEnd: 20, calendarBeginsOn: '2026-11-02', daysOff: [6], blockPalette: 'Sage' }
 
 const plan = makePlan(calendar, classes, goals, settings)
 const text = (changes: object) => JSON.stringify({ ...plan, ...changes })

@@ -2,7 +2,7 @@ import { durationLabel, timeLabel } from '../../shared/blocks'
 import { minutesLeft, scheduleText, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { useContext, useEffect, useState } from 'react'
-import { fileName, fullPath, shownTopic } from '../../shared/folders'
+import { fileName, shownTopic } from '../../shared/folders'
 import { Dialog } from '../components/Dialog'
 import { CalendarFiles } from './files'
 
@@ -37,15 +37,14 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
 
 /** One file of a class, with Open, or "File not found" when it was moved or deleted. */
 export function ClassFile({ path, onOpened }: { path: string; onOpened: () => void }) {
-  const { mainFolder, openFile } = useContext(CalendarFiles)
+  const { openFile } = useContext(CalendarFiles)
   // Whether the file is still there: null while checking.
   const [found, setFound] = useState<boolean | null>(null)
   useEffect(() => {
-    if (!mainFolder) return void setFound(false)
     let current = true
-    window.api.checkFolder(fullPath(mainFolder, path)).then((check) => current && setFound(check === 'not-a-folder'))
+    window.api.checkFolder(path).then((check) => current && setFound(check === 'not-a-folder'))
     return () => void (current = false)
-  }, [mainFolder, path])
+  }, [path])
 
   return (
     <div className="class-file">

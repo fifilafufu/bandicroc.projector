@@ -4,7 +4,6 @@ import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
 import { timeLabel } from '../../shared/blocks'
 import type { ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
-import { HiddenPath } from '../components/HiddenPath'
 import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
 
@@ -13,14 +12,14 @@ type Page = 'calendar' | 'shortcuts' | 'reset'
 
 /** Settings: one row per part, each opened from its own button. */
 export function SettingsDialog({
-  mainFolder,
+  mainFolders,
   notifications,
   latitude,
   onLatitudeChange,
   nights,
   onNightsChange,
   shortcuts,
-  onChangeFolder,
+  onAddFolder,
   onNotificationsChange,
   onShortcutsChange,
   onOpenAppearance,
@@ -28,14 +27,14 @@ export function SettingsDialog({
   onShowTours,
   onClose
 }: {
-  mainFolder: string | null
+  mainFolders: string[]
   notifications: boolean
   latitude: number
   onLatitudeChange: (latitude: number) => void
   nights: ZenNights
   onNightsChange: (nights: ZenNights) => void
   shortcuts: ShortcutMap
-  onChangeFolder: () => void
+  onAddFolder: () => void
   onNotificationsChange: (on: boolean) => void
   onShortcutsChange: (shortcuts: ShortcutMap) => void
   onOpenAppearance: () => void
@@ -79,9 +78,9 @@ export function SettingsDialog({
             Show again
           </button>
         </Row>
-        <Row title="Main folder" text={mainFolder ? <HiddenPath path={mainFolder} /> : <code className="path">Not chosen yet</code>}>
-          <button className="btn btn-small" onClick={onChangeFolder}>
-            Change…
+        <Row title="Main folders" text={mainFolders.length === 0 ? <code className="path">Not chosen yet</code> : `${mainFolders.length === 1 ? '1 folder' : `${mainFolders.length} folders`} on Home, where each can be changed or removed.`}>
+          <button className="btn btn-small" onClick={onAddFolder}>
+            Add…
           </button>
         </Row>
       </section>

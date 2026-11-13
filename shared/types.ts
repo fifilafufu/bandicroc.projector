@@ -13,7 +13,12 @@ export const ZEN_NIGHTS: ZenNights[] = ['crisp', 'balmy']
 export type ZenZoom = 'day' | 'now'
 
 export interface Settings {
-  mainFolder: string | null
+  /** The folders whose subfolders show on Home, in order. Empty until the first is picked. */
+  mainFolders: string[]
+  /** Names shown in the app instead of a category folder's real name, by the folder's path. */
+  folderNames: Record<string, string>
+  /** Category folders whose names show as dots, by path. */
+  hiddenNames: string[]
   categoryView: CategoryView
   /** Page thumbnails sidebar in the PDF viewer is shown. */
   pdfSidebar: boolean
@@ -63,7 +68,9 @@ export function clampUiScale(value: unknown): number {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  mainFolder: null,
+  mainFolders: [],
+  folderNames: {},
+  hiddenNames: [],
   categoryView: 'list',
   pdfSidebar: true,
   calendarStart: 10,

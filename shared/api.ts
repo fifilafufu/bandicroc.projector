@@ -58,8 +58,8 @@ export interface Api {
   exportTheme(theme: Theme): Promise<string | null>
   /** Reads a theme file the user picks; the theme isn't saved yet. Null if cancelled. */
   importTheme(): Promise<Theme | 'unreadable' | null>
-  /** Start watching the main folder; `onFolderChanged` listeners fire when anything in it changes. */
-  watchMainFolder(mainFolder: string): Promise<void>
+  /** Start watching the main folders; `onFolderChanged` listeners fire when anything in one of them changes. */
+  watchMainFolders(mainFolders: string[]): Promise<void>
   /** Returns a function that removes the listener. */
   onFolderChanged(listener: () => void): () => void
   /** Full path of a file or folder dropped onto the window. */

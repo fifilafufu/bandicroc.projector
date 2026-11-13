@@ -11,7 +11,7 @@ import { dataDir, forgetOldDataDir, loadNotesIndex, loadSettings } from './store
 export async function hardReset(): Promise<void> {
   const settings = await loadSettings()
   const index = await loadNotesIndex()
-  const folders = notesFoldersToRemove(settings.mainFolder, index.map((e) => e.copyPath), index.map((e) => e.originalPath))
+  const folders = notesFoldersToRemove(settings.mainFolders, index.map((e) => e.copyPath), index.map((e) => e.originalPath))
   for (const folder of folders) {
     const there = await fs.access(folder).then(() => true, () => false)
     if (there) await shell.trashItem(folder)

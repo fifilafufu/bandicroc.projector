@@ -6,17 +6,16 @@ import type { LeaveGuard } from '../annotate/useSaveCopy'
 import type { TimeRange } from '../calendar/WeekGrid'
 import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
-import { HiddenPath } from '../components/HiddenPath'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { cleanThemeMode, nightSide, shownThemeId, themeCss, type Theme, type ThemeMode } from '../../shared/theme'
 import { CalendarFiles } from '../calendar/files'
-import { fullPath } from '../../shared/folders'
+import { categoryOf, isInsidePath } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
-import { Home } from '../screens/Home'
+import { categoryLabel, Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import { cleanLatitude } from '../../shared/sun'
@@ -28,7 +27,6 @@ type Screen = { name: 'home' } | { name: 'calendar' } | { name: 'category'; cate
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
-  const [folderMissing, setFolderMissing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   // Goes up with each imported plan, so the calendar reads it from the start.
@@ -50,7 +48,6 @@ export function App() {
     zenSaves.current = zenSaves.current.then(() => window.api.updateSettings({ toursSeen: next })).catch(() => undefined)
   }, [])
   const tours = useMemo(() => ({ seen: settings?.toursSeen ?? [], onSeen: onTourSeen }), [settings?.toursSeen, onTourSeen])
-  const onFolderMissing = useCallback(() => setFolderMissing(true), [])
 
   const [themes, setThemes] = useState<Theme[] | null>(null)
   // Unsaved edits from the Appearance dialog, shown live.
@@ -98,16 +95,14 @@ export function App() {
   }, [zenOpen])
 
   useEffect(() => {
-    window.api.getSettings().then(async (s) => {
-      if (s.mainFolder) setFolderMissing((await window.api.checkFolder(s.mainFolder)) !== 'ok')
-      setSettings(s)
-    })
+    window.api.getSettings().then(setSettings)
   }, [])
 
-  const mainFolder = settings?.mainFolder
+  // Watched together; a folder that's missing is skipped by the watcher.
+  const watched = settings?.mainFolders.join('\n') ?? ''
   useEffect(() => {
-    if (mainFolder && !folderMissing) window.api.watchMainFolder(mainFolder)
-  }, [mainFolder, folderMissing])
+    if (watched) void window.api.watchMainFolders(watched.split('\n'))
+  }, [watched])
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
 
@@ -126,19 +121,54 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [settingsOpen, goBack])
 
-  async function chooseFolder(path: string) {
-    setSettings(await window.api.updateSettings({ mainFolder: path }))
-    setFolderMissing(false)
+  async function setMainFolders(mainFolders: string[]) {
+    setSettings(await window.api.updateSettings({ mainFolders }))
     setScreen({ name: 'home' })
   }
 
-  async function changeFolder() {
-    const path = await window.api.pickFolder()
-    if (!path || (await window.api.checkFolder(path)) !== 'ok') return
+  /** Why `path` can't be one more main folder, or null when it can. `except`: the one it replaces. */
+  async function cantAdd(path: string, except?: string): Promise<string | null> {
+    const check = await window.api.checkFolder(path)
+    if (check !== 'ok') return check === 'missing' ? 'That folder could not be found.' : 'That is a file, not a folder.'
+    const others = settings!.mainFolders.filter((f) => f !== except)
+    const same = (a: string, b: string) => a.replace(/[\\/]+$/, '').toLowerCase() === b.replace(/[\\/]+$/, '').toLowerCase()
+    if (others.some((f) => same(f, path))) return 'That folder is already on Home.'
+    if (others.some((f) => isInsidePath(f, path))) return 'That folder is inside one already on Home, so its files are there already.'
+    if (others.some((f) => isInsidePath(path, f))) return 'That folder holds one already on Home. Remove that one first, then add this one.'
+    return null
+  }
+
+  async function addFolder(given?: string): Promise<string | null> {
+    const path = given ?? (await window.api.pickFolder({ title: 'Add a main folder' }))
+    if (!path) return null
+    const problem = await cantAdd(path)
+    if (problem) return problem
+    await setMainFolders([...settings!.mainFolders, path])
+    return null
+  }
+
+  async function changeFolder(index: number) {
+    const old = settings!.mainFolders[index]
+    const path = await window.api.pickFolder({ title: 'Change this main folder', defaultPath: old })
+    if (!path || (await cantAdd(path, old))) return
     // Changing it from the viewer leaves the file, so unsaved marks are asked about first, without Settings in the way.
-    const change = () => void chooseFolder(path)
+    const change = () => void setMainFolders(settings!.mainFolders.map((f, i) => (i === index ? path : f)))
     if (leaveGuard.current?.(change)) setSettingsOpen(false)
     else change()
+  }
+
+  function removeFolder(index: number) {
+    void setMainFolders(settings!.mainFolders.filter((_, i) => i !== index))
+  }
+
+  async function renameCategory(path: string, name: string) {
+    const { [path]: _old, ...others } = settings!.folderNames
+    setSettings(await window.api.updateSettings({ folderNames: name ? { ...others, [path]: name } : others }))
+  }
+
+  async function toggleHidden(path: string) {
+    const hidden = settings!.hiddenNames
+    setSettings(await window.api.updateSettings({ hiddenNames: hidden.includes(path) ? hidden.filter((p) => p !== path) : [...hidden, path] }))
   }
 
   async function setCategoryView(categoryView: CategoryView) {
@@ -228,23 +258,22 @@ export function App() {
     setScreen({ name: 'category', category })
   }
 
-  /** Opens a file of a class (from the main folder on) in the viewer. False when it isn't there. */
+  /** Opens a file of a class in the viewer. False when it isn't there. */
+  const mainFolders = settings?.mainFolders
   const openClassFile = useCallback(
-    async (relative: string): Promise<boolean> => {
-      const mainFolder = settings?.mainFolder
-      if (!mainFolder) return false
-      const path = fullPath(mainFolder, relative)
-      const name = relative.split(/[\\/]/)[0]
-      const category = { name, path: fullPath(mainFolder, name), fileCount: 0 }
+    async (path: string): Promise<boolean> => {
+      const found = mainFolders && categoryOf(mainFolders, path)
+      if (!found) return false
+      const category = { ...found, fileCount: 0 }
       const sections = await window.api.listCategoryFiles(category.path).catch(() => [])
       const file = sections.flatMap((s) => s.files).find((f) => f.path.toLowerCase() === path.toLowerCase())
       if (!file) return false
       setScreen({ name: 'viewer', category, file, notes: false, fromCalendar: true })
       return true
     },
-    [settings?.mainFolder]
+    [mainFolders]
   )
-  const calendarFiles = useMemo(() => ({ mainFolder: (!folderMissing && settings?.mainFolder) || null, openFile: openClassFile }), [folderMissing, settings?.mainFolder, openClassFile])
+  const calendarFiles = useMemo(() => ({ mainFolders: mainFolders ?? [], openFile: openClassFile }), [mainFolders, openClassFile])
 
   function openFile(category: Category, file: FileEntry, notes: boolean) {
     categoryScroll.current = scrollRef.current?.scrollTop ?? 0
@@ -257,10 +286,12 @@ export function App() {
   const shortcuts = cleanShortcuts(settings.shortcuts)
   setShortcutMap(shortcuts)
 
-  // The calendar doesn't use the main folder, so it stays open without one.
-  const needsFolder = !settings.mainFolder || folderMissing
+  // The calendar doesn't need a main folder, so it stays open without one.
+  const needsFolder = settings.mainFolders.length === 0
   const current: Screen = needsFolder && screen.name !== 'calendar' ? { name: 'home' } : screen
   const showFirstRun = needsFolder && current.name !== 'calendar'
+  // The category as the app names it: its own name, the one set in the app, or dots.
+  const shownCategory = (c: Category): Category => ({ ...c, name: categoryLabel(c, settings.folderNames, settings.hiddenNames) })
 
   const topBar = (
     <TopBar
@@ -270,7 +301,7 @@ export function App() {
         current.name === 'category' || current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
           : current.name === 'viewer'
-            ? { label: current.fromCalendar ? 'Calendar' : current.category.name, onClick: goBack }
+            ? { label: current.fromCalendar ? 'Calendar' : shownCategory(current.category).name, onClick: goBack }
             : undefined
       }
       onOpenSettings={() => setSettingsOpen(true)}
@@ -289,16 +320,7 @@ export function App() {
               {showFirstRun ? (
                 <>
                   <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />
-                  <FirstRun
-                    onChosen={chooseFolder}
-                    notice={
-                      folderMissing ? (
-                        <>
-                          Folder not found: <HiddenPath path={settings.mainFolder!} />. It may have been moved or renamed. Pick it again.
-                        </>
-                      ) : undefined
-                    }
-                  />
+                  <FirstRun onChosen={(path) => void setMainFolders([path])} />
                 </>
               ) : current.name === 'calendar' ? (
                 <CalendarFiles.Provider value={calendarFiles}>
@@ -307,7 +329,7 @@ export function App() {
               ) : current.name === 'category' ? (
                 <CategoryScreen
                   key={current.category.path}
-                  category={current.category}
+                  category={shownCategory(current.category)}
                   view={settings.categoryView}
                   onViewChange={setCategoryView}
                   onOpenFile={(file, notes) => openFile(current.category, file, notes)}
@@ -316,12 +338,23 @@ export function App() {
                   onCategoryGone={goHome}
                 />
               ) : (
-                <Home mainFolder={settings.mainFolder!} onFolderMissing={onFolderMissing} onChangeFolder={changeFolder} onOpenCategory={openCategory} onOpenCalendar={() => setScreen({ name: 'calendar' })} />
+                <Home
+                  mainFolders={settings.mainFolders}
+                  folderNames={settings.folderNames}
+                  hiddenNames={settings.hiddenNames}
+                  onAddFolder={addFolder}
+                  onChangeFolder={(index) => void changeFolder(index)}
+                  onRemoveFolder={removeFolder}
+                  onRename={(path, name) => void renameCategory(path, name)}
+                  onToggleHidden={(path) => void toggleHidden(path)}
+                  onOpenCategory={openCategory}
+                  onOpenCalendar={() => setScreen({ name: 'calendar' })}
+                />
               )}
             </main>
           </div>
         )}
-        {settingsOpen && <SettingsDialog mainFolder={settings.mainFolder} notifications={settings.notifications} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onChangeFolder={changeFolder} onNotificationsChange={setNotifications} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => changeZen({ toursSeen: [] })} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog mainFolders={settings.mainFolders} notifications={settings.notifications} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={setLatitude} nights={settings.zenNights} onNightsChange={(zenNights) => changeZen({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onNotificationsChange={setNotifications} onShortcutsChange={(next) => changeZen({ shortcuts: next })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => changeZen({ toursSeen: [] })} onClose={closeSettings} />}
         {appearanceOpen && themes && (
           <AppearanceDialog
             themeId={settings.themeId}

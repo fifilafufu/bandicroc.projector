@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyLayout, assignFiles, byFileName, chunk, clearFiles, insideMainFolder, pinnedBlocks, shownTopic, startingLayout, withFileLists } from '../shared/folders'
+import { applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFullPaths } from '../shared/folders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 const WEEKENDS = [5, 6]
@@ -122,11 +122,25 @@ describe('helpers', () => {
     expect(shownTopic({ files: ['Geo\\1 Rivers.pdf', 'Geo\\1 Sheet.pdf'] })).toBe('1 Rivers +1')
     expect(shownTopic({})).toBeUndefined()
   })
-  it('gives a path from the main folder on, only inside it', () => {
-    expect(insideMainFolder('D:\\School', 'D:\\school\\Geo\\Unit 2')).toBe('Geo\\Unit 2')
-    expect(insideMainFolder('D:\\School\\', 'D:\\School\\Geo')).toBe('Geo')
-    expect(insideMainFolder('D:\\School', 'D:\\Schoolwork\\Geo')).toBeNull()
-    expect(insideMainFolder('D:\\School', 'D:\\School')).toBeNull()
+  it('finds the main folder a path is in, and the path from it on', () => {
+    const mains = ['D:\\School', 'E:\\Work\\', 'D:\\School\\Extra']
+    expect(ownerOf(mains, 'd:\\school\\Geo\\Unit 2')).toBe('D:\\School')
+    expect(ownerOf(mains, 'D:\\School\\Extra\\Maps')).toBe('D:\\School\\Extra')
+    expect(ownerOf(mains, 'E:\\Work\\Slides')).toBe('E:\\Work\\')
+    expect(ownerOf(mains, 'D:\\Schoolwork\\Geo')).toBeNull()
+    expect(ownerOf(mains, 'D:\\School')).toBeNull()
+    expect(shownPath(mains, 'E:\\Work\\Slides\\1.pdf')).toBe('Slides\\1.pdf')
+    expect(categoryOf(mains, 'E:\\Work\\Slides\\Week 2\\1.pdf')).toEqual({ name: 'Slides', path: 'E:\\Work\\Slides' })
+  })
+  it('turns pinned paths from the main folder on into full paths, once', () => {
+    const b = block({ folder: 'Geo', leftOut: ['Geo\\2.pdf'] })
+    const records: ClassRecord[] = [{ blockId: 'b', date: TODAY, files: ['Geo\\1.pdf'] }]
+    const full = withFullPaths([b], records, 'D:\\School')
+    expect(full.blocks[0]).toMatchObject({ folder: 'D:\\School\\Geo', leftOut: ['D:\\School\\Geo\\2.pdf'] })
+    expect(full.records[0].files).toEqual(['D:\\School\\Geo\\1.pdf'])
+    const again = withFullPaths(full.blocks, full.records, 'D:\\School')
+    expect(again.blocks).toBe(full.blocks)
+    expect(again.records).toBe(full.records)
   })
   it('gives one block per pinned series', () => {
     const a = block({ id: 'a', series: 'a' })

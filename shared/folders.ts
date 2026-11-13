@@ -18,17 +18,50 @@ export function shownTopic({ topic, files }: { topic?: string; files?: string[] 
   return files.length > 1 ? `${first} +${files.length - 1}` : first
 }
 
-/** `path` from `mainFolder` on, or null when it isn't inside it. Windows paths: case doesn't matter. */
-export function insideMainFolder(mainFolder: string, path: string): string | null {
-  const base = mainFolder.replace(/[\\/]+$/, '')
-  if (!path.toLowerCase().startsWith(base.toLowerCase())) return null
-  const rest = path.slice(base.length)
-  if (!/^[\\/]./.test(rest)) return null
-  return rest.slice(1)
+const trimmed = (path: string): string => path.replace(/[\\/]+$/, '')
+
+/** Whether `path` is inside `folder` (not the folder itself). Windows paths: case and slash direction don't matter. */
+export function isInsidePath(folder: string, path: string): boolean {
+  const base = trimmed(folder).toLowerCase().replace(/\//g, '\\')
+  const full = path.toLowerCase().replace(/\//g, '\\')
+  return full.startsWith(`${base}\\`) && full.length > base.length + 1
 }
 
-/** A path from the main folder on, as a full path. */
-export const fullPath = (mainFolder: string, relative: string): string => `${mainFolder.replace(/[\\/]+$/, '')}\\${relative}`
+/** The main folder `path` is in (the deepest, if they nest), or null. */
+export function ownerOf(mainFolders: string[], path: string): string | null {
+  return mainFolders.filter((m) => isInsidePath(m, path)).sort((a, b) => b.length - a.length)[0] ?? null
+}
+
+/** `path` from its main folder on ("Geography\\Unit 2"), or the whole path when it's in none of them. */
+export function shownPath(mainFolders: string[], path: string): string {
+  const owner = ownerOf(mainFolders, path)
+  return owner ? path.slice(trimmed(owner).length + 1) : path
+}
+
+/** The category folder (a folder right inside a main folder) that `path` is in, or null. */
+export function categoryOf(mainFolders: string[], path: string): { name: string; path: string } | null {
+  const owner = ownerOf(mainFolders, path)
+  if (!owner) return null
+  const name = shownPath(mainFolders, path).split(/[\\/]/)[0]
+  return { name, path: `${trimmed(owner)}\\${name}` }
+}
+
+const isFull = (path: string): boolean => /^[a-zA-Z]:[\\/]|^\\\\/.test(path)
+
+/**
+ * Pinned folders and class files saved from the main folder on (before there could be several) become full paths,
+ * read against `mainFolder`. Returns the same arrays when nothing changed.
+ */
+export function withFullPaths(blocks: TimeBlock[], records: ClassRecord[], mainFolder: string | undefined): { blocks: TimeBlock[]; records: ClassRecord[] } {
+  if (!mainFolder) return { blocks, records }
+  const full = (path: string) => (isFull(path) ? path : `${trimmed(mainFolder)}\\${path}`)
+  const oldBlock = (b: TimeBlock) => (b.folder && !isFull(b.folder)) || b.leftOut?.some((f) => !isFull(f))
+  const oldRecord = (r: ClassRecord) => r.files?.some((f) => !isFull(f))
+  return {
+    blocks: blocks.some(oldBlock) ? blocks.map((b) => (oldBlock(b) ? { ...b, ...(b.folder && { folder: full(b.folder) }), ...(b.leftOut && { leftOut: b.leftOut.map(full) }) } : b)) : blocks,
+    records: records.some(oldRecord) ? records.map((r) => (oldRecord(r) ? { ...r, files: r.files!.map(full) } : r)) : records
+  }
+}
 
 /** Records from before a class could have several files: `filePath` becomes a list of one. */
 export function withFileLists(records: ClassRecord[]): ClassRecord[] {

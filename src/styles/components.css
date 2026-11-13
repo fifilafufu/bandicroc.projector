@@ -433,6 +433,52 @@
   min-width: 0;
 }
 
+/* Home: one section per main folder (src/screens/Home.tsx). */
+.home {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 60vh;
+}
+.folder-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.folder-bar-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.folder-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+/* A tile with its rename and eye buttons over its top right corner. */
+.tile-wrap {
+  position: relative;
+  display: grid;
+}
+.tile-wrap .tile-name {
+  padding-right: 52px;
+}
+.tile-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+.tile-wrap:hover .tile-tools,
+.tile-tools:focus-within {
+  opacity: 1;
+}
+
 /* Tiles are buttons: reset button defaults */
 button.card {
   font: inherit;

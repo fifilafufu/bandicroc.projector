@@ -13,7 +13,7 @@ import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOl
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
-import { watchMainFolder } from './watch'
+import { watchMainFolders } from './watch'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
 import appIcon from '../build/icon.ico?asset'
 
@@ -56,10 +56,16 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'cmtheme', privileges: { standard: true, secure: true } }
 ])
 
-/** The UI may only read PDF/PNG/JPG files inside the main folder, and the copies in "My notes". */
+/** The main folder a file or folder is in (the deepest, if they nest), or null. */
+async function mainFolderOf(path: string): Promise<string | null> {
+  const { mainFolders } = await loadSettings()
+  return mainFolders.filter((m) => isInside(m, path)).sort((a, b) => b.length - a.length)[0] ?? null
+}
+
+/** The UI may only read PDF/PNG/JPG files inside a main folder, and the copies in their "My notes". */
 async function checkReadable(path: string): Promise<'ok' | 'not-allowed' | 'not-found'> {
-  const { mainFolder } = await loadSettings()
-  if (!mainFolder || !isSupportedFile(path) || !(isInside(mainFolder, path) || isNoteCopy(mainFolder, path))) return 'not-allowed'
+  const { mainFolders } = await loadSettings()
+  if (!isSupportedFile(path) || !mainFolders.some((m) => isInside(m, path) || isNoteCopy(m, path))) return 'not-allowed'
   return (await checkFolder(path)) === 'not-a-folder' ? 'ok' : 'not-found'
 }
 
@@ -153,7 +159,7 @@ function registerIpc(): void {
   ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
   ipcMain.handle('folder:files', async (_e, categoryPath: string) => {
     const sections = await listCategoryFiles(categoryPath)
-    const { mainFolder } = await loadSettings()
+    const mainFolder = await mainFolderOf(categoryPath)
     return mainFolder ? withNotes(mainFolder, sections) : sections
   })
   ipcMain.handle('file:read', async (_e, path: string) => {
@@ -163,7 +169,7 @@ function registerIpc(): void {
   })
   // The UI only says which original the notes are of; the target path is worked out here, inside "My notes".
   async function notesTarget(original: string): Promise<{ mainFolder: string; target: string }> {
-    const { mainFolder } = await loadSettings()
+    const mainFolder = await mainFolderOf(original)
     const target = mainFolder && (await checkReadable(original)) === 'ok' ? notesPathFor(mainFolder, original) : null
     if (!mainFolder || !target) throw new Error('This file can’t be saved to My notes.')
     return { mainFolder, target }
@@ -179,7 +185,7 @@ function registerIpc(): void {
     return shownNotesPath(mainFolder, target)
   })
   ipcMain.handle('notes:open', async (_e, original: string) => {
-    const { mainFolder } = await loadSettings()
+    const mainFolder = await mainFolderOf(original)
     const target = mainFolder ? notesPathFor(mainFolder, original) : null
     if (!target) throw new Error('This file has no notes.')
     return openNotes(target)
@@ -197,7 +203,7 @@ function registerIpc(): void {
   ipcMain.handle('presets:pick', (e) => pickPresets(BrowserWindow.fromWebContents(e.sender)!))
   ipcMain.handle('goals:export', (e, goals: Goal[]) => exportGoals(BrowserWindow.fromWebContents(e.sender)!, goals))
   ipcMain.handle('goals:pick', (e) => pickGoals(BrowserWindow.fromWebContents(e.sender)!))
-  ipcMain.handle('folder:watch', (e, mainFolder: string) => watchMainFolder(e.sender, mainFolder))
+  ipcMain.handle('folder:watch', (e, mainFolders: string[]) => watchMainFolders(e.sender, mainFolders))
   ipcMain.handle('folder:pick', async (e, asked?: { title: string; defaultPath?: string }) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     const options = { title: asked?.title ?? 'Choose your main folder', defaultPath: asked?.defaultPath, properties: ['openDirectory' as const] }

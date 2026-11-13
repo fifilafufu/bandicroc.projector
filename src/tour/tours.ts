@@ -24,7 +24,8 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even without a main folder.' },
     { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
     { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Files you add in Explorer show up here by themselves.' },
-    { target: 'main-folder', title: 'Main folder', text: 'The eye shows where it is, and Change folder picks another one. Your original files are only read, never changed.' },
+    { target: 'main-folder', title: 'Main folders', text: 'The eye shows where it is, Change… picks another one and Remove takes it off Home. Add a folder… at the bottom adds another, with tiles of its own. Your original files are only read, never changed.' },
+    { target: 'tile-tools', title: 'Rename and hide', text: 'The pencil sets the name the app shows; the folder on disk keeps its own. The eye turns the name into dots, handy when you share your screen.' },
     { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
   ],
   category: [

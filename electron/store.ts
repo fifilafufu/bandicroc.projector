@@ -112,14 +112,20 @@ export function saveGoals(goals: Goal[]): Promise<void> {
 }
 
 export async function loadSettings(): Promise<Settings> {
-  const saved = await readJson<Partial<Settings>>('settings.json', {})
-  const settings = { ...DEFAULT_SETTINGS, ...saved }
+  const saved = await readJson<Partial<Settings> & { mainFolder?: unknown }>('settings.json', {})
+  const { mainFolder: oldMainFolder, ...rest } = saved
+  const settings: Settings = { ...DEFAULT_SETTINGS, ...rest }
+  // Settings from before there could be several main folders had one.
+  if (!Array.isArray(saved.mainFolders)) settings.mainFolders = typeof oldMainFolder === 'string' && oldMainFolder ? [oldMainFolder] : []
+  settings.mainFolders = settings.mainFolders.filter((f) => typeof f === 'string' && f !== '')
+  if (typeof settings.folderNames !== 'object' || settings.folderNames === null || Array.isArray(settings.folderNames)) settings.folderNames = {}
+  if (!Array.isArray(settings.hiddenNames)) settings.hiddenNames = []
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
-  settings.toursSeen = cleanToursSeen(saved.toursSeen, saved.mainFolder)
+  settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)
   return settings

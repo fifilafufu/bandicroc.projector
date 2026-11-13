@@ -33,7 +33,7 @@ const api: Api = {
   saveThemes: (themes) => ipcRenderer.invoke('themes:save', themes),
   exportTheme: (theme) => ipcRenderer.invoke('themes:export', theme),
   importTheme: () => ipcRenderer.invoke('themes:import'),
-  watchMainFolder: (mainFolder) => ipcRenderer.invoke('folder:watch', mainFolder),
+  watchMainFolders: (mainFolders) => ipcRenderer.invoke('folder:watch', mainFolders),
   onFolderChanged: (listener) => {
     const handler = () => listener()
     ipcRenderer.on('folder:changed', handler)

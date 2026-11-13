@@ -24,7 +24,7 @@ import { ImportPresetsDialog, StarterDialog } from './StarterDialog'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { applyLayout, clearFiles, shownTopic, type FolderLayout } from '../../shared/folders'
-import { CalendarFiles, fillPinnedFolders } from './files'
+import { fillPinnedFolders } from './files'
 import { useTestClock } from '../app/dayClock'
 import { TestClock } from './TestClock'
 import { Tour } from '../tour/Tour'
@@ -119,7 +119,6 @@ export function WeekGrid({
   latitude: number
 }) {
   const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks(daysOff)
-  const { mainFolder } = useContext(CalendarFiles)
   const [picked, setPicked] = useState<BlockPreset | null>(null)
   const [weeksFromNow, setWeeksFromNow] = useState(0)
   const [drag, showDrag] = useState<Drag | null>(null)
@@ -397,7 +396,7 @@ export function WeekGrid({
     if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })
     if (next !== classes) changeClasses(next)
     if (repinned && block.folder && !files?.layout) {
-      fillPinnedFolders(mainFolder, blocks, next, daysOff, today, block).then((filled) => {
+      fillPinnedFolders(blocks, next, daysOff, today, block).then((filled) => {
         if (filled !== next) changeClasses(filled)
       })
     }

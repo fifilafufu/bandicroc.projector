@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
+import { withFullPaths } from '../../shared/folders'
 import { followGoal } from '../../shared/goals'
 import { dayKey } from '../../shared/lessons'
 import type { CalendarBlocks, ClassRecord, Goal } from '../../shared/types'
@@ -9,7 +10,7 @@ import { CalendarFiles, fillPinnedFolders } from './files'
  * On opening, files added to pinned folders go on the next free classes.
  */
 export function useBlocks(daysOff: number[]) {
-  const { mainFolder } = useContext(CalendarFiles)
+  const { mainFolders } = useContext(CalendarFiles)
   const [data, setData] = useState<CalendarBlocks | null>(null)
   const [classes, setClasses] = useState<ClassRecord[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
@@ -17,13 +18,17 @@ export function useBlocks(daysOff: number[]) {
 
   useEffect(() => {
     Promise.all([window.api.getBlocks(), window.api.getClasses(), window.api.getGoals()]).then(([blocks, saved, savedGoals]) => {
-      setClasses(saved)
       setGoals(savedGoals)
       // Blocks saved before they followed the time of their goal catch up.
-      const shown = savedGoals.reduce(followGoal, blocks.blocks)
-      setData({ ...blocks, blocks: shown })
-      fillPinnedFolders(mainFolder, shown, saved, daysOff, dayKey(new Date())).then((filled) => {
-        if (filled !== saved) changeClasses(filled)
+      const followed = savedGoals.reduce(followGoal, blocks.blocks)
+      // Pinned folders and files saved from the one main folder on become full paths.
+      const full = withFullPaths(followed, saved, mainFolders[0])
+      setClasses(full.records)
+      if (full.records !== saved) changeClasses(full.records)
+      if (full.blocks !== followed) change({ ...blocks, blocks: full.blocks })
+      else setData({ ...blocks, blocks: followed })
+      fillPinnedFolders(full.blocks, full.records, daysOff, dayKey(new Date())).then((filled) => {
+        if (filled !== full.records) changeClasses(filled)
       })
     })
   }, [])

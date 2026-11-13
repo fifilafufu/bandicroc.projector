@@ -98,13 +98,13 @@ export const shownNotesPath = (mainFolder: string, target: string): string =>
   join(NOTES_FOLDER, relative(join(dirname(resolve(mainFolder)), NOTES_FOLDER), target)) || basename(target)
 
 /**
- * The "My notes" folders a hard reset removes: the one next to the main folder, and the ones holding the copies in the
+ * The "My notes" folders a hard reset removes: the one next to each main folder, and the ones holding the copies in the
  * notes index (from earlier main folders). Only a folder named "My notes" that is not, does not hold and does not sit
  * inside the main folder or any original file, so the materials themselves can never go with it.
  */
-export function notesFoldersToRemove(mainFolder: string | null, copies: string[], originals: string[]): string[] {
+export function notesFoldersToRemove(mainFolders: string[], copies: string[], originals: string[]): string[] {
   const found: string[] = []
-  if (mainFolder) {
+  for (const mainFolder of mainFolders) {
     const main = resolve(mainFolder)
     if (dirname(main) !== main) found.push(join(dirname(main), NOTES_FOLDER))
   }
@@ -113,7 +113,7 @@ export function notesFoldersToRemove(mainFolder: string | null, copies: string[]
     while (basename(dir) !== NOTES_FOLDER && dirname(dir) !== dir) dir = dirname(dir)
     if (basename(dir) === NOTES_FOLDER) found.push(dir)
   }
-  const kept = [...(mainFolder ? [mainFolder] : []), ...originals].map((p) => resolve(p))
+  const kept = [...mainFolders, ...originals].map((p) => resolve(p))
   const safe = (folder: string) => basename(folder) === NOTES_FOLDER && dirname(folder) !== folder && kept.every((p) => !isInside(folder, p) && !isInside(p, folder))
   return [...new Set(found.map((f) => resolve(f)))].filter(safe)
 }
