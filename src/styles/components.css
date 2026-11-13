@@ -2864,3 +2864,119 @@ button.home-calendar {
     transition: none;
   }
 }
+
+/* Repeats → Custom: a month calendar to pick dates, the picked ones as chips beside it */
+.dates-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.month-cal {
+  width: 280px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.month-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.month-name {
+  flex: 1;
+  font-weight: 600;
+  padding-left: 6px;
+}
+.month-head .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.month-dayname {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 4px 0;
+}
+.month-day {
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  aspect-ratio: 1;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.month-day:hover {
+  border-color: var(--muted);
+}
+.month-day.outside {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.month-day.past {
+  opacity: 0.45;
+}
+.month-day.today {
+  border: 2px solid var(--accent);
+  font-weight: 600;
+}
+.month-day.picked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  opacity: 1;
+}
+.picked-dates {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.picked-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.picked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 4px 3px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.picked-chip button {
+  display: inline-flex;
+  padding: 2px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.picked-chip button:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.picked-chip svg {
+  width: 13px;
+  height: 13px;
+}

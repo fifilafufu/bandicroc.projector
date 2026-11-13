@@ -72,4 +72,11 @@ describe('plan files from before starter sets', () => {
     expect(read.classes[0].link).toEqual(zoom)
     expect(read.classes[1].link).toBeUndefined()
   })
+  it('carries custom dates, and refuses a file with broken ones', () => {
+    const custom: CalendarBlocks = { ...calendar, blocks: [{ ...calendar.blocks[0], schedule: { kind: 'dates', dates: ['2026-11-05', '2026-12-17'] } }] }
+    const withDates = makePlan(custom, classes, goals, settings)
+    expect(readPlan(JSON.stringify(withDates))).toEqual(withDates)
+    const broken = { ...withDates, calendar: { ...withDates.calendar, blocks: [{ ...custom.blocks[0], schedule: { kind: 'dates', dates: ['soon'] } }] } }
+    expect(readPlan(JSON.stringify(broken))).toBeNull()
+  })
 })

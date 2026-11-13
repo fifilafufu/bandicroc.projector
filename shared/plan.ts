@@ -34,7 +34,9 @@ const isHour = (value: unknown): boolean => Number.isInteger(value) && (value as
 const allText = (fields: Fields, ...names: string[]): boolean => names.every((name) => typeof fields[name] === 'string')
 const listOf = <T>(value: unknown, check: (item: Fields) => boolean): value is T[] => Array.isArray(value) && value.every((item) => isFields(item) && check(item))
 
-const isBlock = (b: Fields): boolean => allText(b, 'id', 'title', 'color') && isWeekday(b.weekday) && typeof b.start === 'number' && typeof b.end === 'number'
+/** Picked dates must be a list of real dates; other schedules are read as they are. */
+const okDates = (schedule: unknown): boolean => !isFields(schedule) || schedule.kind !== 'dates' || (Array.isArray(schedule.dates) && schedule.dates.every(isDate))
+const isBlock = (b: Fields): boolean => allText(b, 'id', 'title', 'color') && isWeekday(b.weekday) && typeof b.start === 'number' && typeof b.end === 'number' && okDates(b.schedule)
 const isPreset = (p: Fields): boolean => allText(p, 'id', 'title', 'color') && typeof p.minutes === 'number'
 const isClass = (c: Fields): boolean => allText(c, 'blockId', 'date')
 const isGoal = (g: Fields): boolean => allText(g, 'id', 'title') && isDate(g.date)

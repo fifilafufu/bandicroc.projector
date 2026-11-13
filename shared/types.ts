@@ -130,8 +130,14 @@ export interface LongGap {
   weeks: number
 }
 
-/** When a block's classes are: on chosen weekdays, every so many working days, or every so many weeks. Dates are inclusive. */
-export type BlockSchedule = ({ kind: 'weekdays'; weekdays: number[]; from?: string } | { kind: 'every'; days: number; from: string } | { kind: 'weeks'; weeks: number; from: string; gaps?: LongGap[] }) & ScheduleEnd
+/** When a block's classes are: on chosen weekdays, every so many working days, every so many weeks, or on picked dates. Dates are inclusive. */
+export type BlockSchedule = (
+  | { kind: 'weekdays'; weekdays: number[]; from?: string }
+  | { kind: 'every'; days: number; from: string }
+  | { kind: 'weeks'; weeks: number; from: string; gaps?: LongGap[] }
+  /** Picked dates with no pattern, sorted; the last one is where it ends. */
+  | { kind: 'dates'; dates: string[]; from?: string }
+) & ScheduleEnd
 
 /** A block of time on the weekly calendar. Repeats every week on `weekday`, unless it has a schedule or a date. */
 export interface TimeBlock extends BlockLook {

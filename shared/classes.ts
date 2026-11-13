@@ -78,6 +78,13 @@ function scheduledDates(block: TimeBlock, daysOff: number[], from: string, to: s
     return dates
   }
 
+  if (schedule?.kind === 'dates') {
+    // Picked by hand, so days off don't take any away.
+    const start = later(from, schedule.from)
+    const end = earlier(to, schedule.until)
+    return schedule.dates.filter((date) => date >= start && date <= end)
+  }
+
   if (schedule?.kind === 'weeks') {
     const end = earlier(to, schedule.until)
     for (let date = schedule.from; date <= end; date = addDays(date, 7 * (schedule.weeks + extraWeeks(schedule, date)))) {
@@ -212,6 +219,7 @@ export function shiftBlock(block: TimeBlock, days: number, start: number, end: n
   const { schedule } = block
   if (block.date) return { ...moved, date: addDays(block.date, days) }
   if (schedule?.kind === 'every') return { ...moved, schedule: { ...schedule, from: addDays(schedule.from, days) } }
+  if (schedule?.kind === 'dates') return { ...moved, schedule: { ...schedule, dates: schedule.dates.map((d) => addDays(d, days)) } }
   if (schedule?.kind === 'weeks') {
     const gaps = schedule.gaps?.map((g) => ({ ...g, after: addDays(g.after, days) }))
     return { ...moved, schedule: { ...schedule, from: addDays(schedule.from, days), ...(gaps && { gaps }) } }
@@ -243,6 +251,18 @@ export function moveFrom(
   const schedule: BlockSchedule = block.schedule ?? { kind: 'weekdays', weekdays: [block.weekday] }
   const series = block.series ?? block.id
   const parts: TimeBlock[] = []
+
+  // Picked dates split cleanly: the ones from the cut on (on those weekdays, if given) move, the rest stay.
+  if (schedule.kind === 'dates') {
+    const moving = (d: string) => d >= cut && (!weekdays || weekdays.includes(weekdayOf(d)))
+    const before = schedule.dates.filter((d) => !moving(d))
+    const after = schedule.dates.filter(moving)
+    if (before.length > 0) parts.push({ ...block, series, weekday: weekdayOf(before[0]), schedule: { kind: 'dates', dates: before } })
+    const mover: TimeBlock = { ...block, id: before.length > 0 ? newId() : block.id, series, weekday: weekdayOf(after[0] ?? cut), schedule: { kind: 'dates', dates: after } }
+    const owned = records.map((r) => (r.blockId === block.id && moving(r.date) ? { ...r, blockId: mover.id } : r))
+    const moved = shiftBlock(mover, days, start, end)
+    return { blocks: [...parts, moved], moved, records: shiftRecords(owned, mover, moved, daysOff, days) }
+  }
 
   const hasEarlier = !schedule.from || classDates(block, daysOff, schedule.from, addDays(cut, -1)).length > 0
   if (hasEarlier) {
@@ -315,12 +335,18 @@ const longDate = (date: string): string => {
 
 /** "Every Mon and Thu until 28 February 2027: 34 classes." */
 export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: string, blockEnd = 0): string {
+  if (schedule.kind === 'dates') {
+    const dates = classDates({ schedule, weekday: 0, end: blockEnd } as TimeBlock, daysOff, '0000-01-01', '9999-12-31')
+    if (dates.length === 0) return 'Pick at least one date.'
+    if (dates.length === 1) return `1 class, on ${longDate(dates[0])}.`
+    return `${dates.length} classes on picked dates, from ${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}.`
+  }
   const repeats =
     schedule.kind === 'weeks'
       ? `${schedule.weeks === 1 ? 'Every week' : `Every ${schedule.weeks} weeks`} from ${longDate(schedule.from)}`
       : schedule.kind === 'every'
       ? `${schedule.days === 1 ? 'Every working day' : `Every ${schedule.days} working days`} from ${longDate(schedule.from)}`
-      : `Every ${joined([...schedule.weekdays].sort().map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
+      : `Every ${joined([...(schedule as { weekdays: number[] }).weekdays].sort().map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
   if (!schedule.until) return `${repeats}.`
   const block = { schedule, weekday: 0, end: blockEnd } as TimeBlock
   const count = classDates(block, daysOff, schedule.from ?? today, schedule.until).length

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, scheduleText, hasPassed, isWebLink, setTopics } from '../shared/classes'
+import { minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, moveFrom, scheduleText, hasPassed, isWebLink, setTopics } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -208,6 +208,47 @@ describe('class links', () => {
     expect(isWebLink('file:///C:/x.exe')).toBe(false)
     expect(isWebLink('javascript:alert(1)')).toBe(false)
     expect(isWebLink('https://')).toBe(false)
+  })
+})
+
+describe('custom dates', () => {
+  // 6 meetings at the same time on dates with no pattern, over two months.
+  const DATES = ['2026-11-05', '2026-11-13', '2026-11-24', '2026-12-01', '2026-12-02', '2026-12-17']
+  const meetings = (dates = DATES) => block({ weekday: 3, schedule: { kind: 'dates', dates } })
+  let ids = 0
+  const newId = () => `n${++ids}`
+
+  it('has a class on each picked date and nowhere else, days off or not', () => {
+    expect(classDates(meetings(), WEEKENDS, '2026-01-01', '2027-12-31')).toEqual(DATES)
+    expect(classDates(meetings(), WEEKENDS, '2026-11-10', '2026-11-30')).toEqual(['2026-11-13', '2026-11-24'])
+  })
+  it('loses a class when its date is taken out', () => {
+    expect(classDates(meetings(DATES.filter((d) => d !== '2026-11-24')), [], '2026-01-01', '2027-12-31')).toHaveLength(5)
+  })
+  it('says how many classes and from when to when', () => {
+    expect(scheduleText({ kind: 'dates', dates: DATES }, WEEKENDS, MONDAY)).toBe('6 classes on picked dates, from 5 November 2026 to 17 December 2026.')
+  })
+  it('moves only one date when one class is moved', () => {
+    const records = moveClass([], meetings(), '2026-11-24', { date: '2026-11-25', start: 600, end: 660 })
+    const shown = (week: string[]) => classesInWeek([meetings()], records, [], week).map((c) => c.shownOn)
+    expect(shown(['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'])).toEqual(['2026-11-25'])
+    expect(shown(THIS_WEEK)).toEqual(['2026-11-05'])
+  })
+  it('shifts every date from the cut on with a move from now on, and keeps the earlier ones', () => {
+    const { blocks } = moveFrom(meetings(), [], [], '2026-11-24', { days: 1, start: 600, end: 660 }, undefined, newId)
+    const all = blocks.flatMap((b) => classDates(b, [], '2026-01-01', '2027-12-31')).sort()
+    expect(all).toEqual(['2026-11-05', '2026-11-13', '2026-11-25', '2026-12-02', '2026-12-03', '2026-12-18'])
+  })
+  it('moves only that weekday from now on in weekday mode', () => {
+    const { blocks } = moveFrom(meetings(), [], [], '2026-11-24', { days: 1, start: 600, end: 660 }, [1], newId)
+    const all = blocks.flatMap((b) => classDates(b, [], '2026-01-01', '2027-12-31')).sort()
+    // Tuesdays from 24 Nov on (24 Nov, 1 Dec) go to Wednesday; 2 Dec and 17 Dec stay.
+    expect(all).toEqual(['2026-11-05', '2026-11-13', '2026-11-25', '2026-12-02', '2026-12-02', '2026-12-17'])
+  })
+  it('keeps what is set on a class when the dates move', () => {
+    const records = setTopics([], meetings(), [], '2026-12-01', { text: 'Review', following: 0, numbered: false })
+    const result = moveFrom(meetings(), records, [], '2026-11-24', { days: 1, start: 600, end: 660 }, undefined, newId)
+    expect(result.records.find((r) => r.topic === 'Review')?.date).toBe('2026-12-02')
   })
 })
 

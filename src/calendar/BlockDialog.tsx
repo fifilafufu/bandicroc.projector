@@ -13,6 +13,7 @@ import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
 import { LENGTHS, lengthLabel } from './PresetDialog'
 import { WeekdayPicker } from './WeekdayPicker'
+import { DatesPicker } from './DatesPicker'
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -22,13 +23,14 @@ export type BlockDraft = Omit<TimeBlock, 'id'> & { id?: string }
 /** The value of a time box: it has no 24:00, so the end of the day is 00:00. */
 const timeValue = (minutes: number) => timeLabel(minutes % DAY_MINUTES)
 
-type Repeat = 'weekly' | 'every' | 'weeks' | 'once'
+type Repeat = 'weekly' | 'every' | 'weeks' | 'once' | 'dates'
 
 const REPEATS: { value: Repeat; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'every', label: 'Every few days' },
   { value: 'weeks', label: 'Every few weeks' },
-  { value: 'once', label: 'One time' }
+  { value: 'once', label: 'One time' },
+  { value: 'dates', label: 'Custom' }
 ]
 
 export function BlockDialog({
@@ -122,9 +124,10 @@ export function BlockDialog({
 
   const saved = draft.schedule
   const clickedDate = item?.shownOn ?? weekDates[draft.weekday]
-  const [repeat, setRepeat] = useState<Repeat>(draft.date ? 'once' : saved?.kind === 'every' || saved?.kind === 'weeks' ? saved.kind : 'weekly')
+  const [repeat, setRepeat] = useState<Repeat>(draft.date ? 'once' : saved?.kind === 'every' || saved?.kind === 'weeks' || saved?.kind === 'dates' ? saved.kind : 'weekly')
   const [date, setDate] = useState(draft.date ?? clickedDate)
   const [weekdays, setWeekdays] = useState(saved?.kind === 'weekdays' ? saved.weekdays : [draft.weekday])
+  const [pickedDates, setPickedDates] = useState(saved?.kind === 'dates' ? saved.dates : [draft.date ?? clickedDate])
   const [everyDays, setEveryDays] = useState(saved?.kind === 'every' ? saved.days : 2)
   const [everyWeeks, setEveryWeeks] = useState(saved?.kind === 'weeks' ? saved.weeks : 4)
   const [gap, setGap] = useState(saved && item ? extraWeeks(saved, item.date) : 0)
@@ -141,7 +144,9 @@ export function BlockDialog({
   const goalStart = goals.find((g) => g.id === endGoal)?.start
   const period = { ...(until && { until }), ...(endGoal && { untilGoal: endGoal }), ...(goalStart !== undefined && { untilStart: goalStart }) }
   const schedule: BlockSchedule | undefined =
-    repeat === 'every'
+    repeat === 'dates'
+      ? { kind: 'dates', dates: pickedDates }
+      : repeat === 'every'
       ? { kind: 'every', days: everyDays, from: startDate, ...period }
       : repeat === 'weeks'
       ? { kind: 'weeks', weeks: everyWeeks, from: startDate, ...period, ...(saved?.kind === 'weeks' && saved.gaps && { gaps: saved.gaps }) }
@@ -149,8 +154,8 @@ export function BlockDialog({
         ? { kind: 'weekdays', weekdays, ...(from && { from }), ...period }
         : undefined
 
-  const periodOk = repeat === 'once' || !until || until >= (counted ? startDate : from)
-  const whenOk = repeat === 'once' ? date !== '' : repeat === 'every' ? everyDays >= 1 : repeat === 'weeks' ? everyWeeks >= 1 : weekdays.length > 0
+  const periodOk = repeat === 'once' || repeat === 'dates' || !until || until >= (counted ? startDate : from)
+  const whenOk = repeat === 'once' ? date !== '' : repeat === 'dates' ? pickedDates.length > 0 : repeat === 'every' ? everyDays >= 1 : repeat === 'weeks' ? everyWeeks >= 1 : weekdays.length > 0
   // A link needs an http(s) address; "What it says" alone isn't one.
   const linkProblem = !linkUrl.trim() ? (linkLabel.trim() ? 'Add the link itself under Your link.' : null) : isWebLink(linkUrl) ? null : 'The link must start with http:// or https://.'
   const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk && linkProblem === null
@@ -163,7 +168,7 @@ export function BlockDialog({
     const pinned = block.folder && repeat !== 'once' ? { folder: block.folder, ...(folderStart && { folderStart }), ...(perClass && perClass > 1 && { perClass }), ...(leftOut?.length && { leftOut }) } : {}
     const details = { ...(note && { note }), ...pinned }
     if (repeat === 'once') return { ...rest, ...details, title, date, weekday: weekdayOf(date) }
-    const weekday = repeat === 'weekly' ? weekdays[0] : weekdayOf(startDate)
+    const weekday = repeat === 'weekly' ? weekdays[0] : repeat === 'dates' ? weekdayOf(pickedDates[0]) : weekdayOf(startDate)
     return { ...rest, ...details, title, weekday, ...(schedule && { schedule }) }
   }
 
@@ -355,7 +360,8 @@ export function BlockDialog({
           </div>
         </div>
         {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
-        {repeat !== 'once' && (
+        {repeat === 'dates' && <DatesPicker picked={pickedDates} onChange={setPickedDates} />}
+        {repeat !== 'once' && repeat !== 'dates' && (
           <div className="block-fields" data-tour="block-repeat">
             {repeat === 'weeks' && (
               <label className="lesson-field">
