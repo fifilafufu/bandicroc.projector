@@ -35,6 +35,8 @@ export interface TopicEdit {
   link?: ClassLink | null
   /** How many of the classes after it get it too. */
   following: number
+  /** How many after it had it before (see topicRun): those past `following` lose it. */
+  before?: number
   /** Counts the classes: Mini test 1, Mini test 2. */
   numbered: boolean
 }
@@ -217,17 +219,46 @@ export function numberedTopic(topic: string, i: number): string {
   return match ? `${match[1]} ${Number(match[2]) + i}` : `${topic} ${i + 1}`
 }
 
+/** How many runs of one class to look at, at most, for a topic repeated onto the next ones. */
+const MAX_RUN = 500
+
+const recordOf = (records: ClassRecord[], c: ClassRef) => records.find((r) => sameClass(r, c.block.id, c.date))
+const sameLink = (a?: ClassLink, b?: ClassLink) => (a?.label ?? '') === (b?.label ?? '') && (a?.url ?? '') === (b?.url ?? '')
+
+/**
+ * How far the topic (or, with no topic, the link) of the class on `date` goes on: how many of the classes after it carry
+ * it, up to the last one in a row, and whether they count up (Mini test 3, 4, 5). The next class shows one less.
+ */
+export function topicRun(block: TimeBlock, records: ClassRecord[], daysOff: number[], date: string, blocks: TimeBlock[] = [block]): { following: number; numbered: boolean } {
+  const [first, ...rest] = classesFrom(block, records, daysOff, date, MAX_RUN, blocks)
+  const own = first && recordOf(records, first)
+  const topic = own?.topic
+  if (!topic && !own?.link) return { following: 0, numbered: false }
+  const nextTopic = rest[0] && recordOf(records, rest[0])?.topic
+  const numbered = !!topic && nextTopic === numberedTopic(topic, 1) && nextTopic !== topic
+  const expected = (i: number) => (numbered ? numberedTopic(topic!, i) : topic)
+  let following = 0
+  for (const c of rest) {
+    const r = recordOf(records, c)
+    const fits = topic ? r?.topic === expected(following + 1) : !r?.topic && sameLink(r?.link, own?.link)
+    if (!fits) break
+    following++
+  }
+  return { following, numbered }
+}
+
 /** Records with a topic and/or link on one class and the ones after it. An empty topic takes it away. */
-export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, link, following, numbered }: TopicEdit, blocks: TimeBlock[] = [block]): ClassRecord[] {
+export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, link, following, before = 0, numbered }: TopicEdit, blocks: TimeBlock[] = [block]): ClassRecord[] {
   const topic = text?.trim()
-  return classesFrom(block, records, daysOff, date, following + 1, blocks).reduce(
-    (next, c, i) =>
-      changeClass(next, c.block.id, c.date, {
-        ...(text !== undefined && { topic: !topic ? undefined : numbered ? numberedTopic(topic, i) : topic }),
-        ...(link !== undefined && { link: link ?? undefined })
-      }),
-    records
-  )
+  const classes = classesFrom(block, records, daysOff, date, Math.max(following, before) + 1, blocks)
+  return classes.reduce((next, c, i) => {
+    // Past the new count, a class that had it before loses what made it part of the run: its topic, or its link when it has no topic.
+    if (i > following) return changeClass(next, c.block.id, c.date, recordOf(next, c)?.topic ? { topic: undefined } : { link: undefined })
+    return changeClass(next, c.block.id, c.date, {
+      ...(text !== undefined && { topic: !topic ? undefined : numbered ? numberedTopic(topic, i) : topic }),
+      ...(link !== undefined && { link: link ?? undefined })
+    })
+  }, records)
 }
 
 /** Whether `url` is a web address a class link may open: http:// or https:// and nothing else. */

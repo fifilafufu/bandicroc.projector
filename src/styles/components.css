@@ -2558,6 +2558,13 @@ button.home-calendar {
 .every-days {
   width: 72px;
 }
+.inline-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--text-2);
+}
 .dialog-action-left {
   margin-right: auto;
 }

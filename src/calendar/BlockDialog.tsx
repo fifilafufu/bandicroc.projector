@@ -38,6 +38,7 @@ export function BlockDialog({
   daysOff,
   goals,
   reach,
+  run,
   onClose,
   onSave,
   onDelete,
@@ -58,6 +59,8 @@ export function BlockDialog({
   goals: Goal[]
   /** The dates of this many classes, starting with the one that was clicked. */
   reach: (count: number) => string[]
+  /** How many classes after the clicked one carry its topic (or link) now, and whether they count up. */
+  run: { following: number; numbered: boolean }
   onClose: () => void
   /** `gap`: the weeks on top of the usual gap after this class, if there's a choice. */
   /** `files`: how the pinned folder's files go on the classes, when set in the Files dialog; `classFiles`: the files of the clicked class, when changed. */
@@ -73,8 +76,8 @@ export function BlockDialog({
   const [block, setBlock] = useState(draft)
   const [asPreset, setAsPreset] = useState(false)
   const [topic, setTopic] = useState(item?.topic ?? '')
-  const [following, setFollowing] = useState(0)
-  const [numbered, setNumbered] = useState(false)
+  const [following, setFollowing] = useState(run.following)
+  const [numbered, setNumbered] = useState(run.numbered)
   const [linkLabel, setLinkLabel] = useState(item?.link?.label ?? '')
   const [linkUrl, setLinkUrl] = useState(item?.link?.url ?? '')
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
@@ -172,7 +175,7 @@ export function BlockDialog({
   const linkNow = linkUrl.trim() ? { label: linkLabel.trim(), url: linkUrl.trim() } : null
   const topicChanged = topic.trim() !== (item?.topic ?? '')
   const linkChanged = (linkNow?.label ?? '') !== (item?.link?.label ?? '') || (linkNow?.url ?? '') !== (item?.link?.url ?? '')
-  // Nothing changed but "Also the next" set: the topic is copied on, and the link too when there is one.
+  // Nothing changed but "Repeat for" set: the topic is copied on, and the link too when there is one.
   const copying = !topicChanged && !linkChanged
   const topicGoes = topicChanged || copying
   const linkGoes = linkChanged || (copying && linkNow !== null)
@@ -181,18 +184,19 @@ export function BlockDialog({
     const dates = reach(following + 1)
     const last = dayLabel(dates[dates.length - 1], new Date())
     const left = dates.length <= following ? ` That’s all that’s left of this block.` : ''
+    const dropped = run.following > following ? (run.following - following === 1 ? ' The class after that loses it.' : ` The ${run.following - following} classes after that lose it.`) : ''
     const name = topic.trim()
     const parts = [
       topicGoes && (name ? (numbered && dates.length > 1 ? `${numberedTopic(name, 0)} to ${numberedTopic(name, dates.length - 1)}` : name) : 'No topic'),
       linkGoes && (linkNow ? `the link “${linkNow.label || linkNow.url}”` : 'no link')
     ].filter(Boolean)
-    return `${parts.join(' and ')} on ${dates.length} classes, up to ${last}.${left}`.replace(/^./, (c) => c.toUpperCase())
+    return `${parts.join(' and ')} on ${dates.length} classes, up to ${last}.${left}${dropped}`.replace(/^./, (c) => c.toUpperCase())
   }
 
   /** What was done to the topic and the link, if anything. */
   const topicEdit = (): TopicEdit | undefined =>
-    item && (topicChanged || linkChanged || following > 0)
-      ? { ...(topicGoes && { text: topic }), ...(linkGoes && { link: linkNow }), following, numbered: numbered && following > 0 }
+    item && (topicChanged || linkChanged || following !== run.following || numbered !== run.numbered)
+      ? { ...(topicGoes && { text: topic }), ...(linkGoes && { link: linkNow }), following, before: run.following, numbered: numbered && following > 0 }
       : undefined
 
   function repeatsText(): string {
@@ -282,8 +286,11 @@ export function BlockDialog({
                 <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
               </label>
               <label className="lesson-field">
-                <span className="field-label">Also the next</span>
-                <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many of the next classes get this topic and link" />
+                <span className="field-label">Repeat for</span>
+                <span className="inline-count">
+                  <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more classes get this topic and link" />
+                  more {following === 1 ? 'class' : 'classes'}
+                </span>
               </label>
             </div>
             <div className="block-fields" data-tour="block-link">
@@ -310,7 +317,7 @@ export function BlockDialog({
                 )}
               </>
             )}
-            {following > 0 && (
+            {(following > 0 || run.following > 0) && (
               <>
                 <label className="check-row">
                   <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />

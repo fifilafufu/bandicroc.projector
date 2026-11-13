@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classesFrom, classesInWeek, moveClass, moveFrom, numberedTopic, setTopics } from '../shared/classes'
+import { classesFrom, classesInWeek, moveClass, moveFrom, numberedTopic, setTopics, topicRun } from '../shared/classes'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 // Monday and Wednesday at 10:00, from Monday 2 November 2026.
@@ -55,5 +55,35 @@ describe('one-time blocks', () => {
     const [shown] = classesInWeek([once], records, [], NOV)
     expect(shown.topic).toBe('Exam')
     expect(shown.link?.label).toBe('Join')
+  })
+})
+
+describe('Repeat for, opened again', () => {
+  const run = setTopics([], block, [], '2026-11-02', { text: 'Mini test', following: 3, numbered: true })
+
+  it('shows how many classes after it still have the topic, one less on each next class', () => {
+    expect(topicRun(block, run, [], '2026-11-02')).toEqual({ following: 3, numbered: true })
+    expect(topicRun(block, run, [], '2026-11-04')).toEqual({ following: 2, numbered: true })
+    expect(topicRun(block, run, [], '2026-11-11')).toEqual({ following: 0, numbered: false })
+    expect(topicRun(block, run, [], '2026-11-16')).toEqual({ following: 0, numbered: false })
+  })
+  it('counts a plain repeated topic and a link on its own', () => {
+    const plain = setTopics([], block, [], '2026-11-02', { text: 'Rome', following: 2, numbered: false })
+    expect(topicRun(block, plain, [], '2026-11-02')).toEqual({ following: 2, numbered: false })
+    const zoom = setTopics([], block, [], '2026-11-02', { link: { label: 'Join', url: 'https://example.com' }, following: 4, numbered: false })
+    expect(topicRun(block, zoom, [], '2026-11-02').following).toBe(4)
+  })
+  it('stops at a class with another topic', () => {
+    const changed = setTopics(run, block, [], '2026-11-09', { text: 'Revision', following: 0, numbered: false })
+    expect(topicRun(block, changed, [], '2026-11-02').following).toBe(1)
+  })
+  it('lowered, takes the topic off the classes past the new count', () => {
+    const lower = setTopics(run, block, [], '2026-11-02', { following: 1, before: 3, numbered: true })
+    expect(topics([block], lower, NOV)).toEqual(['2026-11-02 Mini test 1', '2026-11-04 Mini test 2'])
+    expect(topicRun(block, lower, [], '2026-11-02').following).toBe(1)
+  })
+  it('raised, adds more classes', () => {
+    const more = setTopics(run, block, [], '2026-11-02', { text: 'Mini test 1', following: 5, before: 3, numbered: true })
+    expect(topicRun(block, more, [], '2026-11-02').following).toBe(5)
   })
 })

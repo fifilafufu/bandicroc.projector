@@ -85,9 +85,9 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'starter-apply', title: 'Edit them any time', text: 'Once added they sit in Presets under Edit calendar: double-click one to edit it, use Select to change several, × to delete, and Starter sets to come back here.' }
   ],
   blockEdit: [
-    { target: 'block-class', title: 'This class only', text: 'Opened from a class, the top part is about that one class: cancel it, move it, or give it a topic such as “Mini test”. Also the next puts the same topic on the classes after it, and Number them counts them: Mini test 1, 2, 3.' },
+    { target: 'block-class', title: 'This class only', text: 'Opened from a class, the top part is about that one class: cancel it, move it, or give it a topic such as “Mini test”. Repeat for puts the same topic on that many classes after it, and Number them counts them: Mini test 1, 2, 3. Opened again, it shows how many still have it.' },
     { target: 'block-class-files', title: 'Files of this class', text: 'The files from the pinned folder that go with this class. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other classes stay as they are.' },
-    { target: 'block-link', title: 'A link for this class', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Also the next puts it on the following classes too. It opens only when you click its button in the class details.' },
+    { target: 'block-link', title: 'A link for this class', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Repeat for puts it on the following classes too. It opens only when you click its button in the class details.' },
     { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
     { target: 'block-repeat', title: 'When it repeats', text: 'Weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or pick How long and To follows.' },
