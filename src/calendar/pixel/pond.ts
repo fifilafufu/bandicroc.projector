@@ -93,7 +93,7 @@ export function pondScene(): PixelScene {
       // The sun's reflection, and the moon's, as bright as it is full and the sky is dark.
       const bodies = [
         ...(sky.sun ? [{ ...sky.sun, glow: 1 }] : []),
-        ...(sky.moon ? [{ ...sky.moon, glow: 0.55 * Math.sqrt(sky.moon.lit) * (1 - 0.7 * sunShown(minute)) }] : [])
+        ...(sky.moon ? [{ ...sky.moon, glow: 0.55 * Math.sqrt(sky.moon.lit) * (1 - 0.7 * sunShown(minute)) * (1 - sky.moon.low) }] : [])
       ]
       for (const body of bodies) {
         const bx = px(view, body.x * 1200)

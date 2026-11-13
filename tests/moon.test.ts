@@ -65,15 +65,27 @@ describe('moon in the sky', () => {
 })
 
 describe('sun and moon in the scene', () => {
-  it('puts a rising moon where the sun is at sunrise, and a setting one where it is at sunset', () => {
-    const rising = skyBodies(0, { along: 0, lit: 1, litRight: true }).moon
-    const setting = skyBodies(0, { along: 1, lit: 1, litRight: true }).moon
-    expect(rising?.x).toBeCloseTo(skyBody(6 * 60).x, 5)
-    expect(setting?.x).toBeCloseTo(skyBody(20 * 60).x, 5)
+  it('rises from behind the hills where the sun comes up, and sets behind them where it goes down', () => {
+    const rising = skyBodies(0, { along: 0.001, lit: 1, litRight: true }).moon
+    const setting = skyBodies(0, { along: 0.999, lit: 1, litRight: true }).moon
+    const high = skyBodies(0, { along: 0.5, lit: 1, litRight: true }).moon
+    expect(rising?.x).toBeCloseTo(skyBody(6 * 60).x, 2)
+    expect(setting?.x).toBeCloseTo(skyBody(20 * 60).x, 2)
+    // At the horizon it's below the far hills of every scene (their tops are under 0.7 of the height).
+    expect(rising!.low).toBeGreaterThan(0.95)
+    expect(rising!.y).toBeGreaterThan(0.8)
+    expect(setting!.y).toBeGreaterThan(0.8)
+    expect(high!.low).toBe(0)
+    expect(high!.y).toBeLessThan(0.4)
+    // Sinking smoothly: an hour before setting it's a little lower than at its height, not gone.
+    const late = skyBodies(0, { along: 0.95, lit: 1, litRight: true }).moon
+    expect(late!.y).toBeGreaterThan(high!.y)
+    expect(late!.y).toBeLessThan(setting!.y)
   })
 
   it('hides the moon when it is down or too thin to see, and the sun at night', () => {
     expect(skyBodies(12 * 60, { along: -0.5, lit: 1, litRight: true }).moon).toBeNull()
+    expect(skyBodies(12 * 60, { along: 1.01, lit: 1, litRight: true }).moon).toBeNull()
     expect(skyBodies(12 * 60, { along: 0.5, lit: 0.01, litRight: true }).moon).toBeNull()
     expect(skyBodies(23 * 60, null).sun).toBeNull()
     const both = skyBodies(12 * 60, { along: 0.3, lit: 0.4, litRight: false })

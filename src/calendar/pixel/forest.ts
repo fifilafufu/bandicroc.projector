@@ -98,7 +98,7 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof F
   // A path of glitter under the sun, and a fainter one under the moon, as bright as it is full and the sky is dark.
   const paths = [
     ...(sky.sun ? [{ x: sky.sun.x, chance: 0.18, amount: 0.75 }] : []),
-    ...(sky.moon ? [{ x: sky.moon.x, chance: 0.08 * sky.moon.lit * (1 - sunShown(minute)), amount: 0.5 }] : [])
+    ...(sky.moon ? [{ x: sky.moon.x, chance: 0.08 * sky.moon.lit * (1 - sunShown(minute)) * (1 - sky.moon.low), amount: 0.5 }] : [])
   ]
   const spread = 34 * view.s + 2
   const step = Math.floor(t * 3)

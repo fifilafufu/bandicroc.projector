@@ -176,8 +176,8 @@ const MOON_SEEN = 0.03
 export interface SkyBodies {
   /** Parts of the scene's width and height, as skyBody. Null when down. */
   sun: { x: number; y: number } | null
-  /** `lit` 0–1, and whether the lit side is on the right of the picture as drawn. */
-  moon: { x: number; y: number; lit: number; litRight: boolean } | null
+  /** `lit` 0–1, whether the lit side is on the right of the picture as drawn, and `low` 1 at the horizon, 0 once clear of it. */
+  moon: { x: number; y: number; low: number; lit: number; litRight: boolean } | null
 }
 
 /**
@@ -189,9 +189,17 @@ export function skyBodies(minute: number, moon: { along: number; lit: number; li
   if (!moon || moon.lit < MOON_SEEN) return { sun, moon: null }
   const rise = (REF_SUNRISE - DAWN) / (NIGHT - DAWN)
   const set = (REF_SUNSET - DAWN) / (NIGHT - DAWN)
-  const passed = rise + moon.along * (set - rise)
-  return { sun, moon: passed >= 0 && passed <= 1 ? { ...skyArc(passed), lit: moon.lit, litRight: moon.litRight } : null }
+  if (moon.along <= 0 || moon.along >= 1) return { sun, moon: null }
+  // Near its rising and setting it sinks below the arc, slowly at first, behind the hills, so it reaches the horizon at its real time.
+  const low = Math.max(0, 1 - Math.min(moon.along, 1 - moon.along) / MOON_SINKING)
+  const { x, y } = skyArc(rise + moon.along * (set - rise))
+  return { sun, moon: { x, y: y + MOON_SINK * low * low, low, lit: moon.lit, litRight: moon.litRight } }
 }
+
+/** How much of its way up (from rising) or down (to setting) the moon spends sinking behind the hills: about an hour. */
+const MOON_SINKING = 0.1
+/** How far below its arc it is at the horizon, as a part of the scene's height: under the far hills of every scene. */
+const MOON_SINK = 0.26
 
 /** Where the light comes from, for rims and shading: the sun, else the moon, else the middle of the arc. */
 export const lightX = (sky: SkyBodies): number => (sky.sun ?? sky.moon ?? skyArc(0.5)).x
