@@ -171,9 +171,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 
 ## Phase 5 — Packaging
 
-- [ ] **5.1 Final installer**
-  The installer itself was built early as 2.4b. Here: give the app its own icon, set the version to 1.0.0, and build the installer for the finished app.
-  *Done when:* installing the new `.exe` over an older install keeps all data and shows every feature; the Start-menu entry and the app window show the app's own icon.
+- [x] **5.1 Final installer** Version 1.0.0 with the bandicroc icon; `npm run dist` builds the installer, which installs over an older version and keeps all data.
 
 ## To do / known issues
 
