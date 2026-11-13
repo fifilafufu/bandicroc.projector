@@ -659,7 +659,7 @@ export function WeekGrid({
               const { block } = item
               const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
               const isCovered = covered.has(item.key)
-              const note = isCovered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
+              const note = isCovered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : block.date ? 'once' : null
               const circle = !item.cancelled && countsAsLesson(block, presets)
               return (
                 <div

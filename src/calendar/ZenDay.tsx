@@ -145,7 +145,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   const classBlock = (item: CalendarClass) => {
     const { block } = item
-    const note = item.cancelled ? 'cancelled' : item.moved ? 'moved' : block.date ? 'once' : null
+    const note = item.cancelled ? 'cancelled' : block.date ? 'once' : null
     const circle = !item.cancelled && countsAsLesson(block, presets)
     return (
       <div
