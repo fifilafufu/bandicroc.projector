@@ -1,5 +1,5 @@
 import { timeLabel } from '../../shared/blocks'
-import { minutesLeft, scheduleText, type CalendarClass } from '../../shared/classes'
+import { minutesLeft, type CalendarClass } from '../../shared/classes'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { useContext, useEffect, useState } from 'react'
 import { fileName, shownTopic } from '../../shared/folders'
@@ -20,7 +20,6 @@ function lengthLabel(minutes: number): string {
 /** What the calendar knows about one class, to read only. */
 export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { item: CalendarClass; title: string; daysOff: number[]; marked: boolean; now: Date; onClose: () => void }) {
   const { block } = item
-  const repeats = block.date ? 'One time' : block.schedule ? scheduleText(block.schedule, daysOff, dayKey(now), block.end) : 'Every week'
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const topic = shownTopic(item)
   const state = item.cancelled ? 'cancelled' : marked ? progressState(item) : null
@@ -45,8 +44,6 @@ export function ClassDetails({ item, title, daysOff, marked, now, onClose }: { i
               {left !== null && <strong> · {lengthLabel(left)} left</strong>}
             </span>
           </dd>
-          <dt>Repeats</dt>
-          <dd>{repeats.replace(/\.$/, '')}</dd>
         </dl>
 
         {block.note && <p className="class-note">{block.note}</p>}
