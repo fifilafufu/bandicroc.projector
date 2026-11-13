@@ -63,21 +63,26 @@ export async function loadNotesIndex(): Promise<NoteIndexEntry[]> {
   return index.filter((e): e is NoteIndexEntry => typeof e?.originalPath === 'string' && typeof e?.copyPath === 'string')
 }
 
-/** Records a saved copy in notes-index.json, replacing its earlier entry. */
-export async function recordNote(originalPath: string, copyPath: string): Promise<void> {
-  const index = await readJson<NoteIndexEntry[]>('notes-index.json', [])
-  const others = index.filter((e) => e.copyPath !== copyPath)
-  await writeJson('notes-index.json', [...others, { originalPath, copyPath, lastEdited: new Date().toISOString() }])
-}
-
-// One write at a time: two at once would share the temp file.
+// One write at a time: two at once would share the temp file, and a read-change-write could lose the other's change.
 let lastWrite: Promise<unknown> = Promise.resolve()
 
-function writeInTurn(name: string, value: unknown): Promise<void> {
-  const write = lastWrite.catch(() => undefined).then(() => writeJson(name, value))
-  lastWrite = write
-  return write
+function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  const run = lastWrite.catch(() => undefined).then(task)
+  lastWrite = run
+  return run
 }
+
+const writeInTurn = (name: string, value: unknown): Promise<void> => inTurn(() => writeJson(name, value))
+
+/** Records a saved copy in notes-index.json, replacing its earlier entry. */
+export function recordNote(originalPath: string, copyPath: string): Promise<void> {
+  return inTurn(async () => {
+    const index = await loadNotesIndex()
+    const others = index.filter((e) => e.copyPath !== copyPath)
+    await writeJson('notes-index.json', [...others, { originalPath, copyPath, lastEdited: new Date().toISOString() }])
+  })
+}
+
 
 export async function loadBlocks(): Promise<CalendarBlocks> {
   const data = await readJson<CalendarBlocks>('blocks.json', EMPTY_CALENDAR)
@@ -111,7 +116,7 @@ export function saveGoals(goals: Goal[]): Promise<void> {
   return writeInTurn('goals.json', goals)
 }
 
-export async function loadSettings(): Promise<Settings> {
+async function readSettings(): Promise<Settings> {
   const saved = await readJson<Partial<Settings> & { mainFolder?: unknown }>('settings.json', {})
   const { mainFolder: oldMainFolder, ...rest } = saved
   const settings: Settings = { ...DEFAULT_SETTINGS, ...rest }
@@ -131,10 +136,26 @@ export async function loadSettings(): Promise<Settings> {
   return settings
 }
 
-export async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
-  const next = { ...(await loadSettings()), ...patch }
-  await writeJson('settings.json', next)
-  return next
+// Settings are read from disk once and kept here: every file the UI shows checks them.
+let settingsNow: Promise<Settings> | null = null
+
+/** A copy of the settings, so a caller changing it never changes the kept ones. */
+export async function loadSettings(): Promise<Settings> {
+  settingsNow ??= readSettings().catch((error) => {
+    settingsNow = null
+    throw error
+  })
+  return structuredClone(await settingsNow)
+}
+
+/** Changes go one at a time, each on top of the one before, so two quick changes never undo each other. */
+export function updateSettings(patch: Partial<Settings>): Promise<Settings> {
+  return inTurn(async () => {
+    const next = { ...(await loadSettings()), ...patch }
+    await writeJson('settings.json', next)
+    settingsNow = Promise.resolve(next)
+    return structuredClone(next)
+  })
 }
 
 /** Saved themes: the user's own and edited built-ins (under the built-in's id). */

@@ -19,21 +19,29 @@ export async function checkFolder(path: string): Promise<FolderCheck> {
   }
 }
 
-/** Counts PDF/PNG/JPG files in a folder and every folder inside it. */
+/** A PDF/PNG/JPG with its size and last change. */
+async function fileEntry(dir: string, name: string): Promise<FileEntry> {
+  const path = join(dir, name)
+  const stat = await fs.stat(path)
+  return { name, path, type: extname(name).toLowerCase() === '.pdf' ? 'pdf' : 'image', size: stat.size, modified: stat.mtimeMs }
+}
+
+/** The shown entries of a folder: its folders and its PDF/PNG/JPG files, by name. */
+async function readEntries(dir: string): Promise<{ folders: string[]; files: string[] }> {
+  const entries = await fs.readdir(dir, { withFileTypes: true })
+  const shown = entries.filter((e) => !isHidden(e.name))
+  return {
+    folders: shown.filter((e) => e.isDirectory()).map((e) => e.name).sort(byName),
+    files: shown.filter((e) => e.isFile() && isSupportedFile(e.name)).map((e) => e.name).sort(byName)
+  }
+}
+
+/** Counts PDF/PNG/JPG files in a folder and every folder inside it; the folders are read side by side. */
 export async function countSupportedFiles(dir: string): Promise<number> {
-  let entries
-  try {
-    entries = await fs.readdir(dir, { withFileTypes: true })
-  } catch {
-    return 0
-  }
-  let count = 0
-  for (const entry of entries) {
-    if (isHidden(entry.name)) continue
-    if (entry.isDirectory()) count += await countSupportedFiles(join(dir, entry.name))
-    else if (entry.isFile() && isSupportedFile(entry.name)) count++
-  }
-  return count
+  const entries = await readEntries(dir).catch(() => null)
+  if (!entries) return 0
+  const inside = await Promise.all(entries.folders.map((name) => countSupportedFiles(join(dir, name))))
+  return inside.reduce((sum, n) => sum + n, entries.files.length)
 }
 
 /**
@@ -41,34 +49,16 @@ export async function countSupportedFiles(dir: string): Promise<number> {
  * first, then one section per nested folder (any depth). Folders without PDF/PNG/JPG files are left out.
  */
 export async function listCategoryFiles(categoryPath: string): Promise<FileSection[]> {
-  const sections = new Map<string, FileEntry[]>()
+  const sections: FileSection[] = []
 
   async function walk(dir: string, rel: string[]): Promise<void> {
-    const entries = await fs.readdir(dir, { withFileTypes: true })
-    for (const entry of entries) {
-      if (isHidden(entry.name)) continue
-      const path = join(dir, entry.name)
-      if (entry.isDirectory()) {
-        await walk(path, [...rel, entry.name])
-      } else if (entry.isFile() && isSupportedFile(entry.name)) {
-        const stat = await fs.stat(path)
-        const title = rel.join(' / ')
-        if (!sections.has(title)) sections.set(title, [])
-        sections.get(title)!.push({
-          name: entry.name,
-          path,
-          type: extname(entry.name).toLowerCase() === '.pdf' ? 'pdf' : 'image',
-          size: stat.size,
-          modified: stat.mtimeMs
-        })
-      }
-    }
+    const { folders, files } = await readEntries(dir)
+    const [entries] = await Promise.all([Promise.all(files.map((name) => fileEntry(dir, name))), ...folders.map((name) => walk(join(dir, name), [...rel, name]))])
+    if (entries.length > 0) sections.push({ title: rel.join(' / '), files: entries })
   }
 
   await walk(categoryPath, [])
-  return [...sections.entries()]
-    .map(([title, files]) => ({ title, files: files.sort((a, b) => byName(a.name, b.name)) }))
-    .sort((a, b) => (a.title === '' ? -1 : b.title === '' ? 1 : byName(a.title, b.title)))
+  return sections.sort((a, b) => (a.title === '' ? -1 : b.title === '' ? 1 : byName(a.title, b.title)))
 }
 
 /** True if `path` is `folder` itself or somewhere inside it. */
@@ -79,26 +69,13 @@ export function isInside(folder: string, path: string): boolean {
 
 /** One level of a folder: its subfolders (with how many files each holds, at any depth) and the files right in it. */
 export async function listFolder(dir: string): Promise<{ folders: Category[]; files: FileEntry[] }> {
-  const entries = await fs.readdir(dir, { withFileTypes: true })
-  const files: FileEntry[] = []
-  for (const entry of entries) {
-    if (isHidden(entry.name) || !entry.isFile() || !isSupportedFile(entry.name)) continue
-    const path = join(dir, entry.name)
-    const stat = await fs.stat(path)
-    files.push({ name: entry.name, path, type: extname(entry.name).toLowerCase() === '.pdf' ? 'pdf' : 'image', size: stat.size, modified: stat.mtimeMs })
-  }
-  return { folders: await listCategories(dir), files: files.sort((a, b) => byName(a.name, b.name)) }
+  const { files } = await readEntries(dir)
+  const [entries, folders] = await Promise.all([Promise.all(files.map((name) => fileEntry(dir, name))), listCategories(dir)])
+  return { folders, files: entries }
 }
 
 /** One category per subfolder of the main folder, sorted by name. */
 export async function listCategories(mainFolder: string): Promise<Category[]> {
-  const entries = await fs.readdir(mainFolder, { withFileTypes: true })
-  const folders = entries.filter((e) => e.isDirectory() && !isHidden(e.name)).map((e) => e.name)
-  folders.sort(byName)
-  return Promise.all(
-    folders.map(async (name) => {
-      const path = join(mainFolder, name)
-      return { name, path, fileCount: await countSupportedFiles(path) }
-    })
-  )
+  const { folders } = await readEntries(mainFolder)
+  return Promise.all(folders.map(async (name) => ({ name, path: join(mainFolder, name), fileCount: await countSupportedFiles(join(mainFolder, name)) })))
 }

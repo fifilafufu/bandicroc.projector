@@ -70,6 +70,11 @@ async function checkReadable(path: string): Promise<'ok' | 'not-allowed' | 'not-
   return (await checkFolder(path)) === 'not-a-folder' ? 'ok' : 'not-found'
 }
 
+/** Folders the UI may list: a main folder or a folder inside one. */
+async function checkListable(dir: string): Promise<void> {
+  if (typeof dir !== 'string' || !(await mainFolderOf(dir))) throw new Error('Not allowed')
+}
+
 function registerFileProtocol(): void {
   protocol.handle('cm-file', async (request) => {
     const path = decodeURIComponent(new URL(request.url).pathname.slice(1))
@@ -104,9 +109,14 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
+
+  // The app never leaves its own page: a file dropped outside a drop zone or a link can't load in the window, and no
+  // other window opens. Class links go to the default browser through link:open only.
+  win.webContents.on('will-navigate', (e) => e.preventDefault())
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
   // The interface size is set while the window is hidden, so it never shows at another size first.
   win.once('ready-to-show', () => {
@@ -134,6 +144,12 @@ async function updateTheme(sender: Electron.WebContents): Promise<void> {
   BrowserWindow.fromWebContents(sender)?.setBackgroundColor(themeBackground())
 }
 
+/** The window an IPC call came from, for the dialogs it opens. */
+const windowOf = (e: Electron.IpcMainInvokeEvent): BrowserWindow => BrowserWindow.fromWebContents(e.sender)!
+
+/** Settings the theme on screen depends on. */
+const THEME_SETTINGS: (keyof Settings)[] = ['themeId', 'themeMode', 'blockPalette', 'zenScene', 'zenNights', 'latitude', 'zenTheme']
+
 function registerIpc(): void {
   ipcMain.handle('app:is-dev', () => !app.isPackaged)
   ipcMain.handle('app:reset', () => hardReset())
@@ -141,7 +157,7 @@ function registerIpc(): void {
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
-    if (patch.themeId !== undefined || patch.themeMode !== undefined || patch.blockPalette !== undefined || patch.zenScene !== undefined || patch.zenNights !== undefined || patch.latitude !== undefined || patch.zenTheme !== undefined) await updateTheme(e.sender)
+    if (THEME_SETTINGS.some((key) => patch[key] !== undefined)) await updateTheme(e.sender)
     return settings
   })
   ipcMain.handle('themes:get', () => loadThemes())
@@ -154,8 +170,8 @@ function registerIpc(): void {
     await saveThemes(themes)
     await updateTheme(e.sender)
   })
-  ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(BrowserWindow.fromWebContents(e.sender)!, t, app.getPath('documents')))
-  ipcMain.handle('themes:import', (e) => importTheme(BrowserWindow.fromWebContents(e.sender)!))
+  ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(windowOf(e), t, app.getPath('documents')))
+  ipcMain.handle('themes:import', (e) => importTheme(windowOf(e)))
   // A class link, opened in the default browser (which hands Zoom and the like to their app). Only http(s).
   ipcMain.handle('link:open', async (_e, url: unknown) => {
     if (typeof url !== 'string' || !isWebLink(url)) return false
@@ -163,13 +179,18 @@ function registerIpc(): void {
     return true
   })
   ipcMain.handle('folder:check', (_e, path: string) => checkFolder(path))
-  ipcMain.handle('folder:categories', (_e, mainFolder: string) => listCategories(mainFolder))
+  ipcMain.handle('folder:categories', async (_e, mainFolder: string) => {
+    await checkListable(mainFolder)
+    return listCategories(mainFolder)
+  })
   ipcMain.handle('folder:files', async (_e, categoryPath: string) => {
+    await checkListable(categoryPath)
     const sections = await listCategoryFiles(categoryPath)
     const mainFolder = await mainFolderOf(categoryPath)
     return mainFolder ? withNotes(mainFolder, sections) : sections
   })
   ipcMain.handle('folder:level', async (_e, dir: string) => {
+    await checkListable(dir)
     const { folders, files } = await listFolder(dir)
     const mainFolder = await mainFolderOf(dir)
     const withNoteCopies = mainFolder ? (await withNotes(mainFolder, [{ title: '', files }]))[0].files : files
@@ -209,13 +230,13 @@ function registerIpc(): void {
   ipcMain.handle('classes:save', (_e, classes: ClassRecord[]) => saveClasses(classes))
   ipcMain.handle('goals:get', () => loadGoals())
   ipcMain.handle('goals:save', (_e, goals: Goal[]) => saveGoals(goals))
-  ipcMain.handle('plan:export', (e) => exportPlan(BrowserWindow.fromWebContents(e.sender)!))
-  ipcMain.handle('plan:pick', (e) => pickPlan(BrowserWindow.fromWebContents(e.sender)!))
+  ipcMain.handle('plan:export', (e) => exportPlan(windowOf(e)))
+  ipcMain.handle('plan:pick', (e) => pickPlan(windowOf(e)))
   ipcMain.handle('plan:apply', (_e, plan: PlanFile) => applyPlan(plan))
-  ipcMain.handle('presets:export', (e, presets: BlockPreset[]) => exportPresets(BrowserWindow.fromWebContents(e.sender)!, presets))
-  ipcMain.handle('presets:pick', (e) => pickPresets(BrowserWindow.fromWebContents(e.sender)!))
-  ipcMain.handle('goals:export', (e, goals: Goal[]) => exportGoals(BrowserWindow.fromWebContents(e.sender)!, goals))
-  ipcMain.handle('goals:pick', (e) => pickGoals(BrowserWindow.fromWebContents(e.sender)!))
+  ipcMain.handle('presets:export', (e, presets: BlockPreset[]) => exportPresets(windowOf(e), presets))
+  ipcMain.handle('presets:pick', (e) => pickPresets(windowOf(e)))
+  ipcMain.handle('goals:export', (e, goals: Goal[]) => exportGoals(windowOf(e), goals))
+  ipcMain.handle('goals:pick', (e) => pickGoals(windowOf(e)))
   ipcMain.handle('folder:watch', (e, mainFolders: string[]) => watchMainFolders(e.sender, mainFolders))
   ipcMain.handle('folder:pick', async (e, asked?: { title: string; defaultPath?: string }) => {
     const win = BrowserWindow.fromWebContents(e.sender)
