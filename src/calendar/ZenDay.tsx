@@ -18,6 +18,7 @@ import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { shownTopic } from '../../shared/folders'
 import { blockName, classTitle } from './blockText'
+import { BreakBands } from './BreakBands'
 import { useNow } from '../app/dayClock'
 import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
@@ -161,6 +162,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         onClick={() => setDetails(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
+        {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
         <div className="block-body">
           <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
           <span className="block-time">

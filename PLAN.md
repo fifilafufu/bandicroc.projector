@@ -51,7 +51,7 @@ Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Pr
 - `themes.json` — `Theme[]` (`shared/theme.ts`): your own themes, and edited built-ins under the built-in's id
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
-- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, series?, countsAsLesson?, note?, folder?, folderStart?, perClass?, leftOut?, group?, part? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, where `untilGoal` is a goal's id, and `until` and `untilStart` are kept at its date and start) all presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`, and `presetsReady` once a starter set was picked (a file from before starter sets gets the old built-in presets, `LEGACY_PRESETS`)
+- `blocks.json` — `{ blocks, presets }`: time blocks `{ id, title, emoji, color, weekday, start, end, date?, series?, countsAsLesson?, note?, folder?, folderStart?, perClass?, leftOut?, group?, part?, breaks? }[]` (minutes from midnight; `date` only on one-time blocks; `schedule?` is `{ kind: weekdays, weekdays, from?, until?, untilGoal? }` or `{ kind: every, days, from, until?, untilGoal? }` or `{ kind: weeks, weeks, from, until?, untilGoal?, gaps? }`, with `gaps` as `{ after, weeks }[]`, `breaks` as `{ title, start, minutes }[]` (start in minutes after the block starts), where `untilGoal` is a goal's id, and `until` and `untilStart` are kept at its date and start) all presets `{ id, title, emoji, color, minutes, countsAsLesson? }[]`, and `presetsReady` once a starter set was picked (a file from before starter sets gets the old built-in presets, `LEGACY_PRESETS`)
 - `classes.json` — what's set on one class of a block, under the date its schedule gave it: `{ blockId, date, cancelled?, movedTo?: { date, start, end }, topic?, files?, startedAt?, doneAt? }[]` (Links on classes, in Extras, would add `link`). A one-time block's entry has `once` as its date, because its real date changes when it's dragged. A class with nothing set has no entry
 - `goals.json` — `{ id, title, date, highPriority, start?, end? }[]` (minutes from midnight)
 
@@ -187,9 +187,7 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
 
 - [x] **Block dialog in folding sections** The block dialog has folding sections (This block, Time, Details, Links and files) with dividers inside, remembered open or closed (`DialogSection.tsx`); topic and link each have their own Repeat for (`linkRun`).
 - [x] **Every day, several times a day, typed length** Every day in Repeats, a Times a day list that sets up grouped blocks (`group`, `part`; `withDayTimes` in `shared/blocks.ts`), and a typed How long (`LengthInput.tsx`, `parseLength`).
-- [ ] **Breaks inside a block**
-  A block can have breaks (name, start, length), e.g. Work 08:00–16:00 with Meal break 10:00 15 min, Lunch 12:00 30 min, Meal break 14:00 15 min. A break shows as a lighter striped band inside the block with its name and time, and moves and resizes with the block. Stored as `breaks?: { title, start, minutes }[]` on the block (start in minutes from the block's start), carried in plan files.
-  *Done when:* an 8 h Work block with 3 breaks shows 3 bands at the right times; dragging the block moves the bands with it; breaks survive a restart and a plan export/import.
+- [x] **Breaks inside a block** Blocks can have breaks (`breaks` on the block, `breaksIn` in `shared/blocks.ts`), drawn as striped bands (`BreakBands.tsx`) that move and resize with the block.
 
 ## Extras
 

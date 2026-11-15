@@ -1,4 +1,4 @@
-import type { BlockPreset, CalendarBlocks, TimeBlock } from './types'
+import type { BlockBreak, BlockPreset, CalendarBlocks, TimeBlock } from './types'
 
 /** Blocks snap to this many minutes. */
 export const SNAP_MINUTES = 15
@@ -89,7 +89,7 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
   const { title, emoji, color, countsAsLesson, note } = block
   const look = { title, emoji, color, countsAsLesson, note }
   const when = { weekday: block.weekday, date: block.date, schedule: block.schedule }
-  const { id: _id, series: _series, folder: _folder, folderStart: _start, perClass: _perClass, leftOut: _leftOut, ...fresh } = block
+  const { id: _id, series: _series, folder: _folder, folderStart: _start, perClass: _perClass, leftOut: _leftOut, breaks: _breaks, ...fresh } = block
   let blocks = all.filter((b) => !removed.includes(b.id))
   times.forEach((time, i) => {
     const own = { start: time.start, end: time.end, group, part: several ? time.part.trim() || `${title} ${i + 1}` : undefined }
@@ -98,6 +98,17 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
     else blocks = [...blocks, tidy({ ...fresh, ...own, id: newId() })]
   })
   return { blocks, removed }
+}
+
+/**
+ * The breaks of a class from `start` to `end`, at their times of day, cut to the class and in time order.
+ * A break that starts after the class ends (it was made shorter) is left out.
+ */
+export function breaksIn(breaks: BlockBreak[] | undefined, start: number, end: number): { title: string; start: number; end: number }[] {
+  return (breaks ?? [])
+    .map((b) => ({ title: b.title, start: start + b.start, end: Math.min(end, start + b.start + b.minutes) }))
+    .filter((b) => b.start >= start && b.start < end && b.end > b.start)
+    .sort((a, b) => a.start - b.start)
 }
 
 /** Times evenly spread: `count` times from `first`, `every` minutes apart, each `minutes` long, as many as fit in the day. */

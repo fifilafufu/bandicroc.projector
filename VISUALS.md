@@ -45,6 +45,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Time block: full colour, 3px darker left edge, text a very dark or very light tint of its colour (≥ 4.5:1). Colour tags: 8 hues × light, mid, dark (light = mid 35% toward white, dark = mid 28% toward black); one-family palettes use shades of one family
 - Passed block: colour 45% on surface, edge 75%. Cancelled: colour 10%, muted crossed-out name, "cancelled" after the time. A cancelled block with another block over it: hidden outside Edit calendar; in Edit calendar a dashed muted outline at 55%, "cancelled · hides after editing", and a helper line under the week
 - Tick circle (blocks that count as tickable): 15px, top left, block text colour; empty ring, half-full ring, full disc with a check
+- Break inside a block: a full-width band at its time, stripes of the block colour 55% and 40% over surface, dashed block-ink edges at 35%, its name and time 10.5px/600 bottom right, behind the block's name and time
 - One-time block and goal: dashed edge; a goal is the palette's mid red (the complement in a one-family palette) with "!" before its name
 - Goal pill: rounded, surface-2, name text-2, days left text 600; high priority = accent border
 - Now line: 2px accent, time label in the hours column, 8px dot on today; passed time = bg 45% over the grid

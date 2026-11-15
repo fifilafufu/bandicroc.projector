@@ -3,6 +3,7 @@ import type { CalendarClass } from '../../shared/classes'
 import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
 import { blockName, classTitle } from './blockText'
+import { BreakBands } from './BreakBands'
 import { ProgressCircle } from './ProgressCircle'
 import type { Drag } from './useWeekDrag'
 
@@ -58,6 +59,7 @@ export function WeekBlock({
       onKeyDown={(e) => e.key === 'Enter' && (editMode ? onEdit() : onOpen())}
     >
       {resizable && <span className="block-edge block-edge-start" onPointerDown={(e) => onPress(e, 'resize-start')} />}
+      {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
       <div className="block-body">
         <span className="block-title">{classTitle(blockName(block), topic)}</span>
         <span className="block-time">

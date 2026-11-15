@@ -3,7 +3,7 @@ import { DAY_MINUTES, evenTimes, firstCharacter, parseTime, THIS_TIME, timeBoxVa
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
+import type { BlockBreak, BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour, TourContext } from '../tour/Tour'
@@ -141,6 +141,18 @@ export function BlockDialog({
   const [fillEvery, setFillEvery] = useState(240)
   const [fillLength, setFillLength] = useState(20)
   const [fillNote, setFillNote] = useState('')
+  const breaks = block.breaks ?? []
+  const setBreaks = (next: BlockBreak[]) => set({ breaks: next.length ? next : undefined })
+  const changeBreak = (i: number, patch: Partial<BlockBreak>) => setBreaks(breaks.map((b, j) => (j === i ? { ...b, ...patch } : b)))
+  const blockLength = block.end - block.start
+  const breaksOk = breaks.every((b) => b.start >= 0 && b.minutes > 0 && b.start + b.minutes <= blockLength)
+  /** A new break: in the middle of what's free after the last one, 30 minutes or less. */
+  function addBreak() {
+    const after = breaks.reduce((end, b) => Math.max(end, b.start + b.minutes), 0)
+    const minutes = Math.min(30, Math.max(5, blockLength - after))
+    const start = Math.max(0, Math.min(blockLength - minutes, after + Math.round((blockLength - after - minutes) / 2 / 15) * 15))
+    setBreaks([...breaks, { title: '', start, minutes }])
+  }
   const changeTime = (i: number, patch: Partial<DayTime>) => setTimes((list) => list.map((t, j) => (j === i ? { ...t, ...patch } : t)))
   /** More or fewer times a day: new ones follow on with the last gap and length; this block's own time stays. */
   function setTimesCount(count: number) {
@@ -192,7 +204,7 @@ export function BlockDialog({
   const whenOk = repeat === 'once' ? date !== '' : repeat === 'dates' ? pickedDates.length > 0 : repeat === 'every' ? everyDays >= 1 : repeat === 'weeks' ? everyWeeks >= 1 : weekdays.length > 0
   // A link needs an http(s) address; "What it says" alone isn't one.
   const linkProblem = !linkUrl.trim() ? (linkLabel.trim() ? 'Add the link itself under Your link.' : null) : isWebLink(linkUrl) ? null : 'The link must start with http:// or https://.'
-  const ready = block.title.trim() !== '' && (several ? timesOk : block.end > block.start) && whenOk && periodOk && linkProblem === null
+  const ready = block.title.trim() !== '' && (several ? timesOk : block.end > block.start) && whenOk && periodOk && linkProblem === null && (several || breaksOk)
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
@@ -418,6 +430,36 @@ export function BlockDialog({
               </label>
             )}
           </div>
+          {!several && (
+            <div className="day-times" data-tour="block-breaks">
+              {breaks.length > 0 && <span className="section-label">Breaks</span>}
+              {breaks.map((b, i) => (
+                <div key={i} className="day-time">
+                  <input className="input day-time-name" value={b.title} onChange={(e) => changeBreak(i, { title: e.target.value })} placeholder="Such as Lunch" aria-label={`Name of break ${i + 1}`} />
+                  <input
+                    className="input"
+                    type="time"
+                    value={timeBoxValue(block.start + b.start)}
+                    aria-label={`Break ${i + 1} starts`}
+                    onChange={(e) => {
+                      const at = parseTime(e.target.value)
+                      if (at !== null) changeBreak(i, { start: at - block.start })
+                    }}
+                  />
+                  <LengthInput value={b.minutes} max={Math.max(1, blockLength - b.start)} onChange={(minutes) => changeBreak(i, { minutes })} label={`How long break ${i + 1} is`} />
+                  <button className="icon-btn icon-btn-small" type="button" title="Take this break off" aria-label={`Take break ${i + 1} off`} onClick={() => setBreaks(breaks.filter((_, j) => j !== i))}>
+                    ×
+                  </button>
+                </div>
+              ))}
+              <div>
+                <button className="btn btn-small" type="button" onClick={addBreak} disabled={blockLength < 10}>
+                  Add a break
+                </button>
+              </div>
+              {breaks.length > 0 && <p className="helper">{breaksOk ? 'Breaks move and resize with the block, and show as striped bands inside it.' : 'Each break must be inside the block, from ' + timeBoxValue(block.start) + ' to ' + timeBoxValue(block.end) + '.'}</p>}
+            </div>
+          )}
           {several && (
             <div className="day-times" data-tour="block-times">
               {times.map((time, i) => (

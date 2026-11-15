@@ -60,10 +60,10 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
       const withTopics = topics.reduce((records, topic) => setTopics(records, saved, daysOff, editing.item!.date, topic, data.blocks), classes)
       const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
-      // The note and the pinned folder belong to every part of a split block.
-      const { note, folder, folderStart, perClass, leftOut } = block
+      // The note, the pinned folder and the breaks belong to every part of a split block.
+      const { note, folder, folderStart, perClass, leftOut, breaks } = block
       const changed = draft.id
-        ? data.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, folder, folderStart, perClass, leftOut } : b))
+        ? data.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, folder, folderStart, perClass, leftOut, breaks } : b))
         : [...data.blocks, block]
       // Several times a day: one block per time, set up together.
       const daily = times ? withDayTimes(changed, block, times.map((t) => (t.id === THIS_TIME ? { ...t, id: block.id } : t)), () => crypto.randomUUID()) : { blocks: changed, removed: [] }

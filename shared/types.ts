@@ -168,6 +168,15 @@ export interface TimeBlock extends BlockLook {
   group?: string
   /** The name shown for this one of the group, such as "Meal 2" or "Breakfast". The title stays the preset's name. */
   part?: string
+  /** Breaks inside the block, such as lunch in a work day. They move and resize with it. */
+  breaks?: BlockBreak[]
+}
+
+/** A break inside a block: its name, when it starts in minutes after the block starts, and how long it is. */
+export interface BlockBreak {
+  title: string
+  start: number
+  minutes: number
 }
 
 /** Where one class went. */

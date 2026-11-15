@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evenTimes, followPreset, parseLength, shownTitle, withDayTimes } from '../shared/blocks'
+import { breaksIn, evenTimes, followPreset, parseLength, shownTitle, withDayTimes } from '../shared/blocks'
 import type { TimeBlock } from '../shared/types'
 
 describe('a length typed by hand', () => {
@@ -83,5 +83,28 @@ describe('several times a day', () => {
   it('numbered names follow the preset’s new name', () => {
     const renamed = followPreset(blocks, 'Meal', { title: 'Food', emoji: '🍎' })
     expect(renamed.map(shownTitle)).toEqual(['Food 1', 'Food 2', 'Snack'])
+  })
+})
+
+describe('breaks inside a block', () => {
+  const breaks = [
+    { title: 'Lunch', start: 240, minutes: 30 },
+    { title: 'Meal break', start: 120, minutes: 15 }
+  ]
+  it('sit at their time of day, in order, wherever the block is', () => {
+    expect(breaksIn(breaks, 480, 960)).toEqual([
+      { title: 'Meal break', start: 600, end: 615 },
+      { title: 'Lunch', start: 720, end: 750 }
+    ])
+    // Dragged two hours later: the breaks come along.
+    expect(breaksIn(breaks, 600, 1080).map((b) => b.start)).toEqual([720, 840])
+  })
+  it('are cut to a shorter block, and left out past its end', () => {
+    expect(breaksIn(breaks, 480, 730)).toEqual([
+      { title: 'Meal break', start: 600, end: 615 },
+      { title: 'Lunch', start: 720, end: 730 }
+    ])
+    expect(breaksIn(breaks, 480, 590)).toEqual([])
+    expect(breaksIn(undefined, 480, 960)).toEqual([])
   })
 })
