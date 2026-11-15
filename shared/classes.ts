@@ -247,13 +247,29 @@ export function topicRun(block: TimeBlock, records: ClassRecord[], daysOff: numb
   return { following, numbered }
 }
 
+/** How many classes after the one on `date` carry the same link as it, in a row (0 when it has none). */
+export function linkRun(block: TimeBlock, records: ClassRecord[], daysOff: number[], date: string, blocks: TimeBlock[] = [block]): number {
+  const [first, ...rest] = classesFrom(block, records, daysOff, date, MAX_RUN, blocks)
+  const link = first && recordOf(records, first)?.link
+  if (!link) return 0
+  let following = 0
+  for (const c of rest) {
+    if (!sameLink(recordOf(records, c)?.link, link)) break
+    following++
+  }
+  return following
+}
+
 /** Records with a topic and/or link on one class and the ones after it. An empty topic takes it away. */
 export function setTopics(records: ClassRecord[], block: TimeBlock, daysOff: number[], date: string, { text, link, following, before = 0, numbered }: TopicEdit, blocks: TimeBlock[] = [block]): ClassRecord[] {
   const topic = text?.trim()
   const classes = classesFrom(block, records, daysOff, date, Math.max(following, before) + 1, blocks)
   return classes.reduce((next, c, i) => {
-    // Past the new count, a class that had it before loses what made it part of the run: its topic, or its link when it has no topic.
-    if (i > following) return changeClass(next, c.block.id, c.date, recordOf(next, c)?.topic ? { topic: undefined } : { link: undefined })
+    // Past the new count, a class that had it before loses what this edit is about: the topic, the link, or (neither given) its topic, or its link when it has no topic.
+    if (i > following) {
+      const drop = text !== undefined ? { topic: undefined } : link !== undefined ? { link: undefined } : recordOf(next, c)?.topic ? { topic: undefined } : { link: undefined }
+      return changeClass(next, c.block.id, c.date, drop)
+    }
     return changeClass(next, c.block.id, c.date, {
       ...(text !== undefined && { topic: !topic ? undefined : numbered ? numberedTopic(topic, i) : topic }),
       ...(link !== undefined && { link: link ?? undefined })

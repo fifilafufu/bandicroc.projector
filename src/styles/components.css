@@ -1442,6 +1442,21 @@ button.home-calendar {
   gap: 12px;
   padding: 2px 0 14px;
 }
+.dialog-section-body > .section-divider,
+.dialog-section-body .section-divider {
+  width: 100%;
+  margin: 2px 0;
+  border: 0;
+  border-top: 1px dashed var(--border);
+}
+/* A small heading for a group inside a section, such as Web link or Pinned folder. */
+.section-label {
+  font-size: 10.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
 @media (prefers-reduced-motion: reduce) {
   .dialog-section-chevron {
     transition: none;

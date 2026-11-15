@@ -56,9 +56,9 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     },
 
     /** Saves the block dialog. */
-    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) {
+    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) {
       const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
-      const withTopics = topic ? setTopics(classes, saved, daysOff, editing.item!.date, topic, data.blocks) : classes
+      const withTopics = topics.reduce((records, topic) => setTopics(records, saved, daysOff, editing.item!.date, topic, data.blocks), classes)
       const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
       // The note and the pinned folder belong to every part of a split block.
       const { note, folder, folderStart, perClass, leftOut } = block

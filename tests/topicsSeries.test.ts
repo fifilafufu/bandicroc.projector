@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classesFrom, classesInWeek, moveClass, moveFrom, numberedTopic, setTopics, topicRun } from '../shared/classes'
+import { classesFrom, classesInWeek, moveClass, moveFrom, numberedTopic, linkRun, setTopics, topicRun } from '../shared/classes'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 // Monday and Wednesday at 10:00, from Monday 2 November 2026.
@@ -85,5 +85,27 @@ describe('Repeat for, opened again', () => {
   it('raised, adds more classes', () => {
     const more = setTopics(run, block, [], '2026-11-02', { text: 'Mini test 1', following: 5, before: 3, numbered: true })
     expect(topicRun(block, more, [], '2026-11-02').following).toBe(5)
+  })
+})
+
+describe('Topic and link, each with its own Repeat for', () => {
+  const zoom = { label: 'Join', url: 'https://example.com' }
+  const both = setTopics(setTopics([], block, [], '2026-11-02', { text: 'Rome', following: 4, numbered: false }), block, [], '2026-11-02', { link: zoom, following: 1, numbered: false })
+  const linkOn = (records: ClassRecord[]) => classesInWeek([block], records, [], NOV).filter((c) => c.link).map((c) => c.shownOn)
+
+  it('counts the link on its own, whatever the topic does', () => {
+    expect(linkRun(block, both, [], '2026-11-02')).toBe(1)
+    expect(topicRun(block, both, [], '2026-11-02').following).toBe(4)
+    expect(linkRun(block, [], [], '2026-11-02')).toBe(0)
+  })
+  it('lowering the link count takes off only the link', () => {
+    const lower = setTopics(both, block, [], '2026-11-02', { link: zoom, following: 0, before: 1, numbered: false })
+    expect(linkOn(lower)).toEqual(['2026-11-02'])
+    expect(topicRun(block, lower, [], '2026-11-02').following).toBe(4)
+  })
+  it('lowering the topic count takes off only the topic', () => {
+    const lower = setTopics(both, block, [], '2026-11-02', { text: 'Rome', following: 0, before: 4, numbered: false })
+    expect(topics([block], lower, NOV)).toEqual(['2026-11-02 Rome'])
+    expect(linkOn(lower)).toEqual(['2026-11-02', '2026-11-04'])
   })
 })

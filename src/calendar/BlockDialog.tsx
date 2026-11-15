@@ -60,12 +60,12 @@ export function BlockDialog({
   goals: Goal[]
   /** The dates of this many classes, starting with the one that was clicked. */
   reach: (count: number) => string[]
-  /** How many classes after the clicked one carry its topic (or link) now, and whether they count up. */
-  run: { following: number; numbered: boolean }
+  /** How many blocks after the clicked one carry its topic now and whether they count up, and how many carry its link. */
+  run: { following: number; numbered: boolean; link: number }
   onClose: () => void
   /** `gap`: the weeks on top of the usual gap after this class, if there's a choice. */
   /** `files`: how the pinned folder's files go on the classes, when set in the Files dialog; `classFiles`: the files of the clicked class, when changed. */
-  onSave: (block: BlockDraft, asPreset: boolean, topic?: TopicEdit, gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) => void
+  onSave: (block: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) => void
   onDelete: () => void
   onCancelClass: (cancelled: boolean) => void
   onMoveClass: () => void
@@ -79,6 +79,7 @@ export function BlockDialog({
   const [topic, setTopic] = useState(item?.topic ?? '')
   const [following, setFollowing] = useState(run.following)
   const [numbered, setNumbered] = useState(run.numbered)
+  const [linkFollowing, setLinkFollowing] = useState(run.link)
   const [linkLabel, setLinkLabel] = useState(item?.link?.label ?? '')
   const [linkUrl, setLinkUrl] = useState(item?.link?.url ?? '')
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
@@ -177,29 +178,29 @@ export function BlockDialog({
   const linkNow = linkUrl.trim() ? { label: linkLabel.trim(), url: linkUrl.trim() } : null
   const topicChanged = topic.trim() !== (item?.topic ?? '')
   const linkChanged = (linkNow?.label ?? '') !== (item?.link?.label ?? '') || (linkNow?.url ?? '') !== (item?.link?.url ?? '')
-  // Nothing changed but "Repeat for" set: the topic is copied on, and the link too when there is one.
-  const copying = !topicChanged && !linkChanged
-  const topicGoes = topicChanged || copying
-  const linkGoes = linkChanged || (copying && linkNow !== null)
 
-  function topicText(): string {
-    const dates = reach(following + 1)
+  /** "X on 4 blocks, up to Friday…", for a topic or link put on this block and `count` more, `before` having had it. */
+  function spreadText(what: (shown: number) => string, count: number, before: number): string {
+    const dates = reach(count + 1)
     const last = dayLabel(dates[dates.length - 1], new Date())
-    const left = dates.length <= following ? ` That’s all that’s left of this block.` : ''
-    const dropped = run.following > following ? (run.following - following === 1 ? ' The block after that loses it.' : ` The ${run.following - following} blocks after that lose it.`) : ''
-    const name = topic.trim()
-    const parts = [
-      topicGoes && (name ? (numbered && dates.length > 1 ? `${numberedTopic(name, 0)} to ${numberedTopic(name, dates.length - 1)}` : name) : 'No topic'),
-      linkGoes && (linkNow ? `the link “${linkNow.label || linkNow.url}”` : 'no link')
-    ].filter(Boolean)
-    return `${parts.join(' and ')} on ${dates.length === 1 ? '1 block' : `${dates.length} blocks`}, up to ${last}.${left}${dropped}`.replace(/^./, (c) => c.toUpperCase())
+    const left = dates.length <= count ? ` That’s all that’s left of this block.` : ''
+    const dropped = before > count ? (before - count === 1 ? ' The block after that loses it.' : ` The ${before - count} blocks after that lose it.`) : ''
+    return `${what(dates.length)} on ${dates.length === 1 ? '1 block' : `${dates.length} blocks`}, up to ${last}.${left}${dropped}`.replace(/^./, (c) => c.toUpperCase())
   }
+  const topicText = () => {
+    const name = topic.trim()
+    return spreadText((shown) => (name ? (numbered && shown > 1 ? `${numberedTopic(name, 0)} to ${numberedTopic(name, shown - 1)}` : name) : 'No topic'), following, run.following)
+  }
+  const linkText = () => spreadText(() => (linkNow ? `The link “${linkNow.label || linkNow.url}”` : 'No link'), linkFollowing, run.link)
 
-  /** What was done to the topic and the link, if anything. */
-  const topicEdit = (): TopicEdit | undefined =>
-    item && (topicChanged || linkChanged || following !== run.following || numbered !== run.numbered)
-      ? { ...(topicGoes && { text: topic }), ...(linkGoes && { link: linkNow }), following, before: run.following, numbered: numbered && following > 0 }
-      : undefined
+  /** What was done to the topic and to the link, each with its own "Repeat for". */
+  const topicEdits = (): TopicEdit[] => {
+    if (!item) return []
+    const edits: TopicEdit[] = []
+    if (topicChanged || following !== run.following || numbered !== run.numbered) edits.push({ text: topic, following, before: run.following, numbered: numbered && following > 0 })
+    if (linkChanged || linkFollowing !== run.link) edits.push({ link: linkNow, following: linkFollowing, before: run.link, numbered: false })
+    return edits
+  }
 
   function repeatsText(): string {
     if (repeat === 'once') return 'Shows on this date only.'
@@ -210,11 +211,10 @@ export function BlockDialog({
 
   const showDay = item && !item.block.date ? item : null
   const tourPending = tours !== null && !tours.seen.includes('blockEdit')
-  const { isOpen, toggle } = useSections({ day: true, time: true, notes: false, settings: false }, tourPending)
+  const { isOpen, toggle } = useSections({ day: true, time: true, details: false, links: false }, tourPending)
   const timeSummary = `${REPEATS.find((r) => r.value === repeat)?.label ?? ''} · ${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`
-  const notesSummary =
-    [block.note?.trim() && 'note', block.folder && 'folder', showDay && linkUrl.trim() && 'link', showDay && topic.trim() && 'topic'].filter(Boolean).join(', ') || 'Nothing set'
-  const settingsSummary = `${block.countsAsLesson ? 'Tickable' : 'Not tickable'}${asPreset ? ', saved as a preset' : ''}`
+  const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tickable' : 'not tickable', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
+  const linksSummary = [showDay && linkUrl.trim() && 'link', block.folder && 'folder'].filter(Boolean).join(', ') || 'Nothing set'
 
   return (
     <Dialog title={draft.id ? 'Edit block' : 'New block'} onClose={onClose}>
@@ -222,7 +222,7 @@ export function BlockDialog({
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave(result(), asPreset, topicEdit(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined })
+          if (ready) onSave(result(), asPreset, topicEdits(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined })
         }}
       >
         {tagged ? (
@@ -266,6 +266,7 @@ export function BlockDialog({
             <p className="helper">{item.cancelled ? 'Cancelled blocks stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled block stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
             {gapShown && (
               <>
+                <hr className="section-divider" />
                 <label className="lesson-field">
                   <span className="field-label">Extra weeks after this block</span>
                   <input className="input every-days" type="number" min={0} value={gap} onChange={(e) => setGap(Math.max(0, Math.floor(Number(e.target.value))))} />
@@ -339,6 +340,7 @@ export function BlockDialog({
               )}
             </div>
           )}
+          <hr className="section-divider" />
           <div className="block-fields" data-tour="block-time">
             {repeat === 'once' && (
               <label className="lesson-field lesson-field-title">
@@ -373,11 +375,81 @@ export function BlockDialog({
             {block.end <= block.start ? ' The block must end after it starts.' : ''}
           </p>
         </DialogSection>
-        <DialogSection title="Notes and links" summary={notesSummary} open={isOpen('notes')} onToggle={() => toggle('notes')}>
+        <DialogSection title="Details" summary={detailsSummary} open={isOpen('details')} onToggle={() => toggle('details')}>
           <label className="lesson-field" data-tour="block-details">
             <span className="field-label">Note</span>
             <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Such as the room or the teacher" />
           </label>
+          {showDay && (
+            <>
+              <hr className="section-divider" />
+              <div className="block-fields">
+                <label className="lesson-field lesson-field-title">
+                  <span className="field-label">Topic of this block</span>
+                  <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
+                </label>
+                <label className="lesson-field">
+                  <span className="field-label">Repeat for</span>
+                  <span className="inline-count">
+                    <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic" />
+                    more {following === 1 ? 'block' : 'blocks'}
+                  </span>
+                </label>
+              </div>
+              {(following > 0 || run.following > 0) && (
+                <>
+                  <label className="check-row">
+                    <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
+                    Number them
+                  </label>
+                  <p className="helper">{topicText()}</p>
+                </>
+              )}
+            </>
+          )}
+          <hr className="section-divider" />
+          <label className="check-row" data-tour="block-lesson">
+            <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
+            Counts as tickable
+          </label>
+          {!tagged && (
+            <label className="check-row">
+              <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
+              Also save as a preset
+            </label>
+          )}
+        </DialogSection>
+        <DialogSection title="Links and files" summary={linksSummary} open={isOpen('links')} onToggle={() => toggle('links')}>
+          {showDay && (
+            <>
+              <span className="section-label">Web link</span>
+              <div className="block-fields" data-tour="block-link">
+                <label className="lesson-field">
+                  <span className="field-label">What it says</span>
+                  <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
+                </label>
+                <label className="lesson-field lesson-field-title">
+                  <span className="field-label">Your link</span>
+                  <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
+                </label>
+                <label className="lesson-field">
+                  <span className="field-label">Repeat for</span>
+                  <span className="inline-count">
+                    <input className="input every-days" type="number" min={0} value={linkFollowing} onChange={(e) => setLinkFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this link" />
+                    more
+                  </span>
+                </label>
+              </div>
+              {linkProblem && <p className="helper error">{linkProblem}</p>}
+              {(linkFollowing > 0 || run.link > 0) && <p className="helper">{linkText()}</p>}
+            </>
+          )}
+          {repeat !== 'once' && (
+            <>
+              {showDay && <hr className="section-divider" />}
+              <span className="section-label" data-tour="block-folder">Pinned folder</span>
+            </>
+          )}
           {repeat !== 'once' && (
             <div className="block-folder">
               <span className="block-folder-name">{block.folder ? `📁 ${shownPath(mainFolders, block.folder)}` : 'No folder pinned'}</span>
@@ -463,52 +535,7 @@ export function BlockDialog({
                   </select>
                 </div>
               )}
-              <div className="block-fields" data-tour="block-link">
-                <label className="lesson-field">
-                  <span className="field-label">What it says</span>
-                  <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
-                </label>
-                <label className="lesson-field lesson-field-title">
-                  <span className="field-label">Your link</span>
-                  <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
-                </label>
-              </div>
-              {linkProblem && <p className="helper error">{linkProblem}</p>}
-              <div className="block-fields">
-                <label className="lesson-field lesson-field-title">
-                  <span className="field-label">Topic of this block</span>
-                  <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
-                </label>
-                <label className="lesson-field">
-                  <span className="field-label">Repeat for</span>
-                  <span className="inline-count">
-                    <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic and link" />
-                    more {following === 1 ? 'block' : 'blocks'}
-                  </span>
-                </label>
-              </div>
-              {(following > 0 || run.following > 0) && (
-                <>
-                  <label className="check-row">
-                    <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
-                    Number them
-                  </label>
-                  <p className="helper">{topicText()}</p>
-                </>
-              )}
             </>
-          )}
-        </DialogSection>
-        <DialogSection title="Settings" summary={settingsSummary} open={isOpen('settings')} onToggle={() => toggle('settings')}>
-          <label className="check-row" data-tour="block-lesson">
-            <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
-            Counts as tickable
-          </label>
-          {!tagged && (
-            <label className="check-row">
-              <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
-              Also save as a preset
-            </label>
           )}
         </DialogSection>
         <div className="dialog-actions" data-tour="block-save">

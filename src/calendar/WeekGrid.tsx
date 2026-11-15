@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
-import { classesFrom, classesInWeek, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
+import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Settings, TimeBlock } from '../../shared/types'
@@ -569,7 +569,7 @@ export function WeekGrid({
           weekDates={weekDates}
           daysOff={daysOff}
           goals={goals}
-          run={editing.item ? topicRun(editing.item.block, classes, daysOff, editing.item.date, data.blocks) : { following: 0, numbered: false }}
+          run={editing.item ? { ...(editing.item.topic ? topicRun(editing.item.block, classes, daysOff, editing.item.date, data.blocks) : { following: 0, numbered: false }), link: linkRun(editing.item.block, classes, daysOff, editing.item.date, data.blocks) } : { following: 0, numbered: false, link: 0 }}
           reach={(count) => (editing.item ? classesFrom(editing.item.block, classes, daysOff, editing.item.date, count, data.blocks).map((c) => c.shownOn) : [])}
           onClose={() => setEditing(null)}
           onSave={(...args) => {
