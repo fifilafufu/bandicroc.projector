@@ -6,7 +6,8 @@ import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
-import { Tour } from '../tour/Tour'
+import { Tour, TourContext } from '../tour/Tour'
+import { DialogSection, useSections } from './DialogSection'
 import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
@@ -82,6 +83,7 @@ export function BlockDialog({
   const [linkUrl, setLinkUrl] = useState(item?.link?.url ?? '')
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
   const { mainFolders } = useContext(CalendarFiles)
+  const tours = useContext(TourContext)
   const hasFolders = mainFolders.length > 0
   const [folderNote, setFolderNote] = useState<string | null>(null)
   // The pinned folder's files (null while reading, 'missing' when it can't be read).
@@ -206,6 +208,14 @@ export function BlockDialog({
     return schedule ? scheduleText(schedule, daysOff, dayKey(new Date()), block.end) : 'Repeats every week.'
   }
 
+  const showDay = item && !item.block.date ? item : null
+  const tourPending = tours !== null && !tours.seen.includes('blockEdit')
+  const { isOpen, toggle } = useSections({ day: true, time: true, notes: false, settings: false }, tourPending)
+  const timeSummary = `${REPEATS.find((r) => r.value === repeat)?.label ?? ''} · ${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`
+  const notesSummary =
+    [block.note?.trim() && 'note', block.folder && 'folder', showDay && linkUrl.trim() && 'link', showDay && topic.trim() && 'topic'].filter(Boolean).join(', ') || 'Nothing set'
+  const settingsSummary = `${block.countsAsLesson ? 'Tickable' : 'Not tickable'}${asPreset ? ', saved as a preset' : ''}`
+
   return (
     <Dialog title={draft.id ? 'Edit block' : 'New block'} onClose={onClose}>
       <form
@@ -215,119 +225,6 @@ export function BlockDialog({
           if (ready) onSave(result(), asPreset, topicEdit(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined })
         }}
       >
-        {item && !item.block.date && (
-          <div className="class-actions" data-tour="block-class">
-            <span className="field-label">
-              This block: {dayLabel(item.shownOn, new Date())}
-              {item.cancelled ? ' (cancelled)' : ''}
-            </span>
-            <div className="class-actions-row">
-              <button className="btn btn-small" type="button" onClick={() => onCancelClass(!item.cancelled)}>
-                {item.cancelled ? 'Bring back' : 'Cancel this block'}
-              </button>
-              <button className="btn btn-small" type="button" onClick={onMoveClass}>
-                Move this block
-              </button>
-              {item.moved && (
-                <button className="btn btn-small" type="button" onClick={onPutBack}>
-                  Put back on {dayLabel(item.date, new Date())}
-                </button>
-              )}
-            </div>
-            <p className="helper">{item.cancelled ? 'Cancelled blocks stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled block stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
-            {block.folder && Array.isArray(folderList) && (
-              <div className="lesson-field" data-tour="block-class-files">
-                <span className="field-label">Files of this block</span>
-                {classFiles.map((file) => (
-                  <div key={file} className="block-folder">
-                    <span className="block-folder-name" title={file}>
-                      📄 {fileName(file)}
-                    </span>
-                    <button
-                      className="icon-btn icon-btn-small"
-                      type="button"
-                      title="Take it off this block"
-                      aria-label={`Take ${fileName(file)} off this block`}
-                      onClick={() => {
-                        setClassFiles(classFiles.filter((f) => f !== file))
-                        // Taken off by hand, it doesn't come back by itself.
-                        set({ leftOut: [...new Set([...(block.leftOut ?? []), file])] })
-                      }}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-                <select
-                  className="input"
-                  value=""
-                  onChange={(e) => {
-                    const file = e.target.value
-                    if (!file) return
-                    setClassFiles([...classFiles, file])
-                    set({ leftOut: (block.leftOut ?? []).filter((f) => f !== file) })
-                  }}
-                  aria-label="Add a file from the folder"
-                >
-                  <option value="">Add from the folder…</option>
-                  {folderList
-                    .filter((f) => !classFiles.includes(f))
-                    .map((f) => (
-                      <option key={f} value={f}>
-                        {fileName(f)}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            )}
-            <div className="block-fields">
-              <label className="lesson-field lesson-field-title">
-                <span className="field-label">Topic of this block</span>
-                <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
-              </label>
-              <label className="lesson-field">
-                <span className="field-label">Repeat for</span>
-                <span className="inline-count">
-                  <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic and link" />
-                  more {following === 1 ? 'block' : 'blocks'}
-                </span>
-              </label>
-            </div>
-            <div className="block-fields" data-tour="block-link">
-              <label className="lesson-field">
-                <span className="field-label">What it says</span>
-                <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
-              </label>
-              <label className="lesson-field lesson-field-title">
-                <span className="field-label">Your link</span>
-                <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
-              </label>
-            </div>
-            {linkProblem && <p className="helper error">{linkProblem}</p>}
-            {gapShown && (
-              <>
-                <label className="lesson-field">
-                  <span className="field-label">Extra weeks after this block</span>
-                  <input className="input every-days" type="number" min={0} value={gap} onChange={(e) => setGap(Math.max(0, Math.floor(Number(e.target.value))))} />
-                </label>
-                {gap > 0 && (
-                  <p className="helper">
-                    {everyWeeks + gap} weeks until the next block, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), new Date())}. Every block after that moves along.
-                  </p>
-                )}
-              </>
-            )}
-            {(following > 0 || run.following > 0) && (
-              <>
-                <label className="check-row">
-                  <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
-                  Number them
-                </label>
-                <p className="helper">{topicText()}</p>
-              </>
-            )}
-          </div>
-        )}
         {tagged ? (
           <div data-tour="block-name">
             <p className="block-tag">
@@ -351,101 +248,136 @@ export function BlockDialog({
             {draft.id && <p className="helper">Changing these changes every block named {draft.title}.</p>}
           </>
         )}
-        <div className="lesson-field" data-tour="block-repeat">
-          <span className="field-label">Repeats</span>
-          <div>
-            <div className="segmented">
-              {REPEATS.map(({ value, label }) => (
-                <button key={value} type="button" className={repeat === value ? 'active' : ''} onClick={() => setRepeat(value)}>
-                  {label}
+        {item && showDay && (
+          <DialogSection title={`This block · ${dayLabel(item.shownOn, new Date())}${item.cancelled ? ' (cancelled)' : ''}`} open={isOpen('day')} onToggle={() => toggle('day')} tour={'block-class'}>
+            <div className="class-actions-row">
+              <button className="btn btn-small" type="button" onClick={() => onCancelClass(!item.cancelled)}>
+                {item.cancelled ? 'Bring back' : 'Cancel this block'}
+              </button>
+              <button className="btn btn-small" type="button" onClick={onMoveClass}>
+                Move this block
+              </button>
+              {item.moved && (
+                <button className="btn btn-small" type="button" onClick={onPutBack}>
+                  Put back on {dayLabel(item.date, new Date())}
                 </button>
-              ))}
+              )}
+            </div>
+            <p className="helper">{item.cancelled ? 'Cancelled blocks stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled block stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
+            {gapShown && (
+              <>
+                <label className="lesson-field">
+                  <span className="field-label">Extra weeks after this block</span>
+                  <input className="input every-days" type="number" min={0} value={gap} onChange={(e) => setGap(Math.max(0, Math.floor(Number(e.target.value))))} />
+                </label>
+                {gap > 0 && (
+                  <p className="helper">
+                    {everyWeeks + gap} weeks until the next block, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), new Date())}. Every block after that moves along.
+                  </p>
+                )}
+              </>
+            )}
+          </DialogSection>
+        )}
+        <DialogSection title="Time" summary={timeSummary} open={isOpen('time')} onToggle={() => toggle('time')}>
+          <div className="lesson-field" data-tour="block-repeat">
+            <span className="field-label">Repeats</span>
+            <div>
+              <div className="segmented">
+                {REPEATS.map(({ value, label }) => (
+                  <button key={value} type="button" className={repeat === value ? 'active' : ''} onClick={() => setRepeat(value)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-        {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
-        {repeat === 'dates' && <DatesPicker picked={pickedDates} onChange={setPickedDates} />}
-        {repeat !== 'once' && repeat !== 'dates' && (
-          <div className="block-fields" data-tour="block-repeat">
-            {repeat === 'weeks' && (
-              <label className="lesson-field">
-                <span className="field-label">Every (weeks)</span>
-                <input className="input every-days" type="number" min={1} value={everyWeeks} onChange={(e) => setEveryWeeks(Math.floor(Number(e.target.value)))} />
-              </label>
-            )}
-            {repeat === 'every' && (
-              <label className="lesson-field">
-                <span className="field-label">Every (days)</span>
-                <input className="input every-days" type="number" min={1} value={everyDays} onChange={(e) => setEveryDays(Math.floor(Number(e.target.value)))} />
-              </label>
-            )}
-            <label className="lesson-field lesson-field-title">
-              <span className="field-label">{counted ? 'Starts' : 'Starts (optional)'}</span>
-              <input className="input" type="date" value={counted ? startDate : from} onChange={(e) => setFrom(e.target.value)} />
-            </label>
-            <label className="lesson-field lesson-field-title">
-              <span className="field-label">Ends (optional)</span>
-              <input className="input" type="date" value={until} disabled={endGoal !== ''} onChange={(e) => setUntil(e.target.value)} />
-            </label>
-            {goalChoices.length > 0 && (
+          {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
+          {repeat === 'dates' && <DatesPicker picked={pickedDates} onChange={setPickedDates} />}
+          {repeat !== 'once' && repeat !== 'dates' && (
+            <div className="block-fields" data-tour="block-repeat">
+              {repeat === 'weeks' && (
+                <label className="lesson-field">
+                  <span className="field-label">Every (weeks)</span>
+                  <input className="input every-days" type="number" min={1} value={everyWeeks} onChange={(e) => setEveryWeeks(Math.floor(Number(e.target.value)))} />
+                </label>
+              )}
+              {repeat === 'every' && (
+                <label className="lesson-field">
+                  <span className="field-label">Every (days)</span>
+                  <input className="input every-days" type="number" min={1} value={everyDays} onChange={(e) => setEveryDays(Math.floor(Number(e.target.value)))} />
+                </label>
+              )}
               <label className="lesson-field lesson-field-title">
-                <span className="field-label">Or end at a goal</span>
-                <select
-                  className="input"
-                  value={endGoal}
-                  onChange={(e) => {
-                    setEndGoal(e.target.value)
-                    const goal = goals.find((g) => g.id === e.target.value)
-                    if (goal) setUntil(goal.date)
-                  }}
-                >
-                  <option value="">No goal</option>
-                  {goalChoices.map((goal) => (
-                    <option key={goal.id} value={goal.id}>
-                      {goal.title}
+                <span className="field-label">{counted ? 'Starts' : 'Starts (optional)'}</span>
+                <input className="input" type="date" value={counted ? startDate : from} onChange={(e) => setFrom(e.target.value)} />
+              </label>
+              <label className="lesson-field lesson-field-title">
+                <span className="field-label">Ends (optional)</span>
+                <input className="input" type="date" value={until} disabled={endGoal !== ''} onChange={(e) => setUntil(e.target.value)} />
+              </label>
+              {goalChoices.length > 0 && (
+                <label className="lesson-field lesson-field-title">
+                  <span className="field-label">Or end at a goal</span>
+                  <select
+                    className="input"
+                    value={endGoal}
+                    onChange={(e) => {
+                      setEndGoal(e.target.value)
+                      const goal = goals.find((g) => g.id === e.target.value)
+                      if (goal) setUntil(goal.date)
+                    }}
+                  >
+                    <option value="">No goal</option>
+                    {goalChoices.map((goal) => (
+                      <option key={goal.id} value={goal.id}>
+                        {goal.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
+          <div className="block-fields" data-tour="block-time">
+            {repeat === 'once' && (
+              <label className="lesson-field lesson-field-title">
+                <span className="field-label">Date</span>
+                <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </label>
+            )}
+            <label className="lesson-field">
+              <span className="field-label">From</span>
+              <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
+            </label>
+            <label className="lesson-field">
+              <span className="field-label">To</span>
+              <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
+            </label>
+            <label className="lesson-field">
+              <span className="field-label">How long</span>
+              <select className="input" value={block.end - block.start} onChange={(e) => set({ end: Math.min(block.start + Number(e.target.value), DAY_MINUTES) })}>
+                {[...new Set([...LENGTHS, block.end - block.start])]
+                  .filter((length) => length > 0)
+                  .sort((a, b) => a - b)
+                  .map((length) => (
+                    <option key={length} value={length} disabled={block.start + length > DAY_MINUTES}>
+                      {lengthLabel(length)}
                     </option>
                   ))}
-                </select>
-              </label>
-            )}
-          </div>
-        )}
-        <div className="block-fields" data-tour="block-time">
-          {repeat === 'once' && (
-            <label className="lesson-field lesson-field-title">
-              <span className="field-label">Date</span>
-              <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </select>
             </label>
-          )}
-          <label className="lesson-field">
-            <span className="field-label">From</span>
-            <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
+          </div>
+          <p className="helper">
+            {repeatsText()}
+            {block.end <= block.start ? ' The block must end after it starts.' : ''}
+          </p>
+        </DialogSection>
+        <DialogSection title="Notes and links" summary={notesSummary} open={isOpen('notes')} onToggle={() => toggle('notes')}>
+          <label className="lesson-field" data-tour="block-details">
+            <span className="field-label">Note</span>
+            <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Such as the room or the teacher" />
           </label>
-          <label className="lesson-field">
-            <span className="field-label">To</span>
-            <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
-          </label>
-          <label className="lesson-field">
-            <span className="field-label">How long</span>
-            <select className="input" value={block.end - block.start} onChange={(e) => set({ end: Math.min(block.start + Number(e.target.value), DAY_MINUTES) })}>
-              {[...new Set([...LENGTHS, block.end - block.start])]
-                .filter((length) => length > 0)
-                .sort((a, b) => a - b)
-                .map((length) => (
-                  <option key={length} value={length} disabled={block.start + length > DAY_MINUTES}>
-                    {lengthLabel(length)}
-                  </option>
-                ))}
-            </select>
-          </label>
-        </div>
-        <p className="helper">
-          {repeatsText()}
-          {block.end <= block.start ? ' The block must end after it starts.' : ''}
-        </p>
-        <div className="lesson-field" data-tour="block-details">
-          <span className="field-label">Details</span>
-          <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Note, such as the room or the teacher" aria-label="Note" />
           {repeat !== 'once' && (
             <div className="block-folder">
               <span className="block-folder-name">{block.folder ? `📁 ${shownPath(mainFolders, block.folder)}` : 'No folder pinned'}</span>
@@ -484,17 +416,101 @@ export function BlockDialog({
                       : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Files… picks which ones, their order and the first block. Files added later join at the end.`)}
             </p>
           )}
-        </div>
-        <label className="check-row" data-tour="block-lesson">
-          <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
-          Counts as tickable
-        </label>
-        {!tagged && (
-          <label className="check-row">
-            <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
-            Also save as a preset
+          {item && showDay && (
+            <>
+              {block.folder && Array.isArray(folderList) && (
+                <div className="lesson-field" data-tour="block-class-files">
+                  <span className="field-label">Files of this block</span>
+                  {classFiles.map((file) => (
+                    <div key={file} className="block-folder">
+                      <span className="block-folder-name" title={file}>
+                        📄 {fileName(file)}
+                      </span>
+                      <button
+                        className="icon-btn icon-btn-small"
+                        type="button"
+                        title="Take it off this block"
+                        aria-label={`Take ${fileName(file)} off this block`}
+                        onClick={() => {
+                          setClassFiles(classFiles.filter((f) => f !== file))
+                          // Taken off by hand, it doesn't come back by itself.
+                          set({ leftOut: [...new Set([...(block.leftOut ?? []), file])] })
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                  <select
+                    className="input"
+                    value=""
+                    onChange={(e) => {
+                      const file = e.target.value
+                      if (!file) return
+                      setClassFiles([...classFiles, file])
+                      set({ leftOut: (block.leftOut ?? []).filter((f) => f !== file) })
+                    }}
+                    aria-label="Add a file from the folder"
+                  >
+                    <option value="">Add from the folder…</option>
+                    {folderList
+                      .filter((f) => !classFiles.includes(f))
+                      .map((f) => (
+                        <option key={f} value={f}>
+                          {fileName(f)}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
+              <div className="block-fields" data-tour="block-link">
+                <label className="lesson-field">
+                  <span className="field-label">What it says</span>
+                  <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
+                </label>
+                <label className="lesson-field lesson-field-title">
+                  <span className="field-label">Your link</span>
+                  <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
+                </label>
+              </div>
+              {linkProblem && <p className="helper error">{linkProblem}</p>}
+              <div className="block-fields">
+                <label className="lesson-field lesson-field-title">
+                  <span className="field-label">Topic of this block</span>
+                  <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
+                </label>
+                <label className="lesson-field">
+                  <span className="field-label">Repeat for</span>
+                  <span className="inline-count">
+                    <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic and link" />
+                    more {following === 1 ? 'block' : 'blocks'}
+                  </span>
+                </label>
+              </div>
+              {(following > 0 || run.following > 0) && (
+                <>
+                  <label className="check-row">
+                    <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
+                    Number them
+                  </label>
+                  <p className="helper">{topicText()}</p>
+                </>
+              )}
+            </>
+          )}
+        </DialogSection>
+        <DialogSection title="Settings" summary={settingsSummary} open={isOpen('settings')} onToggle={() => toggle('settings')}>
+          <label className="check-row" data-tour="block-lesson">
+            <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
+            Counts as tickable
           </label>
-        )}
+          {!tagged && (
+            <label className="check-row">
+              <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
+              Also save as a preset
+            </label>
+          )}
+        </DialogSection>
         <div className="dialog-actions" data-tour="block-save">
           {draft.id && (
             <button className="btn dialog-action-left" type="button" onClick={onDelete}>

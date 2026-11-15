@@ -1391,6 +1391,63 @@ button.home-calendar {
   margin-top: 4px;
 }
 
+/* A dialog split into parts that fold open and closed: a line above each, its heading, and when folded a summary. */
+.dialog-section {
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.dialog-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 2px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.dialog-section-head:hover .dialog-section-title {
+  color: var(--accent-text);
+}
+.dialog-section-chevron {
+  flex: none;
+  align-self: center;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.dialog-section.open .dialog-section-chevron {
+  transform: rotate(90deg);
+}
+.dialog-section-title {
+  font-weight: 600;
+  font-size: 14px;
+}
+.dialog-section-summary {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.dialog-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-section-chevron {
+    transition: none;
+  }
+}
+
 .class-details {
   display: flex;
   flex-direction: column;

@@ -185,9 +185,7 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
 
 ## Calendar: block dialog and repeats
 
-- [ ] **Block dialog in folding sections**
-  The block dialog groups its fields under collapsible headings: **This block** (cancel, move, topic), **Time** (Repeats, days, Starts/Ends/goal, From/To/How long), **Notes and links** (note, the web link with "What it says", and the pinned folder with its files: an external and an internal link side by side, with the shared "Repeat for N more blocks"), and **Settings** (preset, Counts as tickable). Open/closed state per heading is remembered.
-  *Done when:* the dialog opens with Time and This block open and the rest folded; folding a section is remembered after closing and reopening; every field still saves as before.
+- [x] **Block dialog in folding sections** The block dialog has folding sections (This block, Time, Notes and links, Settings) that remember being open or closed (`DialogSection.tsx`).
 - [ ] **Every day, several times a day, typed length**
   Repeats gets "Every day" (all seven days in one click, still editable). A block can happen several times a day: a "Times a day" list where each row has its own start time and length (Meal 1 08:00 15 min, Meal 2 12:00 20 min…), names numbered automatically and each editable, plus a quick filler ("4 times, every 4 h, 20 min each") for even schedules. How long accepts a typed length (such as 40 min or 2h 40m) as well as the list.
   *Done when:* Every day + Times a day 5 shows Meal 1–5 on every day at their own times and lengths from one dialog; the filler sets even times; renaming Meal 3 changes only that one; typing 2h 40m in How long sets To 2 h 40 min after From; all survive a restart and a plan export/import.

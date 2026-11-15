@@ -33,6 +33,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Segmented control: surface-2 track, 3px padding; active = surface, shadow 0 1px 2px rgba(0,0,0,.25), 600
 - Icon buttons 34×34 (46×46 large); 18px line icons, stroke 1.7, round caps
 - Popovers: surface, border, radius, shadow 0 8px 24px rgba(0,0,0,.25). Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560–760px
+- Folding sections (block dialog): a 1px border line above each, a 14px/600 heading with a muted chevron (turned when open), and when folded a 12.5px muted summary on the right
 - Dropzone: as wide as the Calendar button, fills the rest of the window, a folder icon in an accent circle and the content centred; 1.5px dashed border; drag-over = bg 80% with a 2px dashed accent box
 - Spinner 16px ring, accent top, 0.8s. Tooltip inverted, radius-xs, 12px
 - Lists: rows on surface-2, radius-sm, 4–6px gap; key lists striped
