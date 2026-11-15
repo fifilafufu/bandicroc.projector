@@ -25,16 +25,14 @@ body,
 @property --accent-text { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --danger { syntax: '<color>'; inherits: true; initial-value: transparent; }
 
-html.day-switch,
-html.day-switch .week-frame {
+html.day-switch {
   transition-property: --bg, --surface, --surface-2, --border, --text, --text-2, --muted, --accent, --accent-ink, --accent-text, --danger;
   transition-duration: 0.6s;
   transition-timing-function: ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.day-switch,
-  html.day-switch .week-frame {
+  html.day-switch {
     transition: none;
   }
 }

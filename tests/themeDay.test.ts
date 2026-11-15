@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { contrast } from '../shared/colors'
+import { contrast, mix } from '../shared/colors'
 import { isDark } from '../shared/theme'
 import { hexRgb } from '../shared/pixel'
-import { apartTarget, APART, cleanAt, CONTRAST, deriveTheme, importedTheme, nightSide, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
+import { apartTarget, APART, CONTRAST, deriveTheme, importedTheme, nightSide, isTheme, makeThemeFile, nightOf, PRESET_THEMES, readThemeFile, sceneEdges, themeAt, themeCss, type Theme } from '../shared/theme'
 import { ZEN_SCENES } from '../shared/types'
 
 const preset = (id: string) => PRESET_THEMES.find((t) => t.id === id)!
@@ -82,21 +82,17 @@ describe('day themes (4.6)', () => {
     }
   })
 
-  it('keeps the Week frame clean: the day look by day, the night look at night, nothing in between', () => {
-    for (const theme of DAY_THEMES) {
-      const night = nightOf(theme)
+  it('keeps the Week card in the app colours, with an edge apart from the card and the page', () => {
+    expect(themeCss({ themeId: 'koi', saved: [], palette: 'Classic', minute: at(23) })).not.toContain('.week-frame')
+    for (const theme of PRESET_THEMES) {
       for (let minute = 0; minute < 1440; minute += 5) {
-        const frame = cleanAt(theme, minute)
-        expect([theme.panel, night.panel], `${theme.id} at ${minute}`).toContain(frame.panel)
-        expect(deriveTheme(frame).adjusted.every((a) => a.reached), `${theme.id} at ${minute}`).toBe(true)
+        const tokens = deriveTheme(themeAt({ ...theme, followDay: true }, minute)).tokens
+        // .week-card in components.css: border 80% with text 20%.
+        const edge = mix(tokens['--border'], tokens['--text'], 0.2)
+        expect(contrast(edge, tokens['--surface']), `${theme.id} at ${minute}`).toBeGreaterThanOrEqual(1.4)
+        expect(contrast(edge, tokens['--bg']), `${theme.id} at ${minute}`).toBeGreaterThanOrEqual(1.4)
       }
-      expect(cleanAt(theme, at(19, 30)).panel).toBe(theme.panel)
-      expect(cleanAt(theme, at(23)).panel).toBe(night.panel)
     }
-    const css = themeCss({ themeId: 'koi', saved: [], palette: 'Classic', minute: at(23) })
-    expect(css).toContain(`.week-frame{color-scheme:dark;`)
-    expect(css).toContain(`--surface:${preset('koi').night!.panel}`)
-    expect(themeCss({ themeId: 'sage', saved: [], palette: 'Classic' })).not.toContain('.week-frame')
   })
 
   it('leaves other themes as they are', () => {

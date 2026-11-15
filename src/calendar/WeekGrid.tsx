@@ -318,7 +318,7 @@ export function WeekGrid({
 
   return (
     <section
-      className="card week-card week-frame"
+      className="card week-card"
       onContextMenu={(e) => {
         if (!editMode || (e.target as Element).closest('.dialog-backdrop')) return
         e.preventDefault()

@@ -360,27 +360,8 @@ export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene,
 @media (prefers-color-scheme: light){${css(pick(CLASSIC_LIGHT))}}
 `
   }
-  const chosen = draft && draft.id === themeId ? draft : savedTheme(themeId, saved)!
-  // The Week view's frame keeps a clean look: the theme's own day or night colours, never the dimmed in-between.
-  const frame = chosen.followDay ? `\n.${WEEK_FRAME}{${tokenList(deriveTheme(withPaletteAccent(cleanAt(chosen, minute), palette)))}}` : ''
-  return `${css(pick(themeId))}${frame}
+  return `${css(pick(themeId))}
 `
-}
-
-/** The class of the Week view's card: inside it a day theme shows `cleanAt` instead of `themeAt`. */
-export const WEEK_FRAME = 'week-frame'
-
-const tokenList = ({ scheme, tokens }: DerivedTheme): string => `color-scheme:${scheme};${Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(';')}`
-
-/**
- * A day theme as the Week view's frame shows it: its own day colours by day and its night colours at night,
- * changing at the switch. No dimming, no scene tint, so the blocks always sit on a clean surface.
- */
-export function cleanAt(theme: Theme, minute: number): Theme {
-  if (!theme.followDay || !nightSide(minute)) return theme
-  const night: Theme = { ...theme, ...nightOf(theme), overlay: 'dark', followPalette: false }
-  for (const key of EXACT) delete night[key]
-  return night
 }
 
 /** Background of the window before the page paints. */
