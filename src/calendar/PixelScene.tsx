@@ -4,10 +4,10 @@ import type { SceneColors, SkyBodies } from '../../shared/zen'
 import { forestScene } from './pixel/forest'
 import { mountainScene } from './pixel/mountain'
 import { pondScene } from './pixel/pond'
-import { Raster, viewFor, type View } from './pixel/raster'
+import { Raster, SCENE_WIDTH, viewFor, type View } from './pixel/raster'
 import type { PixelScene as Scene } from './pixel/scene'
 
-/** About this many art pixels across the card, whatever its size. */
+/** About this many art pixels across the scene's first SCENE_WIDTH units, whatever the card's size. */
 const PIXELS_ACROSS = 320
 const FRAMES_PER_SECOND = 12
 /** A long pause, like a window that was hidden, doesn't make the koi jump. */
@@ -43,9 +43,11 @@ export function PixelScene({ scene, minute, clock, colors, sky, flipped = false 
     const fit = () => {
       const ratio = window.devicePixelRatio || 1
       const across = holder.clientWidth * ratio
-      const size = Math.max(2, Math.round(across / PIXELS_ACROSS))
+      const high = holder.clientHeight * ratio
+      // The art pixels are as big as on a card of the scene's own shape, so a wide or tall card doesn't blow them up.
+      const size = Math.max(2, Math.round((viewFor(across, high).s * SCENE_WIDTH) / PIXELS_ACROSS))
       const w = Math.max(1, Math.ceil(across / size))
-      const h = Math.max(1, Math.ceil((holder.clientHeight * ratio) / size))
+      const h = Math.max(1, Math.ceil(high / size))
       if (raster && raster.w === w && raster.h === h) return
       element.width = w
       element.height = h

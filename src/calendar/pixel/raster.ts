@@ -1,8 +1,12 @@
 import { bayer, hexRgb, type Rgb } from '../../../shared/pixel'
 
-/** The scenes are laid out in these units, and fill the card anchored bottom left, like an SVG with "xMinYMax slice". */
+/**
+ * The scenes are laid out in these units and fill the card anchored bottom left, like an SVG with "xMinYMax slice",
+ * but at least SCENE_SHOWN units of height always show: on a wider card the land goes on to the right instead.
+ */
 export const SCENE_WIDTH = 1200
 export const SCENE_HEIGHT = 800
+export const SCENE_SHOWN = 600
 
 /** How scene units land on the pixels of the canvas. */
 export interface View {
@@ -13,8 +17,14 @@ export interface View {
 }
 
 export function viewFor(w: number, h: number): View {
-  return { w, h, s: Math.max(w / SCENE_WIDTH, h / SCENE_HEIGHT) }
+  return { w, h, s: Math.max(h / SCENE_HEIGHT, Math.min(w / SCENE_WIDTH, h / SCENE_SHOWN)) }
 }
+
+/** How many scene units across the scene spans: SCENE_WIDTH, or more on a wide card. */
+export const sceneSpan = (view: View): number => Math.max(SCENE_WIDTH, view.w / view.s)
+
+/** Where a picture that repeats every SCENE_WIDTH units shows again across a wide scene: 0, 1200, 2400… */
+export const repeats = (view: View): number[] => Array.from({ length: Math.ceil(sceneSpan(view) / SCENE_WIDTH) }, (_, k) => k * SCENE_WIDTH)
 
 export const px = (view: View, x: number) => x * view.s
 export const py = (view: View, y: number) => view.h - (SCENE_HEIGHT - y) * view.s

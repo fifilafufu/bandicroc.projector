@@ -2,7 +2,7 @@ import { bayer, dabs, hash, toneOf } from '../../../shared/pixel'
 import type { ForestColors } from '../../../shared/zen'
 import { lightX, sunShown, type SkyBodies } from '../../../shared/zen'
 import { paintRidge, type Ridge } from './land'
-import { mix, paletteOf, px, py, Raster, unitX, unitY, type View } from './raster'
+import { mix, paletteOf, px, py, Raster, repeats, sceneSpan, unitX, unitY, type View } from './raster'
 import type { PixelScene } from './scene'
 import { drawSky, drawSpruce, puffyClouds, windLean } from './sky'
 
@@ -51,7 +51,7 @@ export function forestScene(): PixelScene {
       drawWater(r, view, c, minute, t, sky)
       r.over(bank)
       // The spruces are drawn every frame, so they can sway.
-      const sunX = lightX(sky) * 1200
+      const sunX = lightX(sky) * sceneSpan(view)
       for (const [x, base, scale] of SPRUCES) {
         const lean = windLean(t, x) * Math.max(1, 100 * scale * view.s * 0.045)
         drawSpruce(r, Math.round(px(view, x)), Math.round(py(view, base)), 100 * scale * view.s, 13 * scale * view.s + 1, c.pine, c.pineRim, sunX < x, x, lean)
@@ -86,7 +86,7 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof F
     for (let x = 0; x < r.w; x++) r.set(x, y, mix(r.get(x + wobble, mirrored), c.water, tint))
     if (y === top) for (let x = 0; x < r.w; x++) r.blend(x, y, c.light, 0.15)
   }
-  RIPPLES.forEach(([x, y, length], i) => {
+  RIPPLES.flatMap(([x, y, length]) => repeats(view).map((dx): [number, number, number] => [x + dx, y, length])).forEach(([x, y, length], i) => {
     const phase = Math.sin((t / 9 + i * 0.19) * Math.PI * 2)
     const amount = 0.2 + 0.3 * (phase + 1)
     const shift = phase * 10
@@ -103,7 +103,7 @@ function drawWater(r: Raster, view: View, c: ReturnType<typeof paletteOf<keyof F
   const spread = 34 * view.s + 2
   const step = Math.floor(t * 3)
   for (const path of paths) {
-    const sunX = px(view, path.x * 1200)
+    const sunX = px(view, path.x * sceneSpan(view))
     for (let y = Math.max(0, top + 1); y < r.h; y++) {
       for (let x = Math.floor(sunX - spread); x <= sunX + spread; x++) {
         const near = 1 - Math.abs(x + 0.5 - sunX) / spread

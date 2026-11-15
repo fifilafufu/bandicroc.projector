@@ -1,7 +1,7 @@
 import { bayer, dabs, hash, hexRgb, noise2, toneOf, type Rgb } from '../../../shared/pixel'
 import type { PondColors } from '../../../shared/zen'
 import { KOI_BEDS, koiAsleep, koiSpot, koiSpotApart, koiStep, sunShown, type Koi } from '../../../shared/zen'
-import { glyph, mix, paletteOf, px, py, Raster, unitX, unitY, type View } from './raster'
+import { glyph, mix, paletteOf, px, py, Raster, repeats, sceneSpan, unitX, unitY, type View } from './raster'
 import type { PixelScene } from './scene'
 
 /** x, y, radius, turned by (degrees), with a flower. */
@@ -73,7 +73,8 @@ export function pondScene(): PixelScene {
         lilies = new Raster(view.w, view.h)
         key = now
         drawWater(base, view, c)
-        LILIES.forEach((lily) => drawLily(lilies!, view, c, lily))
+        // A wide pond goes on with the same lilies again, further to the right.
+        for (const dx of repeats(view)) LILIES.forEach(([x, ...rest]) => drawLily(lilies!, view, c, [x + dx, ...rest]))
       }
 
       if (dt > 0) {
@@ -96,7 +97,7 @@ export function pondScene(): PixelScene {
         ...(sky.moon ? [{ ...sky.moon, glow: 0.55 * Math.sqrt(sky.moon.lit) * (1 - 0.7 * sunShown(minute)) * (1 - sky.moon.low) }] : [])
       ]
       for (const body of bodies) {
-        const bx = px(view, body.x * 1200)
+        const bx = px(view, body.x * sceneSpan(view))
         const by = py(view, body.y * 800)
         for (let y = Math.floor(by - 72 * view.s); y <= by + 72 * view.s; y++) {
           for (let x = Math.floor(bx - 72 * view.s); x <= bx + 72 * view.s; x++) {

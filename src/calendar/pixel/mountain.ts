@@ -1,7 +1,7 @@
 import type { MountainColors } from '../../../shared/zen'
 import { lightX } from '../../../shared/zen'
 import { paintBushes, paintRidge, type Ridge } from './land'
-import { mix, paletteOf, px, py, Raster, type View } from './raster'
+import { mix, paletteOf, px, py, Raster, sceneSpan, SCENE_WIDTH, type View } from './raster'
 import { drawSky, drawSpruce, streakyClouds, windLean } from './sky'
 import type { PixelScene } from './scene'
 
@@ -37,8 +37,12 @@ export function mountainScene(): PixelScene {
       drawSky(r, view, c, HORIZON, minute, t, clouds, sky)
       r.over(land)
       // The spruces are drawn every frame, so they can sway.
-      const sunX = lightX(sky) * 1200
-      for (const [x, height] of SPRUCES) {
+      const span = sceneSpan(view)
+      const sunX = lightX(sky) * span
+      // On a wide card the groups keep their places: left at the left, middle in the middle, right at the right.
+      const extra = span - SCENE_WIDTH
+      for (const [at, height] of SPRUCES) {
+        const x = at + (at > 800 ? extra : at > 400 ? extra / 2 : 0)
         const lean = windLean(t, x) * Math.max(1, height * view.s * 0.045)
         drawSpruce(r, Math.round(px(view, x)), Math.round(py(view, 812)), height * view.s, height * 0.17 * view.s + 1, c.pine, c.pineRim, sunX < x, x, lean)
       }

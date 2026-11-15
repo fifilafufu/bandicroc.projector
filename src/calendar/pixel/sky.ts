@@ -1,6 +1,6 @@
 import { hash, raggedBand, seeded, type Rgb } from '../../../shared/pixel'
 import { starsShown, sunShown, type SkyBodies } from '../../../shared/zen'
-import { mix, px, py, unitY, type Palette, type Raster, type View } from './raster'
+import { mix, px, py, repeats, sceneSpan, unitY, type Palette, type Raster, type View } from './raster'
 
 export type SkyKey = 'skyTop' | 'skyLow' | 'glow' | 'light' | 'halo' | 'cloud' | 'cloudLit' | 'cloudShade' | 'star'
 
@@ -143,7 +143,7 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
 
   const stars = starsShown(minute)
   if (stars > 0) {
-    for (const star of STARS) {
+    for (const star of STARS.flatMap((s) => repeats(view).map((dx) => ({ ...s, x: s.x + dx })))) {
       const twinkle = 0.55 + 0.45 * Math.sin((t / 7 + star.phase) * Math.PI * 2)
       const amount = stars * twinkle
       const x = Math.round(px(view, star.x))
@@ -156,7 +156,7 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
   }
 
   if (sky.sun) {
-    const cx = px(view, sky.sun.x * 1200)
+    const cx = px(view, sky.sun.x * sceneSpan(view))
     const cy = py(view, sky.sun.y * 800)
     const R = Math.max(3, 40 * view.s)
     for (let j = Math.floor(cy - R * 3); j <= cy + R * 3; j++) {
@@ -180,7 +180,7 @@ export function drawSky(r: Raster, view: View, pal: Palette<SkyKey>, horizon: nu
   for (const cloud of clouds) {
     const mask = cloudMask(cloud, view.s)
     const along = (((t / cloud.seconds + cloud.start) % 1) + 1) % 1
-    const left = Math.round(px(view, -300 + along * 1800)) + mask.left
+    const left = Math.round(px(view, -300 + along * (sceneSpan(view) + 600))) + mask.left
     const top = Math.round(py(view, cloud.y)) + mask.top
     for (let j = 0; j < mask.h; j++) {
       for (let i = 0; i < mask.w; i++) {
@@ -230,7 +230,7 @@ const MARIA: [number, number, number][] = [[-0.28, -0.3, 0.3], [0.22, -0.05, 0.2
  * part a faint earthshine that hides the stars behind it. By day (`day` 1) it's a pale ghost without a halo.
  */
 function drawMoon(r: Raster, view: View, pal: Palette<SkyKey>, moon: NonNullable<SkyBodies['moon']>, day: number): void {
-  const cx = px(view, moon.x * 1200)
+  const cx = px(view, moon.x * sceneSpan(view))
   const cy = py(view, moon.y * 800)
   const R = Math.max(3, 30 * view.s)
   const night = 1 - day
