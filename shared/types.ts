@@ -164,6 +164,10 @@ export interface TimeBlock extends BlockLook {
   perClass?: number
   /** Files of the pinned folder that never go on a class. */
   leftOut?: string[]
+  /** Blocks set up together as several times a day (Meal 1, Meal 2…) share this id; they share their schedule and look. */
+  group?: string
+  /** The name shown for this one of the group, such as "Meal 2" or "Breakfast". The title stays the preset's name. */
+  part?: string
 }
 
 /** Where one class went. */

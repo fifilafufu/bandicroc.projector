@@ -1,5 +1,5 @@
 import { shownTopic } from './folders'
-import { countsAsLesson, DAY_MINUTES, timeLabel } from './blocks'
+import { countsAsLesson, DAY_MINUTES, shownTitle, timeLabel } from './blocks'
 import { addDays, classesInWeek } from './classes'
 import { dayKey } from './lessons'
 import type { ClassRecord, BlockPreset, TimeBlock } from './types'
@@ -29,7 +29,7 @@ export function dueReminders(blocks: TimeBlock[], presets: BlockPreset[], record
     })
     .map((c) => ({
       key: `${c.key}:${c.shownOn}:${c.start}`,
-      title: `Get ready for ${c.block.title}${shownTopic(c) ? `: ${shownTopic(c)}` : ''}`,
+      title: `Get ready for ${shownTitle(c.block)}${shownTopic(c) ? `: ${shownTopic(c)}` : ''}`,
       body: `Starts at ${timeLabel(c.start)}`
     }))
 }

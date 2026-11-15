@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { evenTimes, followPreset, parseLength, shownTitle, withDayTimes } from '../shared/blocks'
+import type { TimeBlock } from '../shared/types'
+
+describe('a length typed by hand', () => {
+  it('reads minutes, hours and both', () => {
+    expect(parseLength('40')).toBe(40)
+    expect(parseLength('40 min')).toBe(40)
+    expect(parseLength('45 minutes')).toBe(45)
+    expect(parseLength('1h')).toBe(60)
+    expect(parseLength('1,5h')).toBe(90)
+    expect(parseLength('2h 40m')).toBe(160)
+    expect(parseLength('2h 40')).toBe(160)
+    expect(parseLength('2:40')).toBe(160)
+    expect(parseLength('1 hour 30 minutes')).toBe(90)
+    expect(parseLength('3h 15 minutes')).toBe(195)
+    expect(parseLength('2 hours')).toBe(120)
+  })
+  it('says no to what it can’t read', () => {
+    expect(parseLength('')).toBeNull()
+    expect(parseLength('soon')).toBeNull()
+    expect(parseLength('0')).toBeNull()
+    expect(parseLength('25h')).toBeNull()
+    expect(parseLength('40 20')).toBeNull()
+  })
+})
+
+describe('evenly spread times', () => {
+  it('gives every time the same length and gap, only as many as fit in the day', () => {
+    expect(evenTimes(480, 4, 240, 20)).toEqual([
+      { start: 480, end: 500 },
+      { start: 720, end: 740 },
+      { start: 960, end: 980 },
+      { start: 1200, end: 1220 }
+    ])
+    expect(evenTimes(1200, 3, 120, 30)).toHaveLength(2)
+  })
+})
+
+describe('several times a day', () => {
+  const meal: TimeBlock = { id: 'm', title: 'Meal', emoji: '🍎', color: 'red-mid', weekday: 0, start: 480, end: 500, schedule: { kind: 'weekdays', weekdays: [0, 1, 2, 3, 4, 5, 6] }, folder: 'C:\\x', countsAsLesson: true }
+  let n = 0
+  const newId = () => `n${++n}`
+
+  const { blocks } = withDayTimes([meal], meal, [
+    { id: 'm', part: '', start: 480, end: 495 },
+    { part: '', start: 720, end: 740 },
+    { part: 'Snack', start: 900, end: 905 }
+  ], newId)
+
+  it('makes one block per time, numbered, each with its own time and length', () => {
+    expect(blocks.map((b) => [shownTitle(b), b.start, b.end])).toEqual([
+      ['Meal 1', 480, 495],
+      ['Meal 2', 720, 740],
+      ['Snack', 900, 905]
+    ])
+  })
+  it('shares the group, schedule and look, but not the pinned folder', () => {
+    const group = blocks[0].group
+    expect(group).toBeDefined()
+    expect(blocks.every((b) => b.group === group && b.title === 'Meal' && b.countsAsLesson && b.schedule?.kind === 'weekdays')).toBe(true)
+    expect(blocks.filter((b) => b.folder)).toHaveLength(1)
+  })
+  it('opened again, changes the others and removes the times taken off', () => {
+    const [first, second, third] = blocks
+    const later = { ...first, color: 'blue-mid' }
+    const result = withDayTimes(blocks, later, [
+      { id: first.id, part: '', start: 480, end: 495 },
+      { id: third.id, part: 'Snack', start: 930, end: 940 }
+    ], newId)
+    expect(result.removed).toEqual([second.id])
+    expect(result.blocks.map((b) => [shownTitle(b), b.start, b.color])).toEqual([
+      ['Meal 1', 480, 'blue-mid'],
+      ['Snack', 930, 'blue-mid']
+    ])
+  })
+  it('back to one time, the group ends', () => {
+    const result = withDayTimes(blocks, blocks[0], [{ id: blocks[0].id, part: '', start: 480, end: 495 }], newId)
+    expect(result.blocks).toHaveLength(1)
+    expect(result.blocks[0].group).toBeUndefined()
+    expect(result.blocks[0].part).toBeUndefined()
+  })
+  it('numbered names follow the preset’s new name', () => {
+    const renamed = followPreset(blocks, 'Meal', { title: 'Food', emoji: '🍎' })
+    expect(renamed.map(shownTitle)).toEqual(['Food 1', 'Food 2', 'Snack'])
+  })
+})

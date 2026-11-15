@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DAY_MINUTES, parseTime, timeLabel } from '../../shared/blocks'
+import { DAY_MINUTES, parseTime, timeLabel, shownTitle } from '../../shared/blocks'
 import type { CalendarClass } from '../../shared/classes'
 import type { MovedClass } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
@@ -10,7 +10,7 @@ export function MoveClassDialog({ item, onClose, onMove }: { item: CalendarClass
   const ready = to.date !== '' && to.end > to.start
 
   return (
-    <Dialog title={`Move this block of ${item.block.title}`} onClose={onClose}>
+    <Dialog title={`Move this block of ${shownTitle(item.block)}`} onClose={onClose}>
       <form
         className="lesson-edit"
         onSubmit={(e) => {

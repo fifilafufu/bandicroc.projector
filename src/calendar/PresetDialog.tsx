@@ -4,15 +4,8 @@ import type { BlockPreset } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { ColorChooser } from './ColorChooser'
 import { EmojiChooser } from './EmojiChooser'
+import { LengthInput } from './LengthInput'
 
-export const LENGTHS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 480]
-
-export function lengthLabel(minutes: number): string {
-  const hours = Math.floor(minutes / 60)
-  if (hours === 0) return `${minutes} minutes`
-  if (minutes % 60 !== 0) return `${hours}h ${minutes % 60} minutes`
-  return hours === 1 ? '1 hour' : `${hours} hours`
-}
 
 /** Makes a new preset of your own, such as Astronomy, or changes `preset`; with `starter`, one from a starter set before it is added. */
 export function PresetDialog({ preset, palette, starter = false, onClose, onSave }: { preset?: BlockPreset; palette: string; starter?: boolean; onClose: () => void; onSave: (preset: BlockPreset) => void }) {
@@ -43,13 +36,7 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
           </label>
           <label className="lesson-field">
             <span className="field-label">Length</span>
-            <select className="input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              {[...new Set([...LENGTHS, minutes])].sort((a, b) => a - b).map((length) => (
-                <option key={length} value={length}>
-                  {lengthLabel(length)}
-                </option>
-              ))}
-            </select>
+            <LengthInput value={minutes} onChange={setMinutes} label="Length" />
           </label>
         </div>
         <EmojiChooser value={emoji} onChange={setEmoji} />

@@ -50,9 +50,85 @@ export function countsAsLesson(block: { title: string; countsAsLesson?: boolean 
   return preset !== undefined && preset.countsAsLesson !== false
 }
 
-/** Blocks of one name share a tag, so they all follow its new name and emoji. */
+/** Blocks of one name share a tag, so they all follow its new name and emoji. Numbered names (Meal 2) follow too. */
 export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emoji }: { title: string; emoji: string }): TimeBlock[] {
-  return blocks.map((b) => (b.title === oldTitle ? { ...b, title, emoji } : b))
+  const renamed = (part?: string) => (part?.startsWith(`${oldTitle} `) ? `${title}${part.slice(oldTitle.length)}` : part)
+  return blocks.map((b) => (b.title === oldTitle ? { ...b, title, emoji, ...(b.part !== undefined && { part: renamed(b.part) }) } : b))
+}
+
+/** The name a block shows: its own name in a group of several a day (Meal 2), else its title. */
+export const shownTitle = (block: { title: string; part?: string }): string => block.part?.trim() || block.title
+
+/** The id the block dialog gives the time of the block it was opened for, before that block has an id of its own. */
+export const THIS_TIME = 'this'
+
+/** One time of a block that happens several times a day. `id` is left out for a new one. */
+export interface DayTime {
+  id?: string
+  /** Its own name; empty gives the numbered one (Meal 2). */
+  part: string
+  start: number
+  end: number
+}
+
+/**
+ * The blocks with `block` set up at these times of the day: one block per time, sharing a group, the schedule and the look;
+ * each its own name, numbered when left empty. Times taken off the list are removed (`removed`, so their classes can go too).
+ * A part of a split block keeps its own schedule. Only `block` keeps the pinned folder. With one time left the group ends.
+ */
+export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[], newId: () => string): { blocks: TimeBlock[]; removed: string[] } {
+  const several = times.length > 1
+  const group = several ? (block.group ?? newId()) : undefined
+  const kept = new Set(times.map((t) => t.id))
+  const removed = block.group ? all.filter((b) => b.group === block.group && b.id !== block.id && !kept.has(b.id)).map((b) => b.id) : []
+  const tidy = (b: TimeBlock): TimeBlock => {
+    const out = { ...b }
+    for (const key of ['group', 'part', 'date', 'schedule'] as const) if (out[key] === undefined) delete out[key]
+    return out
+  }
+  const { title, emoji, color, countsAsLesson, note } = block
+  const look = { title, emoji, color, countsAsLesson, note }
+  const when = { weekday: block.weekday, date: block.date, schedule: block.schedule }
+  const { id: _id, series: _series, folder: _folder, folderStart: _start, perClass: _perClass, leftOut: _leftOut, ...fresh } = block
+  let blocks = all.filter((b) => !removed.includes(b.id))
+  times.forEach((time, i) => {
+    const own = { start: time.start, end: time.end, group, part: several ? time.part.trim() || `${title} ${i + 1}` : undefined }
+    if (time.id === block.id) blocks = blocks.map((b) => (b.id === block.id ? tidy({ ...block, ...own }) : b))
+    else if (time.id) blocks = blocks.map((b) => (b.id === time.id ? tidy({ ...b, ...look, ...(!b.series && when), ...own }) : b))
+    else blocks = [...blocks, tidy({ ...fresh, ...own, id: newId() })]
+  })
+  return { blocks, removed }
+}
+
+/** Times evenly spread: `count` times from `first`, `every` minutes apart, each `minutes` long, as many as fit in the day. */
+export function evenTimes(first: number, count: number, every: number, minutes: number): { start: number; end: number }[] {
+  return Array.from({ length: count }, (_, i) => ({ start: first + i * every, end: first + i * every + minutes })).filter((t) => t.end <= DAY_MINUTES)
+}
+
+/**
+ * A length typed by hand, in minutes: "40", "40 min", "1h", "1,5h", "2h 40m", "2:40", "1 hour 30 minutes".
+ * A bare number is minutes; a number after hours is minutes too. Null when it can't be read or isn't 1 minute to 24 hours.
+ */
+export function parseLength(text: string): number | null {
+  const t = text.trim().toLowerCase().replace(/,/g, '.')
+  if (!t) return null
+  const clock = t.match(/^(\d{1,2}):(\d{1,2})$/)
+  let total: number
+  if (clock) total = Number(clock[1]) * 60 + Number(clock[2])
+  else {
+    const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)?/g)]
+    if (parts.length === 0 || t.replace(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)?/g, '').trim() !== '') return null
+    total = 0
+    let afterHours = false
+    for (const [, amount, unit] of parts) {
+      const hours = unit !== undefined && unit.startsWith('h')
+      total += Number(amount) * (hours ? 60 : 1)
+      if (!hours && unit === undefined && !afterHours && parts.length > 1) return null
+      afterHours = hours
+    }
+  }
+  const minutes = Math.round(total)
+  return minutes >= 1 && minutes <= DAY_MINUTES ? minutes : null
 }
 
 export const snapMinutes = (minutes: number): number => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES

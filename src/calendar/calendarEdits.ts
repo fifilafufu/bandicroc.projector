@@ -1,4 +1,4 @@
-import { followPreset, withPreset } from '../../shared/blocks'
+import { followPreset, withPreset, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
 import { advanceClass, applyMove, changeClass, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
@@ -56,7 +56,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     },
 
     /** Saves the block dialog. */
-    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) {
+    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[]) {
       const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
       const withTopics = topics.reduce((records, topic) => setTopics(records, saved, daysOff, editing.item!.date, topic, data.blocks), classes)
       const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
@@ -65,8 +65,10 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       const changed = draft.id
         ? data.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, folder, folderStart, perClass, leftOut } : b))
         : [...data.blocks, block]
+      // Several times a day: one block per time, set up together.
+      const daily = times ? withDayTimes(changed, block, times.map((t) => (t.id === THIS_TIME ? { ...t, id: block.id } : t)), () => crypto.randomUUID()) : { blocks: changed, removed: [] }
       // The name and emoji belong to every block of that name.
-      const blocks = draft.id ? followPreset(changed, editing.draft.title, block) : changed
+      const blocks = draft.id ? followPreset(daily.blocks, editing.draft.title, block) : daily.blocks
       const same = data.presets.find((p) => p.title === block.title)
       const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
       change({ ...data, blocks, presets: asPreset ? withPreset(data.presets, preset) : data.presets })
@@ -75,7 +77,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       const today = dayKey(new Date())
       const item = editing.item
       const repinned = (editing.draft.folder ?? '') !== (block.folder ?? '')
-      let next = records
+      let next = daily.removed.length ? records.filter((r) => !daily.removed.includes(r.blockId)) : records
       if (block.folder && files?.layout) next = applyLayout(blocks, next, daysOff, block, files.layout, today)
       else if (repinned && draft.id) next = clearFiles(blocks, next, block, today)
       if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })

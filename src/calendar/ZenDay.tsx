@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { countsAsLesson, coveredCancelled, layoutDay, timeLabel } from '../../shared/blocks'
+import { countsAsLesson, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
 import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -157,7 +157,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         style={{ ...position(item, item.shownOn, item.key), ...colored(block) } as React.CSSProperties}
         role="button"
         tabIndex={0}
-        title={`${classTitle(block.title, shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+        title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
         onClick={() => setDetails(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
@@ -173,7 +173,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
             {note && <span className="block-note"> · {note}</span>}
           </span>
         </div>
-        {circle && <ProgressCircle progress={item} name={classTitle(block.title, shownTopic(item))} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+        {circle && <ProgressCircle progress={item} name={classTitle(shownTitle(block), shownTopic(item))} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
       </div>
     )
   }

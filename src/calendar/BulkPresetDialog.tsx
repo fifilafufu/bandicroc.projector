@@ -3,7 +3,7 @@ import { DEFAULT_BLOCK_COLOR } from '../../shared/blocks'
 import type { BlockPreset } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { ColorChooser } from './ColorChooser'
-import { LENGTHS, lengthLabel } from './PresetDialog'
+import { LENGTHS, lengthLabel } from './LengthInput'
 
 /** What changes on every selected preset; a field left out stays as each one has it. */
 export interface PresetChange {

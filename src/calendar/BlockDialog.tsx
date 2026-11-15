@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { DAY_MINUTES, firstCharacter, parseTime, timeBoxValue } from '../../shared/blocks'
+import { DAY_MINUTES, evenTimes, firstCharacter, parseTime, THIS_TIME, timeBoxValue, type DayTime } from '../../shared/blocks'
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -12,7 +12,7 @@ import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClass
 import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
-import { LENGTHS, lengthLabel } from './PresetDialog'
+import { LengthInput } from './LengthInput'
 import { WeekdayPicker } from './WeekdayPicker'
 import { DatesPicker } from './DatesPicker'
 
@@ -65,7 +65,7 @@ export function BlockDialog({
   onClose: () => void
   /** `gap`: the weeks on top of the usual gap after this class, if there's a choice. */
   /** `files`: how the pinned folder's files go on the classes, when set in the Files dialog; `classFiles`: the files of the clicked class, when changed. */
-  onSave: (block: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }) => void
+  onSave: (block: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[]) => void
   onDelete: () => void
   onCancelClass: (cancelled: boolean) => void
   onMoveClass: () => void
@@ -130,6 +130,37 @@ export function BlockDialog({
   const [repeat, setRepeat] = useState<Repeat>(draft.date ? 'once' : saved?.kind === 'every' || saved?.kind === 'weeks' || saved?.kind === 'dates' ? saved.kind : 'weekly')
   const [date, setDate] = useState(draft.date ?? clickedDate)
   const [weekdays, setWeekdays] = useState(saved?.kind === 'weekdays' ? saved.weekdays : [draft.weekday])
+  const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
+  // Several times a day: the blocks set up together with this one, this one marked THIS_TIME. A numbered name shows as empty.
+  const mates = draft.group ? blocks.filter((b) => b.group === draft.group).sort((a, b) => a.start - b.start) : []
+  const ownName = (part: string | undefined) => (part && !(part.startsWith(`${draft.title} `) && /^\d+$/.test(part.slice(draft.title.length + 1))) ? part : '')
+  const [times, setTimes] = useState<DayTime[]>(() =>
+    mates.length > 1 ? mates.map((b) => ({ id: b.id === draft.id ? THIS_TIME : b.id, part: ownName(b.part), start: b.start, end: b.end })) : [{ id: THIS_TIME, part: '', start: draft.start, end: draft.end }]
+  )
+  const several = times.length > 1
+  const [fillEvery, setFillEvery] = useState(240)
+  const [fillLength, setFillLength] = useState(20)
+  const [fillNote, setFillNote] = useState('')
+  const changeTime = (i: number, patch: Partial<DayTime>) => setTimes((list) => list.map((t, j) => (j === i ? { ...t, ...patch } : t)))
+  /** More or fewer times a day: new ones follow on with the last gap and length; this block's own time stays. */
+  function setTimesCount(count: number) {
+    const now = several ? times : [{ ...times[0], start: block.start, end: block.end }]
+    if (count < now.length) {
+      const others = now.filter((t) => t.id !== THIS_TIME)
+      const drop = new Set(others.slice(Math.max(0, count - 1)).map((t) => t.id ?? t))
+      return setTimes(now.filter((t) => t.id === THIS_TIME || !drop.has(t.id ?? t)))
+    }
+    const next = [...now]
+    while (next.length < count) {
+      const last = next[next.length - 1]
+      const gap = next.length > 1 ? last.start - next[next.length - 2].start : 240
+      const length = last.end - last.start
+      const start = Math.min(last.start + Math.max(gap, length), DAY_MINUTES - length)
+      next.push({ part: '', start, end: start + length })
+    }
+    setTimes(next)
+  }
+  const timesOk = !several || times.every((t) => t.end > t.start && t.end <= DAY_MINUTES)
   const [pickedDates, setPickedDates] = useState(saved?.kind === 'dates' ? saved.dates : [draft.date ?? clickedDate])
   const [everyDays, setEveryDays] = useState(saved?.kind === 'every' ? saved.days : 2)
   const [everyWeeks, setEveryWeeks] = useState(saved?.kind === 'weeks' ? saved.weeks : 4)
@@ -161,7 +192,7 @@ export function BlockDialog({
   const whenOk = repeat === 'once' ? date !== '' : repeat === 'dates' ? pickedDates.length > 0 : repeat === 'every' ? everyDays >= 1 : repeat === 'weeks' ? everyWeeks >= 1 : weekdays.length > 0
   // A link needs an http(s) address; "What it says" alone isn't one.
   const linkProblem = !linkUrl.trim() ? (linkLabel.trim() ? 'Add the link itself under Your link.' : null) : isWebLink(linkUrl) ? null : 'The link must start with http:// or https://.'
-  const ready = block.title.trim() !== '' && block.end > block.start && whenOk && periodOk && linkProblem === null
+  const ready = block.title.trim() !== '' && (several ? timesOk : block.end > block.start) && whenOk && periodOk && linkProblem === null
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
@@ -212,7 +243,8 @@ export function BlockDialog({
   const showDay = item && !item.block.date ? item : null
   const tourPending = tours !== null && !tours.seen.includes('blockEdit')
   const { isOpen, toggle } = useSections({ day: true, time: true, details: false, links: false }, tourPending)
-  const timeSummary = `${REPEATS.find((r) => r.value === repeat)?.label ?? ''} · ${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`
+  const repeatLabel = repeat === 'weekly' && weekdays.length === 7 ? 'Every day' : (REPEATS.find((r) => r.value === repeat)?.label ?? '')
+  const timeSummary = `${repeatLabel} · ${several ? `${times.length} times a day` : `${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`}`
   const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tickable' : 'not tickable', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
   const linksSummary = [showDay && linkUrl.trim() && 'link', block.folder && 'folder'].filter(Boolean).join(', ') || 'Nothing set'
 
@@ -222,7 +254,12 @@ export function BlockDialog({
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (ready) onSave(result(), asPreset, topicEdits(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined })
+          if (!ready) return
+          const own = times.find((t) => t.id === THIS_TIME)
+          const draftNow = several && own ? { ...result(), start: own.start, end: own.end } : result()
+          // Back to one time ends the group; numbering follows the time of day.
+          const dayTimes = several ? [...times].sort((a, b) => a.start - b.start) : draft.group ? [{ id: THIS_TIME, part: '', start: draftNow.start, end: draftNow.end }] : undefined
+          onSave(draftNow, asPreset, topicEdits(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined }, dayTimes)
         }}
       >
         {tagged ? (
@@ -285,8 +322,18 @@ export function BlockDialog({
             <span className="field-label">Repeats</span>
             <div>
               <div className="segmented">
+                <button
+                  type="button"
+                  className={repeat === 'weekly' && weekdays.length === 7 ? 'active' : ''}
+                  onClick={() => {
+                    setRepeat('weekly')
+                    setWeekdays(ALL_DAYS)
+                  }}
+                >
+                  Every day
+                </button>
                 {REPEATS.map(({ value, label }) => (
-                  <button key={value} type="button" className={repeat === value ? 'active' : ''} onClick={() => setRepeat(value)}>
+                  <button key={value} type="button" className={repeat === value && !(value === 'weekly' && weekdays.length === 7) ? 'active' : ''} onClick={() => setRepeat(value)}>
                     {label}
                   </button>
                 ))}
@@ -348,28 +395,78 @@ export function BlockDialog({
                 <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </label>
             )}
-            <label className="lesson-field">
-              <span className="field-label">From</span>
-              <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
-            </label>
-            <label className="lesson-field">
-              <span className="field-label">To</span>
-              <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
-            </label>
-            <label className="lesson-field">
-              <span className="field-label">How long</span>
-              <select className="input" value={block.end - block.start} onChange={(e) => set({ end: Math.min(block.start + Number(e.target.value), DAY_MINUTES) })}>
-                {[...new Set([...LENGTHS, block.end - block.start])]
-                  .filter((length) => length > 0)
-                  .sort((a, b) => a - b)
-                  .map((length) => (
-                    <option key={length} value={length} disabled={block.start + length > DAY_MINUTES}>
-                      {lengthLabel(length)}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            {!several && (
+              <>
+                <label className="lesson-field">
+                  <span className="field-label">From</span>
+                  <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
+                </label>
+                <label className="lesson-field">
+                  <span className="field-label">To</span>
+                  <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
+                </label>
+                <label className="lesson-field">
+                  <span className="field-label">How long</span>
+                  <LengthInput value={block.end - block.start} max={DAY_MINUTES - block.start} onChange={(minutes) => set({ end: block.start + minutes })} />
+                </label>
+              </>
+            )}
+            {repeat !== 'once' && (
+              <label className="lesson-field">
+                <span className="field-label">Times a day</span>
+                <input className="input every-days" type="number" min={1} max={12} value={times.length} onChange={(e) => (setFillNote(''), setTimesCount(Math.min(12, Math.max(1, Math.floor(Number(e.target.value)) || 1))))} />
+              </label>
+            )}
           </div>
+          {several && (
+            <div className="day-times" data-tour="block-times">
+              {times.map((time, i) => (
+                <div key={time.id ?? `new-${i}`} className="day-time">
+                  <input className="input day-time-name" value={time.part} onChange={(e) => changeTime(i, { part: e.target.value })} placeholder={`${block.title.trim() || 'Block'} ${i + 1}`} aria-label={`Name of time ${i + 1}`} />
+                  <input
+                    className="input"
+                    type="time"
+                    value={timeBoxValue(time.start)}
+                    aria-label={`Time ${i + 1} starts`}
+                    onChange={(e) => {
+                      const start = parseTime(e.target.value)
+                      if (start !== null) changeTime(i, { start, end: Math.min(start + (time.end - time.start), DAY_MINUTES) })
+                    }}
+                  />
+                  <LengthInput value={time.end - time.start} max={DAY_MINUTES - time.start} onChange={(minutes) => changeTime(i, { end: time.start + minutes })} label={`How long time ${i + 1} takes`} />
+                  {time.id === THIS_TIME ? (
+                    <span className="day-time-this" title="The block you opened">this one</span>
+                  ) : (
+                    <button className="icon-btn icon-btn-small" type="button" title="Take this time off" aria-label={`Take time ${i + 1} off`} onClick={() => setTimes(times.filter((_, j) => j !== i))}>
+                      ×
+                    </button>
+                  )}
+                </div>
+              ))}
+              <div className="day-time-fill">
+                <span>Same for all: every</span>
+                <LengthInput value={fillEvery} onChange={setFillEvery} label="Time between them" />
+                <span>, each</span>
+                <LengthInput value={fillLength} onChange={setFillLength} label="How long each takes" />
+                <button
+                  className="btn btn-small"
+                  type="button"
+                  onClick={() => {
+                    const first = Math.min(...times.map((t) => t.start))
+                    const even = evenTimes(first, times.length, fillEvery, fillLength)
+                    const sorted = [...times].sort((a, b) => a.start - b.start)
+                    // This block's own time stays on the list even if the day runs out before it.
+                    setTimes(sorted.flatMap((t, i) => (even[i] ? [{ ...t, ...even[i] }] : t.id === THIS_TIME ? [{ ...t, start: first, end: first + fillLength }] : [])))
+                    const lost = times.length - Math.max(even.length, 1)
+                    setFillNote(lost > 0 ? ` Only ${even.length} fit before midnight, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : '')
+                  }}
+                >
+                  Fill
+                </button>
+              </div>
+              <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
+            </div>
+          )}
           <p className="helper">
             {repeatsText()}
             {block.end <= block.start ? ' The block must end after it starts.' : ''}

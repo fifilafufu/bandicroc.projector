@@ -1,4 +1,4 @@
-import { timeLabel } from '../../shared/blocks'
+import { timeLabel, shownTitle } from '../../shared/blocks'
 import type { CalendarClass } from '../../shared/classes'
 import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
@@ -51,7 +51,7 @@ export function WeekBlock({
       data-tour="block"
       role="button"
       tabIndex={0}
-      title={`${classTitle(block.title, topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+      title={`${classTitle(shownTitle(block), topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
       onPointerDown={editMode ? (e) => onPress(e, 'move') : undefined}
       onClick={editMode ? undefined : onOpen}
       onDoubleClick={editMode ? onEdit : undefined}
@@ -71,7 +71,7 @@ export function WeekBlock({
         </span>
       </div>
       {resizable && <span className="block-edge block-edge-end" onPointerDown={(e) => onPress(e, 'resize-end')} />}
-      {circle && <ProgressCircle progress={item} name={classTitle(block.title, topic)} onClick={onAdvance} />}
+      {circle && <ProgressCircle progress={item} name={classTitle(shownTitle(block), topic)} onClick={onAdvance} />}
     </div>
   )
 }
