@@ -179,6 +179,24 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
   *Check:* with a day theme, drag Test time from 12:00 to 23:00 in Week view; the grid behind the blocks keeps the same clean look while the area around it changes.
 - [x] **A moved or resized block gets locked to one move mode.** After changing a block's time (moving, longer, shorter) with "Only this class", it can no longer be changed with "This weekday from now on" or "All days from now on", and the other way round. Any block, however it was changed before, must stay editable with every move mode. Also rename "Only this class" to "Only this block".
   *Check:* move one class with "Only this block", then move the same block with "This weekday from now on" and with "All days from now on": both work. Then the other way round, and also for making it longer or shorter.
+- [ ] **Week card ignores the theme.** The Week card (`.week-frame`, `cleanAt` in `shared/theme.ts`) is pinned to the theme's fixed day/night colours, so it stays dark on light themes. It must use the same colours as the rest of the app at every time of day, with its panel still clearly set apart from its border and the page.
+  *Check:* with Sage, Preppy pink, Classic light and a day theme (Test time 12:00 and 23:00), the Week card matches the app's panels and its edge is clearly visible.
+- [ ] **Zen scenes don't fit wide or big screens.** On a 5120×1440 (32:9) screen the scene is broken. It must fill any window size and shape: on wider windows the scene extends sideways (more of the landscape), on bigger ones it scales in whole pixels, never stretched or blurred.
+  *Check:* resize the zen window from narrow to full 32:9 and to a small window: the scene always fills its side, pixels stay square and sharp, nothing is cut off oddly.
+- [ ] **"Block", not "class" or "lesson".** Everywhere in the app (dialogs, tours, helper texts, menus, move modes), a block's occurrence is a "block", e.g. "This block: Friday, 13 November", "Cancel this block", "Repeat for N more blocks". "Counts as a lesson" becomes "Counts as tickable" (anyone can tick blocks off, not only students). Preset names such as Lecture stay. SPEC.md and VISUALS.md follow in the same commit.
+  *Check:* no "class" or "lesson" left in the block dialog, its tours, the Edit calendar tour or the move-mode menu; the circle still works on tickable blocks.
+
+## Calendar: block dialog and repeats
+
+- [ ] **Block dialog in folding sections**
+  The block dialog groups its fields under collapsible headings: **This block** (cancel, move, topic), **Time** (Repeats, days, Starts/Ends/goal, From/To/How long), **Notes and links** (note, the web link with "What it says", and the pinned folder with its files: an external and an internal link side by side, with the shared "Repeat for N more blocks"), and **Settings** (preset, Counts as tickable). Open/closed state per heading is remembered.
+  *Done when:* the dialog opens with Time and This block open and the rest folded; folding a section is remembered after closing and reopening; every field still saves as before.
+- [ ] **Every day, several times a day, typed length**
+  Repeats gets "Every day" (all seven days in one click, still editable). A block can happen several times a day: a "Times a day" list where each row has its own start time and length (Meal 1 08:00 15 min, Meal 2 12:00 20 min…), names numbered automatically and each editable, plus a quick filler ("4 times, every 4 h, 20 min each") for even schedules. How long accepts a typed length (such as 40 min or 2h 40m) as well as the list.
+  *Done when:* Every day + Times a day 5 shows Meal 1–5 on every day at their own times and lengths from one dialog; the filler sets even times; renaming Meal 3 changes only that one; typing 2h 40m in How long sets To 2 h 40 min after From; all survive a restart and a plan export/import.
+- [ ] **Breaks inside a block**
+  A block can have breaks (name, start, length), e.g. Work 08:00–16:00 with Meal break 10:00 15 min, Lunch 12:00 30 min, Meal break 14:00 15 min. A break shows as a lighter striped band inside the block with its name and time, and moves and resizes with the block. Stored as `breaks?: { title, start, minutes }[]` on the block (start in minutes from the block's start), carried in plan files.
+  *Done when:* an 8 h Work block with 3 breaks shows 3 bands at the right times; dragging the block moves the bands with it; breaks survive a restart and a plan export/import.
 
 ## Extras
 
