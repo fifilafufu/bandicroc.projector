@@ -50,7 +50,7 @@ describe('a block ending at a goal with times', () => {
   })
   it('counts the classes that are left', () => {
     const { schedule, end } = synced(540, 600)
-    expect(scheduleText(schedule!, [], '2026-11-06', end)).toContain('2 classes')
+    expect(scheduleText(schedule!, [], '2026-11-06', end)).toContain('2 blocks')
   })
 })
 

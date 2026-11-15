@@ -10,7 +10,7 @@ export function MoveClassDialog({ item, onClose, onMove }: { item: CalendarClass
   const ready = to.date !== '' && to.end > to.start
 
   return (
-    <Dialog title={`Move this class of ${item.block.title}`} onClose={onClose}>
+    <Dialog title={`Move this block of ${item.block.title}`} onClose={onClose}>
       <form
         className="lesson-edit"
         onSubmit={(e) => {
@@ -32,7 +32,7 @@ export function MoveClassDialog({ item, onClose, onMove }: { item: CalendarClass
             <input className="input" type="time" value={timeLabel(to.end % DAY_MINUTES)} onChange={(e) => setTo({ ...to, end: parseTime(e.target.value) || DAY_MINUTES })} />
           </label>
         </div>
-        <p className="helper">The other classes stay where they are.{to.end <= to.start ? ' The end must be after the start.' : ''}</p>
+        <p className="helper">The other blocks stay where they are.{to.end <= to.start ? ' The end must be after the start.' : ''}</p>
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

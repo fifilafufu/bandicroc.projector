@@ -58,7 +58,7 @@ export function DatesPicker({ picked, onChange }: { picked: string[]; onChange: 
         </div>
       </div>
       <div className="picked-dates">
-        <span className="field-label">{picked.length === 1 ? '1 class' : `${picked.length} classes`}</span>
+        <span className="field-label">{picked.length === 1 ? '1 block' : `${picked.length} blocks`}</span>
         {picked.length === 0 ? (
           <p className="helper">Click days in the calendar to add them.</p>
         ) : (

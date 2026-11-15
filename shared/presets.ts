@@ -94,7 +94,7 @@ export const STARTER_SETS: StarterSet[] = [
     kind: 'student',
     title: 'a student',
     emoji: '🎒',
-    text: 'Tick the subjects and classes you have. Each one becomes a lesson preset.',
+    text: 'Tick the subjects and classes you have. Each one becomes a tickable preset.',
     choices: [
       ...group('Every day', [...BASE, off(preset('Errands', '📮', 'orange-dark', 60, false)), ...LIFE]),
       ...group('School subjects', [

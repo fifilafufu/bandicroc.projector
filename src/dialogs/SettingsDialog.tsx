@@ -176,7 +176,7 @@ function CalendarSettings({
         <label className="setting-row">
           <div className="setting-text">
             <div className="field-label">Notifications</div>
-            <div className="helper">5 minutes before a class that counts as a lesson, while the app is open.</div>
+            <div className="helper">5 minutes before a block that counts as tickable, while the app is open.</div>
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />

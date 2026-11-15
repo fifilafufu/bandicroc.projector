@@ -184,13 +184,13 @@ export function BlockDialog({
     const dates = reach(following + 1)
     const last = dayLabel(dates[dates.length - 1], new Date())
     const left = dates.length <= following ? ` That’s all that’s left of this block.` : ''
-    const dropped = run.following > following ? (run.following - following === 1 ? ' The class after that loses it.' : ` The ${run.following - following} classes after that lose it.`) : ''
+    const dropped = run.following > following ? (run.following - following === 1 ? ' The block after that loses it.' : ` The ${run.following - following} blocks after that lose it.`) : ''
     const name = topic.trim()
     const parts = [
       topicGoes && (name ? (numbered && dates.length > 1 ? `${numberedTopic(name, 0)} to ${numberedTopic(name, dates.length - 1)}` : name) : 'No topic'),
       linkGoes && (linkNow ? `the link “${linkNow.label || linkNow.url}”` : 'no link')
     ].filter(Boolean)
-    return `${parts.join(' and ')} on ${dates.length} classes, up to ${last}.${left}${dropped}`.replace(/^./, (c) => c.toUpperCase())
+    return `${parts.join(' and ')} on ${dates.length === 1 ? '1 block' : `${dates.length} blocks`}, up to ${last}.${left}${dropped}`.replace(/^./, (c) => c.toUpperCase())
   }
 
   /** What was done to the topic and the link, if anything. */
@@ -218,15 +218,15 @@ export function BlockDialog({
         {item && !item.block.date && (
           <div className="class-actions" data-tour="block-class">
             <span className="field-label">
-              This class: {dayLabel(item.shownOn, new Date())}
+              This block: {dayLabel(item.shownOn, new Date())}
               {item.cancelled ? ' (cancelled)' : ''}
             </span>
             <div className="class-actions-row">
               <button className="btn btn-small" type="button" onClick={() => onCancelClass(!item.cancelled)}>
-                {item.cancelled ? 'Bring back' : 'Cancel this class'}
+                {item.cancelled ? 'Bring back' : 'Cancel this block'}
               </button>
               <button className="btn btn-small" type="button" onClick={onMoveClass}>
-                Move this class
+                Move this block
               </button>
               {item.moved && (
                 <button className="btn btn-small" type="button" onClick={onPutBack}>
@@ -234,10 +234,10 @@ export function BlockDialog({
                 </button>
               )}
             </div>
-            <p className="helper">{item.cancelled ? 'Cancelled classes stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled class stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
+            <p className="helper">{item.cancelled ? 'Cancelled blocks stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled block stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
             {block.folder && Array.isArray(folderList) && (
               <div className="lesson-field" data-tour="block-class-files">
-                <span className="field-label">Files of this class</span>
+                <span className="field-label">Files of this block</span>
                 {classFiles.map((file) => (
                   <div key={file} className="block-folder">
                     <span className="block-folder-name" title={file}>
@@ -246,8 +246,8 @@ export function BlockDialog({
                     <button
                       className="icon-btn icon-btn-small"
                       type="button"
-                      title="Take it off this class"
-                      aria-label={`Take ${fileName(file)} off this class`}
+                      title="Take it off this block"
+                      aria-label={`Take ${fileName(file)} off this block`}
                       onClick={() => {
                         setClassFiles(classFiles.filter((f) => f !== file))
                         // Taken off by hand, it doesn't come back by itself.
@@ -282,14 +282,14 @@ export function BlockDialog({
             )}
             <div className="block-fields">
               <label className="lesson-field lesson-field-title">
-                <span className="field-label">Topic of this class</span>
+                <span className="field-label">Topic of this block</span>
                 <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
               </label>
               <label className="lesson-field">
                 <span className="field-label">Repeat for</span>
                 <span className="inline-count">
-                  <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more classes get this topic and link" />
-                  more {following === 1 ? 'class' : 'classes'}
+                  <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic and link" />
+                  more {following === 1 ? 'block' : 'blocks'}
                 </span>
               </label>
             </div>
@@ -307,12 +307,12 @@ export function BlockDialog({
             {gapShown && (
               <>
                 <label className="lesson-field">
-                  <span className="field-label">Extra weeks after this class</span>
+                  <span className="field-label">Extra weeks after this block</span>
                   <input className="input every-days" type="number" min={0} value={gap} onChange={(e) => setGap(Math.max(0, Math.floor(Number(e.target.value))))} />
                 </label>
                 {gap > 0 && (
                   <p className="helper">
-                    {everyWeeks + gap} weeks until the next class, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), new Date())}. Every class after that moves along.
+                    {everyWeeks + gap} weeks until the next block, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), new Date())}. Every block after that moves along.
                   </p>
                 )}
               </>
@@ -478,16 +478,16 @@ export function BlockDialog({
                 (!hasFolders
                   ? 'Pick a main folder first to pin one of its folders here.'
                   : !block.folder
-                    ? 'Its files go on the classes one by one, in name order, as their topics.'
+                    ? 'Its files go on the blocks one by one, in name order, as their topics.'
                     : folderList === 'missing'
                       ? 'This folder can’t be found. It may have been moved or renamed.'
-                      : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the classes, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per class${layout ? ', as set in Files… once you Save' : ''}. Files… picks which ones, their order and the first class. Files added later join at the end.`)}
+                      : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Files… picks which ones, their order and the first block. Files added later join at the end.`)}
             </p>
           )}
         </div>
         <label className="check-row" data-tour="block-lesson">
           <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
-          Counts as a lesson
+          Counts as tickable
         </label>
         {!tagged && (
           <label className="check-row">

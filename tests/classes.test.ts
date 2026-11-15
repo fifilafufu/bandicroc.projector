@@ -126,11 +126,11 @@ describe('scheduleText', () => {
     expect(text({ kind: 'weekdays', weekdays: [3, 0] })).toBe('Every Mon and Thu.')
   })
   it('counts the classes when there is an end', () => {
-    expect(text({ kind: 'weekdays', weekdays: [3], until: '2026-11-12' })).toBe('Every Thu until 12 November 2026: 2 classes.')
+    expect(text({ kind: 'weekdays', weekdays: [3], until: '2026-11-12' })).toBe('Every Thu until 12 November 2026: 2 blocks.')
   })
   it('says working days', () => {
     expect(text({ kind: 'every', days: 3, from: MONDAY })).toBe('Every 3 working days from 2 November 2026.')
-    expect(text({ kind: 'every', days: 1, from: MONDAY, until: MONDAY })).toBe('Every working day from 2 November 2026 until 2 November 2026: 1 class.')
+    expect(text({ kind: 'every', days: 1, from: MONDAY, until: MONDAY })).toBe('Every working day from 2 November 2026 until 2 November 2026: 1 block.')
   })
 })
 
@@ -226,7 +226,7 @@ describe('custom dates', () => {
     expect(classDates(meetings(DATES.filter((d) => d !== '2026-11-24')), [], '2026-01-01', '2027-12-31')).toHaveLength(5)
   })
   it('says how many classes and from when to when', () => {
-    expect(scheduleText({ kind: 'dates', dates: DATES }, WEEKENDS, MONDAY)).toBe('6 classes on picked dates, from 5 November 2026 to 17 December 2026.')
+    expect(scheduleText({ kind: 'dates', dates: DATES }, WEEKENDS, MONDAY)).toBe('6 blocks on picked dates, from 5 November 2026 to 17 December 2026.')
   })
   it('moves only one date when one class is moved', () => {
     const records = moveClass([], meetings(), '2026-11-24', { date: '2026-11-25', start: 600, end: 660 })

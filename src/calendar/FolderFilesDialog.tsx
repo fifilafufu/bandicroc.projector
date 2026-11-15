@@ -100,9 +100,9 @@ export function FolderFilesDialog({
 
   const placed = groups.filter((g) => g.length > 0).length
   return (
-    <Dialog title="Files on the classes" onClose={onClose} className="folder-files-dialog">
+    <Dialog title="Files on the blocks" onClose={onClose} className="folder-files-dialog">
       <p className="helper">
-        📁 {folder}. Drag a file to change its place or move it to another class; untick it to leave it out. A class with a typed topic, such as a test, gets no files.
+        📁 {folder}. Drag a file to change its place or move it to another block; untick it to leave it out. A block with a typed topic, such as a test, gets no files.
       </p>
       <div className="block-fields">
         <label className="lesson-field lesson-field-title">
@@ -116,7 +116,7 @@ export function FolderFilesDialog({
           </select>
         </label>
         <label className="lesson-field">
-          <span className="field-label">Files per class</span>
+          <span className="field-label">Files per block</span>
           <input
             className="input every-days"
             type="number"
@@ -133,17 +133,17 @@ export function FolderFilesDialog({
         {groups.map((group, i) => (
           <section key={i} className={`folder-group${over === `group:${i}` ? ' drop-into' : ''}`} {...dropProps({ group: i }, `group:${i}`)}>
             <h3 className="folder-group-title">
-              Class {i + 1} · {fromStart[i] ? dayLabel(fromStart[i].date, now) : 'no class left for it'}
+              Block {i + 1} · {fromStart[i] ? dayLabel(fromStart[i].date, now) : 'no block left for it'}
             </h3>
             <ul className="folder-file-list">{group.map((file) => fileRow(file, i))}</ul>
           </section>
         ))}
         {dragging && (
           <div className={`folder-group folder-group-new${over === 'new' ? ' drop-into' : ''}`} {...dropProps('new', 'new')}>
-            Drop here for a class of its own
+            Drop here for a block of its own
           </div>
         )}
-        {groups.length === 0 && <p className="helper">No files go on classes. Tick some below.</p>}
+        {groups.length === 0 && <p className="helper">No files go on blocks. Tick some below.</p>}
       </div>
       {leftOut.length > 0 && (
         <section className="folder-group folder-left-out">
@@ -152,7 +152,7 @@ export function FolderFilesDialog({
         </section>
       )}
       <p className="helper">
-        {placed === 0 ? 'Nothing goes on the classes.' : `${placed === 1 ? '1 class gets' : `${placed} classes get`} files.`} Files added to the folder later join at the end, {perClass === 1 ? 'one' : perClass} per class.
+        {placed === 0 ? 'Nothing goes on the blocks.' : `${placed === 1 ? '1 block gets' : `${placed} blocks get`} files.`} Files added to the folder later join at the end, {perClass === 1 ? 'one' : perClass} per block.
       </p>
       <div className="dialog-actions">
         <button className="btn" type="button" onClick={onClose}>

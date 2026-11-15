@@ -5,7 +5,7 @@ export function ConfirmDelete({
   title,
   text,
   deleteLabel = 'Delete',
-  onlyLabel = 'Only this class',
+  onlyLabel = 'Only this block',
   onClose,
   onOnlyThis,
   onDelete

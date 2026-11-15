@@ -513,7 +513,7 @@ export function WeekGrid({
                     className="icon-btn icon-btn-small"
                     onClick={() => edits.bringBack(chosenItems)}
                     title="Bring back (un-cancel)"
-                    aria-label={chosenItems.length === 1 ? `Bring back ${chosen.block.title}` : 'Bring back the cancelled classes'}
+                    aria-label={chosenItems.length === 1 ? `Bring back ${chosen.block.title}` : 'Bring back the cancelled blocks'}
                   >
                     <UndoIcon />
                   </button>
@@ -559,7 +559,7 @@ export function WeekGrid({
         </div>
       )}
       <TestClock now={now} latitude={latitude} />
-      {coveredShown && <p className="helper">Faint cancelled classes have another block over them. They hide when you click Done editing; open one to bring it back.</p>}
+      {coveredShown && <p className="helper">Faint cancelled blocks have another block over them. They hide when you click Done editing; open one to bring it back.</p>}
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
@@ -626,7 +626,7 @@ export function WeekGrid({
         <ConfirmDelete
           title="Delete this block?"
           text={deleteText(deleting, now)}
-          deleteLabel={deleting.block.date ? 'Delete' : 'All classes'}
+          deleteLabel={deleting.block.date ? 'Delete' : 'All of them'}
           onClose={() => setDeleting(null)}
           onOnlyThis={
             deleting.block.date || deleting.cancelled
@@ -646,7 +646,7 @@ export function WeekGrid({
       {clearing && (
         <ConfirmDelete
           title="Clear the whole calendar?"
-          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved classes. Your presets and goals stay. This can’t be undone.`}
+          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved blocks. Your presets and goals stay. This can’t be undone.`}
           deleteLabel="Clear calendar"
           onClose={() => setClearing(false)}
           onDelete={() => {
@@ -660,8 +660,8 @@ export function WeekGrid({
         <ConfirmDelete
           title={`Delete ${deletingMany.length} blocks?`}
           text={deleteManyText(deletingMany)}
-          deleteLabel={deletingMany.some((c) => !c.block.date) ? 'All classes' : 'Delete'}
-          onlyLabel="Only these classes"
+          deleteLabel={deletingMany.some((c) => !c.block.date) ? 'All of them' : 'Delete'}
+          onlyLabel="Only these blocks"
           onClose={() => setDeletingMany(null)}
           onOnlyThis={
             deletingMany.some((c) => !c.block.date && !c.cancelled)

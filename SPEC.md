@@ -3,7 +3,7 @@
 Update this file whenever the project changes. Every bigger prompt starts from it.
 
 ## 1. What and for whom
-A Windows 10 and 11 desktop app that shows a folder of PDFs and images (PNG, JPG) as categories, opens them in a built-in viewer with an annotation test mode, and lets me plan my week and mark my classes toward my goals.
+A Windows 10 and 11 desktop app that shows a folder of PDFs and images (PNG, JPG) as categories, opens them in a built-in viewer with an annotation test mode, and lets me plan my week in blocks and tick them off toward my goals. On screen, each day's occurrence of a block is called a block too, never a class or lesson.
 The user is a person who likes organisation, whose materials come as one folder with subfolders, and who wants to find, read and work on them faster than in Explorer and the browser.
 
 ## 2. Screens and data
@@ -16,13 +16,13 @@ Screens:
 - Calendar: opens read-only (clicking a block or goal shows its details, the circles work); everything that changes it shows only in Edit calendar
   - Week: a chosen time range filling the window, a now line, and passed time dimmed. An optional start date blanks everything before it. The Test time and Test date sliders of the Zen view show here too, only when running from the project
   - Starter sets: the first time the Calendar opens (and from Starter sets beside the PRESETS heading) it asks "I'm…": employed, a student, free, or creative. Each shows its preset chips in groups, with their lengths (classes 1 hour; lectures, seminars, labs, studios and workshops 90), the suggested ones ticked (Meal, Sleep, Shower in every set). Esc or a click outside goes back to the four cards. Double-click a chip to change it before adding, or Select several and give them the same length, colour or lesson setting; a tour says so, and that they can be edited later. With presets already there it asks Replace or Add to mine
-  - Presets: Select in the PRESETS line picks several presets to give them the same length, colour or lesson setting, or delete them together
+  - Presets: Select in the PRESETS line picks several presets to give them the same length, colour or tickable setting, or delete them together
   - Presets have their own section under the editing row: a PRESETS heading with Starter sets, Import… and Export… on its line, then the chips; every preset can be edited and deleted. A presets file carries only presets, imported with Replace or Add to mine
   - Time blocks with name, emoji and colour, repeating on weekdays, every few days or every few weeks (one gap can be longer), on custom dates picked in a month calendar (no pattern; the last date is the end), or one-time. Presets add them quickly and set their colour, name and emoji for every block of that name. Colours are tags whose look comes from the palette in the Colours panel
-  - Click empty time to add, drag to select several, drag a block to move. Right-click switches what a drag changes: only this block, this weekday from now on, or all days from now on. Every mode works on every block, however it was moved or resized before. "From now on" sets every class it covers to the dropped time and length, undoing single-block changes: this weekday from the dragged class on, all days from today on, wherever the drag is (earlier days stay)
-  - A cancelled class stays crossed out; with another block or goal over it, it hides (faint in Edit calendar, so it can be brought back), and the dialogs say so
-  - A block can have a note and a pinned folder from the materials: the folder's files go on its next classes in name order (2 before 10), skipping cancelled classes and ones with a typed topic, and name the class. A Files dialog leaves files out, drags them into another order or class, sets how many go on each class and which class gets the first; one class's files can be changed on their own; files added later join at the end. Clicking a class lists its files, each opening in the viewer (Back returns to the Calendar), or says "File not found"
-  - Each class can have a topic ("History: Mini test 1") and a web link ("Join Zoom" + an http(s) address), set on it and the next N classes with "Repeat for N more classes" (reopened, it shows how many later classes still carry it, one less on each next class; lowering it takes it off the ones past the new count); a block with a link shows a small link mark, and the class details show a button that opens it in the default browser, only on that click; classes of blocks that count as lessons have a circle: not started, started, done
+  - Click empty time to add, drag to select several, drag a block to move. Right-click switches what a drag changes: only this block, this weekday from now on, or all days from now on. Every mode works on every block, however it was moved or resized before. "From now on" sets every block it covers to the dropped time and length, undoing single-block changes: this weekday from the dragged block on, all days from today on, wherever the drag is (earlier days stay)
+  - A cancelled block stays crossed out; with another block or goal over it, it hides (faint in Edit calendar, so it can be brought back), and the dialogs say so
+  - A block can have a note and a pinned folder from the materials: the folder's files go on its next blocks in name order (2 before 10), skipping cancelled blocks and ones with a typed topic, and name the block. A Files dialog leaves files out, drags them into another order or block, sets how many go on each block and which block gets the first; one block's files can be changed on their own; files added later join at the end. Clicking a block lists its files, each opening in the viewer (Back returns to the Calendar), or says "File not found"
+  - Each block can have a topic ("History: Mini test 1") and a web link ("Join Zoom" + an http(s) address), set on it and the next N blocks with "Repeat for N more blocks" (reopened, it shows how many later blocks still carry it, one less on each next block; lowering it takes it off the ones past the new count); a block with a link shows a small link mark, and the block details show a button that opens it in the default browser, only on that click; blocks that count as tickable have a circle: not started, started, done
   - Goals: dated, optionally high priority and timed. Pills above the week count down to the nearest and each high-priority goal. A timed goal shows on its date in an alert colour, and a schedule can end at a goal. Export… saves the goals to a goals file; Import… (Edit calendar) adds them with Replace or Add to mine; Clear all (Edit calendar) deletes every goal after asking
   - Clear empties the calendar after asking (presets stay). Plan file exports the whole calendar to one file and imports it on another PC, replacing after asking; my presets stay and it asks whether to add the plan's presets I don't have (if not, their blocks are left out); the main folder, notifications and notes stay out of it
 - Zen view: the Calendar beside a quiet pixel-art scene (Forest, Mountains or Koi) that follows the real time of day, with earlier and longer evenings in winter (see VISUALS.md). A button mirrors the scene left to right (not Koi). Zen 1 shows a day, Zen 2 the four hours around now. Beside it: the clock, what's next, a daily calm line and a breathing circle (box breathing, each side 1–20 s, a hold can be 0). Blocks open and their circles work; nothing else edits here. Kept until Week is picked. Test time and Test date sliders (the date moves only the sun) show only when running from the project
@@ -35,12 +35,12 @@ Stored data:
 - Themes: my own themes and edits of the built-in ones
 - Notes: the marks of each file as a small file in "My notes" (next to its main folder, mirroring its folders); exported copies go there too
 - Annotation index: original path, copy path, last edited
-- Time blocks (with note and pinned folder) and presets; classes (topic, link, files, started, done, cancelled, moved); goals (title, date, high priority, optional times)
+- Time blocks (with note and pinned folder) and presets; each day's block (topic, link, files, started, done, cancelled, moved); goals (title, date, high priority, optional times)
 
 ## 3. Definition of done (MVP)
-I can open the app and get to any file in my class materials in 2 clicks, without the folder being asked for again after the first run.
+I can open the app and get to any file in my materials in 2 clicks, without the folder being asked for again after the first run.
 I can open any PDF, PNG or JPG inside the app, annotate it in test mode, save the notes, and export it as a copy in "My notes" while the original stays unchanged.
-I can plan my week in time blocks, mark classes started and done on the calendar, and see how many days are left to my nearest and most important goals.
+I can plan my week in time blocks, tick blocks off as started and done on the calendar, and see how many days are left to my nearest and most important goals.
 
 ## 4. What we don't do
 - No editing or overwriting original files
@@ -50,4 +50,4 @@ I can plan my week in time blocks, mark classes started and done on the calendar
 - No mobile, Mac or Linux version
 - No OCR or text recognition on scanned files
 - No notifications while the app is closed; nothing runs in the background
-- No lessons list and no progress line saying how far behind I am: classes are marked on the calendar blocks
+- No separate list of things to tick and no progress line saying how far behind I am: blocks are ticked off on the calendar

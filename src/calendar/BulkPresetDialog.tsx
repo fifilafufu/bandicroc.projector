@@ -16,7 +16,7 @@ export function applyChange(preset: BlockPreset, change: PresetChange): BlockPre
   return { ...preset, ...change }
 }
 
-/** Gives several presets the same length, colour or lesson setting at once. */
+/** Gives several presets the same length, colour or tickable setting at once. */
 export function BulkPresetDialog({ presets, palette, starter = false, onClose, onSave }: { presets: BlockPreset[]; palette: string; starter?: boolean; onClose: () => void; onSave: (change: PresetChange) => void }) {
   const lengths = new Set(presets.map((p) => p.minutes))
   const colors = new Set(presets.map((p) => p.color))
@@ -62,7 +62,7 @@ export function BulkPresetDialog({ presets, palette, starter = false, onClose, o
             </select>
           </label>
           <label className="lesson-field">
-            <span className="field-label">Counts as a lesson</span>
+            <span className="field-label">Counts as tickable</span>
             <select className="input" value={lesson === null ? '' : lesson ? 'yes' : 'no'} onChange={(e) => setLesson(e.target.value === '' ? null : e.target.value === 'yes')}>
               <option value="">Keep each one’s</option>
               <option value="yes">Yes</option>
@@ -75,7 +75,7 @@ export function BulkPresetDialog({ presets, palette, starter = false, onClose, o
           Same colour for all
         </label>
         {color !== null && <ColorChooser value={color} palette={palette} onChange={setColor} />}
-        <p className="helper">{starter ? 'Only changes them here, before they are added. You can edit them again later in Presets.' : 'Blocks of these presets take the new colour. The length and “Counts as a lesson” only apply to blocks you place from now on.'}</p>
+        <p className="helper">{starter ? 'Only changes them here, before they are added. You can edit them again later in Presets.' : 'Blocks of these presets take the new colour. The length and “Counts as tickable” only apply to blocks you place from now on.'}</p>
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

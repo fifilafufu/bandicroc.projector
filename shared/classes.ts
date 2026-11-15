@@ -398,13 +398,13 @@ const longDate = (date: string): string => {
   return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-/** "Every Mon and Thu until 28 February 2027: 34 classes." */
+/** "Every Mon and Thu until 28 February 2027: 34 blocks." */
 export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: string, blockEnd = 0): string {
   if (schedule.kind === 'dates') {
     const dates = classDates({ schedule, weekday: 0, end: blockEnd } as TimeBlock, daysOff, '0000-01-01', '9999-12-31')
     if (dates.length === 0) return 'Pick at least one date.'
-    if (dates.length === 1) return `1 class, on ${longDate(dates[0])}.`
-    return `${dates.length} classes on picked dates, from ${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}.`
+    if (dates.length === 1) return `1 block, on ${longDate(dates[0])}.`
+    return `${dates.length} blocks on picked dates, from ${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}.`
   }
   const repeats =
     schedule.kind === 'weeks'
@@ -415,7 +415,7 @@ export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: 
   if (!schedule.until) return `${repeats}.`
   const block = { schedule, weekday: 0, end: blockEnd } as TimeBlock
   const count = classDates(block, daysOff, schedule.from ?? today, schedule.until).length
-  return `${repeats} until ${longDate(schedule.until)}: ${count === 1 ? '1 class' : `${count} classes`}.`
+  return `${repeats} until ${longDate(schedule.until)}: ${count === 1 ? '1 block' : `${count} blocks`}.`
 }
 
 function joined(names: string[]): string {

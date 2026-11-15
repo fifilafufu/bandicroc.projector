@@ -17,11 +17,11 @@ export interface TourStep {
 export const TOURS: Record<TourId, TourStep[]> = {
   firstRun: [
     { target: 'pick-folder', title: 'Your main folder', text: 'Pick the folder that holds your PDFs and images, or drag it here from Explorer. Each folder inside it becomes a category. Your files are only read, never changed.' },
-    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even before you pick a folder.' },
+    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even before you pick a folder.' },
     { target: 'settings', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
   ],
   home: [
-    { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, mark classes started and done, and count down to your goals. It works even without a main folder.' },
+    { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even without a main folder.' },
     { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
     { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Files you add in Explorer show up here by themselves.' },
     { target: 'main-folder', title: 'Main folders', text: 'The eye shows where it is, Change… picks another one and Remove takes it off Home. Add a folder… at the bottom adds another, with tiles of its own. Your original files are only read, never changed.' },
@@ -54,13 +54,13 @@ export const TOURS: Record<TourId, TourStep[]> = {
   calendar: [
     { target: 'week-nav', title: 'Weeks', text: 'Step through the weeks. The now line and the dimmed past show where you are today.' },
     { target: 'goal-pills', title: 'Goal countdowns', text: 'Days left to your nearest and your high-priority goals. Click one to see all your goals.' },
-    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A class that counts as a lesson has a circle: click it once for started, again for done.' },
+    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block that counts as tickable has a circle: click it once for started, again for done.' },
     { target: 'zen-button', title: 'Zen', text: 'One quiet day beside a pixel-art scene that follows the real time of day, with a clock, what’s next and a breathing circle.' },
     { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
   ],
   calendarEdit: [
     { target: 'presets', title: 'Presets', text: 'Click a preset, then click empty time to place it, or drag it onto the week. Double-click one to edit it. Starter sets, Import and Export are on this line.' },
-    { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets: Change… gives them all the same length, colour or lesson setting, and Delete… removes them together.' },
+    { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets: Change… gives them all the same length, colour or tickable setting, and Delete… removes them together.' },
     { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, and drag a block to move it.' },
     { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
     { target: 'calendar-tools', title: 'No need to plan your sleep', text: 'Set the hours to show so your day starts when you get up and ends when you go to bed. It looks cleaner than Sleep blocks, and with the calendar open all day you can see when your day ends.' },
@@ -80,20 +80,20 @@ export const TOURS: Record<TourId, TourStep[]> = {
   ],
   starter: [
     { target: 'starter-grid', title: 'Tick what you need', text: 'Ticked presets are added. Each shows its length: classes are 1 hour; lectures, seminars, labs, studios and workshops 90.' },
-    { target: 'starter-grid', title: 'Change them first', text: 'None of these is fixed. Double-click a chip to change its name, emoji, length, colour or whether it counts as a lesson before you add it.' },
-    { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or lesson setting.' },
+    { target: 'starter-grid', title: 'Change them first', text: 'None of these is fixed. Double-click a chip to change its name, emoji, length, colour or whether it counts as tickable before you add it.' },
+    { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or tickable setting.' },
     { target: 'starter-apply', title: 'Edit them any time', text: 'Once added they sit in Presets under Edit calendar: double-click one to edit it, use Select to change several, × to delete, and Starter sets to come back here.' }
   ],
   blockEdit: [
-    { target: 'block-class', title: 'This class only', text: 'Opened from a class, the top part is about that one class: cancel it, move it, or give it a topic such as “Mini test”. Repeat for puts the same topic on that many classes after it, and Number them counts them: Mini test 1, 2, 3. Opened again, it shows how many still have it.' },
-    { target: 'block-class-files', title: 'Files of this class', text: 'The files from the pinned folder that go with this class. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other classes stay as they are.' },
-    { target: 'block-link', title: 'A link for this class', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Repeat for puts it on the following classes too. It opens only when you click its button in the class details.' },
+    { target: 'block-class', title: 'This block only', text: 'Opened from a block on the calendar, the top part is about that one day’s block: cancel it, move it, or give it a topic such as “Mini test”. Repeat for puts the same topic on that many blocks after it, and Number them counts them: Mini test 1, 2, 3. Opened again, it shows how many still have it.' },
+    { target: 'block-class-files', title: 'Files of this block', text: 'The files from the pinned folder that go with this block. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other blocks stay as they are.' },
+    { target: 'block-link', title: 'A link for this block', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Repeat for puts it on the following blocks too. It opens only when you click its button in the block’s details.' },
     { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
     { target: 'block-repeat', title: 'When it repeats', text: 'Weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or pick How long and To follows.' },
-    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click a class. Pin a folder from your materials and its files go on the next classes, so a class opens its files with one click. Files… lets you leave files out, drag them into your own order, put several on one class and pick the first class.', tryIt: 'Type a note to try it.' },
-    { target: 'block-lesson', title: 'Counts as a lesson', text: 'Gives its classes a circle in the calendar: click once for started, again for done.' },
-    { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block with all its classes.' }
+    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click the block. Pin a folder from your materials and its files go on the next blocks, so a block opens its files with one click. Files… lets you leave files out, drag them into your own order, put several on one block and pick the first one.', tryIt: 'Type a note to try it.' },
+    { target: 'block-lesson', title: 'Counts as tickable', text: 'Gives the block a circle in the calendar, so you can tick it off: click once for started, again for done.' },
+    { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block from every day it repeats on.' }
   ],
   zen: [
     { target: 'week-button', title: 'Week', text: 'Back to the whole week. The Calendar opens in the view you left it in.' },

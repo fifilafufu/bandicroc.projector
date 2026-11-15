@@ -181,8 +181,7 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
   *Check:* move one class with "Only this block", then move the same block with "This weekday from now on" and with "All days from now on": both work. Then the other way round, and also for making it longer or shorter.
 - [x] **Week card ignores the theme.** The Week card wears the app's own colours at every time of day, with a firmer edge (`.week-card` in `components.css`).
 - [x] **Zen scenes don't fit wide or big screens.** On cards wider than 2:1 the scene shows more land to the right instead of zooming in, with the same pixel size everywhere (`viewFor`, `sceneSpan` in `src/calendar/pixel/raster.ts`).
-- [ ] **"Block", not "class" or "lesson".** Everywhere in the app (dialogs, tours, helper texts, menus, move modes), a block's occurrence is a "block", e.g. "This block: Friday, 13 November", "Cancel this block", "Repeat for N more blocks". "Counts as a lesson" becomes "Counts as tickable" (anyone can tick blocks off, not only students). Preset names such as Lecture stay. SPEC.md and VISUALS.md follow in the same commit.
-  *Check:* no "class" or "lesson" left in the block dialog, its tours, the Edit calendar tour or the move-mode menu; the circle still works on tickable blocks.
+- [x] **"Block", not "class" or "lesson".** Everything on screen says "block", and "Counts as a lesson" is "Counts as tickable"; the stored names (`countsAsLesson`, `classes.json`) stay.
 
 ## Calendar: block dialog and repeats
 

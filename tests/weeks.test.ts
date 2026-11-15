@@ -21,7 +21,7 @@ describe('every few weeks', () => {
     expect(classDates(block, [0], '2026-11-01', '2026-11-30')).toEqual(['2026-11-02', '2026-11-30'])
   })
   it('says what it does', () => {
-    expect(scheduleText({ kind: 'weeks', weeks: 4, from: '2026-11-02', until: '2026-12-28' }, [], '2026-11-02')).toBe('Every 4 weeks from 2 November 2026 until 28 December 2026: 3 classes.')
+    expect(scheduleText({ kind: 'weeks', weeks: 4, from: '2026-11-02', until: '2026-12-28' }, [], '2026-11-02')).toBe('Every 4 weeks from 2 November 2026 until 28 December 2026: 3 blocks.')
     expect(scheduleText({ kind: 'weeks', weeks: 1, from: '2026-11-02' }, [], '2026-11-02')).toBe('Every week from 2 November 2026.')
   })
   it('moves with a drag, gaps included', () => {
