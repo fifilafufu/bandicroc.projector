@@ -206,9 +206,7 @@ Word worksheets that are filled in and sent back. Pages files are left out: the 
 
 - [x] **Word files in the folders** `.docx` files are listed beside PDF, PNG and JPG with their own icon and open read-only in the viewer (`DocxViewer.tsx`, `docx-preview`).
 - [x] **Fill in a worksheet** Fill in in the Word viewer makes paragraphs and table cells typable; Save writes "<my name> <file>.docx" into "My notes" with only the document's text changed (`shared/docx.ts`, `src/viewer/worksheet.ts`, `ownerName` in settings), and reopening goes on from that copy.
-- [ ] **Homework as a goal with its file**
-  A goal can have a file attached (picked from the main folders). Its pill and its block on the calendar open the file, a worksheet straight in Fill in. No separate list: homework is a goal.
-  *Done when:* a goal "Homework" with a worksheet attached counts down in the pills, and clicking it opens the worksheet; after a restart and a goals export/import the file is still attached; a deleted file says "File not found".
+- [x] **Homework as a goal with its file** A goal can have a file from the main folders (`file` on the goal, `useGoalFile` in `src/calendar/files.ts`); its pill, its calendar block and Open in the goals list open it, a worksheet straight in Fill in.
 
 ## Extras
 
