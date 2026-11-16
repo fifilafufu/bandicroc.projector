@@ -199,6 +199,20 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
   *Done when:* a block 18:00–21:00 ticked done at 19:59 shows a faded "done early · 1h 1 min freed" tail from 19:59 in Week and zen; the zen status reads "… done · 1h 1 min freed up" with the next block's countdown under it, and goes back to "… now, … left" after unticking; a block ticked done after its end looks as before; tests and typecheck pass.
 - [x] **Breaks inside a block** Blocks can have breaks (`breaks` on the block, `breaksIn` in `shared/blocks.ts`), drawn as striped bands (`BreakBands.tsx`) that move and resize with the block.
 
+## Homework worksheets
+
+Word worksheets that are filled in and sent back. Pages files are left out: the teacher offers Word too.
+
+- [ ] **Word files in the folders**
+  `.docx` files are listed in categories and on blocks beside PDF, PNG and JPG, with their own icon. Opening one shows its text, tables and images read-only in the viewer (`docx-preview`), laid out close to Word.
+  *Done when:* a `.docx` in a main folder shows in its category and opens in the viewer with its headings, tables and images; a file put on a block opens from the block; other file types still don't show.
+- [ ] **Fill in a worksheet**
+  A Fill in button in the viewer of a `.docx` makes its paragraphs and table cells clickable to type in. Save writes a Word copy into "My notes" (the original is only read), keeping everything else in the file as it was (the copy is the original's zip with only `word/document.xml` changed). The copy's name starts with my name, typed once and kept in settings (`ownerName`). Reopening the worksheet continues from the copy.
+  *Done when:* answers typed into a worksheet with a table are in the saved copy when it's opened in Word, where the teacher's formatting is unchanged and comments can be added; the copy is named "<my name> <file>.docx" in "My notes"; the original's bytes are unchanged; reopening shows the answers.
+- [ ] **Homework as a goal with its file**
+  A goal can have a file attached (picked from the main folders). Its pill and its block on the calendar open the file, a worksheet straight in Fill in. No separate list: homework is a goal.
+  *Done when:* a goal "Homework" with a worksheet attached counts down in the pills, and clicking it opens the worksheet; after a restart and a goals export/import the file is still attached; a deleted file says "File not found".
+
 ## Extras
 
 Not part of the MVP. Picked up only when asked for.

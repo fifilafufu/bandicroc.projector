@@ -45,7 +45,7 @@ I can plan my week in time blocks, tick blocks off as started and done on the ca
 
 ## 4. What we don't do
 - No editing or overwriting original files
-- No file types other than PDF, PNG and JPG (.jpg/.jpeg)
+- No file types other than PDF, PNG, JPG (.jpg/.jpeg) and Word worksheets (.docx), which are filled in as a copy in "My notes"; no Pages files
 - No downloading materials from the school website; I add files to the folder myself
 - No cloud sync, accounts or sharing; a plan file I carry to my other PC myself is fine
 - No mobile, Mac or Linux version
