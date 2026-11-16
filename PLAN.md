@@ -14,6 +14,7 @@ A finished step keeps one sentence here; its full notes and "done when" checks a
 | UI | **React** + **TypeScript** | Component model fits the screen list; types catch mistakes early. |
 | Styling | Plain CSS with CSS variables | VISUALS.md is written as CSS tokens; no framework needed. |
 | PDF viewing | **pdfjs-dist** (Mozilla pdf.js) | Same engine as Firefox; renders pages lazily and has a selectable text layer. |
+| Word viewing | **docx-preview** (with JSZip) | Lays out a `.docx` as pages in the app, read-only; nothing in the file is loaded or run. |
 | Saving annotated PDFs | **pdf-lib** | Writes a new PDF copy with the marks drawn in; never touches the original. |
 | Drawing | HTML canvas per page, strokes stored as vector data (in page coordinates) | Marks stay sharp and aligned at every zoom level; undo/redo is just a list. |
 | Data storage | JSON files in `%APPDATA%\BandicrocProjector\` | Data is tiny (settings, blocks, goals, index). Readable, easy to back up. No database. |
@@ -27,14 +28,14 @@ A finished step keeps one sentence here; its full notes and "done when" checks a
 /electron
   main.ts          window, menu, IPC handlers
   preload.ts       safe bridge: exposes only the functions the UI needs
-  files.ts         scan main folder, watch for changes, list PDF/PNG/JPG only
+  files.ts         scan main folder, watch for changes, list PDF/PNG/JPG/DOCX only
   store.ts         read/write JSON data files (atomic write: temp file + rename)
   notes.ts         save annotated copies into "My notes", keep the index
 /src (UI, React)
   app/             routing between screens, global keyboard shortcuts
   screens/         FirstRun, Home, Category, Viewer, Calendar
   dialogs/         Settings, Appearance
-  viewer/          PdfView, PngView, zoom/pan, page virtualisation
+  viewer/          PdfViewer, ImageViewer, DocxViewer, zoom/pan, page virtualisation
   annotate/        tools (pen, highlighter, text, eraser), history (undo/redo), toolbar
   theme/           fallback tokens, bundled font faces (the theme engine is shared/theme.ts)
   components/      Button, Card, Pill, Tabs, Dialog, Tooltip, Toast, Spinner...
@@ -203,9 +204,7 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
 
 Word worksheets that are filled in and sent back. Pages files are left out: the teacher offers Word too.
 
-- [ ] **Word files in the folders**
-  `.docx` files are listed in categories and on blocks beside PDF, PNG and JPG, with their own icon. Opening one shows its text, tables and images read-only in the viewer (`docx-preview`), laid out close to Word.
-  *Done when:* a `.docx` in a main folder shows in its category and opens in the viewer with its headings, tables and images; a file put on a block opens from the block; other file types still don't show.
+- [x] **Word files in the folders** `.docx` files are listed beside PDF, PNG and JPG with their own icon and open read-only in the viewer (`DocxViewer.tsx`, `docx-preview`).
 - [ ] **Fill in a worksheet**
   A Fill in button in the viewer of a `.docx` makes its paragraphs and table cells clickable to type in. Save writes a Word copy into "My notes" (the original is only read), keeping everything else in the file as it was (the copy is the original's zip with only `word/document.xml` changed). The copy's name starts with my name, typed once and kept in settings (`ownerName`). Reopening the worksheet continues from the copy.
   *Done when:* answers typed into a worksheet with a table are in the saved copy when it's opened in Word, where the teacher's formatting is unchanged and comments can be added; the copy is named "<my name> <file>.docx" in "My notes"; the original's bytes are unchanged; reopening shows the answers.

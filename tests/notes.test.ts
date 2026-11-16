@@ -22,7 +22,7 @@ describe('notesPathFor', () => {
     expect(notesPathFor(main, join(main, '..', 'Materials2', 'a.pdf'))).toBeNull()
   })
   it('refuses other file types', () => {
-    expect(notesPathFor(main, join(main, 'TESTY', 'notes.docx'))).toBeNull()
+    expect(notesPathFor(main, join(main, 'TESTY', 'notes.txt'))).toBeNull()
   })
   it('refuses a main folder that is a drive root', () => {
     const root = join('D:', '/')

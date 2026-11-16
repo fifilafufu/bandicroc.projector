@@ -2,7 +2,12 @@ import { promises as fs } from 'node:fs'
 import { extname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { Category, FileEntry, FileSection, FolderCheck } from '../shared/types'
 
-const SUPPORTED = new Set(['.pdf', '.png', '.jpg', '.jpeg'])
+const SUPPORTED = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.docx'])
+
+const typeOf = (name: string): FileEntry['type'] => {
+  const ext = extname(name).toLowerCase()
+  return ext === '.pdf' ? 'pdf' : ext === '.docx' ? 'word' : 'image'
+}
 
 export const isSupportedFile = (name: string): boolean => SUPPORTED.has(extname(name).toLowerCase())
 
@@ -19,14 +24,14 @@ export async function checkFolder(path: string): Promise<FolderCheck> {
   }
 }
 
-/** A PDF/PNG/JPG with its size and last change. */
+/** A shown file with its size and last change. */
 async function fileEntry(dir: string, name: string): Promise<FileEntry> {
   const path = join(dir, name)
   const stat = await fs.stat(path)
-  return { name, path, type: extname(name).toLowerCase() === '.pdf' ? 'pdf' : 'image', size: stat.size, modified: stat.mtimeMs }
+  return { name, path, type: typeOf(name), size: stat.size, modified: stat.mtimeMs }
 }
 
-/** The shown entries of a folder: its folders and its PDF/PNG/JPG files, by name. */
+/** The shown entries of a folder: its folders and its PDF, PNG, JPG and Word (.docx) files, by name. */
 async function readEntries(dir: string): Promise<{ folders: string[]; files: string[] }> {
   const entries = await fs.readdir(dir, { withFileTypes: true })
   const shown = entries.filter((e) => !isHidden(e.name))

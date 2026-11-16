@@ -68,6 +68,16 @@ export function FileIcon() {
   )
 }
 
+/** A Word file: a page with a W on it. */
+export function WordIcon() {
+  return (
+    <Icon>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5M8.5 12.5l1.4 5 2.1-4 2.1 4 1.4-5" />
+    </Icon>
+  )
+}
+
 export function ImageIcon() {
   return (
     <Icon>

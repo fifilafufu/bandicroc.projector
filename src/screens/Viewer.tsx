@@ -3,6 +3,7 @@ import type { FileEntry, NotesOpened } from '../../shared/types'
 import type { PageMarks } from '../annotate/model'
 import { useAnnotations } from '../annotate/useAnnotations'
 import type { LeaveGuard, ViewerSession } from '../annotate/useSaveCopy'
+import { DocxViewer } from '../viewer/DocxViewer'
 import { ImageViewer } from '../viewer/ImageViewer'
 import { PdfViewer } from '../viewer/PdfViewer'
 
@@ -18,6 +19,8 @@ interface Props {
 export function Viewer(props: Props) {
   // Keyed by file, so test mode and marks start fresh for each file.
   const key = `${props.file.path}|${props.notes}`
+  // A Word file is only read: no marks on it.
+  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
 }
 

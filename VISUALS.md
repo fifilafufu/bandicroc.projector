@@ -71,6 +71,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 ## Viewer and test mode
 - Overlay style per theme, dark or light (values in `shared/theme.ts`)
 - Toolbar: radius 14, padding 6, blur 8px, fades and slides down 8px when idle; toggled button = accent 22% bg, 50% border
+- Word file: its own white pages (black text, as in Word) on the stage on every theme, a soft 1px shadow, 16px apart; toolbar with −, %, + and 100% only
 - Toasts and badges: fully rounded, dark translucent
 
 ## Settings model

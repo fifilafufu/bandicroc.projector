@@ -876,6 +876,34 @@ button.card {
   background: var(--stage-bg);
 }
 
+/* Word file: pages laid out by docx-preview, scrolled and zoomed as a whole. */
+.stage-docx {
+  position: relative;
+  display: block;
+}
+.docx-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+.docx-pages {
+  user-select: text;
+  cursor: auto;
+}
+.docx-pages .docx-wrapper {
+  background: transparent;
+  padding: 24px 24px 72px;
+  align-items: safe center;
+  min-width: max-content;
+}
+.docx-pages .docx-wrapper > section.docx {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  margin-bottom: 16px;
+}
+.docx-pages a {
+  cursor: text;
+}
+
 /* Zoomable image: positioned by a transform, top-left origin (see src/viewer/zoom.ts). */
 .stage-zoom {
   position: relative;

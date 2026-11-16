@@ -245,8 +245,8 @@ export interface Category {
 export interface FileEntry {
   name: string
   path: string
-  /** 'image' is a PNG or JPG. */
-  type: 'pdf' | 'image'
+  /** 'image' is a PNG or JPG, 'word' a .docx. */
+  type: 'pdf' | 'image' | 'word'
   size: number
   /** Last modified, ms since epoch. */
   modified: number

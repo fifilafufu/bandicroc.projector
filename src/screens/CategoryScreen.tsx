@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { fileUrl, type Category, type CategoryView, type FileEntry, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
-import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon } from '../components/icons'
+import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon, WordIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 
@@ -26,7 +26,7 @@ function FileRow({ file, notes, onOpen, tour }: EntryProps) {
   const { modified, size } = notes ?? file
   return (
     <button className="file-row" onClick={onOpen} data-tour={tour}>
-      <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : <ImageIcon />}</span>
+      <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : file.type === 'word' ? <WordIcon /> : <ImageIcon />}</span>
       <span className="file-title">
         <span className="file-name">{file.name}</span>
         {notes && <span className="notes-label">notes</span>}
@@ -46,9 +46,9 @@ function FileCard({ file, notes, onOpen, tour }: EntryProps) {
         {file.type === 'image' ? (
           <img src={src} alt="" loading="lazy" draggable={false} />
         ) : (
-          <span className="file-badge pdf big">
-            <FileIcon />
-            PDF
+          <span className={`file-badge ${file.type} big`}>
+            {file.type === 'word' ? <WordIcon /> : <FileIcon />}
+            {file.type === 'word' ? 'WORD' : 'PDF'}
           </span>
         )}
       </span>
@@ -184,7 +184,7 @@ export function CategoryScreen({
 
       {folders.length === 0 && files.length === 0 && (
         <section className="card">
-          <p className="helper">No PDF, PNG or JPG files in this folder yet. Add files to it in Explorer and they will show up here.</p>
+          <p className="helper">No PDF, PNG, JPG or Word files in this folder yet. Add files to it in Explorer and they will show up here.</p>
         </section>
       )}
 

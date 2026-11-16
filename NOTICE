@@ -7,6 +7,8 @@ This product includes software developed by Bandicroc
 This product includes third-party software:
 - pdf.js (Mozilla), Apache License 2.0: shows PDFs
 - pdf-lib and @pdf-lib/fontkit, MIT License: writes exported PDFs
+- docx-preview (Volodymyr Baydalka), Apache License 2.0, with JSZip, MIT
+  License: shows Word files
 - React, MIT License: user interface
 - Electron, MIT License: desktop app shell
 - Inter font (The Inter Project Authors), SIL Open Font License 1.1: text boxes

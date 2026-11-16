@@ -31,7 +31,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
   category: [
     { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.', tryIt: 'Switch between them and see which you like.' },
     { target: 'first-folder', title: 'Folders inside', text: 'Each folder inside shows as a tile with how many files it holds. Click one to go in; the path above, Back or Esc take you up again.' },
-    { target: 'first-file', title: 'Open a file', text: 'Click any PDF, PNG or JPG to open it in the viewer.' },
+    { target: 'first-file', title: 'Open a file', text: 'Click any PDF, PNG, JPG or Word file to open it in the viewer.' },
     { target: 'notes-entry', title: 'Your notes', text: 'A file you have written on gets a “notes” entry beside it. Open it to go on editing your marks.' },
     { target: 'export', title: 'Export', text: 'Merges your notes into a copy (PDF, PNG or JPG) in “My notes”. The original stays as it was.' },
     { target: 'back', title: 'Back', text: 'Back, or Esc, takes you to the screen before.' }
