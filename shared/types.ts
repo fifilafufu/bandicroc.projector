@@ -156,6 +156,8 @@ export interface TimeBlock extends BlockLook {
   countsAsLesson?: boolean
   /** Free text about the block, such as the room or the teacher. */
   note?: string
+  /** A web link on every class from its date on ("Every block" in the block dialog); a class's own link wins. */
+  link?: BlockLink
   /** A folder pinned to the block, from the main folder on ("Geography\Unit 2"): its files go on the classes one by one. */
   folder?: string
   /** The date of the class that got the folder's first files. */
@@ -192,6 +194,11 @@ export interface MovedClass {
 export interface ClassLink {
   label: string
   url: string
+}
+
+/** A link shown on every class of a block from `from` (a date) on, forever, unless a class has a link of its own. */
+export interface BlockLink extends ClassLink {
+  from: string
 }
 
 /** What's set on one class of a block. `date` is the date the schedule gave it. */

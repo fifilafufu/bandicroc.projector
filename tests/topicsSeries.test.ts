@@ -109,3 +109,32 @@ describe('Topic and link, each with its own Repeat for', () => {
     expect(linkOn(lower)).toEqual(['2026-11-02', '2026-11-04'])
   })
 })
+
+describe('A link on every block, forever', () => {
+  const geo = { label: 'geografia', url: 'https://example.com/geo' }
+  const daily: TimeBlock = { id: 'd', title: 'Geography', emoji: '', color: 'green-mid', weekday: 0, start: 600, end: 660, schedule: { kind: 'every', days: 1, from: '2026-11-02' }, link: { ...geo, from: '2026-11-10' } }
+  const week = (monday: string) => Array.from({ length: 7 }, (_, i) => { const d = new Date(`${monday}T12:00:00`); d.setDate(d.getDate() + i); return d.toISOString().slice(0, 10) })
+  const linked = (records: ClassRecord[], dates: string[], blocks = [daily]) => classesInWeek(blocks, records, [], dates).filter((c) => c.link).map((c) => `${c.shownOn} ${c.link!.label}`)
+
+  it('shows from its date on, with no end', () => {
+    expect(linked([], NOV).slice(0, 2)).toEqual(['2026-11-10 geografia', '2026-11-11 geografia'])
+    expect(linked([], NOV)).toHaveLength(21)
+    expect(linked([], week('2029-03-05'))).toHaveLength(7)
+    expect(classesInWeek([daily], [], [], ['2028-01-03'])[0].linkFromBlock).toBe(true)
+  })
+  it('gives way to a link set on one block', () => {
+    const own = setTopics([], daily, [], '2026-11-12', { link: { label: 'Test', url: 'https://example.com/test' }, following: 0, numbered: false })
+    expect(linked(own, ['2026-11-11', '2026-11-12', '2026-11-13'])).toEqual(['2026-11-11 geografia', '2026-11-12 Test', '2026-11-13 geografia'])
+    expect(classesInWeek([daily], own, [], ['2026-11-12'])[0].linkFromBlock).toBeUndefined()
+    expect(linkRun(daily, own, [], '2026-11-11')).toBe(0)
+  })
+  it('is gone from every block once taken off', () => {
+    const { link: _link, ...off } = daily
+    expect(linked([], NOV, [off])).toEqual([])
+  })
+  it('goes on into the part a "from now on" move split off', () => {
+    const { blocks } = moveFrom(daily, [], [], '2026-11-20', { days: 0, start: 720, end: 780 }, [0, 1, 2, 3, 4, 5, 6], newId)
+    expect(blocks.length).toBeGreaterThan(1)
+    expect(linked([], ['2026-11-25'], blocks)).toEqual(['2026-11-25 geografia'])
+  })
+})

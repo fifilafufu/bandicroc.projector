@@ -48,6 +48,13 @@ function withSafeLink(record: ClassRecord): ClassRecord {
   return ok ? { ...rest, link: { label: link.label as string, url: (link.url as string).trim() } } : rest
 }
 
+/** A block's "Every block" link only when it is a real http(s) link with a start date. */
+function withSafeBlockLink(block: TimeBlock): TimeBlock {
+  const { link, ...rest } = block
+  const ok = isFields(link) && typeof link.label === 'string' && typeof link.url === 'string' && isWebLink(link.url) && isDate(link.from)
+  return ok ? { ...rest, link: { label: link.label, url: link.url.trim(), from: link.from } } : rest
+}
+
 /** Only the settings of a plan, whatever else the file has in it. Null if one can't be used. */
 function readSettings(value: unknown): PlanSettings | null {
   if (!isFields(value)) return null
@@ -72,5 +79,5 @@ export function readPlan(text: string): PlanFile | null {
   const { classes, goals } = file
   const settings = readSettings(file.settings)
   if (!settings || !listOf<TimeBlock>(blocks, isBlock) || !listOf<BlockPreset>(presets, isPreset) || !listOf<ClassRecord>(classes, isClass) || !listOf<Goal>(goals, isGoal)) return null
-  return { kind: KIND, version: VERSION, calendar: { blocks, presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes: withFileLists(classes).map(withSafeLink), goals, settings }
+  return { kind: KIND, version: VERSION, calendar: { blocks: blocks.map(withSafeBlockLink), presets: file.version === 1 ? withLegacyPresets(presets) : presets }, classes: withFileLists(classes).map(withSafeLink), goals, settings }
 }

@@ -86,8 +86,8 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
     for (const key of ['group', 'part', 'date', 'schedule'] as const) if (out[key] === undefined) delete out[key]
     return out
   }
-  const { title, emoji, color, countsAsLesson, note } = block
-  const look = { title, emoji, color, countsAsLesson, note }
+  const { title, emoji, color, countsAsLesson, note, link } = block
+  const look = { title, emoji, color, countsAsLesson, note, link }
   const when = { weekday: block.weekday, date: block.date, schedule: block.schedule }
   const { id: _id, series: _series, folder: _folder, folderStart: _start, perClass: _perClass, leftOut: _leftOut, breaks: _breaks, ...fresh } = block
   let blocks = all.filter((b) => !removed.includes(b.id))

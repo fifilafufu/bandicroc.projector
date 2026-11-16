@@ -20,7 +20,10 @@ export interface CalendarClass {
   moved: boolean
   /** Typed on this class. */
   topic?: string
+  /** Its own link, or the block's "Every block" link. */
   link?: ClassLink
+  /** The link shown is the block's "Every block" link, not one set on this class. */
+  linkFromBlock?: boolean
   /** From the block's pinned folder, from the main folder on. */
   files?: string[]
   startedAt?: string
@@ -120,6 +123,11 @@ export function minutesLeft(date: string, start: number, end: number, today: str
   return date === today && minuteNow >= start && minuteNow < end ? end - minuteNow : null
 }
 
+/** The block's "Every block" link, if the class on `date` has it. */
+export function blockLinkOn(block: TimeBlock, date: string): ClassLink | undefined {
+  return block.link && date >= block.link.from ? { label: block.link.label, url: block.link.url } : undefined
+}
+
 /** Every class to show in a week, with cancelled and moved ones as they were set. */
 export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], weekDates: string[]): CalendarClass[] {
   const first = weekDates[0]
@@ -128,6 +136,8 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
   const show = (block: TimeBlock, date: string, record?: ClassRecord): CalendarClass => {
     const at = record?.movedTo ?? { date, start: block.start, end: block.end }
     const progress = block.date ? records.find((r) => sameClass(r, block.id, ONE_TIME_RECORD)) : record
+    const own = (block.date ? progress : record)?.link
+    const every = own ? undefined : blockLinkOn(block, date)
     return {
       key: block.date ? block.id : `${block.id}:${date}`,
       block,
@@ -139,7 +149,8 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       cancelled: record?.cancelled === true,
       moved: record?.movedTo !== undefined,
       topic: (block.date ? progress : record)?.topic,
-      link: (block.date ? progress : record)?.link,
+      link: own ?? every,
+      ...(every && { linkFromBlock: true }),
       files: record?.files,
       startedAt: progress?.startedAt,
       doneAt: progress?.doneAt

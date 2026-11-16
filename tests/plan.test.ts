@@ -72,6 +72,13 @@ describe('plan files from before starter sets', () => {
     expect(read.classes[0].link).toEqual(zoom)
     expect(read.classes[1].link).toBeUndefined()
   })
+  it('carries the every-block link of a block, and drops one that is not http(s)', () => {
+    const link = { label: 'geografia', url: 'https://example.com/geo', from: '2026-11-16' }
+    const withLink: CalendarBlocks = { ...calendar, blocks: [{ ...calendar.blocks[0], link }, { ...calendar.blocks[0], id: 'x', link: { label: 'Bad', url: 'javascript:alert(1)', from: '2026-11-16' } }] }
+    const read = readPlan(JSON.stringify(makePlan(withLink, classes, goals, settings)))!
+    expect(read.calendar.blocks[0].link).toEqual(link)
+    expect(read.calendar.blocks[1].link).toBeUndefined()
+  })
   it('carries custom dates, and refuses a file with broken ones', () => {
     const custom: CalendarBlocks = { ...calendar, blocks: [{ ...calendar.blocks[0], schedule: { kind: 'dates', dates: ['2026-11-05', '2026-12-17'] } }] }
     const withDates = makePlan(custom, classes, goals, settings)
