@@ -5,10 +5,11 @@ import type { FileEntry } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { pressed, tip } from '../app/shortcuts'
 import { Dialog } from '../components/Dialog'
-import { MinusIcon, PlusIcon } from '../components/icons'
+import { MinusIcon, PenIcon, PlusIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { useIdle } from './useIdle'
-import { forViewing, sameLetters, shownText, withAnswers } from './worksheet'
+import { addDrawingBox, applyLook, drawingsOf, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
+import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
 import { ZOOM_STEP } from './zoom'
 
 const IDLE_MS = 2000
@@ -78,6 +79,8 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   /** The file on screen as it is on disk (without the viewer's bookmarks): what the answers are written into. */
   const base = useRef<Uint8Array | null>(null)
   const spots = useRef<Spot[]>([])
+  /** The paragraph last typed in: where a drawing box goes. */
+  const lastSpot = useRef<HTMLElement | null>(null)
   const busy = useRef(false)
   const latest = useRef({ dirty, ask, ownerName, shown, copy })
   latest.current = { dirty, ask, ownerName, shown, copy }
@@ -176,18 +179,18 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     busy.current = true
     setSaving(true)
     try {
-      const changed = spots.current.map((spot) => ({ spot, now: textNow(spot) })).filter(({ spot, now }) => sameLetters(now) !== sameLetters(spot.shown))
-      const answers = new Map(changed.map(({ spot, now }) => [spot.index, answerOf(spot, now)]))
-      const bytes = await withAnswers(base.current, answers)
-      const saved = await window.api.saveWorksheet(file.path, bytes)
-      // What's on screen is now what's in the copy.
-      base.current = bytes
-      for (const { spot, now } of changed) {
-        spot.inFile = answers.get(spot.index)!
-        spot.shown = now
+      const answers: Answer[] = []
+      for (const spot of spots.current) {
+        const now = textNow(spot)
+        const textChanged = sameLetters(now) !== sameLetters(spot.shown)
+        if (!textChanged && !hasMarks(spot.el)) continue
+        answers.push({ index: spot.index, text: textChanged ? answerOf(spot, now) : undefined, looks: looksOf(spot.el, now.length), pictures: await drawingsOf(spot.el) })
       }
+      const bytes = await withAnswers(base.current, answers, latest.current.ownerName)
+      const saved = await window.api.saveWorksheet(file.path, bytes)
       setCopy(saved.path)
-      setDirty(false)
+      // Shown again from the saved copy: what's on screen is what's in the file.
+      setShown({ path: saved.path })
       setToast({ text: `Saved to ${saved.shown}`, error: false })
       return true
     } catch (e) {
@@ -279,6 +282,20 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     }
   }, [leaveGuard])
 
+  /** A highlight or a text colour on the selected text. */
+  function look(change: { hl?: string; ink?: string }) {
+    if (applyLook(spots.current.filter((s) => s.el.isContentEditable).map((s) => s.el), change)) setDirty(true)
+    else setToast({ text: 'Select some text first, then pick a colour.', error: false })
+  }
+
+  /** A box to draw in, at the end of the paragraph last typed in. */
+  function draw() {
+    const el = lastSpot.current
+    if (!el || !el.isConnected || !el.isContentEditable) return setToast({ text: 'Click the line or table cell where the drawing should go, then Draw.', error: false })
+    addDrawingBox(el, () => setDirty(true))
+    el.querySelector<HTMLElement>('[data-bp-draw]:last-of-type')?.scrollIntoView({ block: 'nearest' })
+  }
+
   function onPagesClick(e: React.MouseEvent) {
     const target = e.target as Element
     // Links in the file are shown, not followed.
@@ -301,10 +318,32 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   return (
     <div className="stage stage-docx" onPointerMove={wake}>
       <div ref={scrollRef} className="docx-scroll">
-        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={() => setDirty(true)} />
+        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={() => setDirty(true)} onFocusCapture={(e) => (e.target as HTMLElement).classList.contains('fill-spot') && (lastSpot.current = e.target as HTMLElement)} />
       </div>
       {state === 'loading' && <span className="spinner stage-spinner" role="status" aria-label="Opening" />}
       {toast && <Toast text={toast.text} error={toast.error} />}
+      {state === 'ready' && fill && (
+        // Clicking the toolbar must not take the selection or the place being typed in away.
+        <div className="test-toolbar overlay fill-toolbar" role="toolbar" aria-label="Fill in" onPointerDown={(e) => e.preventDefault()}>
+          <span className="test-toolbar-label">Highlight</span>
+          {HIGHLIGHTS.map((h) => (
+            <button key={h.value} className="overlay-btn swatch-btn" onClick={() => look({ hl: h.value })} title={h.value === 'none' ? 'Take the highlight off the selected text' : `Highlight the selected text: ${h.name.toLowerCase()}`} aria-label={h.name}>
+              <span className={`swatch${h.value === 'none' ? ' swatch-none' : ''}`} style={{ background: h.css }} />
+            </button>
+          ))}
+          <span className="overlay-sep" />
+          <span className="test-toolbar-label">Text</span>
+          {INKS.map((ink) => (
+            <button key={ink.value} className="overlay-btn swatch-btn" onClick={() => look({ ink: ink.value })} title={`Colour the selected text: ${ink.name.toLowerCase()}`} aria-label={`${ink.name} text`}>
+              <span className="swatch" style={{ background: ink.css }} />
+            </button>
+          ))}
+          <span className="overlay-sep" />
+          <button className="overlay-btn overlay-text-btn fill-draw-btn" onClick={draw} title="Add a box to draw in, at the end of the line or cell you last clicked. It is saved as a picture there">
+            <PenIcon /> Draw
+          </button>
+        </div>
+      )}
       {state === 'ready' && (
         <div className={`viewer-toolbar overlay${idle && !fill ? ' idle' : ''}`} onPointerEnter={wake}>
           <button
