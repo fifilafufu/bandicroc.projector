@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY_CALENDAR, withLegacyPresets } from '../shared/blocks'
 import { withFileLists } from '../shared/folders'
+import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
@@ -130,6 +131,7 @@ async function readSettings(): Promise<Settings> {
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
+  settings.ownerName = cleanOwnerName(saved.ownerName)
   settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)

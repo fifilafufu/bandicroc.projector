@@ -71,10 +71,10 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 ## Viewer and test mode
 - Overlay style per theme, dark or light (values in `shared/theme.ts`)
 - Toolbar: radius 14, padding 6, blur 8px, fades and slides down 8px when idle; toggled button = accent 22% bg, 50% border
-- Word file: its own white pages (black text, as in Word) on the stage on every theme, a soft 1px shadow, 16px apart; toolbar with −, %, + and 100% only
+- Word file: its own white pages (black text, as in Word) on the stage on every theme, a soft 1px shadow, 16px apart; toolbar with Fill in (toggled style when on; the toolbar then stays shown), Save, −, %, + and 100%. While filling in: a typable paragraph gets a 1px dashed accent outline on hover and a 2px accent outline with a 10% accent wash when typed in; empty ones keep a faint dashed outline so answer lines and cells can be seen
 - Toasts and badges: fully rounded, dark translucent
 
 ## Settings model
 - Settings and Appearance are sections (`.settings-section`): a section-title heading with its actions on the right (Import…, Export…, Reset all), then rows split by 1px border lines. Rows: label and a short muted description left, control right in one 132px column (checkboxes 18px, accent)
-- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day: switched off with the reason for Classic and dark themes), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Tours, Main folder), Calendar (Latitude with °N, Zen nights, Notifications), Keyboard shortcuts
+- Appearance sections: Theme (7 cards in one row, Name for my own, Mode for Classic, Follows the time of day: switched off with the reason for Classic and dark themes), Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Overlay style). Settings sections: General (Interface size, Appearance, Tours, My name, Main folder), Calendar (Latitude with °N, Zen nights, Notifications), Keyboard shortcuts
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top

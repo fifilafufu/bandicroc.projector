@@ -27,6 +27,13 @@ export interface Api {
   exportNoteCopy(original: string, bytes: Uint8Array): Promise<string>
   /** What the notes version of `original` opens with. */
   openNotes(original: string): Promise<NotesOpened>
+  /** The filled-in copy of a Word worksheet in "My notes" (a full path), or null when there is none yet. */
+  worksheetCopy(original: string): Promise<string | null>
+  /**
+   * Saves a filled-in Word worksheet as "<my name> <file>" in "My notes", replacing the earlier copy. The original is
+   * never written. Resolves to the copy's full path and its path from "My notes" on.
+   */
+  saveWorksheet(original: string, bytes: Uint8Array): Promise<{ path: string; shown: string }>
   getBlocks(): Promise<CalendarBlocks>
   /** Replaces all saved blocks and presets. */
   saveBlocks(data: CalendarBlocks): Promise<void>

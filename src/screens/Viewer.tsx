@@ -14,13 +14,16 @@ interface Props {
   leaveGuard: React.RefObject<LeaveGuard | null>
   pdfSidebar: boolean
   onPdfSidebarChange: (shown: boolean) => void
+  /** My name, at the start of the file name of a filled-in worksheet. */
+  ownerName: string
+  onOwnerName: (name: string) => Promise<unknown>
 }
 
 export function Viewer(props: Props) {
   // Keyed by file, so test mode and marks start fresh for each file.
   const key = `${props.file.path}|${props.notes}`
-  // A Word file is only read: no marks on it.
-  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} />
+  // A Word file has no marks: it is filled in, as a copy.
+  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
 }
 

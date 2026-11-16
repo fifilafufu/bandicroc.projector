@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cleanOwnerName } from '../../shared/docx'
 import type { ShortcutMap } from '../../shared/shortcuts'
 import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
 import { timeLabel } from '../../shared/blocks'
@@ -12,6 +13,8 @@ type Page = 'calendar' | 'shortcuts' | 'reset'
 
 /** Settings: one row per part, each opened from its own button. */
 export function SettingsDialog({
+  ownerName,
+  onOwnerNameChange,
   mainFolders,
   notifications,
   latitude,
@@ -27,6 +30,9 @@ export function SettingsDialog({
   onShowTours,
   onClose
 }: {
+  /** My name, at the start of the file name of a filled-in worksheet. */
+  ownerName: string
+  onOwnerNameChange: (name: string) => void
   mainFolders: string[]
   notifications: boolean
   latitude: number
@@ -45,6 +51,7 @@ export function SettingsDialog({
 }) {
   const [page, setPage] = useState<Page | null>(null)
   const back = () => setPage(null)
+  const [nameText, setNameText] = useState(ownerName)
 
   if (page === 'reset') return <ResetDialog onClose={back} />
   if (page === 'calendar') return <CalendarSettings latitude={latitude} onLatitudeChange={onLatitudeChange} nights={nights} onNightsChange={onNightsChange} notifications={notifications} onNotificationsChange={onNotificationsChange} onClose={back} />
@@ -77,6 +84,20 @@ export function SettingsDialog({
           <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
             Show again
           </button>
+        </Row>
+        <Row title="My name" text="Starts the file name of every Word worksheet you fill in, such as “Ada Lovelace Worksheet 3.docx”.">
+          <input
+            className="input"
+            value={nameText}
+            placeholder="Name and surname"
+            aria-label="My name"
+            maxLength={60}
+            onChange={(e) => {
+              setNameText(e.target.value)
+              onOwnerNameChange(cleanOwnerName(e.target.value))
+            }}
+            onBlur={() => setNameText(cleanOwnerName(nameText))}
+          />
         </Row>
         <Row title="Main folders" text={mainFolders.length === 0 ? <code className="path">Not chosen yet</code> : `${mainFolders.length === 1 ? '1 folder' : `${mainFolders.length} folders`} on Home, where each can be changed or removed.`}>
           <button className="btn btn-small" onClick={onAddFolder}>

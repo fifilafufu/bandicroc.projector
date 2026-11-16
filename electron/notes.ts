@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs'
 import { basename, dirname, join, parse, relative, resolve } from 'node:path'
 import type { FileEntry, FileSection, NotesOpened } from '../shared/types'
+import { cleanOwnerName, ownerFileName } from '../shared/docx'
 import { isInside, isSupportedFile } from './files'
 
 export const NOTES_FOLDER = 'My notes'
@@ -21,6 +22,18 @@ export function notesPathFor(mainFolder: string, original: string): string | nul
   // Belt and braces: the copy must land inside "My notes" and never inside the main folder.
   if (!isInside(notes, target) || isInside(main, target)) return null
   return target
+}
+
+export const isWordFile = (path: string): boolean => path.toLowerCase().endsWith('.docx')
+
+/**
+ * Where the filled-in copy of a Word worksheet goes: in "My notes", in the same category and folder, as
+ * "<my name> <file>.docx". Null without a name, or when there is no safe place for it.
+ */
+export function worksheetPathFor(mainFolder: string, original: string, owner: string): string | null {
+  const mirror = notesPathFor(mainFolder, original)
+  if (!mirror || !isWordFile(original) || !cleanOwnerName(owner)) return null
+  return join(dirname(mirror), ownerFileName(owner, basename(original)))
 }
 
 /** True for a PDF/PNG/JPG inside the "My notes" folder of this main folder. */
@@ -82,7 +95,8 @@ export async function openNotes(target: string): Promise<NotesOpened> {
 export async function withNotes(mainFolder: string, sections: FileSection[]): Promise<FileSection[]> {
   const addNotes = async (file: FileEntry): Promise<FileEntry> => {
     const path = notesPathFor(mainFolder, file.path)
-    if (!path) return file
+    // A Word file has no marks: its notes are its filled-in copy, added by the caller.
+    if (!path || file.type === 'word') return file
     const statOf = (p: string) => fs.stat(p).catch(() => null)
     const [copy, marks, base] = await Promise.all([statOf(path), statOf(marksPathFor(path)), statOf(basePathFor(path))])
     if (!copy && !marks) return file

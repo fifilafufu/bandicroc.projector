@@ -56,6 +56,8 @@ export interface Settings {
   shortcuts: Record<string, string>
   /** The first-use tours already shown (shared/tours.ts). */
   toursSeen: TourId[]
+  /** My name, at the start of the file name of every filled-in worksheet. */
+  ownerName: string
 }
 
 /** The interface sizes to choose from. */
@@ -91,7 +93,8 @@ export const DEFAULT_SETTINGS: Settings = {
   breath: [4, 4, 4, 4],
   latitude: 50,
   shortcuts: {},
-  toursSeen: []
+  toursSeen: [],
+  ownerName: ''
 }
 
 /** How a block looks. */
@@ -262,7 +265,7 @@ export interface NotesOpened {
 }
 
 export interface NotesEntry {
-  /** Where the exported copy is, or goes. */
+  /** Where the exported copy is, or goes. For a Word file: its filled-in copy. */
   path: string
   /** Whether an exported copy is there. */
   exported: boolean

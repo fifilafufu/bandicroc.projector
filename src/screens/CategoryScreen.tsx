@@ -29,7 +29,7 @@ function FileRow({ file, notes, onOpen, tour }: EntryProps) {
       <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : file.type === 'word' ? <WordIcon /> : <ImageIcon />}</span>
       <span className="file-title">
         <span className="file-name">{file.name}</span>
-        {notes && <span className="notes-label">notes</span>}
+        {notes && <span className="notes-label">{file.type === 'word' ? 'filled in' : 'notes'}</span>}
       </span>
       <span className="file-meta">{dateFormat.format(modified)}</span>
       <span className="file-meta file-size">{formatSize(size)}</span>
@@ -54,7 +54,7 @@ function FileCard({ file, notes, onOpen, tour }: EntryProps) {
       </span>
       <span className="file-title">
         <span className="file-name">{file.name}</span>
-        {notes && <span className="notes-label">notes</span>}
+        {notes && <span className="notes-label">{file.type === 'word' ? 'filled in' : 'notes'}</span>}
       </span>
     </button>
   )
@@ -235,7 +235,8 @@ export function CategoryScreen({
                 <div key={f.path} className="file-pair">
                   {original}
                   <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} tour={f.path === firstNotes ? 'notes-entry' : undefined} />
-                  <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} tour={f.path === firstNotes ? 'export' : undefined} />
+                  {/* A filled-in Word copy is a file already: nothing to export. */}
+                  {f.type === 'word' ? view === 'list' && <span aria-hidden="true" /> : <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} tour={f.path === firstNotes ? 'export' : undefined} />}
                 </div>
               )
             })}

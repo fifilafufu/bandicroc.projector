@@ -1,33 +1,112 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { cleanOwnerName, ownerFileName, paragraphMark } from '../../shared/docx'
 import type { ShortcutId } from '../../shared/shortcuts'
 import type { FileEntry } from '../../shared/types'
+import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { pressed, tip } from '../app/shortcuts'
+import { Dialog } from '../components/Dialog'
 import { MinusIcon, PlusIcon } from '../components/icons'
+import { Toast } from '../components/Toast'
 import { useIdle } from './useIdle'
+import { forViewing, sameLetters, shownText, withAnswers } from './worksheet'
 import { ZOOM_STEP } from './zoom'
 
 const IDLE_MS = 2000
+const TOAST_MS = 3500
 const MIN_ZOOM = 0.5
 const MAX_ZOOM = 3
 
 const clamp = (zoom: number): number => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
 
-/** Word (.docx) viewer: the file's pages laid out close to Word, read-only. Ctrl+wheel or +/− to zoom (50–300%). */
-export function DocxViewer({ file }: { file: FileEntry }) {
+/** A paragraph that can be typed in: where it is on screen and in the file, and its text when last saved. */
+interface Spot {
+  index: number
+  el: HTMLElement
+  /** As the file has it (tabs as \t). */
+  inFile: string
+  /** As the screen had it. */
+  shown: string
+}
+
+interface Props {
+  file: FileEntry
+  /** Open the filled-in copy instead of the original. */
+  notes: boolean
+  leaveGuard: React.RefObject<LeaveGuard | null>
+  ownerName: string
+  onOwnerName: (name: string) => Promise<unknown>
+}
+
+/** What a paragraph says now. A line break the browser leaves at the end of a typed-in paragraph isn't text. */
+function textNow(spot: Spot): string {
+  const text = shownText(spot.el)
+  return text.endsWith('\n') && !spot.shown.endsWith('\n') ? text.slice(0, -1) : text
+}
+
+/** The paragraph's new text for the file: what was typed, with the untouched text around it kept as the file has it. */
+function answerOf(spot: Spot, now: string): string {
+  const [a, b] = [sameLetters(spot.shown), sameLetters(now)]
+  let same = 0
+  while (same < a.length && same < b.length && a[same] === b[same]) same++
+  let tail = 0
+  while (tail < a.length - same && tail < b.length - same && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
+  return spot.inFile.slice(0, same) + now.slice(same, now.length - tail) + spot.inFile.slice(spot.inFile.length - tail)
+}
+
+/**
+ * Word (.docx) viewer: the file's pages laid out close to Word. Ctrl+wheel or +/− to zoom (50–300%). Fill in makes its
+ * paragraphs and table cells typable; Save writes them into a copy in "My notes", and the original is only read.
+ */
+export function DocxViewer({ file, notes, leaveGuard, ownerName, onOwnerName }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pagesRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [zoom, setZoom] = useState(1)
   const [idle, wake] = useIdle(IDLE_MS)
+  /** The file on screen: the original or my copy. Set anew to load it. */
+  const [shown, setShown] = useState<{ path: string } | null>(null)
+  /** My filled-in copy, when there is one. */
+  const [copy, setCopy] = useState<string | null>(null)
+  const [fill, setFill] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
+  const [ask, setAsk] = useState<{ kind: 'leave'; proceed: () => void } | { kind: 'name'; then?: () => void } | null>(null)
+  const [nameText, setNameText] = useState('')
+  /** The file on screen as it is on disk (without the viewer's bookmarks): what the answers are written into. */
+  const base = useRef<Uint8Array | null>(null)
+  const spots = useRef<Spot[]>([])
+  const busy = useRef(false)
+  const latest = useRef({ dirty, ask, ownerName, shown, copy })
+  latest.current = { dirty, ask, ownerName, shown, copy }
 
+  // Which file opens: my copy when asked for (and there), else the original.
   useEffect(() => {
     let cancelled = false
+    window.api.worksheetCopy(file.path).then(
+      (found) => {
+        if (cancelled) return
+        setCopy(found)
+        setShown({ path: notes && found ? found : file.path })
+      },
+      () => !cancelled && setShown({ path: file.path })
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [file.path, notes])
+
+  useEffect(() => {
+    if (!shown) return
+    let cancelled = false
+    setState('loading')
     void (async () => {
       try {
-        const [bytes, { renderAsync }] = await Promise.all([window.api.readFile(file.path), import('docx-preview')])
+        const [bytes, { renderAsync }] = await Promise.all([window.api.readFile(shown.path), import('docx-preview')])
+        const marked = await forViewing(bytes)
         // Laid out off screen first, so a file opened and left at once never lands on the page.
         const box = document.createElement('div')
-        await renderAsync(bytes, box, box, {
+        await renderAsync(marked.bytes, box, box, {
           className: 'docx',
           inWrapper: true,
           breakPages: true,
@@ -38,7 +117,19 @@ export function DocxViewer({ file }: { file: FileEntry }) {
           renderChanges: false
         })
         if (cancelled) return
-        pagesRef.current?.replaceChildren(...box.childNodes)
+        const pages = pagesRef.current!
+        pages.replaceChildren(...box.childNodes)
+        // A paragraph can be typed in when the screen shows exactly the text the file has for it.
+        const found: Spot[] = []
+        marked.texts.forEach((inFile, index) => {
+          const el = pages.querySelector(`article [id="${paragraphMark(index)}"]`)?.closest('p')
+          if (!el || found.some((s) => s.el === el)) return
+          const text = shownText(el)
+          if (sameLetters(text) === sameLetters(inFile)) found.push({ index, el, inFile, shown: text })
+        })
+        base.current = bytes
+        spots.current = found
+        setDirty(false)
         setState('ready')
       } catch {
         if (!cancelled) setState('failed')
@@ -47,7 +138,69 @@ export function DocxViewer({ file }: { file: FileEntry }) {
     return () => {
       cancelled = true
     }
+  }, [shown])
+
+  // Fill in: the paragraphs take typing (plain text only, so nothing pasted brings its own look).
+  useEffect(() => {
+    if (state !== 'ready') return
+    for (const { el } of spots.current) {
+      if (fill) {
+        el.setAttribute('contenteditable', 'plaintext-only')
+        el.classList.add('fill-spot')
+        el.classList.toggle('fill-empty', shownText(el).trim() === '')
+      } else {
+        el.removeAttribute('contenteditable')
+        el.classList.remove('fill-spot', 'fill-empty')
+      }
+    }
+  }, [fill, state])
+
+  function toggleFill() {
+    // Filling in goes on from my copy, when there is one.
+    if (!fill && copy && shown?.path !== copy && !dirty) setShown({ path: copy })
+    setFill(!fill)
+  }
+
+  const save = useCallback(async (): Promise<boolean> => {
+    if (busy.current || !base.current) return false
+    if (!cleanOwnerName(latest.current.ownerName)) {
+      setNameText('')
+      setAsk({ kind: 'name', then: () => void save() })
+      return false
+    }
+    busy.current = true
+    setSaving(true)
+    try {
+      const changed = spots.current.map((spot) => ({ spot, now: textNow(spot) })).filter(({ spot, now }) => sameLetters(now) !== sameLetters(spot.shown))
+      const answers = new Map(changed.map(({ spot, now }) => [spot.index, answerOf(spot, now)]))
+      const bytes = await withAnswers(base.current, answers)
+      const saved = await window.api.saveWorksheet(file.path, bytes)
+      // What's on screen is now what's in the copy.
+      base.current = bytes
+      for (const { spot, now } of changed) {
+        spot.inFile = answers.get(spot.index)!
+        spot.shown = now
+      }
+      setCopy(saved.path)
+      setDirty(false)
+      setToast({ text: `Saved to ${saved.shown}`, error: false })
+      return true
+    } catch (e) {
+      // Electron prefixes IPC errors with where they came from; keep only the message.
+      const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+      setToast({ text: `Couldn’t save: ${/EBUSY|EPERM/.test(message) ? 'your copy is open in another program (Word?). Close it there and try again.' : message}`, error: true })
+      return false
+    } finally {
+      busy.current = false
+      setSaving(false)
+    }
   }, [file.path])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), TOAST_MS)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   const zoomBy = useCallback((factor: number) => setZoom((z) => clamp(z * factor)), [])
 
@@ -64,23 +217,70 @@ export function DocxViewer({ file }: { file: FileEntry }) {
     return () => el.removeEventListener('wheel', onWheel)
   }, [zoomBy, state])
 
-  // Keys from Settings: zoom in and out, actual size.
+  // Keys from Settings: save, zoom in and out, actual size. While typing an answer, plain keys are letters.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.dialog-backdrop')) return
+      if (pressed(e, 'save')) {
+        e.preventDefault()
+        if (fill) void save()
+        return
+      }
+      const typing = (e.target as HTMLElement | null)?.isContentEditable
+      if (typing && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        // Typing never reaches the app's own keys. Esc and Enter finish the paragraph (it stays one paragraph).
+        e.stopPropagation()
+        if (e.key === 'Enter') e.preventDefault()
+        if (e.key === 'Escape' || e.key === 'Enter') (e.target as HTMLElement).blur()
+        return
+      }
       const keys: [ShortcutId, () => void][] = [
         ['zoomIn', () => zoomBy(ZOOM_STEP)],
         ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
         ['actualSize', () => setZoom(1)]
       ]
       const action = keys.find(([id]) => pressed(e, id))?.[1]
-      if (action && !document.querySelector('.dialog-backdrop')) {
+      if (action) {
         e.preventDefault()
         action()
       }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [zoomBy])
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [zoomBy, fill, save])
+
+  // Leaving the file or closing the app with unsaved answers asks first.
+  useEffect(() => {
+    leaveGuard.current = (proceed) => {
+      if (latest.current.ask) return true
+      if (!latest.current.dirty) return false
+      setAsk({ kind: 'leave', proceed })
+      return true
+    }
+    let closing = false
+    const onClose = (e: BeforeUnloadEvent) => {
+      const asked = leaveGuard.current?.(() => {
+        closing = true
+        window.close()
+      })
+      if (closing || !asked) return
+      e.preventDefault()
+      e.returnValue = false
+    }
+    window.addEventListener('beforeunload', onClose)
+    return () => {
+      leaveGuard.current = null
+      window.removeEventListener('beforeunload', onClose)
+    }
+  }, [leaveGuard])
+
+  function onPagesClick(e: React.MouseEvent) {
+    const target = e.target as Element
+    // Links in the file are shown, not followed.
+    if (target.closest('a')) e.preventDefault()
+    // A click anywhere in a table cell starts typing in it.
+    if (fill && !target.closest('.fill-spot')) target.closest('td')?.querySelector<HTMLElement>('.fill-spot')?.focus()
+  }
 
   if (state === 'failed') {
     return (
@@ -91,15 +291,32 @@ export function DocxViewer({ file }: { file: FileEntry }) {
   }
 
   const percent = Math.round(zoom * 100)
+  const cleanName = cleanOwnerName(nameText)
+  const closeAsk = () => setAsk(null)
   return (
     <div className="stage stage-docx" onPointerMove={wake}>
       <div ref={scrollRef} className="docx-scroll">
-        {/* Links in the file are shown, not followed. */}
-        <div ref={pagesRef} className="docx-pages" style={{ zoom }} onClickCapture={(e) => (e.target as Element).closest('a') && e.preventDefault()} />
+        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={() => setDirty(true)} />
       </div>
       {state === 'loading' && <span className="spinner stage-spinner" role="status" aria-label="Opening" />}
+      {toast && <Toast text={toast.text} error={toast.error} />}
       {state === 'ready' && (
-        <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake}>
+        <div className={`viewer-toolbar overlay${idle && !fill ? ' idle' : ''}`} onPointerEnter={wake}>
+          <button
+            className={`overlay-btn overlay-text-btn${fill ? ' toggled' : ''}`}
+            onClick={toggleFill}
+            aria-pressed={fill}
+            title={fill ? 'Stop filling in' : copy ? 'Fill in: go on typing your answers in your copy' : 'Fill in: type your answers. They are saved in a copy; this file stays as it is'}
+            data-tour="fill-in"
+          >
+            Fill in
+          </button>
+          {fill && (
+            <button className="overlay-btn overlay-text-btn" onClick={() => void save()} disabled={!dirty || saving} title={tip('save', 'Save your copy in My notes')}>
+              {saving ? 'Saving…' : 'Save'}
+            </button>
+          )}
+          <span className="overlay-sep" />
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out">
             <MinusIcon />
           </button>
@@ -114,6 +331,65 @@ export function DocxViewer({ file }: { file: FileEntry }) {
             100%
           </button>
         </div>
+      )}
+      {ask?.kind === 'name' && (
+        <Dialog title="Your name" onClose={closeAsk}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!cleanName) return
+              const then = ask.then
+              void onOwnerName(cleanName).then(() => {
+                // The save reads the name that was just set.
+                latest.current.ownerName = cleanName
+                closeAsk()
+                then?.()
+              })
+            }}
+          >
+            <p className="helper">It goes at the start of the file name of every worksheet you fill in, so your teacher sees whose it is. You type it once; it can be changed in Settings.</p>
+            <input className="input" value={nameText} onChange={(e) => setNameText(e.target.value)} placeholder="Name and surname" aria-label="Your name" maxLength={60} autoFocus />
+            <p className="helper">{cleanName ? `Your copy: “${ownerFileName(cleanName, file.name)}”` : ' '}</p>
+            <div className="dialog-actions">
+              <button type="button" className="btn" onClick={closeAsk}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={!cleanName}>
+                Save
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+      {ask?.kind === 'leave' && (
+        <Dialog title="Save your answers?" onClose={closeAsk}>
+          <p className="helper">Your latest answers aren’t saved yet.</p>
+          <div className="dialog-actions">
+            <button className="btn" onClick={closeAsk}>
+              Cancel
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                closeAsk()
+                ask.proceed()
+              }}
+            >
+              Discard
+            </button>
+            <button
+              className="btn btn-primary"
+              disabled={saving}
+              onClick={() => {
+                const { proceed } = ask
+                closeAsk()
+                void save().then((saved) => saved && proceed())
+              }}
+            >
+              Save
+            </button>
+          </div>
+        </Dialog>
       )}
     </div>
   )

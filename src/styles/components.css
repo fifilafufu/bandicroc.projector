@@ -903,6 +903,24 @@ button.card {
 .docx-pages a {
   cursor: text;
 }
+/* Fill in: every paragraph that takes typing shows it on hover; empty ones (answer lines and cells) all the time. */
+.docx-pages.filling .fill-spot {
+  cursor: text;
+  white-space: pre-wrap;
+  border-radius: 2px;
+  outline: 1px dashed transparent;
+  outline-offset: 1px;
+}
+.docx-pages.filling .fill-spot.fill-empty {
+  outline-color: rgba(0, 0, 0, 0.22);
+}
+.docx-pages.filling .fill-spot:hover {
+  outline-color: var(--accent);
+}
+.docx-pages.filling .fill-spot:focus {
+  outline: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
 
 /* Zoomable image: positioned by a transform, top-left origin (see src/viewer/zoom.ts). */
 .stage-zoom {
