@@ -27,13 +27,19 @@ describe('a length typed by hand', () => {
 
 describe('evenly spread times', () => {
   it('gives every time the same length and gap, only as many as fit in the day', () => {
-    expect(evenTimes(480, 4, 240, 20)).toEqual([
+    expect(evenTimes(480, 4, 220, 20)).toEqual([
       { start: 480, end: 500 },
       { start: 720, end: 740 },
       { start: 960, end: 980 },
       { start: 1200, end: 1220 }
     ])
-    expect(evenTimes(1200, 3, 120, 30)).toHaveLength(2)
+    expect(evenTimes(1200, 3, 90, 30)).toHaveLength(2)
+  })
+  it('counts the gap from the end of one time to the start of the next', () => {
+    expect(evenTimes(510, 2, 210, 30)).toEqual([
+      { start: 510, end: 540 },
+      { start: 750, end: 780 }
+    ])
   })
 })
 

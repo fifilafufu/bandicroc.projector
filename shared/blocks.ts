@@ -141,9 +141,11 @@ export function breaksIn(breaks: BlockBreak[] | undefined, start: number, end: n
     .sort((a, b) => a.start - b.start)
 }
 
-/** Times evenly spread: `count` times from `first`, `every` minutes apart, each `minutes` long, as many as fit in the day. */
-export function evenTimes(first: number, count: number, every: number, minutes: number): { start: number; end: number }[] {
-  return Array.from({ length: count }, (_, i) => ({ start: first + i * every, end: first + i * every + minutes })).filter((t) => t.end <= DAY_MINUTES)
+/** Times evenly spread: `count` times from `first`, each `minutes` long with `gap` minutes between them, as many as fit in the day. */
+export function evenTimes(first: number, count: number, gap: number, minutes: number): { start: number; end: number }[] {
+  // `gap` is the free time between one ending and the next starting: 08:30–09:00, 3h 30 between → 12:30–13:00.
+  const step = minutes + gap
+  return Array.from({ length: count }, (_, i) => ({ start: first + i * step, end: first + i * step + minutes })).filter((t) => t.end <= DAY_MINUTES)
 }
 
 /**

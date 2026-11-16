@@ -145,10 +145,10 @@ export function BlockDialog({
     mates.length > 1 ? mates.map((b) => ({ id: b.id === draft.id ? THIS_TIME : b.id, part: ownName(b.part), start: b.start, end: b.end })) : [{ id: THIS_TIME, part: '', start: draft.start, end: draft.end }]
   )
   const several = times.length > 1
-  // "Same for all" starts from the times as they are: the first gap and the first length.
+  // "Same for all" starts from the times as they are: the first gap (from one's end to the next's start) and the first length.
   const [fillEvery, setFillEvery] = useState(() => {
-    const s = times.map((t) => t.start).sort((a, b) => a - b)
-    return s.length > 1 && s[1] > s[0] ? s[1] - s[0] : 240
+    const s = [...times].sort((a, b) => a.start - b.start)
+    return s.length > 1 && s[1].start > s[0].end ? s[1].start - s[0].end : 210
   })
   const [fillLength, setFillLength] = useState(() => Math.max(1, Math.min(...times.map((t) => t.end - t.start))))
   const [fillNote, setFillNote] = useState('')
@@ -203,8 +203,9 @@ export function BlockDialog({
     const next = [...now]
     while (next.length < count) {
       const last = next[next.length - 1]
-      const gap = next.length > 1 ? last.start - next[next.length - 2].start : fillEvery
       const length = last.end - last.start
+      // From start to start: the last step between the times, or the length and the free gap of Same for all.
+      const gap = next.length > 1 ? last.start - next[next.length - 2].start : length + fillEvery
       const start = Math.min(last.start + Math.max(gap, length), DAY_MINUTES - length)
       next.push({ part: '', start, end: start + length })
     }
@@ -541,7 +542,16 @@ export function BlockDialog({
                 </div>
               ))}
               <div className="day-time-fill">
-                <span>Same for all: every</span>
+                <span>Same for all: each</span>
+                <LengthInput
+                  value={fillLength}
+                  onChange={(minutes) => {
+                    setFillLength(minutes)
+                    spreadTimes(fillEvery, minutes)
+                  }}
+                  label="How long each takes"
+                />
+                <span>, with</span>
                 <LengthInput
                   value={fillEvery}
                   choices={GAPS}
@@ -551,15 +561,7 @@ export function BlockDialog({
                   }}
                   label="Time between them"
                 />
-                <span>, each</span>
-                <LengthInput
-                  value={fillLength}
-                  onChange={(minutes) => {
-                    setFillLength(minutes)
-                    spreadTimes(fillEvery, minutes)
-                  }}
-                  label="How long each takes"
-                />
+                <span>between them</span>
               </div>
               <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
             </div>
