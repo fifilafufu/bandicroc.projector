@@ -27,16 +27,26 @@ const NEUTRAL_ON_LIGHT = '#55565c'
 const COMPLEMENT_ON_LIGHT_MIX = 0.4
 const ACCENT_DARK_INK = '#1b1a1f'
 
-const LIGHT_MIX = 0.35
-const DARK_MIX = 0.28
+/**
+ * The five values of a hue, lightest first. A block is given one of the middle three (SHADES); the lightest is only
+ * for the breaks of a light block and the deepest only for the edge of a dark one.
+ */
+const VALUES = ['lighter', 'light', 'mid', 'dark', 'darker'] as const
+type Value = (typeof VALUES)[number]
+/** Lighter values go toward white. */
+const TINT: Partial<Record<Value, number>> = { lighter: 0.64, light: 0.35 }
+/**
+ * Deeper values lose light but not colour: mixing with black would take the colour out with the light and leave mud, so
+ * `chroma` is how much of the mid's colour strength (the gap between its strongest and weakest channel) a deeper value has.
+ */
+const DEEPEN: Partial<Record<Value, { light: number; chroma: number }>> = { dark: { light: 0.76, chroma: 1.2 }, darker: { light: 0.56, chroma: 1.25 } }
+/** Yellows go toward orange as they deepen (in turns of the hue circle), or they turn olive. */
+const YELLOWS = [38 / 360, 72 / 360]
+const YELLOW_TURN = -0.035
 /** How close the text of a block has to be to black or white at least. It never gets there. */
 const INK_MIX = 0.78
 const INK_MAX = 0.98
 const INK_CONTRAST = 4.5
-/** A break inside a block, in HSL: a deeper shade (more saturated, darker) on a light theme, a paler one on a dark theme. */
-const BREAK_DEEPER = { saturation: 0.06, lightness: -0.15 }
-const BREAK_PALER = { saturation: 0.05, lightness: 0.12 }
-
 export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
 
 const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
@@ -48,9 +58,18 @@ export function mix(color: string, target: string, amount: number): string {
   return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
-function shaded(mid: string, shade: Shade): string {
-  if (shade === 'light') return mix(mid, '#ffffff', LIGHT_MIX)
-  return shade === 'dark' ? mix(mid, '#000000', DARK_MIX) : mid
+function shaded(mid: string, value: Value): string {
+  const tint = TINT[value]
+  if (tint !== undefined) return mix(mid, '#ffffff', tint)
+  const deepen = DEEPEN[value]
+  if (!deepen) return mid
+  const [h, sat, l] = toHsl(mid)
+  const light = l * deepen.light
+  // In HSL, saturation is the colour strength as a part of the most that lightness can hold.
+  const room = (lightness: number) => 1 - Math.abs(2 * lightness - 1)
+  const saturation = Math.min(1, (sat * room(l) * deepen.chroma) / room(light))
+  const yellow = h >= YELLOWS[0] && h <= YELLOWS[1]
+  return fromHsl([yellow ? h + YELLOW_TURN * (1 - deepen.light) * 2.5 : h, saturation, light])
 }
 
 const isTag = (value: string): boolean => {
@@ -137,33 +156,35 @@ function fromHsl([h, s, l]: [number, number, number]): string {
   return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('')}`
 }
 
-/**
- * A break inside a block: the same hue as the block, deeper on a light theme and paler on a dark one, never toward grey.
- * A shade in the middle can be hard to read on: it goes a little further until its text reads well.
- */
-export function breakShades(color: string): { light: string; lightInk: string; dark: string; darkInk: string } {
-  const [h, s, l] = toHsl(color)
-  const shade = ({ saturation, lightness }: { saturation: number; lightness: number }) => {
-    let step = 1
-    let band = ''
-    do {
-      band = fromHsl([h, Math.min(1, s + saturation), Math.min(0.94, Math.max(0.12, l + lightness * step))])
-      step += 0.15
-    } while (step < 2.5 && contrast(band, blockInk(band)) < INK_CONTRAST)
-    return band
-  }
-  const light = shade(BREAK_DEEPER)
-  const dark = shade(BREAK_PALER)
-  return { light, lightInk: blockInk(light), dark, darkInk: blockInk(dark) }
+/** A block's colour with the value one step lighter (its breaks) and one step deeper (its edge), all of one hue. */
+export interface BlockShades {
+  color: string
+  lighter: string
+  darker: string
 }
 
-/** The CSS variables of a block in `color`: its colour and text, and its breaks' colour and text, which follow the theme's light or dark `color-scheme`. */
-export function blockVars(color: string): Record<string, string> {
-  const b = breakShades(color)
+/** A colour that isn't a tag (a goal's): its own steps, made the way the palette's values are. */
+function stepsOf(color: string): BlockShades {
+  return { color, lighter: shaded(color, 'light'), darker: shaded(color, 'dark') }
+}
+
+/** What a tag looks like in a palette, with its neighbours on the ladder of five values. */
+export function blockShades(value: string, paletteName: string): BlockShades {
+  const [hue, shade] = tagOf(value).split('-') as [Hue, Shade]
+  const palette = BLOCK_PALETTES.find((p) => p.name === paletteName) ?? BLOCK_PALETTES[0]
+  const mid = palette.mids[HUES.indexOf(hue)]
+  const at = VALUES.indexOf(shade)
+  return { color: shaded(mid, shade), lighter: shaded(mid, VALUES[at - 1]), darker: shaded(mid, VALUES[at + 1]) }
+}
+
+/** The CSS variables of a block: its colour and text, its edge (one value deeper) and its breaks (one value lighter) with their text. */
+export function blockVars(block: string | BlockShades): Record<string, string> {
+  const { color, lighter, darker } = typeof block === 'string' ? stepsOf(block) : block
   return {
     '--block-color': color,
     '--block-ink': blockInk(color),
-    '--break-color': `light-dark(${b.light}, ${b.dark})`,
-    '--break-ink': `light-dark(${b.lightInk}, ${b.darkInk})`
+    '--block-edge': darker,
+    '--break-color': lighter,
+    '--break-ink': blockInk(lighter)
   }
 }

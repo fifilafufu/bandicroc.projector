@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { countsAsLesson, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
-import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
-import { blockColor, blockVars, goalColor } from '../../shared/colors'
+import { addDays, advanceClass, doneEarlyAt, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
+import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
@@ -19,6 +19,7 @@ import { useBlocks } from './useBlocks'
 import { shownTopic } from '../../shared/folders'
 import { blockName, classTitle } from './blockText'
 import { BreakBands, breaksText } from './BreakBands'
+import { DoneEarlyTail } from './DoneEarlyTail'
 import { useNow } from '../app/dayClock'
 import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
@@ -80,8 +81,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const presets = data.presets
   const presetColors = new Map(presets.map((p) => [p.title, p.color]))
   const colored = (block: TimeBlock) => {
-    const shown = blockColor(presetColors.get(block.title) ?? block.color, palette)
-    return blockVars(shown)
+    return blockVars(blockShades(presetColors.get(block.title) ?? block.color, palette))
   }
   const alertColor = goalColor(palette)
   const alertStyle = blockVars(alertColor)
@@ -126,7 +126,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   const status = dayStatus(
     [
-      ...items.map((c) => ({ title: classTitle(blockName(c.block), shownTopic(c)), start: c.start, end: c.end, cancelled: c.cancelled })),
+      ...items.map((c) => ({ title: classTitle(blockName(c.block), shownTopic(c)), start: c.start, end: c.end, cancelled: c.cancelled, doneAt: c.cancelled ? undefined : (doneEarlyAt(c) ?? undefined) })),
       ...dayGoals.map((g) => ({ title: g.goal.title, start: g.start, end: g.end }))
     ],
     isToday ? minuteNow : null
@@ -151,18 +151,20 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
     const { block } = item
     const note = item.cancelled ? 'cancelled' : block.date ? 'once' : null
     const circle = !item.cancelled && countsAsLesson(block, presets)
+    const early = item.cancelled ? null : doneEarlyAt(item)
     return (
       <div
         key={item.key}
-        className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(item.shownOn, item.end, today, minuteNow) ? ' past' : ''}`}
-        style={{ ...position(item, item.shownOn, item.key), ...colored(block) } as React.CSSProperties}
+        className={`block${circle ? ' has-circle' : ''}${early === null ? '' : ' done-early'}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(item.shownOn, item.end, today, minuteNow) ? ' past' : ''}`}
+        style={{ ...position(item, item.shownOn, item.key), ...colored(block), ...(early === null ? {} : { '--done-at': `${((early - item.start) / (item.end - item.start)) * 100}%` }) } as React.CSSProperties}
         role="button"
         tabIndex={0}
-        title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${note ? `, ${note}` : ''}`}
+        title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${early === null ? '' : `, done early at ${timeLabel(early)}`}${note ? `, ${note}` : ''}`}
         onClick={() => setDetails(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
         {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
+        <DoneEarlyTail from={early} start={item.start} end={item.end} />
         <div className="block-body">
           <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
           <span className="block-time">
@@ -228,8 +230,9 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
           <p className="zen-date">{dayLabel(date, now).replace(/^(Today|Tomorrow), /, '')}</p>
           <p className="zen-clock">{isToday ? timeLabel(minuteNow) : dayTitle(date, daysFromToday)}</p>
           <p className="zen-status" role="status">
-            {status}
+            {status.text}
           </p>
+          {status.then && <p className="zen-then">{status.then}</p>}
           <p className="zen-line">{calmLine(date)}</p>
           <ZenBreath seconds={cleanBreath(zen.breath)} onChange={(breath) => onZenChange({ breath })} />
         </div>

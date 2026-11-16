@@ -1,9 +1,10 @@
 import { timeLabel, shownTitle } from '../../shared/blocks'
-import type { CalendarClass } from '../../shared/classes'
+import { doneEarlyAt, type CalendarClass } from '../../shared/classes'
 import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
 import { blockName, classTitle } from './blockText'
 import { BreakBands, breaksText } from './BreakBands'
+import { DoneEarlyTail } from './DoneEarlyTail'
 import { ProgressCircle } from './ProgressCircle'
 import type { Drag } from './useWeekDrag'
 
@@ -41,18 +42,19 @@ export function WeekBlock({
   const { block } = item
   const note = covered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : block.date ? 'once' : null
   const topic = shownTopic(item)
-  const className = `block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${covered ? ' covered' : ''}${item.cancelled ? ' cancelled' : passed ? ' past' : ''}${selected ? ' selected' : ''}${dragging ? ' dragging' : ''}`
+  const early = item.cancelled ? null : doneEarlyAt(item)
+  const className = `block${circle ? ' has-circle' : ''}${early === null ? '' : ' done-early'}${block.date ? ' one-time' : ''}${covered ? ' covered' : ''}${item.cancelled ? ' cancelled' : passed ? ' past' : ''}${selected ? ' selected' : ''}${dragging ? ' dragging' : ''}`
   const resizable = editMode && !item.cancelled
 
   return (
     <div
       className={className}
-      style={style}
+      style={early === null ? style : ({ ...style, '--done-at': `${((early - item.start) / (item.end - item.start)) * 100}%` } as React.CSSProperties)}
       data-key={item.key}
       data-tour="block"
       role="button"
       tabIndex={0}
-      title={`${classTitle(shownTitle(block), topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${note ? `, ${note}` : ''}`}
+      title={`${classTitle(shownTitle(block), topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${early === null ? '' : `, done early at ${timeLabel(early)}`}${note ? `, ${note}` : ''}`}
       onPointerDown={editMode ? (e) => onPress(e, 'move') : undefined}
       onClick={editMode ? undefined : onOpen}
       onDoubleClick={editMode ? onEdit : undefined}
@@ -60,6 +62,7 @@ export function WeekBlock({
     >
       {resizable && <span className="block-edge block-edge-start" onPointerDown={(e) => onPress(e, 'resize-start')} />}
       {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
+      <DoneEarlyTail from={early} start={item.start} end={item.end} />
       <div className="block-body">
         <span className="block-title">{classTitle(blockName(block), topic)}</span>
         <span className="block-time">

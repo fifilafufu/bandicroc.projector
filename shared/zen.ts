@@ -276,20 +276,32 @@ export interface DayItem {
   start: number
   end: number
   cancelled?: boolean
+  /** The minute it was ticked done, when that was before its planned end. */
+  doneAt?: number
 }
 
-/** One line about the day: what's on now and what's next today, and how much is planned on another day. */
-export function dayStatus(items: DayItem[], minuteNow: number | null): string {
+/** What the day looks like now: one line, and a second one under it when a block was finished early. */
+export interface DayStatus {
+  text: string
+  then?: string
+}
+
+/** What's on now and what's next today, how much is planned on another day, and the time freed by a block finished early. */
+export function dayStatus(items: DayItem[], minuteNow: number | null): DayStatus {
   const planned = items.filter((item) => !item.cancelled).sort((a, b) => a.start - b.start || a.end - b.end)
   if (minuteNow === null) {
-    if (planned.length === 0) return 'Nothing planned'
-    return planned.length === 1 ? '1 thing planned' : `${planned.length} things planned`
+    if (planned.length === 0) return { text: 'Nothing planned' }
+    return { text: planned.length === 1 ? '1 thing planned' : `${planned.length} things planned` }
   }
-  const current = planned.find((item) => item.start <= minuteNow && minuteNow < item.end)
-  if (current) return `${current.title} now, ${durationLabel(current.end - minuteNow)} left`
-  const next = planned.find((item) => item.start > minuteNow)
-  if (next) return `${durationLabel(next.start - minuteNow)} until ${next.title} at ${timeLabel(next.start)}`
-  return planned.length ? 'That’s everything for today' : 'Nothing planned today'
+  const finished = (item: DayItem) => item.doneAt !== undefined && item.doneAt <= minuteNow
+  const current = planned.find((item) => item.start <= minuteNow && minuteNow < item.end && !finished(item))
+  if (current) return { text: `${current.title} now, ${durationLabel(current.end - minuteNow)} left` }
+  const next = planned.find((item) => item.start > minuteNow && !finished(item))
+  const nextText = next && `${durationLabel(next.start - minuteNow)} until ${next.title} at ${timeLabel(next.start)}`
+  const early = planned.filter((item) => finished(item) && item.start <= minuteNow && minuteNow < item.end).at(-1)
+  if (early) return { text: `${early.title} done · ${durationLabel(early.end - Math.max(early.doneAt!, early.start))} freed up`, then: nextText ?? 'Free for the rest of the day' }
+  if (nextText) return { text: nextText }
+  return { text: planned.length ? 'That’s everything for today' : 'Nothing planned today' }
 }
 
 /** Box breathing: four equal sides. */

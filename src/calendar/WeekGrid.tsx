@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
-import { blockColor, blockVars, goalColor } from '../../shared/colors'
+import { blockColor, blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -322,8 +322,7 @@ export function WeekGrid({
   const ghostColor = drag?.preset?.color ?? picked?.color
   /** A saved colour as it looks in the palette in use. */
   const colored = (color: string) => {
-    const shown = blockColor(color, palette)
-    return blockVars(shown)
+    return blockVars(blockShades(color, palette))
   }
   const layout = (orders?: Map<string, number>) =>
     WEEKDAYS.map((_, weekday) =>

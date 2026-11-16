@@ -118,6 +118,20 @@ export function hasPassed(date: string, end: number, today: string, minuteNow: n
   return date < today || (date === today && end <= minuteNow)
 }
 
+/**
+ * The minute a class was ticked done, when that was before its planned end; null when it isn't done or was done on time.
+ * Ticked on an earlier day or before it began, it's freed from its start.
+ */
+export function doneEarlyAt({ shownOn, start, end, doneAt }: Pick<CalendarClass, 'shownOn' | 'start' | 'end' | 'doneAt'>): number | null {
+  if (!doneAt) return null
+  const done = new Date(doneAt)
+  if (Number.isNaN(done.getTime())) return null
+  const day = dayKey(done)
+  if (day > shownOn) return null
+  const minute = day < shownOn ? start : done.getHours() * 60 + done.getMinutes()
+  return minute < end ? Math.max(minute, start) : null
+}
+
 /** The minutes left of something under way right now, or null if it isn't. */
 export function minutesLeft(date: string, start: number, end: number, today: string, minuteNow: number): number | null {
   return date === today && minuteNow >= start && minuteNow < end ? end - minuteNow : null

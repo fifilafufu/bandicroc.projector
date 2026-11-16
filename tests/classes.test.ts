@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, moveFrom, scheduleText, hasPassed, isWebLink, setTopics } from '../shared/classes'
+import { doneEarlyAt, minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, moveFrom, scheduleText, hasPassed, isWebLink, setTopics } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -274,5 +274,28 @@ describe('minutesLeft', () => {
   })
   it('is null on another day', () => {
     expect(minutesLeft('2026-11-07', 810, 960, '2026-11-06', 900)).toBeNull()
+  })
+})
+
+describe('blocks finished early', () => {
+  const local = (date: string, h: number, m: number) => {
+    const [y, mo, d] = date.split('-').map(Number)
+    return new Date(y, mo - 1, d, h, m).toISOString()
+  }
+  const art = { shownOn: '2026-11-16', start: 18 * 60, end: 21 * 60 }
+
+  it('knows the minute a block was ticked done before its end', () => {
+    expect(doneEarlyAt({ ...art, doneAt: local('2026-11-16', 19, 59) })).toBe(19 * 60 + 59)
+  })
+
+  it('is not early when done at or after the end, on a later day, or not done', () => {
+    expect(doneEarlyAt({ ...art, doneAt: local('2026-11-16', 21, 0) })).toBeNull()
+    expect(doneEarlyAt({ ...art, doneAt: local('2026-11-17', 9, 0) })).toBeNull()
+    expect(doneEarlyAt(art)).toBeNull()
+  })
+
+  it('frees the whole block when ticked before it began', () => {
+    expect(doneEarlyAt({ ...art, doneAt: local('2026-11-16', 17, 0) })).toBe(18 * 60)
+    expect(doneEarlyAt({ ...art, doneAt: local('2026-11-15', 20, 0) })).toBe(18 * 60)
   })
 })

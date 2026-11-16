@@ -125,33 +125,46 @@ describe('day status', () => {
   const maths = { title: 'Maths', start: at(14), end: at(15) }
 
   it('says what is on now and how long is left', () => {
-    expect(dayStatus([maths, history], at(10, 30))).toBe('History now, 1h left')
+    expect(dayStatus([maths, history], at(10, 30)).text).toBe('History now, 1h left')
   })
 
   it('says how long until the next thing, what it is and when', () => {
-    expect(dayStatus([maths, history], at(12))).toBe('2h until Maths at 14:00')
-    expect(dayStatus([maths, history], at(8))).toBe('2h until History at 10:00')
-    expect(dayStatus([maths, history], at(8, 9))).toBe('1h 51 min until History at 10:00')
+    expect(dayStatus([maths, history], at(12)).text).toBe('2h until Maths at 14:00')
+    expect(dayStatus([maths, history], at(8)).text).toBe('2h until History at 10:00')
+    expect(dayStatus([maths, history], at(8, 9)).text).toBe('1h 51 min until History at 10:00')
   })
 
   it('counts the end of a class as free time', () => {
-    expect(dayStatus([maths, history], at(11, 30))).toBe('2,5h until Maths at 14:00')
+    expect(dayStatus([maths, history], at(11, 30)).text).toBe('2,5h until Maths at 14:00')
   })
 
   it('knows when the day is done or empty', () => {
-    expect(dayStatus([history], at(20))).toBe('That’s everything for today')
-    expect(dayStatus([], at(20))).toBe('Nothing planned today')
+    expect(dayStatus([history], at(20)).text).toBe('That’s everything for today')
+    expect(dayStatus([], at(20)).text).toBe('Nothing planned today')
   })
 
   it('skips cancelled classes', () => {
-    expect(dayStatus([{ ...history, cancelled: true }, maths], at(10, 30))).toBe('3,5h until Maths at 14:00')
-    expect(dayStatus([{ ...history, cancelled: true }], at(8))).toBe('Nothing planned today')
+    expect(dayStatus([{ ...history, cancelled: true }, maths], at(10, 30)).text).toBe('3,5h until Maths at 14:00')
+    expect(dayStatus([{ ...history, cancelled: true }], at(8)).text).toBe('Nothing planned today')
+  })
+
+  it('says a block finished early is done, the time it freed and what comes next', () => {
+    const art = { title: 'Art History', start: at(18), end: at(21), doneAt: at(19, 59) }
+    const geography = { title: 'Geography', start: at(21, 30), end: at(22, 30) }
+    expect(dayStatus([art, geography], at(20, 29))).toEqual({ text: 'Art History done · 1h 1 min freed up', then: '1h 1 min until Geography at 21:30' })
+    expect(dayStatus([art], at(20, 29))).toEqual({ text: 'Art History done · 1h 1 min freed up', then: 'Free for the rest of the day' })
+  })
+
+  it('counts a block finished early as on until the tick, and gone after its planned end', () => {
+    const art = { title: 'Art History', start: at(18), end: at(21), doneAt: at(19, 59) }
+    expect(dayStatus([art], at(19)).text).toBe('Art History now, 2h left')
+    expect(dayStatus([art], at(21)).text).toBe('That’s everything for today')
   })
 
   it('only counts on another day', () => {
-    expect(dayStatus([history, maths], null)).toBe('2 things planned')
-    expect(dayStatus([history], null)).toBe('1 thing planned')
-    expect(dayStatus([{ ...history, cancelled: true }], null)).toBe('Nothing planned')
+    expect(dayStatus([history, maths], null).text).toBe('2 things planned')
+    expect(dayStatus([history], null).text).toBe('1 thing planned')
+    expect(dayStatus([{ ...history, cancelled: true }], null).text).toBe('Nothing planned')
   })
 })
 

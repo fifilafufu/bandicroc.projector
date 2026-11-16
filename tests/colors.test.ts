@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEGACY_PRESETS } from '../shared/blocks'
-import { BLOCK_PALETTES, blockColor, blockInk, blockVars, breakShades, colorTag, contrast, HUES, paletteAccent, SHADES, tagOf } from '../shared/colors'
+import { BLOCK_PALETTES, blockColor, blockInk, blockShades, blockVars, colorTag, contrast, HUES, paletteAccent, SHADES, tagOf } from '../shared/colors'
 
 const tags = HUES.flatMap((hue) => SHADES.map((shade) => colorTag(hue, shade)))
 
@@ -88,22 +88,40 @@ describe('blockInk', () => {
   })
 })
 
-describe('breakShades', () => {
-  it('is darker than its block on a light theme and lighter on a dark one, with readable text on every colour', () => {
+describe('blockShades', () => {
+  const lightness = (hex: string) => contrast(hex, '#000000')
+  it('gives every colour a lighter value for its breaks and a deeper one for its edge', () => {
     for (const { name } of BLOCK_PALETTES) {
       for (const tag of tags) {
-        const color = blockColor(tag, name)
-        const { light, lightInk, dark, darkInk } = breakShades(color)
-        expect(contrast(light, '#000000'), `${name} ${tag}`).toBeLessThan(contrast(color, '#000000'))
-        expect(contrast(dark, '#ffffff'), `${name} ${tag}`).toBeLessThan(contrast(color, '#ffffff'))
-        expect(contrast(light, lightInk), `${name} ${tag} light`).toBeGreaterThanOrEqual(4.5)
-        expect(contrast(dark, darkInk), `${name} ${tag} dark`).toBeGreaterThanOrEqual(4.5)
+        const { color, lighter, darker } = blockShades(tag, name)
+        expect(color, `${name} ${tag}`).toBe(blockColor(tag, name))
+        expect(lightness(lighter), `${name} ${tag} lighter`).toBeGreaterThan(lightness(color))
+        expect(lightness(darker), `${name} ${tag} darker`).toBeLessThan(lightness(color))
+        expect(contrast(lighter, blockInk(lighter)), `${name} ${tag} break text`).toBeGreaterThanOrEqual(4.5)
       }
     }
   })
-  it('follows the theme through light-dark()', () => {
-    const vars = blockVars('#b39ddb')
-    const { light, dark } = breakShades('#b39ddb')
-    expect(vars['--break-color']).toBe(`light-dark(${light}, ${dark})`)
+  it('steps along one ladder: the break of a mid block is the light value, its edge the dark one', () => {
+    const mid = blockShades('purple-mid', 'Classic')
+    expect(mid.lighter).toBe(blockColor('purple-light', 'Classic'))
+    expect(mid.darker).toBe(blockColor('purple-dark', 'Classic'))
+    expect(blockShades('purple-dark', 'Classic').lighter).toBe(mid.color)
+  })
+  it('never greys a deeper value: it keeps the colour strength of the mid, or is as pure as its lightness allows', () => {
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    const chroma = (hex: string) => Math.max(...rgb(hex)) - Math.min(...rgb(hex))
+    for (const { name } of BLOCK_PALETTES) {
+      for (const hue of HUES) {
+        const mid = blockColor(colorTag(hue, 'mid'), name)
+        const dark = blockShades(colorTag(hue, 'dark'), name)
+        for (const deep of [dark.color, dark.darker]) expect(chroma(deep) >= chroma(mid) || Math.min(...rgb(deep)) <= 2, `${name} ${hue} ${deep}`).toBe(true)
+      }
+    }
+  })
+  it('puts the edge and the breaks in the block’s CSS variables', () => {
+    const shades = blockShades('purple-mid', 'Classic')
+    const vars = blockVars(shades)
+    expect(vars['--block-edge']).toBe(shades.darker)
+    expect(vars['--break-color']).toBe(shades.lighter)
   })
 })
