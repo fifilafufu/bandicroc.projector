@@ -288,7 +288,7 @@ export function dayStatus(items: DayItem[], minuteNow: number | null): string {
   const current = planned.find((item) => item.start <= minuteNow && minuteNow < item.end)
   if (current) return `${current.title} now, ${durationLabel(current.end - minuteNow)} left`
   const next = planned.find((item) => item.start > minuteNow)
-  if (next) return `Free until ${timeLabel(next.start)}, then ${next.title}`
+  if (next) return `${durationLabel(next.start - minuteNow)} until ${next.title} at ${timeLabel(next.start)}`
   return planned.length ? 'That’s everything for today' : 'Nothing planned today'
 }
 

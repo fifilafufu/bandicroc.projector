@@ -128,13 +128,14 @@ describe('day status', () => {
     expect(dayStatus([maths, history], at(10, 30))).toBe('History now, 1h left')
   })
 
-  it('says when the free time ends and what comes then', () => {
-    expect(dayStatus([maths, history], at(12))).toBe('Free until 14:00, then Maths')
-    expect(dayStatus([maths, history], at(8))).toBe('Free until 10:00, then History')
+  it('says how long until the next thing, what it is and when', () => {
+    expect(dayStatus([maths, history], at(12))).toBe('2h until Maths at 14:00')
+    expect(dayStatus([maths, history], at(8))).toBe('2h until History at 10:00')
+    expect(dayStatus([maths, history], at(8, 9))).toBe('1h 51 min until History at 10:00')
   })
 
   it('counts the end of a class as free time', () => {
-    expect(dayStatus([maths, history], at(11, 30))).toBe('Free until 14:00, then Maths')
+    expect(dayStatus([maths, history], at(11, 30))).toBe('2,5h until Maths at 14:00')
   })
 
   it('knows when the day is done or empty', () => {
@@ -143,7 +144,7 @@ describe('day status', () => {
   })
 
   it('skips cancelled classes', () => {
-    expect(dayStatus([{ ...history, cancelled: true }, maths], at(10, 30))).toBe('Free until 14:00, then Maths')
+    expect(dayStatus([{ ...history, cancelled: true }, maths], at(10, 30))).toBe('3,5h until Maths at 14:00')
     expect(dayStatus([{ ...history, cancelled: true }], at(8))).toBe('Nothing planned today')
   })
 
