@@ -5,8 +5,9 @@ const NO_TIME = '1'
 const ONLY_EMOJI = '2'
 
 /**
- * The name and time of a block. When they don't fit whole, the block is generalised as on a map: first the time goes,
- * then the name, and the emoji stays (`data-fit` on the body, read by the styles). A name with no emoji stays, cut short.
+ * The name and time of a block. When they don't fit whole, the block is generalised as on a map: first the topic goes
+ * (`data-topic="off"`), then the time, then the name, and the emoji stays (`data-fit` on the body, read by the styles).
+ * A name with no emoji stays, cut short.
  */
 export function BlockBody({ children }: { children: React.ReactNode }) {
   const body = useRef<HTMLDivElement>(null)
@@ -32,7 +33,13 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       }
       return inside(el.querySelector('.block-title')) && inside(el.querySelector('.block-time'))
     }
-    for (const level of [FULL, NO_TIME, ONLY_EMOJI]) {
+    el.dataset.fit = FULL
+    delete el.dataset.topic
+    if (fits()) return
+    // From here on the topic is left out: a block's own name says more in a small space.
+    const hasTopic = !!el.querySelector('.block-topic')
+    el.dataset.topic = 'off'
+    for (const level of hasTopic ? [FULL, NO_TIME, ONLY_EMOJI] : [NO_TIME, ONLY_EMOJI]) {
       el.dataset.fit = level
       if (fits()) return
     }

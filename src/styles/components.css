@@ -2471,7 +2471,8 @@ button.home-calendar {
     display: none;
   }
 }
-/* Generalised like a map (BlockBody.tsx): what doesn't fit whole goes, first the time, then the name; the emoji stays. */
+/* Generalised like a map (BlockBody.tsx): what doesn't fit whole goes, first the topic, then the time, then the name; the emoji stays. */
+.block-body[data-topic='off'] .block-topic,
 .block-body[data-fit='1'] .block-time,
 .block-body[data-fit='2'] .block-time,
 .block-body[data-fit='2'] .block-title.has-emoji .block-name {
