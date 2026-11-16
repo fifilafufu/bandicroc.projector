@@ -1531,7 +1531,7 @@ button.home-calendar {
   color: var(--text-2);
 }
 .day-time-fill .length-box {
-  width: 150px;
+  width: 128px;
 }
 .length-input.wrong {
   border-color: var(--danger);

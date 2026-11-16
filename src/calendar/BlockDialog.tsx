@@ -12,7 +12,7 @@ import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClass
 import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
-import { LengthInput } from './LengthInput'
+import { LengthInput, lengthLabel } from './LengthInput'
 import { WeekdayPicker } from './WeekdayPicker'
 import { DatesPicker } from './DatesPicker'
 
@@ -152,15 +152,15 @@ export function BlockDialog({
   })
   const [fillLength, setFillLength] = useState(() => Math.max(1, Math.min(...times.map((t) => t.end - t.start))))
   const [fillNote, setFillNote] = useState('')
-  /** Spreads the times evenly from the first one, every `every` minutes, each `minutes` long. */
-  function spreadTimes(every: number, minutes: number) {
-    const first = Math.min(...times.map((t) => t.start))
-    const even = evenTimes(first, times.length, every, minutes)
-    const sorted = [...times].sort((a, b) => a.start - b.start)
+  /** Spreads the times evenly from the first one, each `minutes` long with `gap` minutes between them. */
+  function spreadTimes(gap: number, minutes: number, list = times, note = '') {
+    const first = Math.min(...list.map((t) => t.start))
+    const even = evenTimes(first, list.length, gap, minutes)
+    const sorted = [...list].sort((a, b) => a.start - b.start)
     // This block's own time stays on the list even if the day runs out before it.
     setTimes(sorted.flatMap((t, i) => (even[i] ? [{ ...t, ...even[i] }] : t.id === THIS_TIME ? [{ ...t, start: first, end: first + minutes }] : [])))
-    const lost = times.length - Math.max(even.length, 1)
-    setFillNote(lost > 0 ? ` Only ${even.length} fit before midnight, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : '')
+    const lost = list.length - Math.max(even.length, 1)
+    setFillNote(lost > 0 ? ` Only ${even.length} fit before midnight, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : note)
   }
   const breaks = block.breaks ?? []
   const setBreaks = (next: BlockBreak[]) => set({ breaks: next.length ? next : undefined })
@@ -205,12 +205,20 @@ export function BlockDialog({
       const last = next[next.length - 1]
       const length = last.end - last.start
       // From start to start: the last step between the times, or the length and the free gap of Same for all.
-      const gap = next.length > 1 ? last.start - next[next.length - 2].start : length + fillEvery
-      const start = Math.min(last.start + Math.max(gap, length), DAY_MINUTES - length)
+      const step = next.length > 1 ? last.start - next[next.length - 2].start : length + fillEvery
+      const start = last.start + Math.max(step, length)
       next.push({ part: '', start, end: start + length })
     }
-    if (now.length === 1) setFillLength(now[0].end - now[0].start)
-    setTimes(next)
+    const length = now.length === 1 ? now[0].end - now[0].start : fillLength
+    if (now.length === 1) setFillLength(length)
+    setFillNote('')
+    if (next.every((t) => t.end <= DAY_MINUTES)) return setTimes(next)
+    // They don't all fit before midnight: spread them evenly with a smaller gap, rather than squeezing the last ones.
+    const first = Math.min(...next.map((t) => t.start))
+    const fits = Math.floor(((DAY_MINUTES - first - count * length) / (count - 1)) / 5) * 5
+    const gap = Math.max(0, fits)
+    setFillEvery(gap)
+    spreadTimes(gap, length, next, fits >= 0 ? ` To fit ${count} before midnight, the gap between them is now ${lengthLabel(gap)}.` : '')
   }
   const timesOk = !several || times.every((t) => t.end > t.start && t.end <= DAY_MINUTES)
   const [pickedDates, setPickedDates] = useState(saved?.kind === 'dates' ? saved.dates : [draft.date ?? clickedDate])
