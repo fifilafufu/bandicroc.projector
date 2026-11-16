@@ -170,9 +170,14 @@ export function WeekGrid({
     if (drag.kind === 'preset') dropPreset(drag)
     else if (drag.kind === 'select') {
       if (!drag.moved) place(drag)
-    } else if (!drag.moved) setSelected([drag.item!.key])
-    else finishMove(drag)
+    } else if (!drag.moved) {
+      // Ctrl+click (or Shift+click) adds a block to the selection or takes it off; a plain click picks only it.
+      const key = drag.item!.key
+      setSelected((before) => (adding.current ? (before.includes(key) ? before.filter((k) => k !== key) : [...before, key]) : [key]))
+    } else finishMove(drag)
   }
+  /** Whether Ctrl or Shift was held when the block in hand was pressed. */
+  const adding = useRef(false)
 
   function pressColumn(e: React.PointerEvent, weekday: number) {
     const minute = clamp(Math.floor(pointAt(e).minute / SNAP_MINUTES) * SNAP_MINUTES, first, last - SNAP_MINUTES)
@@ -180,6 +185,7 @@ export function WeekGrid({
   }
 
   function pressBlock(e: React.PointerEvent, item: CalendarClass, kind: Drag['kind']) {
+    adding.current = e.ctrlKey || e.metaKey || e.shiftKey
     // A cancelled class stays where it is, so it doesn't move with the others.
     const group = kind !== 'move' ? undefined : selected.length > 1 && selected.includes(item.key) ? selectedItems.current.filter((c) => !c.cancelled) : [item]
     press(e, { kind, item, group, anchor: pointAt(e).minute - item.start, span: { weekday: item.weekday, start: item.start, end: item.end } })

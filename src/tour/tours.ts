@@ -61,7 +61,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
   calendarEdit: [
     { target: 'presets', title: 'Presets', text: 'Click a preset, then click empty time to place it, or drag it onto the week. Double-click one to edit it. Starter sets, Import and Export are on this line.' },
     { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets: Change… gives them all the same length, colour or tickable setting, and Delete… removes them together.' },
-    { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, and drag a block to move it.' },
+    { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, or Ctrl+click blocks to pick them one by one, even on different days. Drag a block to move it.' },
     { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
     { target: 'calendar-tools', title: 'No need to plan your sleep', text: 'Set the hours to show so your day starts when you get up and ends when you go to bed. It looks cleaner than Sleep blocks, and with the calendar open all day you can see when your day ends.' },
     { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and goals with their countdowns. Clear empties the calendar (presets stay).' },
