@@ -2401,9 +2401,16 @@ button.home-calendar {
 .block.past {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text));
   background: color-mix(in srgb, var(--block-color) 45%, var(--surface));
-  /* Over: hatched in its own colour, so it reads as done at a glance. */
-  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--block-color) 22%, transparent) 0 1.5px, transparent 1.5px 7px);
   border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
+}
+/* Over: hatched in its own colour, so it reads as done at a glance; drawn over its breaks too, as one pattern, under its text. */
+.block.past::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--block-color) 22%, transparent) 0 1.5px, transparent 1.5px 7px);
+  pointer-events: none;
 }
 .block.past .block-time {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text-2));
