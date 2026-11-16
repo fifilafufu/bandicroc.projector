@@ -904,11 +904,13 @@ button.card {
   cursor: text;
 }
 /* Text wraps inside its column as in Word, also one long word: a table keeps the column widths the file gives it. */
-.docx-pages p {
+.docx-pages p,
+.docx-pages .docx span {
   overflow-wrap: anywhere;
 }
+/* Over the file's own "fit to contents": Word has already worked the widths out, and they are in the file. */
 .docx-pages table:has(> colgroup > col[style*='width']) {
-  table-layout: fixed;
+  table-layout: fixed !important;
 }
 /* Fill in: every paragraph that takes typing shows it on hover; empty ones (answer lines and cells) all the time. */
 .docx-pages.filling .fill-spot {
