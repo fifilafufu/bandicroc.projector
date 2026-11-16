@@ -135,6 +135,9 @@ export function BlockDialog({
   const [date, setDate] = useState(draft.date ?? clickedDate)
   const [weekdays, setWeekdays] = useState(saved?.kind === 'weekdays' ? saved.weekdays : [draft.weekday])
   const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
+  const WORK_DAYS = [0, 1, 2, 3, 4]
+  const allDays = repeat === 'weekly' && weekdays.length === 7
+  const workDays = repeat === 'weekly' && weekdays.length === 5 && WORK_DAYS.every((d) => weekdays.includes(d))
   // Several times a day: the blocks set up together with this one, this one marked THIS_TIME. A numbered name shows as empty.
   const mates = draft.group ? blocks.filter((b) => b.group === draft.group).sort((a, b) => a.start - b.start) : []
   const ownName = (part: string | undefined) => (part && !(part.startsWith(`${draft.title} `) && /^\d+$/.test(part.slice(draft.title.length + 1))) ? part : '')
@@ -291,7 +294,7 @@ export function BlockDialog({
   const showDay = item && !item.block.date ? item : null
   const tourPending = tours !== null && !tours.seen.includes('blockEdit')
   const { isOpen, toggle } = useSections({ day: true, time: true, details: false, links: false }, tourPending)
-  const repeatLabel = repeat === 'weekly' && weekdays.length === 7 ? 'Every day' : (REPEATS.find((r) => r.value === repeat)?.label ?? '')
+  const repeatLabel = allDays ? 'Every day' : workDays ? 'Mon–Fri' :(REPEATS.find((r) => r.value === repeat)?.label ?? '')
   const timeSummary = `${repeatLabel} · ${several ? `${times.length} times a day` : `${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`}`
   const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tickable' : 'not tickable', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
   const linksSummary = [showDay && linkUrl.trim() && 'link', block.folder && 'folder'].filter(Boolean).join(', ') || 'Nothing set'
@@ -370,23 +373,31 @@ export function BlockDialog({
             <span className="field-label">Repeats</span>
             <div>
               <div className="segmented">
-                <button
-                  type="button"
-                  className={repeat === 'weekly' && weekdays.length === 7 ? 'active' : ''}
-                  onClick={() => {
-                    takeMovedTime()
-                    setRepeat('weekly')
-                    setWeekdays(ALL_DAYS)
-                  }}
-                >
-                  Every day
-                </button>
-                {REPEATS.map(({ value, label }) => (
-                  <button key={value} type="button" className={repeat === value && !(value === 'weekly' && weekdays.length === 7) ? 'active' : ''}
+                {(
+                  [
+                    ['Every day', ALL_DAYS, allDays],
+                    ['Mon–Fri', WORK_DAYS, workDays]
+                  ] as const
+                ).map(([label, days, active]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={active ? 'active' : ''}
                     onClick={() => {
-                      // Every day is Weekly with all seven days: Weekly from there goes back to the block's own day.
                       takeMovedTime()
-                      if (value === 'weekly' && weekdays.length === 7) setWeekdays([pendingMove ? movedDay : ownDay])
+                      setRepeat('weekly')
+                      setWeekdays([...days])
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+                {REPEATS.map(({ value, label }) => (
+                  <button key={value} type="button" className={repeat === value && !(value === 'weekly' && (allDays || workDays)) ? 'active' : ''}
+                    onClick={() => {
+                      // Every day and Mon–Fri are Weekly with those days ticked: Weekly from there goes back to the block's own day.
+                      takeMovedTime()
+                      if (value === 'weekly' && (allDays || workDays)) setWeekdays([pendingMove ? movedDay : ownDay])
                       setRepeat(value)
                     }}
                   >
