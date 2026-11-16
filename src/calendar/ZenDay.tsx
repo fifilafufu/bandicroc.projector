@@ -18,7 +18,7 @@ import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { shownTopic } from '../../shared/folders'
 import { blockName, classTitle } from './blockText'
-import { BreakBands } from './BreakBands'
+import { BreakBands, breaksText } from './BreakBands'
 import { useNow } from '../app/dayClock'
 import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
@@ -158,7 +158,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         style={{ ...position(item, item.shownOn, item.key), ...colored(block) } as React.CSSProperties}
         role="button"
         tabIndex={0}
-        title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+        title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${note ? `, ${note}` : ''}`}
         onClick={() => setDetails(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >

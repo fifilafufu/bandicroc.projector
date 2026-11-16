@@ -33,8 +33,9 @@ const DARK_MIX = 0.28
 const INK_MIX = 0.78
 const INK_MAX = 0.98
 const INK_CONTRAST = 4.5
-/** A break inside a block: its colour this much toward black on a light theme, toward white on a dark one. */
-const BREAK_MIX = 0.3
+/** A break inside a block, in HSL: a deeper shade (more saturated, darker) on a light theme, a paler one on a dark theme. */
+const BREAK_DEEPER = { saturation: 0.06, lightness: -0.15 }
+const BREAK_PALER = { saturation: 0.05, lightness: 0.12 }
 
 export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
 
@@ -110,17 +111,49 @@ export function blockInk(color: string): string {
   return mix(color, target, amount)
 }
 
-/** A break inside a block: a solid shade of the block's colour, darker on a light theme and lighter on a dark one, with its own readable text. */
+function toHsl(hex: string): [number, number, number] {
+  const [r, g, b] = channels(hex).map((c) => c / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const l = (max + min) / 2
+  if (max === min) return [0, 0, l]
+  const d = max - min
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [h / 6, s, l]
+}
+
+function fromHsl([h, s, l]: [number, number, number]): string {
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
+  const p = 2 * l - q
+  const part = (t: number) => {
+    t = (t + 1) % 1
+    if (t < 1 / 6) return p + (q - p) * 6 * t
+    if (t < 1 / 2) return q
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+    return p
+  }
+  const rgb = s === 0 ? [l, l, l] : [part(h + 1 / 3), part(h), part(h - 1 / 3)]
+  return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * A break inside a block: the same hue as the block, deeper on a light theme and paler on a dark one, never toward grey.
+ * A shade in the middle can be hard to read on: it goes a little further until its text reads well.
+ */
 export function breakShades(color: string): { light: string; lightInk: string; dark: string; darkInk: string } {
-  // A shade in the middle can be hard to read on: it goes a little further until its text reads well.
-  const shade = (target: string) => {
-    let amount = BREAK_MIX
-    let band = mix(color, target, amount)
-    while (amount < 0.6 && contrast(band, blockInk(band)) < INK_CONTRAST) band = mix(color, target, (amount += 0.04))
+  const [h, s, l] = toHsl(color)
+  const shade = ({ saturation, lightness }: { saturation: number; lightness: number }) => {
+    let step = 1
+    let band = ''
+    do {
+      band = fromHsl([h, Math.min(1, s + saturation), Math.min(0.94, Math.max(0.12, l + lightness * step))])
+      step += 0.15
+    } while (step < 2.5 && contrast(band, blockInk(band)) < INK_CONTRAST)
     return band
   }
-  const light = shade('#000000')
-  const dark = shade('#ffffff')
+  const light = shade(BREAK_DEEPER)
+  const dark = shade(BREAK_PALER)
   return { light, lightInk: blockInk(light), dark, darkInk: blockInk(dark) }
 }
 

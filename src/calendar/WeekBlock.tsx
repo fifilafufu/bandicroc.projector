@@ -3,7 +3,7 @@ import type { CalendarClass } from '../../shared/classes'
 import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
 import { blockName, classTitle } from './blockText'
-import { BreakBands } from './BreakBands'
+import { BreakBands, breaksText } from './BreakBands'
 import { ProgressCircle } from './ProgressCircle'
 import type { Drag } from './useWeekDrag'
 
@@ -52,7 +52,7 @@ export function WeekBlock({
       data-tour="block"
       role="button"
       tabIndex={0}
-      title={`${classTitle(shownTitle(block), topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${note ? `, ${note}` : ''}`}
+      title={`${classTitle(shownTitle(block), topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${note ? `, ${note}` : ''}`}
       onPointerDown={editMode ? (e) => onPress(e, 'move') : undefined}
       onClick={editMode ? undefined : onOpen}
       onDoubleClick={editMode ? onEdit : undefined}

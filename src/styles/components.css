@@ -2332,33 +2332,50 @@ button.home-calendar {
   z-index: 1;
   cursor: pointer;
 }
-/* A break inside a block: a solid band in a shade of its colour (darker on a light theme, lighter on a dark one), behind the block's name and time. */
+/* A break inside a block: a rounded band in a deeper (light theme) or paler (dark theme) shade of its colour, behind the block's name and time. */
 .block-break {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 0;
+  display: flex;
+  align-items: center;
+  container-type: size;
   overflow: hidden;
+  margin-top: 1px;
   color: var(--break-ink, var(--block-ink));
   background: var(--break-color, var(--block-color));
+  border-radius: min(var(--radius-xs), var(--break-height) / 2);
   pointer-events: none;
 }
 .block-break-label {
-  position: absolute;
-  right: 5px;
-  bottom: 1px;
-  max-width: calc(100% - 10px);
+  max-width: 100%;
+  padding: 0 6px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 11px;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 .block-break-name {
   font-weight: 600;
 }
 .block-break-time {
   font-variant-numeric: tabular-nums;
+}
+/* Short: only the time, smaller. Shorter still: no text (the block's tooltip names it). */
+@container (max-height: 15.9px) {
+  .block-break-label {
+    font-size: 9.5px;
+  }
+  .block-break-name {
+    display: none;
+  }
+}
+@container (max-height: 10.9px) {
+  .block-break-label {
+    display: none;
+  }
 }
 /* Over: the break quiets down with its block. */
 .block.past .block-break {
