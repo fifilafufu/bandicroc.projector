@@ -101,6 +101,36 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
 }
 
 /**
+ * After times of a block that happens several times a day were deleted: the times left in each of these groups get
+ * their numbers again in order (Meal 1, Meal 2…, as the block dialog shows them); a name of their own stays.
+ * With one time left the group ends. Parts of a split block keep sharing their time's name.
+ */
+export function renumberGroups(blocks: TimeBlock[], groups: Set<string>): TimeBlock[] {
+  let out = blocks
+  for (const group of groups) {
+    const members = out.filter((b) => b.group === group)
+    // One time of the day can be several blocks (split by a drag): they share a series.
+    const times = [...new Set(members.map((b) => b.series ?? b.id))]
+    const numberOf = (b: TimeBlock) => {
+      const n = b.part?.startsWith(`${b.title} `) ? Number(b.part.slice(b.title.length + 1)) : NaN
+      return Number.isInteger(n) ? n : Infinity
+    }
+    const first = (root: string) => members.filter((b) => (b.series ?? b.id) === root).reduce((a, b) => (numberOf(b) < numberOf(a) || (numberOf(b) === numberOf(a) && b.start < a.start) ? b : a))
+    times.sort((a, b) => numberOf(first(a)) - numberOf(first(b)) || first(a).start - first(b).start)
+    out = out.map((b) => {
+      if (b.group !== group) return b
+      if (times.length < 2) {
+        const { group: _g, part: _p, ...alone } = b
+        return alone
+      }
+      const numbered = numberOf(b) !== Infinity
+      return numbered ? { ...b, part: `${b.title} ${times.indexOf(b.series ?? b.id) + 1}` } : b
+    })
+  }
+  return out
+}
+
+/**
  * The breaks of a class from `start` to `end`, at their times of day, cut to the class and in time order.
  * A break that starts after the class ends (it was made shorter) is left out.
  */

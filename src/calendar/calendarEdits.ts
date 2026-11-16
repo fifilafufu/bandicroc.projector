@@ -1,4 +1,4 @@
-import { followPreset, withPreset, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
+import { followPreset, renumberGroups, withPreset, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
 import { advanceClass, applyMove, changeClass, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
@@ -37,7 +37,9 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
   /** Removes the blocks of these classes, with every part they were split into. */
   function deleteSeries(items: CalendarClass[]) {
     const gone = new Set(data.blocks.filter((b) => items.some((c) => sameSeries(b, c.block))).map((b) => b.id))
-    change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
+    // The other times of the day left in their group are numbered again, as the block dialog numbers them.
+    const groups = new Set(data.blocks.filter((b) => gone.has(b.id) && b.group).map((b) => b.group!))
+    change({ ...data, blocks: renumberGroups(data.blocks.filter((b) => !gone.has(b.id)), groups) })
     changeClasses(classes.filter((c) => !gone.has(c.blockId)))
   }
 
