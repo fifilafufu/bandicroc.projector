@@ -143,11 +143,14 @@ export function DocxViewer({ file, notes, leaveGuard, ownerName, onOwnerName }: 
   // Fill in: the paragraphs take typing (plain text only, so nothing pasted brings its own look).
   useEffect(() => {
     if (state !== 'ready') return
+    const empty = new Set(spots.current.filter((s) => shownText(s.el).trim() === '').map((s) => s.el))
     for (const { el } of spots.current) {
-      if (fill) {
+      // Empty lines left for an answer are one place to type, the first: it grows as the answer does.
+      const spare = empty.has(el) && empty.has(el.previousElementSibling as HTMLElement)
+      if (fill && !spare) {
         el.setAttribute('contenteditable', 'plaintext-only')
         el.classList.add('fill-spot')
-        el.classList.toggle('fill-empty', shownText(el).trim() === '')
+        el.classList.toggle('fill-empty', empty.has(el))
       } else {
         el.removeAttribute('contenteditable')
         el.classList.remove('fill-spot', 'fill-empty')
