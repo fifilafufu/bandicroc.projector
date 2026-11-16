@@ -171,9 +171,22 @@ export function BlockDialog({
     setBreaks([...breaks, { title: '', start, minutes }])
   }
   const changeTime = (i: number, patch: Partial<DayTime>) => setTimes((list) => list.map((t, j) => (j === i ? { ...t, ...patch } : t)))
+  // A block dragged to another time on its own day: its schedule still has the old time. Changing how it repeats
+  // or how many times a day it happens takes the time it was dragged to, for the whole block.
+  const movedTime = item && item.moved && item.shownOn === item.date && (item.start !== draft.start || item.end !== draft.end) ? { start: item.start, end: item.end } : null
+  const [tookMovedTime, setTookMovedTime] = useState(false)
+  const pendingMove = tookMovedTime ? null : movedTime
+  function takeMovedTime() {
+    if (!pendingMove) return
+    setTookMovedTime(true)
+    set(pendingMove)
+    setTimes((list) => list.map((t) => (t.id === THIS_TIME ? { ...t, ...pendingMove } : t)))
+  }
   /** More or fewer times a day: new ones follow on with the last gap and length; this block's own time stays. */
   function setTimesCount(count: number) {
-    const now = several ? times : [{ ...times[0], start: block.start, end: block.end }]
+    takeMovedTime()
+    const own = pendingMove ?? { start: block.start, end: block.end }
+    const now = several ? (pendingMove ? times.map((t) => (t.id === THIS_TIME ? { ...t, ...pendingMove } : t)) : times) : [{ ...times[0], ...own }]
     if (count < now.length) {
       const others = now.filter((t) => t.id !== THIS_TIME)
       const drop = new Set(others.slice(Math.max(0, count - 1)).map((t) => t.id ?? t))
@@ -356,6 +369,7 @@ export function BlockDialog({
                   type="button"
                   className={repeat === 'weekly' && weekdays.length === 7 ? 'active' : ''}
                   onClick={() => {
+                    takeMovedTime()
                     setRepeat('weekly')
                     setWeekdays(ALL_DAYS)
                   }}
@@ -366,6 +380,7 @@ export function BlockDialog({
                   <button key={value} type="button" className={repeat === value && !(value === 'weekly' && weekdays.length === 7) ? 'active' : ''}
                     onClick={() => {
                       // Every day is Weekly with all seven days: Weekly from there goes back to the block's own day.
+                      takeMovedTime()
                       if (value === 'weekly' && weekdays.length === 7) setWeekdays([draft.weekday])
                       setRepeat(value)
                     }}

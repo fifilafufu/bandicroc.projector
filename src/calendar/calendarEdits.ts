@@ -81,6 +81,10 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       if (block.folder && files?.layout) next = applyLayout(blocks, next, daysOff, block, files.layout, today)
       else if (repinned && draft.id) next = clearFiles(blocks, next, block, today)
       if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })
+      // The clicked block was dragged to another time on its own day, and the whole block now has that time: it isn't moved any more.
+      const own = item && blocks.find((b) => b.id === item.block.id)
+      const movedTo = item && next.find((r) => r.blockId === item.block.id && r.date === item.date)?.movedTo
+      if (item && own && movedTo && movedTo.date === item.date && movedTo.start === own.start && movedTo.end === own.end) next = changeClass(next, item.block.id, item.date, { movedTo: undefined })
       if (next !== classes) changeClasses(next)
       if (repinned && block.folder && !files?.layout) {
         fillPinnedFolders(blocks, next, daysOff, today, block).then((filled) => {
