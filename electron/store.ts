@@ -8,7 +8,7 @@ import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
 
 /** Running from the project, BANDICROC_DATA_DIR can point the app at a test data folder. */
-const testDataDir = (): string | undefined => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || undefined
+export const testDataDir = (): string | undefined => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || undefined
 /** Where the app keeps its data. */
 export const dataDir = (): string => testDataDir() || join(app.getPath('appData'), 'BandicrocProjector')
 /** Data folder from before the app was renamed from Class Materials. A test data folder has none, so a test never touches the real one. */

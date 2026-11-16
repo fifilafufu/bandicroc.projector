@@ -10,7 +10,7 @@ import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, 
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
 import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan, pickPresets } from './plan'
-import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
+import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
@@ -249,7 +249,22 @@ function registerIpc(): void {
 // Windows shows notifications under this name. It's the installer's, so a dev run keeps the default.
 if (app.isPackaged) app.setAppUserModelId('com.fifilafufu.bandicrocprojector')
 
+// One copy of the app at a time: each copy keeps the calendar in memory and saves all of it on a change, so a second
+// copy would write its older calendar over changes made in the first. Starting it again brings the open window forward.
+// A test data folder doesn't share the lock, so a test run can sit next to the real app.
+const firstCopy = testDataDir() !== undefined || app.requestSingleInstanceLock()
+if (!firstCopy) app.quit()
+app.on('second-instance', () => {
+  const win = BrowserWindow.getAllWindows()[0]
+  if (!win) return
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+})
+
 app.whenReady().then(async () => {
+  if (!firstCopy) return
+
   // A failed move just means starting with the first-run screen, so it must not stop the app.
   await migrateOldDataDir().catch(() => {})
   await loadTheme().catch(() => {})
