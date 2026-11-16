@@ -7,6 +7,8 @@ import type { BlockPreset } from '../../shared/types'
 const DRAG_PIXELS = 4
 /** Up or down less than this, a moved block keeps its time. */
 const SIDEWAYS_PIXELS = 10
+/** Up and down a drag may wander for each pixel it goes sideways and still count as sideways. */
+const SIDEWAYS_SLOPE = 0.7
 
 export interface Span {
   weekday: number
@@ -116,8 +118,11 @@ export function useWeekDrag(options: Options) {
         case 'select':
           return span
         case 'move': {
-          // A mostly sideways drag keeps the time, so a slight wobble doesn't move the block a few minutes.
-          const wanted = Math.abs(e.clientY - drag.y) < SIDEWAYS_PIXELS ? 0 : snapMinutes(minute - anchor) - drag.item!.start
+          // A mostly sideways drag keeps the time, so a wobble doesn't move the block a few minutes. Within its own day
+          // the further sideways it goes the more wobble is let through, so swapping sides with narrow blocks works by hand.
+          const across = Math.abs(e.clientX - drag.x)
+          const wobble = weekday === drag.item!.weekday ? Math.max(SIDEWAYS_PIXELS, across * SIDEWAYS_SLOPE) : SIDEWAYS_PIXELS
+          const wanted = Math.abs(e.clientY - drag.y) < wobble ? 0 : snapMinutes(minute - anchor) - drag.item!.start
           const { days, minutes } = shiftInside(drag.group!, weekday - drag.item!.weekday, wanted, first, last, blankDays)
           return { weekday: drag.item!.weekday + days, start: drag.item!.start + minutes, end: drag.item!.end + minutes }
         }
