@@ -56,7 +56,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     },
 
     /** Saves the block dialog. */
-    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[]) {
+    saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[], putBack?: boolean) {
       const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
       const withTopics = topics.reduce((records, topic) => setTopics(records, saved, daysOff, editing.item!.date, topic, data.blocks), classes)
       const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
@@ -81,10 +81,8 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       if (block.folder && files?.layout) next = applyLayout(blocks, next, daysOff, block, files.layout, today)
       else if (repinned && draft.id) next = clearFiles(blocks, next, block, today)
       if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })
-      // The clicked block was dragged to another time on its own day, and the whole block now has that time: it isn't moved any more.
-      const own = item && blocks.find((b) => b.id === item.block.id)
-      const movedTo = item && next.find((r) => r.blockId === item.block.id && r.date === item.date)?.movedTo
-      if (item && own && movedTo && movedTo.date === item.date && movedTo.start === own.start && movedTo.end === own.end) next = changeClass(next, item.block.id, item.date, { movedTo: undefined })
+      // The clicked block was dragged on its own, and the whole block took where it went: it isn't moved any more.
+      if (item && putBack) next = changeClass(next, item.block.id, item.date, { movedTo: undefined })
       if (next !== classes) changeClasses(next)
       if (repinned && block.folder && !files?.layout) {
         fillPinnedFolders(blocks, next, daysOff, today, block).then((filled) => {

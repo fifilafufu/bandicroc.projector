@@ -68,7 +68,8 @@ export function BlockDialog({
   onClose: () => void
   /** `gap`: the weeks on top of the usual gap after this class, if there's a choice. */
   /** `files`: how the pinned folder's files go on the classes, when set in the Files dialog; `classFiles`: the files of the clicked class, when changed. */
-  onSave: (block: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[]) => void
+  /** `putBack`: the clicked block was dragged on its own, and the whole block took where it was dragged to. */
+  onSave: (block: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[], putBack?: boolean) => void
   onDelete: () => void
   onCancelClass: (cancelled: boolean) => void
   onMoveClass: () => void
@@ -171,15 +172,19 @@ export function BlockDialog({
     setBreaks([...breaks, { title: '', start, minutes }])
   }
   const changeTime = (i: number, patch: Partial<DayTime>) => setTimes((list) => list.map((t, j) => (j === i ? { ...t, ...patch } : t)))
-  // A block dragged to another time on its own day: its schedule still has the old time. Changing how it repeats
-  // or how many times a day it happens takes the time it was dragged to, for the whole block.
-  const movedTime = item && item.moved && item.shownOn === item.date && (item.start !== draft.start || item.end !== draft.end) ? { start: item.start, end: item.end } : null
+  // A block dragged on its own (to another time, another day or both): its schedule still has the old ones.
+  // Changing how it repeats or how many times a day it happens takes the time and weekday it was dragged to, for the whole block.
+  const movedDay = item ? weekdayOf(item.shownOn) : draft.weekday
+  const movedTime = item && !draft.date && item.moved && (item.shownOn !== item.date || item.start !== draft.start || item.end !== draft.end) ? { start: item.start, end: item.end } : null
   const [tookMovedTime, setTookMovedTime] = useState(false)
   const pendingMove = tookMovedTime ? null : movedTime
+  /** The block's own weekday, once it took the one it was dragged to. */
+  const ownDay = tookMovedTime ? movedDay : draft.weekday
   function takeMovedTime() {
     if (!pendingMove) return
     setTookMovedTime(true)
-    set(pendingMove)
+    set({ ...pendingMove, weekday: movedDay })
+    setWeekdays((days) => (days.length === 1 && days[0] === draft.weekday ? [movedDay] : days))
     setTimes((list) => list.map((t) => (t.id === THIS_TIME ? { ...t, ...pendingMove } : t)))
   }
   /** More or fewer times a day: new ones follow on with the last gap and length; this block's own time stays. */
@@ -302,7 +307,7 @@ export function BlockDialog({
           const draftNow = several && own ? { ...result(), start: own.start, end: own.end } : result()
           // Back to one time ends the group; numbering follows the time of day.
           const dayTimes = several ? [...times].sort((a, b) => a.start - b.start) : draft.group ? [{ id: THIS_TIME, part: '', start: draftNow.start, end: draftNow.end }] : undefined
-          onSave(draftNow, asPreset, topicEdits(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined }, dayTimes)
+          onSave(draftNow, asPreset, topicEdits(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined }, dayTimes, tookMovedTime)
         }}
       >
         {tagged ? (
@@ -381,7 +386,7 @@ export function BlockDialog({
                     onClick={() => {
                       // Every day is Weekly with all seven days: Weekly from there goes back to the block's own day.
                       takeMovedTime()
-                      if (value === 'weekly' && weekdays.length === 7) setWeekdays([draft.weekday])
+                      if (value === 'weekly' && weekdays.length === 7) setWeekdays([pendingMove ? movedDay : ownDay])
                       setRepeat(value)
                     }}
                   >
