@@ -142,7 +142,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const moon = moonSky(sunDate, minuteNow, latitude)
   const sky = skyBodies(sceneNow, { along: moon.along, lit: moon.lit, litRight: (moon.waxing === latitude >= 0) !== (canFlip && zen.zenFlip) })
   const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-light': colors.light } as React.CSSProperties
-  const countdowns = goalsToShow(goals, today)
+  const countdowns = goalsToShow(goals, today, minuteNow)
   const nothing = shown.length === 0 && shownGoals.length === 0
   const nowShown = isToday && minuteNow >= first && minuteNow <= last
   const pastHours = date < today ? hours.length - 1 : isToday && minuteNow > first ? (Math.min(minuteNow, last) - first) / 60 : 0
@@ -181,7 +181,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   }
 
   const goalBlock = (span: { goal: Goal; start: number; end: number }) => (
-    <div key={span.goal.id} className={`block one-time goal${hasPassed(span.goal.date, span.end, today, minuteNow) ? ' past' : ''}`} style={{ ...position(span, span.goal.date, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties} title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal.date, today)}`}>
+    <div key={span.goal.id} className={`block one-time goal${hasPassed(span.goal.date, span.end, today, minuteNow) ? ' past' : ''}`} style={{ ...position(span, span.goal.date, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties} title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal, today, minuteNow)}`}>
       <div className="block-body">
         <span className="block-title">! {span.goal.title}</span>
         <span className="block-time">{goalTimeText(span.goal)}</span>
@@ -262,7 +262,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
             {countdowns.map((goal) => (
               <span key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
                 {goal.title}
-                <strong>{daysLeftText(goal.date, today)}</strong>
+                <strong>{daysLeftText(goal, today, minuteNow)}</strong>
               </span>
             ))}
           </div>

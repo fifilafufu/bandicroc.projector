@@ -11,24 +11,48 @@ const utcDay = (date: string): number => {
 /** Whole days from `today` to `date`. */
 export const daysUntil = (date: string, today: string): number => Math.round((utcDay(date) - utcDay(today)) / 86400000)
 
-export function daysLeftText(date: string, today: string): string {
-  const days = daysUntil(date, today)
-  return days === 0 ? 'Today' : days === 1 ? '1 day left' : `${days} days left`
+/** "2h 15 min", "45 min", "3h". */
+function hoursText(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return h === 0 ? `${m} min` : m === 0 ? `${h}h` : `${h}h ${m} min`
 }
 
-/** Goals still to come, nearest first. A goal counts until its day is over. */
-export function upcomingGoals(goals: Goal[], today: string): Goal[] {
-  return goals.filter((g) => g.date >= today).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title))
+/**
+ * The countdown to a goal: days left, and on its day the hours and minutes to its start when it has times
+ * ("Now, 45 min to go" while it's on). `minuteNow` is the minute of the day today.
+ */
+export function daysLeftText(goal: Pick<Goal, 'date' | 'start' | 'end'>, today: string, minuteNow?: number): string {
+  const days = daysUntil(goal.date, today)
+  if (days !== 0) return days === 1 ? '1 day left' : `${days} days left`
+  if (goal.start === undefined || minuteNow === undefined) return 'Today'
+  if (minuteNow < goal.start) return `${hoursText(goal.start - minuteNow)} left`
+  return `Now, ${hoursText(Math.max(1, (goal.end ?? goal.start) - minuteNow))} to go`
 }
+
+/** A goal is over when its day is, or on its day once its end time has come. */
+export function goalOver(goal: Goal, today: string, minuteNow?: number): boolean {
+  if (goal.date !== today) return goal.date < today
+  const end = goal.end ?? goal.start
+  return end !== undefined && minuteNow !== undefined && minuteNow >= end
+}
+
+/** Goals still to come, nearest first (on the same day, the earlier time first). */
+export function upcomingGoals(goals: Goal[], today: string, minuteNow?: number): Goal[] {
+  return goals
+    .filter((g) => !goalOver(g, today, minuteNow))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start ?? DAY_END) - (b.start ?? DAY_END) || a.title.localeCompare(b.title))
+}
+const DAY_END = 24 * 60
 
 /** Goals that are over, latest first. */
-export function passedGoals(goals: Goal[], today: string): Goal[] {
-  return goals.filter((g) => g.date < today).sort((a, b) => b.date.localeCompare(a.date))
+export function passedGoals(goals: Goal[], today: string, minuteNow?: number): Goal[] {
+  return goals.filter((g) => goalOver(g, today, minuteNow)).sort((a, b) => b.date.localeCompare(a.date) || (b.start ?? 0) - (a.start ?? 0))
 }
 
 /** The goals with a countdown: the nearest one, then the other high-priority ones. */
-export function goalsToShow(goals: Goal[], today: string): Goal[] {
-  const [nearest, ...others] = upcomingGoals(goals, today)
+export function goalsToShow(goals: Goal[], today: string, minuteNow?: number): Goal[] {
+  const [nearest, ...others] = upcomingGoals(goals, today, minuteNow)
   return nearest ? [nearest, ...others.filter((g) => g.highPriority)] : []
 }
 

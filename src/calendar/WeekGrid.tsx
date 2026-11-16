@@ -343,12 +343,12 @@ export function WeekGrid({
             </button>
           )}
         </div>
-        {goalsToShow(goals, today).length > 0 && (
+        {goalsToShow(goals, today, minuteNow).length > 0 && (
           <div className="week-goals" data-tour="goal-pills">
-            {goalsToShow(goals, today).map((goal) => (
+            {goalsToShow(goals, today, minuteNow).map((goal) => (
               <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => setSettingGoals(true)} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
                 {goal.title}
-                <strong>{daysLeftText(goal.date, today)}</strong>
+                <strong>{daysLeftText(goal, today, minuteNow)}</strong>
               </button>
             ))}
           </div>
@@ -484,7 +484,7 @@ export function WeekGrid({
                   style={{ ...position(span, lane, count), ...alertStyle } as React.CSSProperties}
                   role="button"
                   tabIndex={0}
-                  title={`${goal.title}, ${goalTimeText(goal)}, ${daysLeftText(goal.date, today)}`}
+                  title={`${goal.title}, ${goalTimeText(goal)}, ${daysLeftText(goal, today, minuteNow)}`}
                   onClick={() => setSettingGoals(true)}
                   onKeyDown={(e) => e.key === 'Enter' && setSettingGoals(true)}
                 >

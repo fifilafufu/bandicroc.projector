@@ -125,8 +125,10 @@ export function GoalsDialog({
       </Dialog>
     )
   }
-  const upcoming = upcomingGoals(goals, today)
-  const passed = passedGoals(goals, today)
+  const clock = new Date()
+  const minuteNow = clock.getHours() * 60 + clock.getMinutes()
+  const upcoming = upcomingGoals(goals, today, minuteNow)
+  const passed = passedGoals(goals, today, minuteNow)
 
   if (deleting) {
     const ending = blocksEndingAt(deleting)
@@ -168,7 +170,7 @@ export function GoalsDialog({
           {goal.highPriority && ' · High priority'}
         </span>
       </div>
-      {countdown && <span className="goal-days">{daysLeftText(goal.date, today)}</span>}
+      {countdown && <span className="goal-days">{daysLeftText(goal, today, minuteNow)}</span>}
       {!readOnly && (
         <>
           <button className="icon-btn icon-btn-small" onClick={() => setEditing(goal)} title="Edit goal" aria-label={`Edit ${goal.title}`}>

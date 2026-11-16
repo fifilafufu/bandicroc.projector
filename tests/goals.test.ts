@@ -25,9 +25,30 @@ const other: TimeBlock = { ...ending, id: 'o', schedule: { kind: 'weekdays', wee
 
 describe('daysLeftText', () => {
   it('counts whole days', () => {
-    expect(daysLeftText(near.date, TODAY)).toBe('10 days left')
-    expect(daysLeftText('2026-11-06', TODAY)).toBe('1 day left')
-    expect(daysLeftText(TODAY, TODAY)).toBe('Today')
+    expect(daysLeftText(near, TODAY)).toBe('10 days left')
+    expect(daysLeftText({ date: '2026-11-06' }, TODAY)).toBe('1 day left')
+    expect(daysLeftText({ date: TODAY }, TODAY, 600)).toBe('Today')
+  })
+  it('counts hours and minutes on the day of a goal with times', () => {
+    const exam = { date: TODAY, start: 14 * 60, end: 14 * 60 + 30 }
+    expect(daysLeftText(exam, TODAY, 11 * 60 + 45)).toBe('2h 15 min left')
+    expect(daysLeftText(exam, TODAY, 12 * 60)).toBe('2h left')
+    expect(daysLeftText(exam, TODAY, 13 * 60 + 50)).toBe('10 min left')
+    expect(daysLeftText(exam, TODAY, 14 * 60 + 10)).toBe('Now, 20 min to go')
+  })
+})
+
+describe('a goal with times, on its day', () => {
+  const exam: Goal = { ...goal('exam', TODAY), start: 14 * 60, end: 14 * 60 + 30 }
+  it('counts until its end time, then the next goal takes over', () => {
+    expect(goalsToShow([near, exam], TODAY, 14 * 60 + 29)).toEqual([exam])
+    expect(goalsToShow([near, exam], TODAY, 14 * 60 + 30)).toEqual([near])
+    expect(passedGoals([exam], TODAY, 14 * 60 + 30)).toEqual([exam])
+  })
+  it('the earlier of two goals that day comes first', () => {
+    const later: Goal = { ...goal('later', TODAY), start: 18 * 60, end: 19 * 60 }
+    expect(upcomingGoals([later, exam], TODAY, 9 * 60)).toEqual([exam, later])
+    expect(upcomingGoals([later, exam], TODAY, 15 * 60)).toEqual([later])
   })
   it('stays whole over the clock change', () => {
     expect(daysUntil('2027-03-29', '2027-03-27')).toBe(2)
