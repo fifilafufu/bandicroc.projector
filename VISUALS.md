@@ -26,6 +26,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Components
 - Card: surface, 1px border, radius-lg, padding 16, column, gap 12. Category tiles are clickable cards; hover = muted border
+- Home: each main folder is a card; its tiles are on surface-2, name in the body font 15.5px/600 (at most 2 lines), count in stat-tile style; the Empty row is a folding-section head with a muted count and tiles with a muted 0
 - Button: surface-2, 1px border, radius-sm, 7px 14px; hover = muted border; disabled .45. Primary = accent bg, accent-ink, 600, hover brightness 1.08; ghost, small (4px 10px, 12.5px), big (full width, 12px, 15px)
 - Focus: 2px solid accent outline, offset 1px
 - Inputs: surface-2, 1px border, radius-sm, 6px 8px

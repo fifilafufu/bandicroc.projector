@@ -389,13 +389,22 @@
   gap: 12px;
 }
 .tile {
-  min-height: 110px;
+  min-height: 104px;
   justify-content: space-between;
 }
+/* Tile names in the body font, at most 2 lines, so the grid stays calm and rows line up. */
 .tile-name {
-  font-size: 17px;
+  font-family: var(--font-body);
+  font-size: 15.5px;
   font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .tile-count {
   display: flex;
@@ -434,10 +443,53 @@
   gap: 16px;
   min-height: 60vh;
 }
+/* Each main folder sits in its own card; its tiles are on surface-2 to stand apart from it. */
 .folder-section {
+  gap: 14px;
+}
+.folder-section .tile {
+  background: var(--surface-2);
+}
+/* Folders with no files, folded under one row at the end of their section. */
+.empty-group {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.empty-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.empty-group-head:hover .empty-group-title {
+  color: var(--accent-text);
+}
+.empty-group.open .dialog-section-chevron {
+  transform: rotate(90deg);
+}
+.empty-group-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.empty-group-hint {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.empty-group .tile {
+  min-height: 72px;
+}
+.empty-group .tile-number {
+  color: var(--muted);
 }
 .folder-bar-actions {
   display: flex;
@@ -455,7 +507,8 @@
   position: relative;
   display: grid;
 }
-.tile-wrap .tile-name {
+/* The pencil and eye show only in the section's Edit mode. */
+.tile-wrap.editing .tile-name {
   padding-right: 52px;
 }
 .tile-tools {
@@ -464,12 +517,6 @@
   right: 6px;
   display: flex;
   gap: 2px;
-  opacity: 0.35;
-  transition: opacity 0.15s ease;
-}
-.tile-wrap:hover .tile-tools,
-.tile-tools:focus-within {
-  opacity: 1;
 }
 
 /* Tiles are buttons: reset button defaults */

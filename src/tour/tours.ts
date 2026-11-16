@@ -23,9 +23,9 @@ export const TOURS: Record<TourId, TourStep[]> = {
   home: [
     { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even without a main folder.' },
     { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
-    { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Files you add in Explorer show up here by themselves.' },
-    { target: 'main-folder', title: 'Main folders', text: 'The eye shows where it is, Change… picks another one and Remove takes it off Home. Add a folder… at the bottom adds another, with tiles of its own. Your original files are only read, never changed.' },
-    { target: 'tile-tools', title: 'Rename and hide', text: 'The pencil sets the name the app shows; the folder on disk keeps its own. The eye turns the name into dots, handy when you share your screen.' },
+    { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Folders with no files wait folded under Empty. Files you add in Explorer show up here by themselves.' },
+    { target: 'main-folder', title: 'Main folders', text: 'The eye shows where it is. Add a folder… at the bottom adds another, in a card of its own. Your original files are only read, never changed.' },
+    { target: 'folder-edit', title: 'Edit', text: 'Edit shows Change… and Remove for the folder, and a pencil and an eye on each tile: the pencil sets the name the app shows (the folder on disk keeps its own), the eye turns the name into dots, handy when you share your screen.' },
     { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
   ],
   category: [

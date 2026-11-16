@@ -133,6 +133,8 @@ function FolderSection({
 }) {
   const [categories, setCategories] = useState<Category[] | null>(null)
   const [missing, setMissing] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [emptyOpen, setEmptyOpen] = useState(false)
 
   useFolderRefresh(() => {
     window.api.listCategories(folder).then(
@@ -144,51 +146,80 @@ function FolderSection({
     )
   }, [folder])
 
+  const filled = categories?.filter((c) => c.fileCount > 0) ?? []
+  const empty = categories?.filter((c) => c.fileCount === 0) ?? []
+
+  function tile(c: Category, tourMark: boolean) {
+    const hidden = hiddenNames.includes(c.path)
+    const label = categoryLabel(c, folderNames, hiddenNames)
+    return (
+      <div key={c.path} className={`tile-wrap${editing ? ' editing' : ''}`} data-tour={tourMark ? 'first-tile' : undefined}>
+        <button className="card card-clickable tile" onClick={() => onOpenCategory(c)} aria-label={hidden ? 'Hidden folder' : undefined}>
+          <span className="tile-name" title={hidden ? undefined : label}>
+            {label}
+          </span>
+          <span className="tile-count">
+            <span className="tile-number">{c.fileCount}</span>
+            <span className="pill-label">{c.fileCount === 1 ? 'file' : 'files'}</span>
+          </span>
+        </button>
+        {editing && (
+          <span className="tile-tools">
+            <button className="icon-btn icon-btn-small" onClick={() => onRename(c)} title="Rename in the app" aria-label={`Rename ${hidden ? 'this folder' : label} in the app`}>
+              <PencilIcon />
+            </button>
+            <button className="icon-btn icon-btn-small" onClick={() => onToggleHidden(c.path)} title={hidden ? 'Show the name' : 'Hide the name'} aria-label={hidden ? 'Show the name' : `Hide the name ${label}`} aria-pressed={hidden}>
+              {hidden ? <EyeIcon /> : <EyeOffIcon />}
+            </button>
+          </span>
+        )}
+      </div>
+    )
+  }
+
   return (
-    <section className="folder-section">
+    <section className="card folder-section">
       <div className="folder-bar" data-tour={first ? 'main-folder' : undefined}>
         <span className="helper">
           Folder: <HiddenPath path={folder} />
         </span>
         <span className="folder-bar-actions">
-          <button className="btn btn-small" onClick={onChange}>
-            Change…
-          </button>
-          <button className="btn btn-small btn-ghost" onClick={onRemove} title="Takes it off Home. Nothing on disk changes.">
-            Remove
+          {editing && (
+            <>
+              <button className="btn btn-small" onClick={onChange}>
+                Change…
+              </button>
+              <button className="btn btn-small btn-ghost" onClick={onRemove} title="Takes it off Home. Nothing on disk changes.">
+                Remove
+              </button>
+            </>
+          )}
+          <button className={`btn btn-small${editing ? ' btn-primary' : ''}`} onClick={() => setEditing(!editing)} data-tour={first ? 'folder-edit' : undefined}>
+            {editing ? 'Done editing' : 'Edit'}
           </button>
         </span>
       </div>
       {missing ? (
-        <p className="notice">Folder not found. It may have been moved or renamed: pick it again with Change…, or Remove it.</p>
+        <p className="notice">Folder not found. It may have been moved or renamed: pick it again with Edit → Change…, or Remove it.</p>
       ) : categories && categories.length === 0 ? (
         <p className="helper">This folder has no subfolders. Add a folder for each subject or type of material, and it will show up here.</p>
       ) : (
-        <div className="tile-grid">
-          {categories?.map((c, i) => {
-            const hidden = hiddenNames.includes(c.path)
-            const label = categoryLabel(c, folderNames, hiddenNames)
-            return (
-              <div key={c.path} className="tile-wrap" data-tour={first && i === 0 ? 'first-tile' : undefined}>
-                <button className="card card-clickable tile" onClick={() => onOpenCategory(c)} aria-label={hidden ? 'Hidden folder' : undefined}>
-                  <h3 className="tile-name">{label}</h3>
-                  <div className="tile-count">
-                    <span className="tile-number">{c.fileCount}</span>
-                    <span className="pill-label">{c.fileCount === 1 ? 'file' : 'files'}</span>
-                  </div>
-                </button>
-                <span className="tile-tools" data-tour={first && i === 0 ? 'tile-tools' : undefined}>
-                  <button className="icon-btn icon-btn-small" onClick={() => onRename(c)} title="Rename in the app" aria-label={`Rename ${hidden ? 'this folder' : label} in the app`}>
-                    <PencilIcon />
-                  </button>
-                  <button className="icon-btn icon-btn-small" onClick={() => onToggleHidden(c.path)} title={hidden ? 'Show the name' : 'Hide the name'} aria-label={hidden ? 'Show the name' : `Hide the name ${label}`} aria-pressed={hidden}>
-                    {hidden ? <EyeIcon /> : <EyeOffIcon />}
-                  </button>
-                </span>
-              </div>
-            )
-          })}
-        </div>
+        <>
+          {filled.length > 0 && <div className="tile-grid">{filled.map((c, i) => tile(c, first && i === 0))}</div>}
+          {empty.length > 0 && (
+            <div className={`empty-group${emptyOpen ? ' open' : ''}`}>
+              <button type="button" className="empty-group-head" aria-expanded={emptyOpen} onClick={() => setEmptyOpen(!emptyOpen)}>
+                <svg className="dialog-section-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="empty-group-title">Empty</span>
+                <span className="section-count">{empty.length}</span>
+                <span className="empty-group-hint">no files yet</span>
+              </button>
+              {emptyOpen && <div className="tile-grid">{empty.map((c, i) => tile(c, first && filled.length === 0 && i === 0))}</div>}
+            </div>
+          )}
+        </>
       )}
     </section>
   )
