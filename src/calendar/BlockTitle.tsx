@@ -5,7 +5,7 @@ import { classTitle } from './blockText'
 export function BlockTitle({ block, topic }: { block: { emoji: string; title: string; part?: string }; topic?: string }) {
   return (
     <span className={`block-title${block.emoji ? ' has-emoji' : ''}`}>
-      {block.emoji && <span className="block-emoji">{block.emoji} </span>}
+      {block.emoji && <span className="block-icon">{block.emoji} </span>}
       <span className="block-name">{classTitle(shownTitle(block), topic)}</span>
     </span>
   )

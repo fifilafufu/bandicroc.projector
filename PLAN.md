@@ -183,7 +183,7 @@ Reported, not fixed yet. Fix only when asked; each fix is its own commit.
 - [x] **Zen scenes don't fit wide or big screens.** On cards wider than 2:1 the scene shows more land to the right instead of zooming in, with the same pixel size everywhere (`viewFor`, `sceneSpan` in `src/calendar/pixel/raster.ts`).
 - [x] **Sideways swaps fail by hand with narrow blocks.** A sideways drag within its own day lets through more up-and-down wobble the further it goes (`SIDEWAYS_SLOPE` in `useWeekDrag.ts`).
 - [x] **A short block can't change sides.** A side drop tries the orders of the whole group of overlapping blocks and takes the one nearest the drop that moves the fewest others (`sidesAfterDrop` in `shared/blocks.ts`).
-- [x] **Cramped blocks are unreadable.** Under 68px wide a block shows only its emoji (`BlockTitle.tsx`).
+- [x] **Cramped blocks are unreadable.** Every block that can't show its text whole drops the time first, then the name, and keeps its emoji (`BlockBody.tsx`, `BlockTitle.tsx`).
 - [x] **Muddy dark colours and grey edges.** Five values per hue (`blockShades` in `shared/colors.ts`): deeper values keep their colour strength, a block's edge is one value deeper and its breaks one value lighter.
 - [x] **"Block", not "class" or "lesson".** Everything on screen says "block", and "Counts as a lesson" is "Counts as tickable"; the stored names (`countsAsLesson`, `classes.json`) stay.
 

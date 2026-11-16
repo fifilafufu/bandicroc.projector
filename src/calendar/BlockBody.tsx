@@ -1,0 +1,66 @@
+import { useLayoutEffect, useRef } from 'react'
+
+const FULL = '0'
+const NO_TIME = '1'
+const ONLY_EMOJI = '2'
+
+/**
+ * The name and time of a block. When they don't fit whole, the block is generalised as on a map: first the time goes,
+ * then the name, and the emoji stays (`data-fit` on the body, read by the styles). A name with no emoji stays, cut short.
+ */
+export function BlockBody({ children }: { children: React.ReactNode }) {
+  const body = useRef<HTMLDivElement>(null)
+  /** What was last measured: the text and the block's size. The same again needs no new look. */
+  const measured = useRef('')
+  const measure = useRef(() => {})
+
+  measure.current = () => {
+    const el = body.current
+    const block = el?.parentElement
+    if (!el || !block) return
+    const now = `${el.textContent}|${block.offsetWidth}x${block.offsetHeight}`
+    if (now === measured.current) return
+    measured.current = now
+    const fits = () => {
+      const box = block.getBoundingClientRect()
+      const inside = (part: Element | null) => {
+        if (!part) return true
+        const r = part.getBoundingClientRect()
+        // Not shown at all counts as fitting; shown, it has to be whole and inside the block.
+        if (r.width === 0 && r.height === 0) return true
+        return r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && part.scrollWidth <= part.clientWidth + 1
+      }
+      return inside(el.querySelector('.block-title')) && inside(el.querySelector('.block-time'))
+    }
+    for (const level of [FULL, NO_TIME, ONLY_EMOJI]) {
+      el.dataset.fit = level
+      if (fits()) return
+    }
+  }
+
+  // After every render (the text may have changed), whenever the block changes size, and when a font has loaded.
+  useLayoutEffect(() => measure.current())
+  useLayoutEffect(() => {
+    const block = body.current?.parentElement
+    if (!block) return
+    const watcher = new ResizeObserver(() => measure.current())
+    watcher.observe(block)
+    // A font that arrives later changes how wide the same text is.
+    const again = () => {
+      measured.current = ''
+      measure.current()
+    }
+    document.fonts.addEventListener('loadingdone', again)
+    void document.fonts.ready.then(again)
+    return () => {
+      watcher.disconnect()
+      document.fonts.removeEventListener('loadingdone', again)
+    }
+  }, [])
+
+  return (
+    <div className="block-body" ref={body}>
+      {children}
+    </div>
+  )
+}

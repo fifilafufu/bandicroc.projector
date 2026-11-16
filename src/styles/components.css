@@ -2443,12 +2443,11 @@ button.home-calendar {
     display: none;
   }
 }
-/* Too narrow for words: a block with an emoji keeps only that. */
-@container (max-width: 67.9px) {
-  .block-title.has-emoji .block-name,
-  .block-title.has-emoji ~ .block-time {
-    display: none;
-  }
+/* Generalised like a map (BlockBody.tsx): what doesn't fit whole goes, first the time, then the name; the emoji stays. */
+.block-body[data-fit='1'] .block-time,
+.block-body[data-fit='2'] .block-time,
+.block-body[data-fit='2'] .block-title.has-emoji .block-name {
+  display: none;
 }
 /* Drawn over the block, so a short block keeps its height for the text. */
 .block.one-time .block-body::after {
@@ -2627,13 +2626,19 @@ button.home-calendar {
 .block-title {
   flex-shrink: 0;
   font-weight: 600;
+  /* Words stay whole: a name that would have to break is left out instead. */
+  overflow: hidden;
+}
+/* No emoji to fall back on: the name stays, broken where it has to. */
+.block-body[data-fit='2'] .block-title:not(.has-emoji) {
   overflow-wrap: anywhere;
 }
 .block-time {
   font-size: 11px;
   color: color-mix(in srgb, var(--block-ink) 85%, var(--block-color));
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
 }
 /* A class with a link: a small chain mark after the time. */
 .block-link-mark {

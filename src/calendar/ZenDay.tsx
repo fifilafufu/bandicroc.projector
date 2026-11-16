@@ -26,6 +26,7 @@ import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
 import { ZenBreath } from './ZenBreath'
 import { Tour } from '../tour/Tour'
+import { BlockBody } from './BlockBody'
 
 interface Span {
   start: number
@@ -166,7 +167,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
       >
         {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
         <DoneEarlyTail from={early} start={item.start} end={item.end} />
-        <div className="block-body">
+        <BlockBody>
           <BlockTitle block={block} topic={shownTopic(item)} />
           <span className="block-time">
             {timeLabel(item.start)}–{timeLabel(item.end)}
@@ -177,7 +178,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
                       )}
             {note && <span className="block-note"> · {note}</span>}
           </span>
-        </div>
+        </BlockBody>
         {circle && <ProgressCircle progress={item} name={classTitle(shownTitle(block), shownTopic(item))} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
       </div>
     )
@@ -185,10 +186,10 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   const goalBlock = (span: { goal: Goal; start: number; end: number }) => (
     <div key={span.goal.id} className={`block one-time goal${hasPassed(span.goal.date, span.end, today, minuteNow) ? ' past' : ''}`} style={{ ...position(span, span.goal.date, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties} title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal, today, minuteNow)}`}>
-      <div className="block-body">
+      <BlockBody>
         <span className="block-title">! {span.goal.title}</span>
         <span className="block-time">{goalTimeText(span.goal)}</span>
-      </div>
+      </BlockBody>
     </div>
   )
 

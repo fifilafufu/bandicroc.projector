@@ -29,6 +29,7 @@ import { WeekBlock } from './WeekBlock'
 import { useNow, useTestClock } from '../app/dayClock'
 import { TestClock } from './TestClock'
 import { Tour } from '../tour/Tour'
+import { BlockBody } from './BlockBody'
 
 const ALL_HOURS = hourMarks(0, 24)
 const NEW_BLOCK_MINUTES = 60
@@ -549,10 +550,10 @@ export function WeekGrid({
                   onClick={() => setSettingGoals(true)}
                   onKeyDown={(e) => e.key === 'Enter' && setSettingGoals(true)}
                 >
-                  <div className="block-body">
+                  <BlockBody>
                     <span className="block-title">! {goal.title}</span>
                     <span className="block-time">{goalTimeText(goal)}</span>
-                  </div>
+                  </BlockBody>
                 </div>
               )
             })}
