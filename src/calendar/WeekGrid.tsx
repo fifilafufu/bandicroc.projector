@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { pressed } from '../app/shortcuts'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockColor, blockInk, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
@@ -66,7 +67,22 @@ export function WeekGrid({
   /** For the Test date's sunrise and sunset (dev only). */
   latitude: number
 }) {
-  const { data, change, classes, changeClasses, goals, changeGoals, failed } = useBlocks(daysOff)
+  const { data, change, classes, changeClasses, goals, changeGoals, failed, undo, redo } = useBlocks(daysOff)
+  // Ctrl+Z and Ctrl+Y (the Undo and Redo keys from Settings) take back and redo calendar changes, unless typing or in a dialog.
+  const undoKeys = useRef({ undo, redo })
+  undoKeys.current = { undo, redo }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement
+      if (typing || document.querySelector('.dialog-backdrop')) return
+      const back = pressed(e, 'undo')
+      if (!back && !pressed(e, 'redo')) return
+      e.preventDefault()
+      if (back ? undoKeys.current.undo() : undoKeys.current.redo()) setSelected([])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   // Every change to the calendar, on the calendar as it is now.
   const edits = data ? calendarEdits({ data, change, classes, changeClasses, goals, changeGoals }, daysOff) : null
   const [picked, setPicked] = useState<BlockPreset | null>(null)
