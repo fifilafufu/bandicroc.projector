@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { layoutDay, swappedOrder } from '../shared/blocks'
+import { layoutDay, withSides } from '../shared/blocks'
+import type { TimeBlock } from '../shared/types'
 
 describe('which side a block sits on', () => {
   const art = { id: 'art', start: 1110, end: 1290 }
@@ -17,11 +18,12 @@ describe('which side a block sits on', () => {
     expect(lanes.get('art')!.lane).toBe(1)
   })
 
-  it('swapping moves the leftmost block right, and any other block all the way left', () => {
-    expect(swappedOrder(undefined, [undefined], true)).toBe(1)
-    expect(swappedOrder(undefined, [undefined, -2], false)).toBe(-3)
-    const swapped = layoutDay([{ ...art, order: swappedOrder(undefined, [undefined], true) }, meal])
-    expect(swapped.get('meal')!.lane).toBe(0)
-    expect(swapped.get('art')!.lane).toBe(1)
+  it('dropping blocks in a new order keeps it for every part of a split block', () => {
+    const block = (id: string, series?: string): TimeBlock => ({ id, title: id, emoji: '', color: 'red', weekday: 0, start: 0, end: 30, ...(series && { series }) })
+    const blocks = [block('art'), block('art2', 'art'), block('meal'), block('other')]
+    const sided = withSides(blocks, [blocks[2], blocks[0]])
+    expect(sided.map((b) => b.order)).toEqual([1, 1, 0, undefined])
+    const lanes = layoutDay([{ ...art, order: 1 }, { ...meal, order: 0 }])
+    expect(lanes.get('meal')!.lane).toBe(0)
   })
 })

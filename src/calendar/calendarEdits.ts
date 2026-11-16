@@ -1,4 +1,4 @@
-import { followPreset, renumberGroups, swappedOrder, withPreset, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
+import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
 import { advanceClass, applyMove, changeClass, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
@@ -53,10 +53,9 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     deleteSeries,
     savePreset,
 
-    /** Puts a block on the other side of the blocks it overlaps, on every day it repeats. */
-    swapSide(item: CalendarClass, others: CalendarClass[], leftmost: boolean) {
-      const order = swappedOrder(item.block.order, others.map((o) => o.block.order), leftmost)
-      change({ ...data, blocks: data.blocks.map((b) => (sameSeries(b, item.block) ? { ...b, order } : b)) })
+    /** Blocks at the same time, left to right as they were dropped: each keeps that side on every day it repeats. */
+    setSides(leftToRight: CalendarClass[]) {
+      change({ ...data, blocks: withSides(data.blocks, leftToRight.map((c) => c.block)) })
     },
 
     add(block: Omit<TimeBlock, 'id'>) {

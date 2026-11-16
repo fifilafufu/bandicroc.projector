@@ -7,7 +7,7 @@ import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shar
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type TimeRange } from '../../shared/week'
-import { BackIcon, FlipIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
+import { BackIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS } from './BlockDialog'
 import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
@@ -194,6 +194,8 @@ export function WeekGrid({
   }
   /** Whether Ctrl or Shift was held when the block in hand was pressed. */
   const adding = useRef(false)
+  /** The sides a sideways drag would give, left to right, as last drawn. */
+  const sideDropRef = useRef<CalendarClass[] | null>(null)
 
   function pressColumn(e: React.PointerEvent, weekday: number) {
     const minute = clamp(Math.floor(pointAt(e).minute / SNAP_MINUTES) * SNAP_MINUTES, first, last - SNAP_MINUTES)
@@ -214,6 +216,8 @@ export function WeekGrid({
 
   /** Puts the blocks where the drag left them. */
   function finishMove(drag: Drag) {
+    // Dropped on the other side of the blocks beside it, at the same time: only the sides change.
+    if (sideDropRef.current) return edits!.setSides(sideDropRef.current)
     const group = drag.group ?? [drag.item!]
     const spanOf = (c: CalendarClass) => (drag.group ? shifted(c, drag) : drag.span)
     const moves = group.map((item) => {
@@ -321,12 +325,36 @@ export function WeekGrid({
     const shown = blockColor(color, palette)
     return { '--block-color': shown, '--block-ink': blockInk(shown) }
   }
-  const lanes = WEEKDAYS.map((_, weekday) =>
-    layoutDay([
-      ...shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end, order: c.block.order })),
-      ...shownGoals.filter((g) => g.weekday === weekday).map((g) => ({ id: goalKey(g.goal.id), start: g.start, end: g.end }))
-    ])
-  )
+  const layout = (orders?: Map<string, number>) =>
+    WEEKDAYS.map((_, weekday) =>
+      layoutDay([
+        ...shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end, order: orders?.get(c.key) ?? c.block.order })),
+        ...shownGoals.filter((g) => g.weekday === weekday).map((g) => ({ id: goalKey(g.goal.id), start: g.start, end: g.end }))
+      ])
+    )
+  const baseLanes = layout()
+  /**
+   * A block dragged sideways in its own day, at its own time, over another side of the blocks beside it:
+   * the order of those blocks from left to right as they'd be after dropping it there.
+   */
+  const sideDrop = ((): CalendarClass[] | null => {
+    if (!drag?.moved || drag.kind !== 'move' || !drag.item || (drag.group && drag.group.length > 1) || drag.mouseX === undefined) return null
+    const { item, span } = drag
+    if (span.weekday !== item.weekday || span.start !== item.start || span.end !== item.end) return null
+    const day = baseLanes[item.weekday]
+    const own = day.get(item.key)
+    const column = week.current?.querySelectorAll('.week-column')[item.weekday]?.getBoundingClientRect()
+    if (!own || own.lanes < 2 || !column) return null
+    const target = clamp(Math.floor(((drag.mouseX - column.left) / column.width) * own.lanes), 0, own.lanes - 1)
+    if (target === own.lane) return null
+    const me = shown.find((c) => c.key === item.key)!
+    const laneOf = (c: CalendarClass) => day.get(c.key)?.lane ?? 0
+    const others = shown.filter((c) => c.key !== item.key && c.weekday === item.weekday && c.start < item.end && c.end > item.start).sort((a, b) => laneOf(a) - laneOf(b))
+    const at = others.filter((c) => (target > own.lane ? laneOf(c) <= target : laneOf(c) < target)).length
+    return [...others.slice(0, at), me, ...others.slice(at)]
+  })()
+  sideDropRef.current = sideDrop
+  const lanes = sideDrop ? layout(new Map(sideDrop.map((c, i) => [c.key, i]))) : baseLanes
   const alertColor = goalColor(palette)
   const alertStyle = { '--block-color': alertColor, '--block-ink': blockInk(alertColor) }
 
@@ -528,19 +556,6 @@ export function WeekGrid({
                 {chosenItems.length === 1 && (
                   <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
                     <PencilIcon />
-                  </button>
-                )}
-                {chosenItems.length === 1 && (lanes[chosen.weekday].get(chosen.key)?.lanes ?? 1) > 1 && (
-                  <button
-                    className="icon-btn icon-btn-small"
-                    onClick={() => {
-                      const others = shown.filter((c) => c.key !== chosen.key && c.weekday === chosen.weekday && c.start < chosen.end && c.end > chosen.start)
-                      edits.swapSide(chosen, others, lanes[chosen.weekday].get(chosen.key)?.lane === 0)
-                    }}
-                    title="Swap sides with the blocks beside it"
-                    aria-label={`Move ${chosen.block.title} to the other side`}
-                  >
-                    <FlipIcon />
                   </button>
                 )}
                 {chosenItems.some((c) => c.cancelled) && (

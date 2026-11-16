@@ -245,12 +245,12 @@ export function layoutDay(blocks: LaidOut[]): Map<string, Lane> {
 }
 
 /**
- * The order that moves a block to the other side of the blocks it overlaps: right when it's leftmost now, else
- * all the way left.
+ * Blocks that sit side by side, given left to right: each gets the order for its place, and so does every part
+ * its block was split into, so the sides hold on every day.
  */
-export function swappedOrder(own: number | undefined, others: (number | undefined)[], leftmost: boolean): number {
-  const orders = others.map((o) => o ?? 0)
-  return leftmost ? Math.max(own ?? 0, ...orders) + 1 : Math.min(own ?? 0, ...orders) - 1
+export function withSides(blocks: TimeBlock[], leftToRight: TimeBlock[]): TimeBlock[] {
+  const place = new Map(leftToRight.map((b, i) => [b.series ?? b.id, i]))
+  return blocks.map((b) => (place.has(b.series ?? b.id) ? { ...b, order: place.get(b.series ?? b.id)! } : b))
 }
 
 /**
