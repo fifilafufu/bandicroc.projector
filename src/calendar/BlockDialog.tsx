@@ -23,6 +23,9 @@ export type BlockDraft = Omit<TimeBlock, 'id'> & { id?: string }
 
 type Repeat = 'weekly' | 'every' | 'weeks' | 'once' | 'dates'
 
+/** Usual gaps between the times of a block that happens several times a day, in minutes. */
+const GAPS = [30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360, 480, 720]
+
 const REPEATS: { value: Repeat; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'every', label: 'Every few days' },
@@ -138,9 +141,23 @@ export function BlockDialog({
     mates.length > 1 ? mates.map((b) => ({ id: b.id === draft.id ? THIS_TIME : b.id, part: ownName(b.part), start: b.start, end: b.end })) : [{ id: THIS_TIME, part: '', start: draft.start, end: draft.end }]
   )
   const several = times.length > 1
-  const [fillEvery, setFillEvery] = useState(240)
-  const [fillLength, setFillLength] = useState(20)
+  // "Same for all" starts from the times as they are: the first gap and the first length.
+  const [fillEvery, setFillEvery] = useState(() => {
+    const s = times.map((t) => t.start).sort((a, b) => a - b)
+    return s.length > 1 && s[1] > s[0] ? s[1] - s[0] : 240
+  })
+  const [fillLength, setFillLength] = useState(() => Math.max(1, Math.min(...times.map((t) => t.end - t.start))))
   const [fillNote, setFillNote] = useState('')
+  /** Spreads the times evenly from the first one, every `every` minutes, each `minutes` long. */
+  function spreadTimes(every: number, minutes: number) {
+    const first = Math.min(...times.map((t) => t.start))
+    const even = evenTimes(first, times.length, every, minutes)
+    const sorted = [...times].sort((a, b) => a.start - b.start)
+    // This block's own time stays on the list even if the day runs out before it.
+    setTimes(sorted.flatMap((t, i) => (even[i] ? [{ ...t, ...even[i] }] : t.id === THIS_TIME ? [{ ...t, start: first, end: first + minutes }] : [])))
+    const lost = times.length - Math.max(even.length, 1)
+    setFillNote(lost > 0 ? ` Only ${even.length} fit before midnight, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : '')
+  }
   const breaks = block.breaks ?? []
   const setBreaks = (next: BlockBreak[]) => set({ breaks: next.length ? next : undefined })
   const changeBreak = (i: number, patch: Partial<BlockBreak>) => setBreaks(breaks.map((b, j) => (j === i ? { ...b, ...patch } : b)))
@@ -165,11 +182,12 @@ export function BlockDialog({
     const next = [...now]
     while (next.length < count) {
       const last = next[next.length - 1]
-      const gap = next.length > 1 ? last.start - next[next.length - 2].start : 240
+      const gap = next.length > 1 ? last.start - next[next.length - 2].start : fillEvery
       const length = last.end - last.start
       const start = Math.min(last.start + Math.max(gap, length), DAY_MINUTES - length)
       next.push({ part: '', start, end: start + length })
     }
+    if (now.length === 1) setFillLength(now[0].end - now[0].start)
     setTimes(next)
   }
   const timesOk = !several || times.every((t) => t.end > t.start && t.end <= DAY_MINUTES)
@@ -493,24 +511,24 @@ export function BlockDialog({
               ))}
               <div className="day-time-fill">
                 <span>Same for all: every</span>
-                <LengthInput value={fillEvery} onChange={setFillEvery} label="Time between them" />
-                <span>, each</span>
-                <LengthInput value={fillLength} onChange={setFillLength} label="How long each takes" />
-                <button
-                  className="btn btn-small"
-                  type="button"
-                  onClick={() => {
-                    const first = Math.min(...times.map((t) => t.start))
-                    const even = evenTimes(first, times.length, fillEvery, fillLength)
-                    const sorted = [...times].sort((a, b) => a.start - b.start)
-                    // This block's own time stays on the list even if the day runs out before it.
-                    setTimes(sorted.flatMap((t, i) => (even[i] ? [{ ...t, ...even[i] }] : t.id === THIS_TIME ? [{ ...t, start: first, end: first + fillLength }] : [])))
-                    const lost = times.length - Math.max(even.length, 1)
-                    setFillNote(lost > 0 ? ` Only ${even.length} fit before midnight, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : '')
+                <LengthInput
+                  value={fillEvery}
+                  choices={GAPS}
+                  onChange={(every) => {
+                    setFillEvery(every)
+                    spreadTimes(every, fillLength)
                   }}
-                >
-                  Fill
-                </button>
+                  label="Time between them"
+                />
+                <span>, each</span>
+                <LengthInput
+                  value={fillLength}
+                  onChange={(minutes) => {
+                    setFillLength(minutes)
+                    spreadTimes(fillEvery, minutes)
+                  }}
+                  label="How long each takes"
+                />
               </div>
               <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
             </div>
