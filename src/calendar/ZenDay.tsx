@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { countsAsLesson, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
 import { addDays, advanceClass, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
-import { blockColor, blockInk, goalColor } from '../../shared/colors'
+import { blockColor, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
@@ -81,10 +81,10 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const presetColors = new Map(presets.map((p) => [p.title, p.color]))
   const colored = (block: TimeBlock) => {
     const shown = blockColor(presetColors.get(block.title) ?? block.color, palette)
-    return { '--block-color': shown, '--block-ink': blockInk(shown) }
+    return blockVars(shown)
   }
   const alertColor = goalColor(palette)
-  const alertStyle = { '--block-color': alertColor, '--block-ink': blockInk(alertColor) }
+  const alertStyle = blockVars(alertColor)
 
   // Zen 2 can reach past midnight on either side, so it looks at the days next to today too.
   const dates = closeUp ? [addDays(today, -1), today, addDays(today, 1)] : weekDays(new Date(year, month - 1, day)).map(dayKey)

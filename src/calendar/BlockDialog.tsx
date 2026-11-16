@@ -553,7 +553,7 @@ export function BlockDialog({
                   Add a break
                 </button>
               </div>
-              {breaks.length > 0 && <p className="helper">{breaksOk ? 'Breaks move and resize with the block, and show as striped bands inside it.' : 'Each break must be inside the block, from ' + timeBoxValue(block.start) + ' to ' + timeBoxValue(block.end) + '.'}</p>}
+              {breaks.length > 0 && <p className="helper">{breaksOk ? 'Breaks move and resize with the block, and show as darker or lighter bands inside it.' : 'Each break must be inside the block, from ' + timeBoxValue(block.start) + ' to ' + timeBoxValue(block.end) + '.'}</p>}
             </div>
           )}
           {several && (

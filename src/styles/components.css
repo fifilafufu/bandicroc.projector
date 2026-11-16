@@ -2332,33 +2332,38 @@ button.home-calendar {
   z-index: 1;
   cursor: pointer;
 }
-/* A break inside a block: a lighter striped band across it, behind the block's name and time. */
+/* A break inside a block: a solid band in a shade of its colour (darker on a light theme, lighter on a dark one), behind the block's name and time. */
 .block-break {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 0;
   overflow: hidden;
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--block-color) 55%, var(--surface)) 0 5px,
-    color-mix(in srgb, var(--block-color) 40%, var(--surface)) 5px 10px
-  );
-  border-top: 1px dashed color-mix(in srgb, var(--block-ink) 35%, transparent);
-  border-bottom: 1px dashed color-mix(in srgb, var(--block-ink) 35%, transparent);
+  color: var(--break-ink, var(--block-ink));
+  background: var(--break-color, var(--block-color));
   pointer-events: none;
 }
 .block-break-label {
   position: absolute;
-  right: 4px;
+  right: 5px;
   bottom: 1px;
-  max-width: calc(100% - 8px);
+  max-width: calc(100% - 10px);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 10.5px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.block-break-name {
   font-weight: 600;
-  color: color-mix(in srgb, var(--block-ink) 80%, transparent);
+}
+.block-break-time {
+  font-variant-numeric: tabular-nums;
+}
+/* Over: the break quiets down with its block. */
+.block.past .block-break {
+  color: color-mix(in srgb, var(--block-color) 25%, var(--text));
+  background: color-mix(in srgb, var(--break-color, var(--block-color)) 60%, var(--surface));
 }
 .block-body {
   position: relative;

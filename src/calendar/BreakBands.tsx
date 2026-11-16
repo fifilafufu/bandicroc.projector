@@ -1,7 +1,7 @@
 import { breaksIn, timeLabel } from '../../shared/blocks'
 import type { BlockBreak } from '../../shared/types'
 
-/** The breaks inside a block, as lighter striped bands at their place in it, with their name and time when there's room. */
+/** The breaks inside a block, as solid bands in a shade of its colour at their place in it, with their name and time when there's room. */
 export function BreakBands({ breaks, start, end }: { breaks?: BlockBreak[]; start: number; end: number }) {
   const shown = breaksIn(breaks, start, end)
   if (shown.length === 0) return null
@@ -16,7 +16,10 @@ export function BreakBands({ breaks, start, end }: { breaks?: BlockBreak[]; star
           title={`${b.title || 'Break'}, ${timeLabel(b.start)}–${timeLabel(b.end)}`}
         >
           <span className="block-break-label">
-            {b.title || 'Break'} {timeLabel(b.start)}–{timeLabel(b.end)}
+            <span className="block-break-name">{b.title || 'Break'}</span>{' '}
+            <span className="block-break-time">
+              {timeLabel(b.start)}–{timeLabel(b.end)}
+            </span>
           </span>
         </span>
       ))}

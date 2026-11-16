@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
-import { blockColor, blockInk, goalColor } from '../../shared/colors'
+import { blockColor, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -323,7 +323,7 @@ export function WeekGrid({
   /** A saved colour as it looks in the palette in use. */
   const colored = (color: string) => {
     const shown = blockColor(color, palette)
-    return { '--block-color': shown, '--block-ink': blockInk(shown) }
+    return blockVars(shown)
   }
   const layout = (orders?: Map<string, number>) =>
     WEEKDAYS.map((_, weekday) =>
@@ -356,7 +356,7 @@ export function WeekGrid({
   sideDropRef.current = sideDrop
   const lanes = sideDrop ? layout(new Map(sideDrop.map((c, i) => [c.key, i]))) : baseLanes
   const alertColor = goalColor(palette)
-  const alertStyle = { '--block-color': alertColor, '--block-ink': blockInk(alertColor) }
+  const alertStyle = blockVars(alertColor)
 
   const position = (b: Span, lane = 0, count = 1) =>
     ({

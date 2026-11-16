@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEGACY_PRESETS } from '../shared/blocks'
-import { BLOCK_PALETTES, blockColor, blockInk, colorTag, contrast, HUES, paletteAccent, SHADES, tagOf } from '../shared/colors'
+import { BLOCK_PALETTES, blockColor, blockInk, blockVars, breakShades, colorTag, contrast, HUES, paletteAccent, SHADES, tagOf } from '../shared/colors'
 
 const tags = HUES.flatMap((hue) => SHADES.map((shade) => colorTag(hue, shade)))
 
@@ -85,5 +85,25 @@ describe('blockInk', () => {
         expect(['#000000', '#ffffff']).not.toContain(ink)
       }
     }
+  })
+})
+
+describe('breakShades', () => {
+  it('is darker than its block on a light theme and lighter on a dark one, with readable text on every colour', () => {
+    for (const { name } of BLOCK_PALETTES) {
+      for (const tag of tags) {
+        const color = blockColor(tag, name)
+        const { light, lightInk, dark, darkInk } = breakShades(color)
+        expect(contrast(light, '#000000'), `${name} ${tag}`).toBeLessThan(contrast(color, '#000000'))
+        expect(contrast(dark, '#ffffff'), `${name} ${tag}`).toBeLessThan(contrast(color, '#ffffff'))
+        expect(contrast(light, lightInk), `${name} ${tag} light`).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(dark, darkInk), `${name} ${tag} dark`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+  it('follows the theme through light-dark()', () => {
+    const vars = blockVars('#b39ddb')
+    const { light, dark } = breakShades('#b39ddb')
+    expect(vars['--break-color']).toBe(`light-dark(${light}, ${dark})`)
   })
 })

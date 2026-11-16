@@ -33,6 +33,8 @@ const DARK_MIX = 0.28
 const INK_MIX = 0.78
 const INK_MAX = 0.98
 const INK_CONTRAST = 4.5
+/** A break inside a block: its colour this much toward black on a light theme, toward white on a dark one. */
+const BREAK_MIX = 0.3
 
 export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
 
@@ -106,4 +108,29 @@ export function blockInk(color: string): string {
   let amount = INK_MIX
   while (amount < INK_MAX && contrast(color, mix(color, target, amount)) < INK_CONTRAST) amount += 0.02
   return mix(color, target, amount)
+}
+
+/** A break inside a block: a solid shade of the block's colour, darker on a light theme and lighter on a dark one, with its own readable text. */
+export function breakShades(color: string): { light: string; lightInk: string; dark: string; darkInk: string } {
+  // A shade in the middle can be hard to read on: it goes a little further until its text reads well.
+  const shade = (target: string) => {
+    let amount = BREAK_MIX
+    let band = mix(color, target, amount)
+    while (amount < 0.6 && contrast(band, blockInk(band)) < INK_CONTRAST) band = mix(color, target, (amount += 0.04))
+    return band
+  }
+  const light = shade('#000000')
+  const dark = shade('#ffffff')
+  return { light, lightInk: blockInk(light), dark, darkInk: blockInk(dark) }
+}
+
+/** The CSS variables of a block in `color`: its colour and text, and its breaks' colour and text, which follow the theme's light or dark `color-scheme`. */
+export function blockVars(color: string): Record<string, string> {
+  const b = breakShades(color)
+  return {
+    '--block-color': color,
+    '--block-ink': blockInk(color),
+    '--break-color': `light-dark(${b.light}, ${b.dark})`,
+    '--break-ink': `light-dark(${b.lightInk}, ${b.darkInk})`
+  }
 }
