@@ -210,30 +210,47 @@ export interface Lane {
   lanes: number
 }
 
-/** Places overlapping blocks of one day side by side, so none hides another. */
-export function layoutDay(blocks: { id: string; start: number; end: number }[]): Map<string, Lane> {
+type LaidOut = { id: string; start: number; end: number; order?: number }
+
+/**
+ * Places overlapping blocks of one day side by side, so none hides another. Within blocks that overlap, a lower
+ * `order` goes further left; with the same order, the earlier block does.
+ */
+export function layoutDay(blocks: LaidOut[]): Map<string, Lane> {
   const sorted = [...blocks].sort((a, b) => a.start - b.start || a.end - b.end)
   const result = new Map<string, Lane>()
-  let group: { id: string; lane: number }[] = []
-  let laneEnds: number[] = []
+  let group: LaidOut[] = []
   let groupEnd = -1
 
   const closeGroup = () => {
-    for (const { id, lane } of group) result.set(id, { lane, lanes: laneEnds.length })
+    const lanes: LaidOut[][] = []
+    const placed = [...group].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.start - b.start || a.end - b.end)
+    for (const block of placed) {
+      const free = lanes.findIndex((lane) => lane.every((o) => o.end <= block.start || o.start >= block.end))
+      const lane = free >= 0 ? free : lanes.length
+      ;(lanes[lane] ??= []).push(block)
+      result.set(block.id, { lane, lanes: 0 })
+    }
+    for (const block of group) result.get(block.id)!.lanes = lanes.length
     group = []
-    laneEnds = []
   }
 
   for (const block of sorted) {
     if (block.start >= groupEnd) closeGroup()
-    const free = laneEnds.findIndex((end) => end <= block.start)
-    const lane = free >= 0 ? free : laneEnds.length
-    laneEnds[lane] = block.end
-    group.push({ id: block.id, lane })
+    group.push(block)
     groupEnd = Math.max(groupEnd, block.end)
   }
   closeGroup()
   return result
+}
+
+/**
+ * The order that moves a block to the other side of the blocks it overlaps: right when it's leftmost now, else
+ * all the way left.
+ */
+export function swappedOrder(own: number | undefined, others: (number | undefined)[], leftmost: boolean): number {
+  const orders = others.map((o) => o ?? 0)
+  return leftmost ? Math.max(own ?? 0, ...orders) + 1 : Math.min(own ?? 0, ...orders) - 1
 }
 
 /**

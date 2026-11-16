@@ -110,7 +110,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const hidden = closeUp ? 0 : items.filter((c) => !covered.has(c.key)).length - shown.length + dayGoals.length - shownGoals.length
   const goalKey = (id: string) => `goal:${id}`
   const lanes = layoutDay([
-    ...shown.map((c) => ({ id: c.key, ...(closeUp ? inWindow(c, c.shownOn) : { start: c.start, end: c.end }) })),
+    ...shown.map((c) => ({ id: c.key, order: c.block.order, ...(closeUp ? inWindow(c, c.shownOn) : { start: c.start, end: c.end }) })),
     ...shownGoals.map((g) => ({ id: goalKey(g.goal.id), ...(closeUp ? inWindow(g, g.goal.date) : { start: g.start, end: g.end }) }))
   ])
 

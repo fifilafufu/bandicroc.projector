@@ -7,7 +7,7 @@ import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shar
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type TimeRange } from '../../shared/week'
-import { BackIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
+import { BackIcon, FlipIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS } from './BlockDialog'
 import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
@@ -323,7 +323,7 @@ export function WeekGrid({
   }
   const lanes = WEEKDAYS.map((_, weekday) =>
     layoutDay([
-      ...shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end })),
+      ...shown.filter((c) => c.weekday === weekday).map((c) => ({ id: c.key, start: c.start, end: c.end, order: c.block.order })),
       ...shownGoals.filter((g) => g.weekday === weekday).map((g) => ({ id: goalKey(g.goal.id), start: g.start, end: g.end }))
     ])
   )
@@ -528,6 +528,19 @@ export function WeekGrid({
                 {chosenItems.length === 1 && (
                   <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
                     <PencilIcon />
+                  </button>
+                )}
+                {chosenItems.length === 1 && (lanes[chosen.weekday].get(chosen.key)?.lanes ?? 1) > 1 && (
+                  <button
+                    className="icon-btn icon-btn-small"
+                    onClick={() => {
+                      const others = shown.filter((c) => c.key !== chosen.key && c.weekday === chosen.weekday && c.start < chosen.end && c.end > chosen.start)
+                      edits.swapSide(chosen, others, lanes[chosen.weekday].get(chosen.key)?.lane === 0)
+                    }}
+                    title="Swap sides with the blocks beside it"
+                    aria-label={`Move ${chosen.block.title} to the other side`}
+                  >
+                    <FlipIcon />
                   </button>
                 )}
                 {chosenItems.some((c) => c.cancelled) && (
