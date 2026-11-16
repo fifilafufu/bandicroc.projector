@@ -345,7 +345,13 @@ export function BlockDialog({
                   Every day
                 </button>
                 {REPEATS.map(({ value, label }) => (
-                  <button key={value} type="button" className={repeat === value && !(value === 'weekly' && weekdays.length === 7) ? 'active' : ''} onClick={() => setRepeat(value)}>
+                  <button key={value} type="button" className={repeat === value && !(value === 'weekly' && weekdays.length === 7) ? 'active' : ''}
+                    onClick={() => {
+                      // Every day is Weekly with all seven days: Weekly from there goes back to the block's own day.
+                      if (value === 'weekly' && weekdays.length === 7) setWeekdays([draft.weekday])
+                      setRepeat(value)
+                    }}
+                  >
                     {label}
                   </button>
                 ))}
