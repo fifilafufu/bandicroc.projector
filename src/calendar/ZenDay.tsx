@@ -19,6 +19,7 @@ import { useBlocks } from './useBlocks'
 import { shownTopic } from '../../shared/folders'
 import { blockName, classTitle } from './blockText'
 import { BreakBands, breaksText } from './BreakBands'
+import { BlockTitle } from './BlockTitle'
 import { DoneEarlyTail } from './DoneEarlyTail'
 import { useNow } from '../app/dayClock'
 import type { TimeRange } from '../../shared/week'
@@ -155,8 +156,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
     return (
       <div
         key={item.key}
-        className={`block${circle ? ' has-circle' : ''}${early === null ? '' : ' done-early'}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(item.shownOn, item.end, today, minuteNow) ? ' past' : ''}`}
-        style={{ ...position(item, item.shownOn, item.key), ...colored(block), ...(early === null ? {} : { '--done-at': `${((early - item.start) / (item.end - item.start)) * 100}%` }) } as React.CSSProperties}
+        className={`block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${item.cancelled ? ' cancelled' : hasPassed(item.shownOn, item.end, today, minuteNow) ? ' past' : ''}`}
+        style={{ ...position(item, item.shownOn, item.key), ...colored(block) } as React.CSSProperties}
         role="button"
         tabIndex={0}
         title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${early === null ? '' : `, done early at ${timeLabel(early)}`}${note ? `, ${note}` : ''}`}
@@ -166,7 +167,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
         <DoneEarlyTail from={early} start={item.start} end={item.end} />
         <div className="block-body">
-          <span className="block-title">{classTitle(blockName(block), shownTopic(item))}</span>
+          <BlockTitle block={block} topic={shownTopic(item)} />
           <span className="block-time">
             {timeLabel(item.start)}–{timeLabel(item.end)}
                       {item.link && (

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
-import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockColor, blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -196,6 +196,8 @@ export function WeekGrid({
   const adding = useRef(false)
   /** The sides a sideways drag would give, left to right, as last drawn. */
   const sideDropRef = useRef<CalendarClass[] | null>(null)
+  /** The last side drop worked out: for which block over which side, and the order it gives. */
+  const sideTried = useRef<{ key: string; order: string[] | null } | null>(null)
 
   function pressColumn(e: React.PointerEvent, weekday: number) {
     const minute = clamp(Math.floor(pointAt(e).minute / SNAP_MINUTES) * SNAP_MINUTES, first, last - SNAP_MINUTES)
@@ -336,6 +338,7 @@ export function WeekGrid({
    * A block dragged sideways in its own day, at its own time, over another side of the blocks beside it:
    * the order of those blocks from left to right as they'd be after dropping it there.
    */
+  if (!drag) sideTried.current = null
   const sideDrop = ((): CalendarClass[] | null => {
     if (!drag?.moved || drag.kind !== 'move' || !drag.item || (drag.group && drag.group.length > 1) || drag.mouseX === undefined) return null
     const { item, span } = drag
@@ -345,12 +348,21 @@ export function WeekGrid({
     const column = week.current?.querySelectorAll('.week-column')[item.weekday]?.getBoundingClientRect()
     if (!own || own.lanes < 2 || !column) return null
     const target = clamp(Math.floor(((drag.mouseX - column.left) / column.width) * own.lanes), 0, own.lanes - 1)
-    if (target === own.lane) return null
-    const me = shown.find((c) => c.key === item.key)!
-    const laneOf = (c: CalendarClass) => day.get(c.key)?.lane ?? 0
-    const others = shown.filter((c) => c.key !== item.key && c.weekday === item.weekday && c.start < item.end && c.end > item.start).sort((a, b) => laneOf(a) - laneOf(b))
-    const at = others.filter((c) => (target > own.lane ? laneOf(c) <= target : laneOf(c) < target)).length
-    return [...others.slice(0, at), me, ...others.slice(at)]
+    // Worked out once for each side the mouse is over, not on every move of it.
+    const key = `${item.key}:${target}`
+    if (sideTried.current?.key !== key) {
+      const order = sidesAfterDrop(
+        [
+          ...shown.filter((c) => c.weekday === item.weekday).map((c) => ({ id: c.key, start: c.start, end: c.end, order: c.block.order })),
+          ...shownGoals.filter((g) => g.weekday === item.weekday).map((g) => ({ id: goalKey(g.goal.id), start: g.start, end: g.end, fixed: true }))
+        ],
+        item.key,
+        target
+      )
+      sideTried.current = { key, order }
+    }
+    const order = sideTried.current.order
+    return order && order.map((id) => shown.find((c) => c.key === id)!)
   })()
   sideDropRef.current = sideDrop
   const lanes = sideDrop ? layout(new Map(sideDrop.map((c, i) => [c.key, i]))) : baseLanes

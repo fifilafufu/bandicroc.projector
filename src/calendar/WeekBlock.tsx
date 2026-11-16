@@ -2,7 +2,8 @@ import { timeLabel, shownTitle } from '../../shared/blocks'
 import { doneEarlyAt, type CalendarClass } from '../../shared/classes'
 import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
-import { blockName, classTitle } from './blockText'
+import { classTitle } from './blockText'
+import { BlockTitle } from './BlockTitle'
 import { BreakBands, breaksText } from './BreakBands'
 import { DoneEarlyTail } from './DoneEarlyTail'
 import { ProgressCircle } from './ProgressCircle'
@@ -43,13 +44,13 @@ export function WeekBlock({
   const note = covered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : block.date ? 'once' : null
   const topic = shownTopic(item)
   const early = item.cancelled ? null : doneEarlyAt(item)
-  const className = `block${circle ? ' has-circle' : ''}${early === null ? '' : ' done-early'}${block.date ? ' one-time' : ''}${covered ? ' covered' : ''}${item.cancelled ? ' cancelled' : passed ? ' past' : ''}${selected ? ' selected' : ''}${dragging ? ' dragging' : ''}`
+  const className = `block${circle ? ' has-circle' : ''}${block.date ? ' one-time' : ''}${covered ? ' covered' : ''}${item.cancelled ? ' cancelled' : passed ? ' past' : ''}${selected ? ' selected' : ''}${dragging ? ' dragging' : ''}`
   const resizable = editMode && !item.cancelled
 
   return (
     <div
       className={className}
-      style={early === null ? style : ({ ...style, '--done-at': `${((early - item.start) / (item.end - item.start)) * 100}%` } as React.CSSProperties)}
+      style={style}
       data-key={item.key}
       data-tour="block"
       role="button"
@@ -64,7 +65,7 @@ export function WeekBlock({
       {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
       <DoneEarlyTail from={early} start={item.start} end={item.end} />
       <div className="block-body">
-        <span className="block-title">{classTitle(blockName(block), topic)}</span>
+        <BlockTitle block={block} topic={topic} />
         <span className="block-time">
           {timeLabel(item.start)}–{timeLabel(item.end)}
           {item.link && (

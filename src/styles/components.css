@@ -2385,14 +2385,7 @@ button.home-calendar {
   position: relative;
   z-index: 1;
 }
-/* Ticked done before its planned end: the edge stops at the tick, and the rest of the block is a faint dashed area with the time it freed. */
-.block.done-early {
-  background-clip: padding-box;
-  border-image: linear-gradient(to bottom, var(--block-edge, var(--block-color)) var(--done-at), transparent var(--done-at)) 1;
-}
-.block.done-early.past {
-  border-image: linear-gradient(to bottom, color-mix(in srgb, var(--block-color) 75%, var(--surface)) var(--done-at), transparent var(--done-at)) 1;
-}
+/* Ticked done before its planned end: from the tick on, the block is washed out toward the page, so it still shows through and can't be taken for a break. */
 .block-done-early {
   position: absolute;
   left: 0;
@@ -2403,12 +2396,9 @@ button.home-calendar {
   align-items: center;
   container-type: size;
   overflow: hidden;
-  box-sizing: border-box;
   color: color-mix(in srgb, var(--block-color) 30%, var(--text));
-  background: color-mix(in srgb, var(--block-color) 12%, var(--surface));
-  border: 1px dashed color-mix(in srgb, var(--block-color) 60%, var(--surface));
-  border-top: 0;
-  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+  background: color-mix(in srgb, var(--surface) 66%, transparent);
+  border-top: 1px dashed var(--block-edge, var(--block-color));
   pointer-events: none;
 }
 .block-done-early-label {
@@ -2426,7 +2416,7 @@ button.home-calendar {
 .block-done-early-time {
   font-variant-numeric: tabular-nums;
 }
-/* Tall enough: "done early" over the time it freed. Short: only the time, smaller. Shorter still: no text (the tooltip says it). */
+/* Tall enough: "done early" over the time it freed. Short: only the time, smaller. Shorter still, or too narrow for words: no text (the tooltip says it). */
 @container (min-height: 30px) {
   .block-done-early-label {
     white-space: normal;
@@ -2445,6 +2435,18 @@ button.home-calendar {
 }
 @container (max-height: 10.9px) {
   .block-done-early-label {
+    display: none;
+  }
+}
+@container (max-width: 67.9px) {
+  .block-done-early-label {
+    display: none;
+  }
+}
+/* Too narrow for words: a block with an emoji keeps only that. */
+@container (max-width: 67.9px) {
+  .block-title.has-emoji .block-name,
+  .block-title.has-emoji ~ .block-time {
     display: none;
   }
 }

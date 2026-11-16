@@ -244,6 +244,59 @@ export function layoutDay(blocks: LaidOut[]): Map<string, Lane> {
   return result
 }
 
+/** Up to this many blocks, every way of ordering them is tried for a side drop (5040 at most). */
+const MOST_SIDES_TRIED = 7
+
+function orderings<T>(items: T[]): T[][] {
+  if (items.length <= 1) return [items]
+  return items.flatMap((item, i) => orderings([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]))
+}
+
+/**
+ * A block dropped on another side of the blocks around it, at its own time: the blocks of its group (everything
+ * joined to it by overlaps) left to right, in the order that brings it to `target` or as near as it can get, moving
+ * as few of the others as possible. A short block only moves by its taller neighbours changing sides, so those are
+ * moved for it. `fixed` ones (goals) keep their place. Null when nothing would bring it to another side.
+ */
+export function sidesAfterDrop(day: (LaidOut & { fixed?: boolean })[], id: string, target: number): string[] | null {
+  const before = layoutDay(day)
+  const own = before.get(id)
+  if (!own || own.lanes < 2 || target === own.lane) return null
+  const group = new Set([id])
+  for (let grown = true; grown; ) {
+    grown = false
+    for (const block of day) {
+      if (group.has(block.id)) continue
+      if (day.some((other) => group.has(other.id) && other.start < block.end && other.end > block.start)) grown = group.add(block.id).size > 0
+    }
+  }
+  const laneOf = (key: string) => before.get(key)!.lane
+  const movable = day.filter((b) => group.has(b.id) && !b.fixed).sort((a, b) => laneOf(a.id) - laneOf(b.id) || a.start - b.start || a.end - b.end)
+  const me = movable.find((b) => b.id === id)
+  if (!me) return null
+  const tries = (): string[][] => {
+    if (movable.length <= MOST_SIDES_TRIED) return orderings(movable.map((b) => b.id))
+    // Too many to try them all: it goes among the ones at its own time.
+    const others = movable.filter((b) => b.id !== id && b.start < me.end && b.end > me.start)
+    const at = others.filter((b) => (target > own.lane ? laneOf(b.id) <= target : laneOf(b.id) < target)).length
+    const beside = [...others.slice(0, at), me, ...others.slice(at)].map((b) => b.id)
+    return [[...beside, ...movable.filter((b) => !beside.includes(b.id)).map((b) => b.id)]]
+  }
+  let best: { order: string[]; score: number } | null = null
+  for (const order of tries()) {
+    const place = new Map(order.map((key, i) => [key, i]))
+    const after = layoutDay(day.map((b) => (place.has(b.id) ? { ...b, order: place.get(b.id)! } : b)))
+    const mine = after.get(id)!
+    if (mine.lane === own.lane) continue
+    const moved = movable.filter((b) => b.id !== id && after.get(b.id)!.lane !== laneOf(b.id))
+    const far = moved.reduce((sum, b) => sum + Math.abs(after.get(b.id)!.lane - laneOf(b.id)), 0)
+    // Nearest to where it was dropped first, then the same number of sides, then the fewest others moved, and those the least far.
+    const score = Math.abs(mine.lane - target) * 1e6 + Math.abs(mine.lanes - own.lanes) * 1e4 + moved.length * 100 + far
+    if (!best || score < best.score) best = { order, score }
+  }
+  return best?.order ?? null
+}
+
 /**
  * Blocks that sit side by side, given left to right: each gets the order for its place, and so does every part
  * its block was split into, so the sides hold on every day.
