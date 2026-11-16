@@ -550,16 +550,7 @@ export function BlockDialog({
                 </div>
               ))}
               <div className="day-time-fill">
-                <span>Same for all: each</span>
-                <LengthInput
-                  value={fillLength}
-                  onChange={(minutes) => {
-                    setFillLength(minutes)
-                    spreadTimes(fillEvery, minutes)
-                  }}
-                  label="How long each takes"
-                />
-                <span>, with</span>
+                <span>Same for all:</span>
                 <LengthInput
                   value={fillEvery}
                   choices={GAPS}
@@ -569,7 +560,16 @@ export function BlockDialog({
                   }}
                   label="Time between them"
                 />
-                <span>between them</span>
+                <span>between them, each</span>
+                <LengthInput
+                  value={fillLength}
+                  onChange={(minutes) => {
+                    setFillLength(minutes)
+                    spreadTimes(fillEvery, minutes)
+                  }}
+                  label="How long each takes"
+                />
+                <span>long</span>
               </div>
               <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
             </div>
