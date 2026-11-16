@@ -50,7 +50,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Finished early (ticked done before its planned end): from the tick down the block is washed out (surface 66% over it, so it shows through and isn't taken for a break), under a 1px dashed line in its edge colour, with "done early" 600 and the time freed, 11px, shrinking like a break's text; the edge runs the block's whole height
 - Generalised like a map, on every block (`BlockBody.tsx` measures it): when the name and time don't fit whole (no broken words, no cut-off time), first the topic goes (a typed one or a pinned file's name), then the time, then the name, and the emoji stays with the circle; a name with no emoji stays, broken where it has to. The tooltip always has both. Done-early text hides under 68px wide
 - One-time block and goal: dashed edge; a goal is the palette's mid red (the complement in a one-family palette) with "!" before its name
-- Goal pill: rounded, surface-2, name text-2, days left text 600; high priority = accent border
+- Goal pill: rounded, surface-2, name text-2, days left text 600; high priority = accent border; a 14px file icon before the name when the goal has a file
 - Now line: 2px accent, time label in the hours column, 8px dot on today; passed time = bg 45% over the grid, hatched (muted 16%, -45°, every 9px)
 - Today's column: surface with 5% accent and a 1px accent edge at 45%, the lightest column, never grey
 - Before the start date: faint diagonal lines (muted 9%, every 11px), no hour lines, day names 40%, dashed accent line where it starts, a small note when 2+ days wide

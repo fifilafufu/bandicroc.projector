@@ -4,7 +4,8 @@ import { daysLeftText, goalTimeText, passedGoals, upcomingGoals } from '../../sh
 import { dayLabel } from '../../shared/lessons'
 import type { Goal } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
-import { PencilIcon, TrashIcon } from '../components/icons'
+import { CloseIcon, FileIcon, PencilIcon, TrashIcon } from '../components/icons'
+import { fileName, useGoalFile } from './files'
 
 /** The goals with their days left. Unless `readOnly`, adds, changes and deletes them, which applies straight away. */
 export function GoalsDialog({
@@ -36,6 +37,7 @@ export function GoalsDialog({
   const [importing, setImporting] = useState<Goal[] | null>(null)
   const [clearing, setClearing] = useState(false)
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null)
+  const goalFile = useGoalFile()
 
   async function exportGoals() {
     try {
@@ -169,7 +171,17 @@ export function GoalsDialog({
           {goal.start !== undefined && ` · ${goalTimeText(goal)}`}
           {goal.highPriority && ' · High priority'}
         </span>
+        {goal.file && (
+          <span className="helper goal-file" title={goal.file}>
+            <FileIcon /> {goalFile.missing === fileName(goal.file) ? <span className="error">File not found</span> : <span className="goal-file-name">{fileName(goal.file)}</span>}
+          </span>
+        )}
       </div>
+      {goal.file && (
+        <button className="btn btn-small btn-primary" onClick={() => goalFile.open(goal)}>
+          Open
+        </button>
+      )}
       {countdown && <span className="goal-days">{daysLeftText(goal, today, minuteNow)}</span>}
       {!readOnly && (
         <>
@@ -235,6 +247,14 @@ function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () 
   const [highPriority, setHighPriority] = useState(goal?.highPriority ?? false)
   const [from, setFrom] = useState(timeBoxValue(goal?.start))
   const [to, setTo] = useState(timeBoxValue(goal?.end))
+  const [file, setFile] = useState(goal?.file)
+  const [fileNote, setFileNote] = useState<string | null>(null)
+
+  async function attach() {
+    const picked = await window.api.pickFile({ title: 'Choose the file that goes with this goal', defaultPath: file })
+    setFileNote(picked === 'outside' ? 'Pick a PDF, PNG, JPG or Word file inside one of your main folders (they’re on Home; add one there).' : null)
+    if (picked && picked !== 'outside') setFile(picked)
+  }
   // A time box has no 24:00, so 00:00 at the end is the end of the day.
   const start = parseTime(from)
   const end = parseTime(to) || (to ? DAY_MINUTES : null)
@@ -247,12 +267,14 @@ function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () 
       onSubmit={(e) => {
         e.preventDefault()
         if (!ready) return
-        onSave({ id: goal?.id ?? crypto.randomUUID(), title: title.trim(), date, highPriority, ...(start !== null && end !== null && { start, end }) })
+        onSave({ id: goal?.id ?? crypto.randomUUID(), title: title.trim(), date, highPriority, ...(start !== null && end !== null && { start, end }), ...(file && { file }) })
         setTitle('')
         setDate('')
         setHighPriority(false)
         setFrom('')
         setTo('')
+        setFile(undefined)
+        setFileNote(null)
       }}
     >
       <div className="block-fields">
@@ -276,6 +298,23 @@ function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () 
         </label>
       </div>
       <p className="helper">{timesOk ? 'With times, it shows on the calendar as an alert.' : 'Set both times, with the end after the start, or neither.'}</p>
+      <div className="goal-file-row">
+        <span className="field-label">File (optional)</span>
+        {file ? (
+          <span className="goal-file" title={file}>
+            <FileIcon /> <span className="goal-file-name">{fileName(file)}</span>
+            <button className="icon-btn icon-btn-small" type="button" onClick={() => setFile(undefined)} title="Take the file off" aria-label="Take the file off">
+              <CloseIcon />
+            </button>
+          </span>
+        ) : (
+          <span className="helper">Such as a homework worksheet: the goal then opens it.</span>
+        )}
+        <button className="btn btn-small" type="button" onClick={() => void attach()}>
+          {file ? 'Change…' : 'Attach a file…'}
+        </button>
+      </div>
+      {fileNote && <p className="helper error">{fileNote}</p>}
       <div className="goal-form-end">
         <label className="check-row">
           <input type="checkbox" checked={highPriority} onChange={(e) => setHighPriority(e.target.checked)} />

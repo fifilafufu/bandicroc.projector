@@ -9,6 +9,11 @@ export interface Api {
   updateSettings(patch: Partial<Settings>): Promise<Settings>
   /** Opens the Windows folder picker (by default to choose the main folder). Resolves to null if cancelled. */
   pickFolder(options?: { title: string; defaultPath?: string }): Promise<string | null>
+  /**
+   * Opens the Windows file picker for a PDF, PNG, JPG or Word file. Resolves to its path, to null if cancelled, or to
+   * 'outside' when the file isn't in a main folder.
+   */
+  pickFile(options?: { title?: string; defaultPath?: string }): Promise<string | null | 'outside'>
   checkFolder(path: string): Promise<FolderCheck>
   /** Opens an http(s) link in the default browser. Resolves to false if it isn't one. */
   openLink(url: string): Promise<boolean>

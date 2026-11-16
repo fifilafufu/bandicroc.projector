@@ -1952,6 +1952,40 @@ button.home-calendar {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+/* The file that goes with a goal: on its pill, in its row and in the goal form. */
+.goal-pill svg {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+}
+.goal-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.goal-file svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.goal-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goal-file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.goal-file-row > .goal-file,
+.goal-file-row > .helper {
+  flex: 1;
+}
 .goal-form-end {
   display: flex;
   align-items: center;

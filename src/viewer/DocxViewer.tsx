@@ -32,6 +32,8 @@ interface Props {
   file: FileEntry
   /** Open the filled-in copy instead of the original. */
   notes: boolean
+  /** Open ready to type in (on my copy, when there is one). */
+  startFilling?: boolean
   leaveGuard: React.RefObject<LeaveGuard | null>
   ownerName: string
   onOwnerName: (name: string) => Promise<unknown>
@@ -57,7 +59,7 @@ function answerOf(spot: Spot, now: string): string {
  * Word (.docx) viewer: the file's pages laid out close to Word. Ctrl+wheel or +/− to zoom (50–300%). Fill in makes its
  * paragraphs and table cells typable; Save writes them into a copy in "My notes", and the original is only read.
  */
-export function DocxViewer({ file, notes, leaveGuard, ownerName, onOwnerName }: Props) {
+export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pagesRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -67,7 +69,7 @@ export function DocxViewer({ file, notes, leaveGuard, ownerName, onOwnerName }: 
   const [shown, setShown] = useState<{ path: string } | null>(null)
   /** My filled-in copy, when there is one. */
   const [copy, setCopy] = useState<string | null>(null)
-  const [fill, setFill] = useState(false)
+  const [fill, setFill] = useState(!!startFilling)
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
@@ -87,14 +89,14 @@ export function DocxViewer({ file, notes, leaveGuard, ownerName, onOwnerName }: 
       (found) => {
         if (cancelled) return
         setCopy(found)
-        setShown({ path: notes && found ? found : file.path })
+        setShown({ path: (notes || startFilling) && found ? found : file.path })
       },
       () => !cancelled && setShown({ path: file.path })
     )
     return () => {
       cancelled = true
     }
-  }, [file.path, notes])
+  }, [file.path, notes, startFilling])
 
   useEffect(() => {
     if (!shown) return

@@ -5,9 +5,10 @@ import { blockColor, blockShades, blockVars, goalColor } from '../../shared/colo
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockPreset, Settings, TimeBlock } from '../../shared/types'
+import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type TimeRange } from '../../shared/week'
-import { BackIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
+import { BackIcon, FileIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
+import { fileName, useGoalFile } from './files'
 import { Toast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS } from './BlockDialog'
 import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
@@ -93,6 +94,9 @@ export function WeekGrid({
   const [settingDaysOff, setSettingDaysOff] = useState(false)
   const [choosingPalette, setChoosingPalette] = useState(false)
   const [settingGoals, setSettingGoals] = useState(false)
+  const goalFile = useGoalFile()
+  /** A goal with a file opens it; any other opens the goals. While editing, every goal opens the goals. */
+  const openGoal = (goal: Goal) => (goal.file && !editMode ? goalFile.open(goal) : setSettingGoals(true))
   const [movingPlan, setMovingPlan] = useState(false)
   /** The "I'm a…" starter sets are open. */
   const [choosingStarter, setChoosingStarter] = useState(false)
@@ -408,7 +412,8 @@ export function WeekGrid({
         {goalsToShow(goals, today, minuteNow).length > 0 && (
           <div className="week-goals" data-tour="goal-pills">
             {goalsToShow(goals, today, minuteNow).map((goal) => (
-              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => setSettingGoals(true)} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
+              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => openGoal(goal)} title={[dayLabel(goal.date, now), goalTimeText(goal), goal.file && !editMode && `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
+                {goal.file && <FileIcon />}
                 {goal.title}
                 <strong>{daysLeftText(goal, today, minuteNow)}</strong>
               </button>
@@ -547,8 +552,8 @@ export function WeekGrid({
                   role="button"
                   tabIndex={0}
                   title={`${goal.title}, ${goalTimeText(goal)}, ${daysLeftText(goal, today, minuteNow)}`}
-                  onClick={() => setSettingGoals(true)}
-                  onKeyDown={(e) => e.key === 'Enter' && setSettingGoals(true)}
+                  onClick={() => openGoal(goal)}
+                  onKeyDown={(e) => e.key === 'Enter' && openGoal(goal)}
                 >
                   <BlockBody>
                     <span className="block-title">! {goal.title}</span>
@@ -804,6 +809,7 @@ export function WeekGrid({
         />
       )}
       {presetNote && <Toast text={presetNote.text} error={presetNote.error} />}
+      {goalFile.missing && !settingGoals && <Toast text={`File not found: ${goalFile.missing}`} error />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>
   )

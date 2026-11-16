@@ -284,6 +284,20 @@ function registerIpc(): void {
   ipcMain.handle('goals:export', (e, goals: Goal[]) => exportGoals(windowOf(e), goals))
   ipcMain.handle('goals:pick', (e) => pickGoals(windowOf(e)))
   ipcMain.handle('folder:watch', (e, mainFolders: string[]) => watchMainFolders(e.sender, mainFolders))
+  ipcMain.handle('file:pick', async (e, asked?: { title?: string; defaultPath?: string }) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    const { mainFolders } = await loadSettings()
+    const options = {
+      title: asked?.title ?? 'Choose a file',
+      defaultPath: asked?.defaultPath ?? mainFolders[0],
+      properties: ['openFile' as const],
+      filters: [{ name: 'PDF, PNG, JPG and Word files', extensions: ['pdf', 'png', 'jpg', 'jpeg', 'docx'] }]
+    }
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+    if (result.canceled || !result.filePaths[0]) return null
+    const path = result.filePaths[0]
+    return isSupportedFile(path) && mainFolders.some((m) => isInside(m, path)) ? path : 'outside'
+  })
   ipcMain.handle('folder:pick', async (e, asked?: { title: string; defaultPath?: string }) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     const options = { title: asked?.title ?? 'Choose your main folder', defaultPath: asked?.defaultPath, properties: ['openDirectory' as const] }

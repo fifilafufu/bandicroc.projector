@@ -10,7 +10,8 @@ import { moonSky } from '../../shared/moon'
 import { cleanLatitude, sunClock } from '../../shared/sun'
 import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBodies, windowHours, zenColors } from '../../shared/zen'
 import { useTestClock } from '../app/dayClock'
-import { BackIcon, FlipIcon, ForwardIcon, LinkIcon } from '../components/icons'
+import { BackIcon, FileIcon, FlipIcon, ForwardIcon, LinkIcon } from '../components/icons'
+import { fileName, useGoalFile } from './files'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
 import { PixelScene } from './PixelScene'
@@ -57,6 +58,7 @@ function dayTitle(date: string, daysFromToday: number): string {
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
 export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
   const { data, classes, changeClasses, goals, failed } = useBlocks(daysOff)
+  const goalFile = useGoalFile()
   const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
   /** Test time and Test date (dev only, TestClock). */
@@ -185,7 +187,13 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   }
 
   const goalBlock = (span: { goal: Goal; start: number; end: number }) => (
-    <div key={span.goal.id} className={`block one-time goal${hasPassed(span.goal.date, span.end, today, minuteNow) ? ' past' : ''}`} style={{ ...position(span, span.goal.date, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties} title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal, today, minuteNow)}`}>
+    <div
+      key={span.goal.id}
+      className={`block one-time goal${hasPassed(span.goal.date, span.end, today, minuteNow) ? ' past' : ''}`}
+      style={{ ...position(span, span.goal.date, goalKey(span.goal.id)), ...alertStyle } as React.CSSProperties}
+      title={`${span.goal.title}, ${goalTimeText(span.goal)}, ${daysLeftText(span.goal, today, minuteNow)}`}
+      {...(span.goal.file && { role: 'button', tabIndex: 0, onClick: () => goalFile.open(span.goal), onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && goalFile.open(span.goal) })}
+    >
       <BlockBody>
         <span className="block-title">! {span.goal.title}</span>
         <span className="block-time">{goalTimeText(span.goal)}</span>
@@ -265,10 +273,18 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         {countdowns.length > 0 && (
           <div className="week-goals">
             {countdowns.map((goal) => (
-              <span key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
-                {goal.title}
-                <strong>{daysLeftText(goal, today, minuteNow)}</strong>
-              </span>
+              goal.file ? (
+                <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => goalFile.open(goal)} title={[dayLabel(goal.date, now), goalTimeText(goal), `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
+                  <FileIcon />
+                  {goal.title}
+                  <strong>{daysLeftText(goal, today, minuteNow)}</strong>
+                </button>
+              ) : (
+                <span key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
+                  {goal.title}
+                  <strong>{daysLeftText(goal, today, minuteNow)}</strong>
+                </span>
+              )
             ))}
           </div>
         )}
@@ -317,6 +333,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
       {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
+      {goalFile.missing && <Toast text={`File not found: ${goalFile.missing}`} error />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>
   )

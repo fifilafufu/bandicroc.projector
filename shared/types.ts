@@ -115,6 +115,8 @@ export interface Goal {
   /** When it happens, in minutes from midnight. Only with these does it show on the calendar. */
   start?: number
   end?: number
+  /** A file from the main folders that goes with it, such as a homework worksheet (a full path). */
+  file?: string
 }
 
 /** Where a schedule ends. With `untilGoal`, `until` is that goal's date and changes with it. */

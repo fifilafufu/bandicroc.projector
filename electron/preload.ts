@@ -7,6 +7,7 @@ const api: Api = {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),
   pickFolder: (options) => ipcRenderer.invoke('folder:pick', options),
+  pickFile: (options) => ipcRenderer.invoke('file:pick', options),
   checkFolder: (path) => ipcRenderer.invoke('folder:check', path),
   openLink: (url) => ipcRenderer.invoke('link:open', url),
   listCategories: (mainFolder) => ipcRenderer.invoke('folder:categories', mainFolder),

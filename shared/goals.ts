@@ -108,7 +108,7 @@ const isMinute = (v: unknown): v is number => typeof v === 'number' && Number.is
 
 function isGoal(g: unknown): g is Goal {
   if (typeof g !== 'object' || g === null) return false
-  const { id, title, date, highPriority, start, end } = g as Record<string, unknown>
+  const { id, title, date, highPriority, start, end, file } = g as Record<string, unknown>
   const timed = start !== undefined || end !== undefined
   return (
     typeof id === 'string' &&
@@ -117,6 +117,7 @@ function isGoal(g: unknown): g is Goal {
     typeof date === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     (highPriority === undefined || typeof highPriority === 'boolean') &&
+    (file === undefined || typeof file === 'string') &&
     (!timed || (isMinute(start) && isMinute(end) && start < end))
   )
 }
@@ -132,7 +133,7 @@ export function readGoalsFile(text: string): Goal[] | null {
   if (typeof file !== 'object' || file === null) return null
   const { kind, version, goals } = file as Record<string, unknown>
   if (kind !== GOALS_KIND || version !== GOALS_VERSION || !Array.isArray(goals) || !goals.every(isGoal)) return null
-  return goals.map((g) => ({ id: g.id, title: g.title.trim(), date: g.date, highPriority: g.highPriority === true, ...(g.start !== undefined && { start: g.start, end: g.end }) }))
+  return goals.map((g) => ({ id: g.id, title: g.title.trim(), date: g.date, highPriority: g.highPriority === true, ...(g.start !== undefined && { start: g.start, end: g.end }), ...(g.file && { file: g.file }) }))
 }
 
 const sameGoal = (a: Goal, b: Goal): boolean => a.date === b.date && a.title.trim().toLowerCase() === b.title.trim().toLowerCase()

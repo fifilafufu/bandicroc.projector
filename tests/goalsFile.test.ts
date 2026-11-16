@@ -26,6 +26,12 @@ describe('goals file', () => {
     expect(readGoalsFile(text(makeGoalsFile([finals, matura])))).toEqual([finals, matura])
   })
 
+  it('keeps the file that goes with a goal', () => {
+    const homework: Goal = { id: 'g4', title: 'Homework', date: '2026-11-20', highPriority: false, file: 'D:\School\English\Worksheet 3.docx' }
+    expect(readGoalsFile(JSON.stringify(makeGoalsFile([homework, trip])))).toEqual([homework, trip])
+    expect(readGoalsFile(JSON.stringify(makeGoalsFile([{ ...homework, file: 5 as never }])))).toBeNull()
+  })
+
   it('refuses a file that is not a goals file', () => {
     expect(readGoalsFile('not json')).toBeNull()
     expect(readGoalsFile(text(makePresetsFile([])))).toBeNull()

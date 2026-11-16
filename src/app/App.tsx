@@ -27,7 +27,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'calendar' }
   | { name: 'category'; category: Category; folder?: string }
-  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean }
+  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean; fill?: boolean }
 
 /** The folder `path` is in. */
 const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
@@ -215,7 +215,7 @@ export function App() {
   /** Opens a file of a class in the viewer. False when it isn't there. */
   const mainFolders = settings?.mainFolders
   const openClassFile = useCallback(
-    async (path: string): Promise<boolean> => {
+    async (path: string, options?: { fill?: boolean }): Promise<boolean> => {
       const found = mainFolders && categoryOf(mainFolders, path)
       if (!found) return false
       const category = { ...found, fileCount: 0 }
@@ -223,7 +223,7 @@ export function App() {
       const level = await window.api.listFolder(folder).catch(() => null)
       const file = level?.files.find((f) => f.path.toLowerCase() === path.toLowerCase())
       if (!file) return false
-      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: true })
+      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: true, fill: options?.fill })
       return true
     },
     [mainFolders]
@@ -274,7 +274,7 @@ export function App() {
       <div className="app">
         {topBar}
         {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
