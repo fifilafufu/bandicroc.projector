@@ -70,9 +70,9 @@ The UI never touches the disk directly: it asks the main process through a small
 ## Extras
 Not part of the MVP. Picked up only when asked for.
 - [x] **Zen view, pixel-art scenes, balmy nights, mirrored scenes, theme follows the zen scene, real moon** (`shared/zen.ts`, `src/calendar/pixel/`, `shared/moon.ts`).
+- [x] **Starter sets and a neater preset bar** First open asks "I'm…" and fills the PRESETS section; presets files; plan import offers the plan's new presets (`shared/presets.ts`).
 - [x] **Fuller starter sets, Select tool** (`BulkPresetDialog.tsx`).
 - [x] **Folders inside a category as tiles** (`listFolder` in `electron/files.ts`).
-- [ ] **Starter sets and a neater preset bar** Built; checks to do.
 - [ ] **Block details: note and pinned folder** Built; checks to do.
 - [ ] **Pinned folders: your files, your order, your classes** Built; checks to do.
 - [ ] **Custom dates** Built; checks to do.
