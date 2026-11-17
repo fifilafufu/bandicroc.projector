@@ -300,6 +300,20 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   *Check:* no "class" or "lesson" left in the block dialog, its tours, the Edit calendar tour or the move-mode menu; the circle still works on tickable blocks.
   *Fix:* every visible text in the block dialog, delete and move dialogs, Files dialog, preset dialogs, Settings (notifications), schedule summaries and tours now says block / blocks; "All classes" became "All of them" and "Only these classes" "Only these blocks". Preset names (Weekly Art class, Instrument lesson) and the starter-set tour line about class lengths stay. Code and data names (`countsAsLesson`, `classes.json`, `CalendarClass`) are unchanged, so existing data loads as before.
 
+- [x] **Week view gets muddy as time passes.** The time-of-day colours (4.6) weren't designed with the Week view in mind. The outer colour may change with the time, but the frame the blocks sit in must stay constant and clear, not muddy.
+  *Check:* with a day theme, drag Test time from 12:00 to 23:00 in Week view; the grid behind the blocks keeps the same clean look while the area around it changes.
+
+- [x] **A moved or resized block gets locked to one move mode.** After changing a block's time (moving, longer, shorter) with "Only this class", it can no longer be changed with "This weekday from now on" or "All days from now on", and the other way round. Any block, however it was changed before, must stay editable with every move mode. Also rename "Only this class" to "Only this block".
+  *Check:* move one class with "Only this block", then move the same block with "This weekday from now on" and with "All days from now on": both work. Then the other way round, and also for making it longer or shorter.
+
+- [x] **Sideways swaps fail by hand with narrow blocks.** A sideways drag within its own day lets through more up-and-down wobble the further it goes (`SIDEWAYS_SLOPE` in `useWeekDrag.ts`).
+
+- [x] **A short block can't change sides.** A side drop tries the orders of the whole group of overlapping blocks and takes the one nearest the drop that moves the fewest others (`sidesAfterDrop` in `shared/blocks.ts`).
+
+- [x] **Cramped blocks are unreadable.** Every block that can't show its text whole drops its topic first, then the time, then the name, and keeps its emoji (`BlockBody.tsx`, `BlockTitle.tsx`).
+
+- [x] **Muddy dark colours and grey edges.** Five values per hue (`blockShades` in `shared/colors.ts`): deeper values keep their colour strength, a block's edge is one value deeper and its breaks one value lighter.
+
 ## Calendar: block dialog and repeats
 
 - [x] **Block dialog in folding sections**
