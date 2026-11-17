@@ -400,8 +400,10 @@ export function WeekGrid({
             <ForwardIcon />
           </button>
           <div>
-            <h2>{weekTitle(weeksFromNow)}</h2>
-            <p className="helper">{weekLabel(days)}</p>
+            <h2 title={weekTitle(weeksFromNow)}>{weekTitle(weeksFromNow)}</h2>
+            <p className="helper" title={weekLabel(days)}>
+              {weekLabel(days)}
+            </p>
           </div>
           {weeksFromNow !== 0 && (
             <button className="btn btn-small" onClick={() => goToWeek(0)}>

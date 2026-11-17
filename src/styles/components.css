@@ -2123,14 +2123,28 @@ button.home-calendar {
   flex-wrap: wrap;
   gap: 12px;
 }
+/* The same width and height on every week, whatever its title and dates, so the header never wraps differently
+   and the hours below keep the same height from week to week. */
 .week-nav {
+  flex: 0 0 min(100%, 500px);
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px 8px;
 }
 .week-nav > div {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0 6px;
+}
+.week-nav > div > h2,
+.week-nav > div > .helper {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.week-nav > .btn {
+  flex-shrink: 0;
 }
 .week-range {
   display: flex;
