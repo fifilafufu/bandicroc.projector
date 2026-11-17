@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { PlanFile } from '../../shared/plan'
-import { newPresets, planWithMyPresets } from '../../shared/presets'
+import { newPresets, planWithMyPresets, sameName } from '../../shared/presets'
 import { planGoals, type PlanGoalsMode } from '../../shared/goals'
 import type { BlockPreset, Goal, Settings } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
@@ -55,7 +55,7 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
   }
 
   const fresh = plan ? newPresets(plan, presets) : []
-  const used = plan ? plan.calendar.blocks.filter((b) => fresh.some((p) => p.title === b.title)).length : 0
+  const used = plan ? plan.calendar.blocks.filter((b) => fresh.some((p) => sameName(p.title, b.title))).length : 0
 
   if (plan) {
     return (

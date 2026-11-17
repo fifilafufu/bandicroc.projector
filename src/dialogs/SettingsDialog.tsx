@@ -7,6 +7,7 @@ import type { ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
+import { errorText } from '../app/errorText'
 
 /** A part of Settings in its own window; closing it goes back to Settings. */
 type Page = 'calendar' | 'shortcuts' | 'reset'
@@ -144,7 +145,7 @@ function AppFolderRow() {
       const moved = await window.api.chooseAppFolder()
       if (moved) setFolder(moved)
     } catch (error) {
-      const message = error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(error)
+      const message = errorText(error)
       setProblem(/EBUSY|EPERM/.test(message) ? 'A file in it is open in another program. Close it and try again.' : message)
     } finally {
       setMoving(false)

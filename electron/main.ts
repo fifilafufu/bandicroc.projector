@@ -249,7 +249,7 @@ function registerIpc(): void {
     const roots = mainFolder ? await notesRoots(mainFolder) : null
     const place = where === 'notes' ? notesPathFor : exportPathFor
     const target = mainFolder && roots && (await checkReadable(original)) === 'ok' ? place(roots, mainFolder, original) : null
-    if (!target) throw new Error('This file can’t be saved to My notes.')
+    if (!target) throw new Error(where === 'notes' ? 'This file can’t be saved to My notes.' : 'This file can’t be exported.')
     return { target }
   }
   ipcMain.handle('notes:save', async (_e, original: string, marks: unknown, fromBase: boolean) => {

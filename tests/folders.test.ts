@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFolderFiles, withFullPaths } from '../shared/folders'
+import { addToGroups, applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFolderFiles, withFullPaths } from '../shared/folders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 const WEEKENDS = [5, 6]
@@ -151,6 +151,14 @@ describe('startingLayout', () => {
       { blockId: 'b', date: '2026-11-12', files: ['Geo\\3.pdf'] }
     ]
     expect(startingLayout([b], records, WEEKENDS, b, files(6), TODAY).groups).toEqual([['Geo\\1.pdf', 'Geo\\2.pdf'], ['Geo\\3.pdf', 'Geo\\4.pdf'], ['Geo\\5.pdf', 'Geo\\6.pdf']])
+  })
+})
+
+describe('addToGroups', () => {
+  it('tops up the last group, then makes new ones', () => {
+    expect(addToGroups([['a', 'b'], ['c']], ['d', 'e', 'f', 'g'], 2)).toEqual([['a', 'b'], ['c', 'd'], ['e', 'f'], ['g']])
+    expect(addToGroups([['a', 'b']], ['c'], 2)).toEqual([['a', 'b'], ['c']])
+    expect(addToGroups([], ['a', 'b', 'c'], 2)).toEqual([['a', 'b'], ['c']])
   })
 })
 

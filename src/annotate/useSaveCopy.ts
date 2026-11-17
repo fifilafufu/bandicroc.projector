@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FileEntry } from '../../shared/types'
 import { pressed } from '../app/shortcuts'
 import type { Annotations } from './useAnnotations'
+import { errorText } from '../app/errorText'
 
 const TOAST_MS = 3500
 
@@ -63,7 +64,7 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
         return true
       } catch (e) {
         // Electron prefixes IPC errors with where they came from; keep only the message.
-        const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+        const message = errorText(e)
         setToast({ text: `Couldn’t save: ${message}`, error: true })
         return false
       } finally {

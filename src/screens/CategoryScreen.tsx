@@ -6,6 +6,7 @@ import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIc
 import { ConfirmDelete } from '../calendar/ConfirmDelete'
 import { Toast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
+import { errorText } from '../app/errorText'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -118,7 +119,7 @@ export function CategoryScreen({
       setToast({ text: 'Your filled-in copy is in the Recycle Bin. The worksheet is blank again.', error: false })
       await load()
     } catch (e) {
-      const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+      const message = errorText(e)
       setToast({ text: `Couldn’t delete: ${/EBUSY|EPERM/.test(message) ? 'the file is open in another program. Close it and try again.' : message}`, error: true })
     }
   }
@@ -150,7 +151,7 @@ export function CategoryScreen({
       await load()
     } catch (e) {
       // Electron prefixes IPC errors with where they came from; keep only the message.
-      const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+      const message = errorText(e)
       setToast({ text: `Couldn’t export: ${/EBUSY|EPERM/.test(message) ? 'the exported file is open in another program. Close it and try again.' : message}`, error: true })
     } finally {
       setExporting(null)

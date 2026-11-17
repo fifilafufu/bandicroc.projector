@@ -185,7 +185,8 @@ export const STARTER_SETS: StarterSet[] = [
   }
 ]
 
-const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
+/** Preset names match whatever their case and spaces at the ends. */
+export const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 /** `incoming` instead of `mine`, or added after them; one already there by name is skipped and keeps mine. */
 export function mergePresets(mine: BlockPreset[], incoming: BlockPreset[], mode: 'replace' | 'add'): BlockPreset[] {

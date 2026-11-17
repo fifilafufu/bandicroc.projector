@@ -11,6 +11,7 @@ import { useIdle } from './useIdle'
 import { applyLook, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
 import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
 import { ZOOM_STEP } from './zoom'
+import { errorText } from '../app/errorText'
 
 const IDLE_MS = 2000
 const TOAST_MS = 3500
@@ -193,7 +194,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
       return true
     } catch (e) {
       // Electron prefixes IPC errors with where they came from; keep only the message.
-      const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+      const message = errorText(e)
       setToast({ text: `Couldn’t save: ${/EBUSY|EPERM/.test(message) ? 'your copy is open in another program (Word?). Close it there and try again.' : message}`, error: true })
       return false
     } finally {

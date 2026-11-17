@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { byFileName, chunk, fileName, type ClassSlot, type FolderLayout } from '../../shared/folders'
+import { addToGroups, byFileName, chunk, fileName, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { dayLabel } from '../../shared/lessons'
 import { Dialog } from '../components/Dialog'
 
@@ -56,9 +56,7 @@ export function FolderFilesDialog({
   }
 
   function bringBack(file: string) {
-    const last = groups[groups.length - 1]
-    const next = last && last.length < perClass ? [...groups.slice(0, -1), [...last, file]] : [...groups, [file]]
-    set({ groups: next, leftOut: leftOut.filter((f) => f !== file) })
+    set({ groups: addToGroups(groups, [file], perClass), leftOut: leftOut.filter((f) => f !== file) })
   }
 
   /** Back to the folder's own order: every file ticked, by name (2 before 10), Files per block each. */

@@ -119,6 +119,14 @@ export function chunk(files: string[], size: number): string[][] {
   return groups
 }
 
+/** `fresh` files after `groups`: the last group tops up to `perClass` first, then the rest go in groups of `perClass`. */
+export function addToGroups(groups: string[][], fresh: string[], perClass: number): string[][] {
+  const last = groups[groups.length - 1]
+  if (!last || last.length >= perClass) return [...groups, ...chunk(fresh, perClass)]
+  const room = perClass - last.length
+  return [...groups.slice(0, -1), [...last, ...fresh.slice(0, room)], ...chunk(fresh.slice(room), perClass)]
+}
+
 /** How a pinned folder's files are laid out on the classes, as set in the Files dialog. */
 export interface FolderLayout {
   /** The date of the class that gets the first group. */
@@ -222,13 +230,7 @@ export function withFolderFiles(layout: FolderLayout, files: string[]): FolderLa
   const groups = layout.groups.map((g) => g.filter((f) => there.has(f))).filter((g) => g.length > 0)
   const leftOut = layout.leftOut.filter((f) => there.has(f))
   const known = new Set([...groups.flat(), ...leftOut])
-  let fresh = files.filter((f) => !known.has(f))
-  const last = groups[groups.length - 1]
-  if (last && last.length < layout.perClass) {
-    groups[groups.length - 1] = [...last, ...fresh.slice(0, layout.perClass - last.length)]
-    fresh = fresh.slice(layout.perClass - last.length)
-  }
-  return { ...layout, groups: [...groups, ...chunk(fresh, layout.perClass)], leftOut }
+  return { ...layout, groups: addToGroups(groups, files.filter((f) => !known.has(f)), layout.perClass), leftOut }
 }
 
 /**
@@ -247,11 +249,6 @@ export function startingLayout(blocks: TimeBlock[], records: ClassRecord[], days
   const lastWithFiles = fromStart.map((s) => s.files.length > 0).lastIndexOf(true)
   const existing = fromStart.slice(0, lastWithFiles + 1).map((s) => s.files.filter((f) => files.includes(f)))
   const shown = new Set(existing.flat())
-  let rest = files.filter((f) => !shown.has(f) && !earlier.has(f) && !leftOut.includes(f))
-  const last = existing[existing.length - 1]
-  if (last && last.length < perClass) {
-    existing[existing.length - 1] = [...last, ...rest.slice(0, perClass - last.length)]
-    rest = rest.slice(perClass - last.length)
-  }
-  return { start, perClass, leftOut, groups: [...existing, ...chunk(rest, perClass)] }
+  const rest = files.filter((f) => !shown.has(f) && !earlier.has(f) && !leftOut.includes(f))
+  return { start, perClass, leftOut, groups: addToGroups(existing, rest, perClass) }
 }
