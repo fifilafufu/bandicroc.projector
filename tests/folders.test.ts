@@ -38,6 +38,31 @@ describe('assignFiles', () => {
     ])
   })
 
+  it('tops up the last class with files to Files per block before starting a new one', () => {
+    const b = block({ perClass: 2 })
+    const records: ClassRecord[] = [
+      { blockId: 'b', date: '2026-11-05', files: ['Geo\\5.pdf'] },
+      { blockId: 'b', date: '2026-11-12', files: ['Geo\\2.pdf', 'Geo\\3.pdf'] },
+      { blockId: 'b', date: '2026-11-19', files: ['Geo\\4.pdf'] }
+    ]
+    const withNew = [...files(5), 'Geo\\new.pdf', 'Geo\\newer.pdf', 'Geo\\newest.pdf']
+    expect(onClasses(assignFiles([b], records, WEEKENDS, b, withNew.filter((f) => f !== 'Geo\\1.pdf'), TODAY))).toEqual([
+      ['2026-11-05', ['Geo\\5.pdf']],
+      ['2026-11-12', ['Geo\\2.pdf', 'Geo\\3.pdf']],
+      ['2026-11-19', ['Geo\\4.pdf', 'Geo\\new.pdf']],
+      ['2026-11-26', ['Geo\\newer.pdf', 'Geo\\newest.pdf']]
+    ])
+  })
+
+  it("doesn't top up a last class that is already past", () => {
+    const b = block({ perClass: 2 })
+    const records: ClassRecord[] = [{ blockId: 'b', date: '2026-10-29', files: ['Geo\\1.pdf'] }]
+    expect(onClasses(assignFiles([b], records, WEEKENDS, b, files(2), TODAY))).toEqual([
+      ['2026-10-29', ['Geo\\1.pdf']],
+      ['2026-11-05', ['Geo\\2.pdf']]
+    ])
+  })
+
   it('skips cancelled classes and classes with a typed topic', () => {
     const b = block()
     const records: ClassRecord[] = [
@@ -94,6 +119,15 @@ describe('startingLayout', () => {
       leftOut: ['Geo\\5.pdf'],
       groups: [['Geo\\3.pdf', 'Geo\\2.pdf'], ['Geo\\4.pdf', 'Geo\\6.pdf']]
     })
+  })
+
+  it('tops up the last group with new files, as assignFiles does', () => {
+    const b = block({ perClass: 2 })
+    const records: ClassRecord[] = [
+      { blockId: 'b', date: '2026-11-05', files: ['Geo\\1.pdf', 'Geo\\2.pdf'] },
+      { blockId: 'b', date: '2026-11-12', files: ['Geo\\3.pdf'] }
+    ]
+    expect(startingLayout([b], records, WEEKENDS, b, files(6), TODAY).groups).toEqual([['Geo\\1.pdf', 'Geo\\2.pdf'], ['Geo\\3.pdf', 'Geo\\4.pdf'], ['Geo\\5.pdf', 'Geo\\6.pdf']])
   })
 })
 

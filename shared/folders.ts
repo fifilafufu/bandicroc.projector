@@ -151,9 +151,9 @@ export function applyLayout(blocks: TimeBlock[], records: ClassRecord[], daysOff
 }
 
 /**
- * Puts the files of a block's pinned folder that aren't on a class and aren't left out on its next free classes,
- * `perClass` each, in order: after the last class that has files, never before today or the folder's start.
- * Files that are on a class stay there.
+ * Puts the files of a block's pinned folder that aren't on a class and aren't left out on its classes, in order:
+ * first the last class that has files tops up to `perClass` (if it's today or later), then the next free classes
+ * after it get `perClass` each, never before today or the folder's start. Files that are on a class stay there.
  */
 export function assignFiles(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, files: string[], today: string): ClassRecord[] {
   if (!block.folder || block.date) return records
@@ -164,13 +164,24 @@ export function assignFiles(blocks: TimeBlock[], records: ClassRecord[], daysOff
   const todo = files.filter((f) => !placed.has(f) && !leftOut.has(f))
   if (todo.length === 0) return records
 
-  const lastDate = withFiles.map((r) => r.date).sort().pop()
+  const perClass = block.perClass ?? 1
+  const last = [...withFiles].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).pop()
+  let next = records
+  let rest = todo
+  if (last && last.date >= today && !last.topic && last.files!.length < perClass) {
+    const topUp = rest.slice(0, perClass - last.files!.length)
+    next = changeClass(next, last.blockId, last.date, { files: [...last.files!, ...topUp] })
+    rest = rest.slice(topUp.length)
+  }
+  if (rest.length === 0) return next
+
+  const lastDate = last?.date
   let from = today
   if (block.folderStart && block.folderStart > from) from = block.folderStart
   if (lastDate && addDays(lastDate, 1) > from) from = addDays(lastDate, 1)
-  const groups = chunk(todo, block.perClass ?? 1)
-  const slots = upcomingClasses(blocks, records, daysOff, block, from, groups.length * 2 + 8).filter((s) => !s.topic && s.files.length === 0)
-  return slots.slice(0, groups.length).reduce((next, slot, i) => changeClass(next, slot.blockId, slot.date, { files: groups[i] }), records)
+  const groups = chunk(rest, perClass)
+  const slots = upcomingClasses(blocks, next, daysOff, block, from, groups.length * 2 + 8).filter((s) => !s.topic && s.files.length === 0)
+  return slots.slice(0, groups.length).reduce((done, slot, i) => changeClass(done, slot.blockId, slot.date, { files: groups[i] }), next)
 }
 
 /** One block of each series with a pinned folder, to fill its classes from. */
@@ -186,7 +197,8 @@ export function pinnedBlocks(blocks: TimeBlock[]): TimeBlock[] {
 
 /**
  * The layout the Files dialog starts with: the files already on classes from `start` on, class by class, then the
- * folder's other files (not left out, not on an earlier class) in groups of `perClass`.
+ * folder's other files (not left out, not on an earlier class): first topping up the last class to `perClass`,
+ * then in groups of `perClass`, as `assignFiles` puts them.
  */
 export function startingLayout(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, files: string[], today: string): FolderLayout {
   const perClass = block.perClass ?? 1
@@ -199,6 +211,11 @@ export function startingLayout(blocks: TimeBlock[], records: ClassRecord[], days
   const lastWithFiles = fromStart.map((s) => s.files.length > 0).lastIndexOf(true)
   const existing = fromStart.slice(0, lastWithFiles + 1).map((s) => s.files.filter((f) => files.includes(f)))
   const shown = new Set(existing.flat())
-  const rest = files.filter((f) => !shown.has(f) && !earlier.has(f) && !leftOut.includes(f))
+  let rest = files.filter((f) => !shown.has(f) && !earlier.has(f) && !leftOut.includes(f))
+  const last = existing[existing.length - 1]
+  if (last && last.length < perClass) {
+    existing[existing.length - 1] = [...last, ...rest.slice(0, perClass - last.length)]
+    rest = rest.slice(perClass - last.length)
+  }
   return { start, perClass, leftOut, groups: [...existing, ...chunk(rest, perClass)] }
 }
