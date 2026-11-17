@@ -44,6 +44,8 @@ export interface Api {
    * folder. Resolves to where it went, or null if cancelled.
    */
   exportWorksheet(original: string): Promise<string | null>
+  /** Moves my filled-in copy of a worksheet to the Recycle Bin, so it starts blank again. The original stays. */
+  deleteWorksheet(original: string): Promise<void>
   getBlocks(): Promise<CalendarBlocks>
   /** Replaces all saved blocks and presets. */
   saveBlocks(data: CalendarBlocks): Promise<void>

@@ -20,6 +20,7 @@ const api: Api = {
   worksheetCopy: (original) => ipcRenderer.invoke('worksheet:copy', original),
   saveWorksheet: (original, bytes) => ipcRenderer.invoke('worksheet:save', original, bytes),
   exportWorksheet: (original) => ipcRenderer.invoke('worksheet:export', original),
+  deleteWorksheet: (original) => ipcRenderer.invoke('worksheet:delete', original),
   getBlocks: () => ipcRenderer.invoke('blocks:get'),
   saveBlocks: (data) => ipcRenderer.invoke('blocks:save', data),
   getClasses: () => ipcRenderer.invoke('classes:get'),

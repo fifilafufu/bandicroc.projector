@@ -84,6 +84,14 @@ export function recordNote(originalPath: string, copyPath: string): Promise<void
   })
 }
 
+/** Takes a copy that was deleted out of the notes index. */
+export function forgetNote(copyPath: string): Promise<void> {
+  return inTurn(async () => {
+    const index = await loadNotesIndex()
+    await writeJson('notes-index.json', index.filter((e) => e.copyPath.toLowerCase() !== copyPath.toLowerCase()))
+  })
+}
+
 
 export async function loadBlocks(): Promise<CalendarBlocks> {
   const data = await readJson<CalendarBlocks>('blocks.json', EMPTY_CALENDAR)

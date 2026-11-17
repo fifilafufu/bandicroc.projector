@@ -10,7 +10,7 @@ import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, 
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
 import { isNoteCopy, isWordFile, notesPathFor, openNotes, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from './notes'
 import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan, pickPresets } from './plan'
-import { loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
+import { forgetNote, loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
@@ -269,6 +269,17 @@ function registerIpc(): void {
     if (samePath(target, resolve(copy))) return target
     await copyFile(copy, target)
     return target
+  })
+  // My filled-in copy goes to the Recycle Bin (copies under earlier names too), so the worksheet starts blank again.
+  // Only copies inside "My notes" are touched, never the original.
+  ipcMain.handle('worksheet:delete', async (_e, original: string) => {
+    const mainFolder = await mainFolderOf(original)
+    if (!mainFolder || !isWordFile(original)) throw new Error('This file has no filled-in copy.')
+    for (let copy = await worksheetCopy(original), left = 10; copy && left > 0; copy = await worksheetCopy(original), left--) {
+      if (!isNoteCopy(mainFolder, copy) || isInside(mainFolder, copy)) throw new Error('This file has no filled-in copy.')
+      await shell.trashItem(copy)
+      await forgetNote(copy)
+    }
   })
   // The filled-in file comes from the UI; where it goes is worked out here, inside "My notes", under my name.
   ipcMain.handle('worksheet:save', async (_e, original: string, bytes: Uint8Array) => {

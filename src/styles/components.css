@@ -752,11 +752,20 @@ button.card {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 5px;
 }
+.file-pair.with-delete {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+}
 .file-grid .file-pair {
   position: relative;
   grid-column: span 2;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+}
+.delete-btn {
+  color: var(--muted);
+}
+.delete-btn:hover {
+  color: var(--danger);
 }
 .export-btn {
   display: grid;
@@ -783,6 +792,9 @@ button.card {
   min-width: 34px;
   height: 34px;
   padding: 0;
+}
+.file-grid .delete-btn {
+  right: 54px;
 }
 /* On the list screens the page scrolls, so a toast stays put on the window. */
 .screen .toast {

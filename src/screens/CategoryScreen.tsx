@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { fileUrl, type Category, type CategoryView, type FileEntry, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
-import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon, WordIcon } from '../components/icons'
+import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon, TrashIcon, WordIcon } from '../components/icons'
+import { ConfirmDelete } from '../calendar/ConfirmDelete'
 import { Toast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 
@@ -107,6 +108,20 @@ export function CategoryScreen({
   const [level, setLevel] = useState<{ folders: Category[]; files: FileEntry[] } | null>(null)
   const [exporting, setExporting] = useState<string | null>(null)
   const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
+  // The worksheet whose filled-in copy is about to be deleted (asks first).
+  const [deleting, setDeleting] = useState<FileEntry | null>(null)
+
+  async function onDelete(file: FileEntry) {
+    setDeleting(null)
+    try {
+      await window.api.deleteWorksheet(file.path)
+      setToast({ text: 'Your filled-in copy is in the Recycle Bin. The worksheet is blank again.', error: false })
+      await load()
+    } catch (e) {
+      const message = String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+      setToast({ text: `Couldn’t delete: ${/EBUSY|EPERM/.test(message) ? 'the file is open in another program. Close it and try again.' : message}`, error: true })
+    }
+  }
 
   // The category folder itself may have been renamed or deleted: back Home then. A folder inside it: back to the category.
   const load = () =>
@@ -242,15 +257,28 @@ export function CategoryScreen({
               const original = <Entry key={f.path} file={f} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} />
               if (!f.notes) return original
               return (
-                <div key={f.path} className="file-pair">
+                <div key={f.path} className={f.type === 'word' ? 'file-pair with-delete' : 'file-pair'}>
                   {original}
                   <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} tour={f.path === firstNotes ? 'notes-entry' : undefined} />
                   <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} tour={f.path === firstNotes ? 'export' : undefined} />
+                  {f.type === 'word' && (
+                    <button className="export-btn delete-btn" onClick={() => setDeleting(f)} title="Delete your filled-in copy and start blank" aria-label="Delete your filled-in copy and start blank">
+                      <TrashIcon />
+                    </button>
+                  )}
                 </div>
               )
             })}
           </div>
         </section>
+      )}
+      {deleting && (
+        <ConfirmDelete
+          title="Delete your filled-in copy?"
+          text={`Your answers, highlights and colours on “${deleting.name}” go to the Recycle Bin, and the worksheet opens blank again. The teacher’s original stays as it is.`}
+          onClose={() => setDeleting(null)}
+          onDelete={() => void onDelete(deleting)}
+        />
       )}
       {toast && <Toast text={toast.text} error={toast.error} />}
       <Tour id="category" />
