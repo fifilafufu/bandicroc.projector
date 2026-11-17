@@ -556,11 +556,25 @@ button.card {
   border-radius: var(--radius-lg);
   min-width: 0;
 }
+/* Back has a straight divider after it (not its own border, which would curve), and a soft fill on hover. */
 .nav-strip .back-btn {
+  position: relative;
   flex-shrink: 0;
   padding-right: 10px;
-  border-right: 1px solid var(--border);
   border-radius: var(--radius-sm);
+}
+.nav-strip .back-btn:hover {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+.nav-strip .back-btn::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: -6px;
+  width: 1px;
+  background: var(--border);
 }
 .path-bar {
   display: flex;
