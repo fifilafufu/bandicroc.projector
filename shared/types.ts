@@ -60,6 +60,8 @@ export interface Settings {
   toursSeen: TourId[]
   /** My name, at the start of the file name of every filled-in worksheet. */
   ownerName: string
+  /** The folder plan, presets, goals and theme files were last exported to or imported from; null until the first one. */
+  exportFolder: string | null
 }
 
 /** The interface sizes to choose from. */
@@ -97,7 +99,8 @@ export const DEFAULT_SETTINGS: Settings = {
   latitude: 50,
   shortcuts: {},
   toursSeen: [],
-  ownerName: ''
+  ownerName: '',
+  exportFolder: null
 }
 
 /** How a block looks. */

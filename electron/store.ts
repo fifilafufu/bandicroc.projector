@@ -140,6 +140,7 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
   settings.ownerName = cleanOwnerName(saved.ownerName)
+  if (typeof settings.exportFolder !== 'string' || settings.exportFolder === '') settings.exportFolder = null
   settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)

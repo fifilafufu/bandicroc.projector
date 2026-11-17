@@ -199,7 +199,7 @@ function registerIpc(): void {
     await saveThemes(themes)
     await updateTheme(e.sender)
   })
-  ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(windowOf(e), t, app.getPath('documents')))
+  ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(windowOf(e), t))
   ipcMain.handle('themes:import', (e) => importTheme(windowOf(e)))
   // A class link, opened in the default browser (which hands Zoom and the like to their app). Only http(s).
   ipcMain.handle('link:open', async (_e, url: unknown) => {

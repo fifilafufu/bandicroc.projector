@@ -18,7 +18,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Appearance: theme cards, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme import/export
 
 ## 3. Stored data
-- Settings: main folders, names set in the app and hidden names, mode, theme, UI scale, shortcuts, calendar view, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications
+- Settings: main folders, names set in the app and hidden names, mode, theme, UI scale, shortcuts, calendar view, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications, the folder for exported files
 - Themes: my own themes and edits of the built-in ones
 - Notes: the marks of each file as a small file in "My notes" (next to its main folder, mirroring its folders); exported copies and filled-in Word worksheets go there too
 - Annotation index: original path, copy path, last edited
