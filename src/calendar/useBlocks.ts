@@ -16,7 +16,8 @@ interface Snapshot {
 /**
  * The time blocks, saved presets, what was set on single classes, and the goals. Every change is saved straight away,
  * and can be undone and redone (Ctrl+Z, Ctrl+Y) while the Calendar is open.
- * On opening, files added to pinned folders go on the next free classes.
+ * On opening, and whenever something changes in the main folders while it's open, files added to pinned folders go on
+ * the next free classes and files gone from them come off.
  */
 export function useBlocks(daysOff: number[]) {
   const { mainFolders } = useContext(CalendarFiles)
@@ -54,6 +55,32 @@ export function useBlocks(daysOff: number[]) {
         .finally(() => (recording.current = true))
     })
   }, [])
+
+  // Files added to or taken out of a pinned folder while the Calendar is open show on its blocks straight away.
+  // That's the folder changing, not an edit, so it isn't a step to undo.
+  useEffect(() => {
+    let pending: ReturnType<typeof setTimeout> | undefined
+    const refill = () => {
+      clearTimeout(pending)
+      pending = setTimeout(() => {
+        const { data: now, classes: before } = current.current
+        if (!now || !recording.current) return
+        fillPinnedFolders(now.blocks, before, daysOff, dayKey(new Date())).then((filled) => {
+          // Skipped if the calendar was changed by hand while the folders were read.
+          if (filled === before || current.current.classes !== before) return
+          current.current = { ...current.current, classes: filled }
+          setClasses(filled)
+          saved(window.api.saveClasses(filled))
+        })
+      }, 300)
+    }
+    const stop = window.api.onFolderChanged(refill)
+    return () => {
+      clearTimeout(pending)
+      stop()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [daysOff.join(',')])
 
   function remember() {
     if (!recording.current) return

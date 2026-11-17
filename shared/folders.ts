@@ -151,12 +151,30 @@ export function applyLayout(blocks: TimeBlock[], records: ClassRecord[], daysOff
 }
 
 /**
+ * Takes files that are no longer in a block's pinned folder (moved or deleted) off its classes from `today` on.
+ * Files from elsewhere (added by hand from another folder) and classes before today stay as they are.
+ */
+export function withoutGoneFiles(blocks: TimeBlock[], records: ClassRecord[], block: TimeBlock, files: string[], today: string): ClassRecord[] {
+  if (!block.folder) return records
+  const ids = new Set(seriesParts(blocks, block).map((p) => p.id))
+  const there = new Set(files.map((f) => f.toLowerCase()))
+  const gone = (f: string) => isInsidePath(block.folder!, f) && !there.has(f.toLowerCase())
+  return records
+    .filter((r) => ids.has(r.blockId) && r.date >= today && r.files?.some(gone))
+    .reduce((next, r) => {
+      const kept = r.files!.filter((f) => !gone(f))
+      return changeClass(next, r.blockId, r.date, { files: kept.length > 0 ? kept : undefined })
+    }, records)
+}
+
+/**
  * Puts the files of a block's pinned folder that aren't on a class and aren't left out on its classes, in order:
  * first the last class that has files tops up to `perClass` (if it's today or later), then the next free classes
  * after it get `perClass` each, never before today or the folder's start. Files that are on a class stay there.
  */
 export function assignFiles(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], block: TimeBlock, files: string[], today: string): ClassRecord[] {
   if (!block.folder || block.date) return records
+  records = withoutGoneFiles(blocks, records, block, files, today)
   const ids = new Set(seriesParts(blocks, block).map((p) => p.id))
   const withFiles = records.filter((r) => ids.has(r.blockId) && r.files?.length)
   const placed = new Set(withFiles.flatMap((r) => r.files!))
@@ -193,6 +211,24 @@ export function pinnedBlocks(blocks: TimeBlock[]): TimeBlock[] {
     seen.add(key)
     return true
   })
+}
+
+/**
+ * A layout set earlier, brought up to date with the folder: files no longer in it go, empty blocks close up, and
+ * new files join at the end, topping up the last block to `perClass` first.
+ */
+export function withFolderFiles(layout: FolderLayout, files: string[]): FolderLayout {
+  const there = new Set(files)
+  const groups = layout.groups.map((g) => g.filter((f) => there.has(f))).filter((g) => g.length > 0)
+  const leftOut = layout.leftOut.filter((f) => there.has(f))
+  const known = new Set([...groups.flat(), ...leftOut])
+  let fresh = files.filter((f) => !known.has(f))
+  const last = groups[groups.length - 1]
+  if (last && last.length < layout.perClass) {
+    groups[groups.length - 1] = [...last, ...fresh.slice(0, layout.perClass - last.length)]
+    fresh = fresh.slice(layout.perClass - last.length)
+  }
+  return { ...layout, groups: [...groups, ...chunk(fresh, layout.perClass)], leftOut }
 }
 
 /**

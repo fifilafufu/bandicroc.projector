@@ -8,7 +8,7 @@ import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour, TourContext } from '../tour/Tour'
 import { DialogSection, useSections } from './DialogSection'
-import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, type ClassSlot, type FolderLayout } from '../../shared/folders'
+import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, withFolderFiles, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
@@ -117,7 +117,8 @@ export function BlockDialog({
     const now = { ...result(), id: draft.id ?? 'new', folder, ...(fresh && { folderStart: undefined, leftOut: undefined }) } as TimeBlock
     // The files on classes from today on are the old folder's.
     const current = fresh ? clearFiles(blocks, records, now, today) : records
-    const initial = layout && !fresh ? layout : startingLayout(blocks, current, daysOff, now, files, today)
+    // A layout set earlier in this dialog is brought up to date: the folder may have changed since.
+    const initial = layout && !fresh ? withFolderFiles(layout, files) : startingLayout(blocks, current, daysOff, now, files, today)
     const classes = upcomingClasses(blocks, current, daysOff, now, today, files.length * 2 + 20).filter((c) => !c.topic)
     setArranging({ folder, initial, classes })
   }

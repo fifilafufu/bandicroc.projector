@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFullPaths } from '../shared/folders'
+import { applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFolderFiles, withFullPaths } from '../shared/folders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 const WEEKENDS = [5, 6]
@@ -7,6 +7,7 @@ const WEEKENDS = [5, 6]
 const TODAY = '2026-11-05'
 const block = (patch: Partial<TimeBlock> = {}): TimeBlock => ({ id: 'b', title: 'Geo', emoji: '', color: '#000', weekday: 3, start: 600, end: 660, folder: 'Geo', ...patch })
 const files = (n: number) => Array.from({ length: n }, (_, i) => `Geo\\${i + 1}.pdf`)
+const byDate = (list: unknown[][]) => [...list].sort((a, b) => String(a[0]).localeCompare(String(b[0])))
 const onClasses = (records: ClassRecord[]) => records.filter((r) => r.files?.length).map((r) => [r.date, r.files])
 
 describe('assignFiles', () => {
@@ -61,6 +62,28 @@ describe('assignFiles', () => {
       ['2026-10-29', ['Geo\\1.pdf']],
       ['2026-11-05', ['Geo\\2.pdf']]
     ])
+  })
+
+  it('takes files gone from the folder off classes from today on, and keeps past classes and other folders', () => {
+    const b = block({ perClass: 2 })
+    const records: ClassRecord[] = [
+      { blockId: 'b', date: '2026-10-29', files: ['Geo\\0.pdf'] },
+      { blockId: 'b', date: '2026-11-05', files: ['Geo\\1.pdf', 'Geo\\2.pdf'] },
+      { blockId: 'b', date: '2026-11-12', files: ['Geo\\3.pdf', 'Other\\x.pdf'] },
+      { blockId: 'b', date: '2026-11-19', files: ['Geo\\4.pdf'], topic: undefined }
+    ]
+    // 2 and 4 were moved out of the folder.
+    expect(byDate(onClasses(assignFiles([b], records, WEEKENDS, b, ['Geo\\0.pdf', 'Geo\\1.pdf', 'Geo\\3.pdf'], TODAY)))).toEqual([
+      ['2026-10-29', ['Geo\\0.pdf']],
+      ['2026-11-05', ['Geo\\1.pdf']],
+      ['2026-11-12', ['Geo\\3.pdf', 'Other\\x.pdf']]
+    ])
+  })
+
+  it('changes nothing when the folder is as it was', () => {
+    const b = block()
+    const first = assignFiles([b], [], WEEKENDS, b, files(2), TODAY)
+    expect(assignFiles([b], first, WEEKENDS, b, files(2), TODAY)).toBe(first)
   })
 
   it('skips cancelled classes and classes with a typed topic', () => {
@@ -128,6 +151,18 @@ describe('startingLayout', () => {
       { blockId: 'b', date: '2026-11-12', files: ['Geo\\3.pdf'] }
     ]
     expect(startingLayout([b], records, WEEKENDS, b, files(6), TODAY).groups).toEqual([['Geo\\1.pdf', 'Geo\\2.pdf'], ['Geo\\3.pdf', 'Geo\\4.pdf'], ['Geo\\5.pdf', 'Geo\\6.pdf']])
+  })
+})
+
+describe('withFolderFiles', () => {
+  it('drops files gone from the folder, closes up empty blocks and adds new files at the end', () => {
+    const layout = { start: '2026-11-05', perClass: 2, leftOut: ['Geo\\5.pdf', 'Geo\\9.pdf'], groups: [['Geo\\2.pdf'], ['Geo\\9b.pdf'], ['Geo\\1.pdf', 'Geo\\3.pdf'], ['Geo\\4.pdf']] }
+    expect(withFolderFiles(layout, ['Geo\\1.pdf', 'Geo\\2.pdf', 'Geo\\3.pdf', 'Geo\\4.pdf', 'Geo\\5.pdf', 'Geo\\6.pdf', 'Geo\\7.pdf', 'Geo\\8.pdf'])).toEqual({
+      start: '2026-11-05',
+      perClass: 2,
+      leftOut: ['Geo\\5.pdf'],
+      groups: [['Geo\\2.pdf'], ['Geo\\1.pdf', 'Geo\\3.pdf'], ['Geo\\4.pdf', 'Geo\\6.pdf'], ['Geo\\7.pdf', 'Geo\\8.pdf']]
+    })
   })
 })
 
