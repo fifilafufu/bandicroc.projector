@@ -800,7 +800,7 @@ export function WeekGrid({
       {importingPresets && (
         <ImportPresetsDialog
           presets={importingPresets}
-          hasPresets={data.presets.length > 0}
+          mine={data.presets}
           onApply={(replaceOrAdd) => {
             applyPresets(importingPresets, replaceOrAdd)
             setImportingPresets(null)

@@ -2344,6 +2344,14 @@ button.home-calendar {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* Importing presets: the ones Add to mine adds get an accent frame. */
+.starter-preset-list .preset-chip {
+  cursor: default;
+}
+.starter-preset-list .preset-chip.preset-new {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
 @media (max-width: 560px) {
   .starter-kinds {
     grid-template-columns: 1fr;

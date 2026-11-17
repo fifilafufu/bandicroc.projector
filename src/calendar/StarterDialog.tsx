@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { STARTER_SETS, type StarterChoice, type StarterSet } from '../../shared/presets'
+import { addedByAdd, STARTER_SETS, type StarterChoice, type StarterSet } from '../../shared/presets'
 import type { BlockPreset } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { Tour } from '../tour/Tour'
@@ -178,20 +178,28 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
 }
 
 /** Presets read from a file, put in place of yours or added to them. */
-export function ImportPresetsDialog({ presets, hasPresets, onApply, onClose }: { presets: BlockPreset[]; hasPresets: boolean; onApply: (mode: Mode) => void; onClose: () => void }) {
+export function ImportPresetsDialog({ presets, mine, onApply, onClose }: { presets: BlockPreset[]; mine: BlockPreset[]; onApply: (mode: Mode) => void; onClose: () => void }) {
+  const hasPresets = mine.length > 0
   const count = presets.length === 1 ? '1 preset' : `${presets.length} presets`
+  // Framed: the ones Add to mine adds, by name.
+  const added = hasPresets ? addedByAdd(mine, presets) : new Set<string>()
+  const addedCount = added.size === 1 ? '1 preset' : `${added.size} presets`
   return (
     <Dialog title="Import presets" onClose={onClose}>
       <p className="helper">This file has {count}:</p>
       <div className="starter-preset-list">
         {presets.map((p) => (
-          <span key={p.id} className="preset-chip">
+          <span key={p.id} className={`preset-chip${added.has(p.id) ? ' preset-new' : ''}`} title={added.has(p.id) ? 'New: Add to mine adds it' : hasPresets ? 'You have a preset with this name already' : undefined}>
             {p.emoji && <span aria-hidden="true">{p.emoji}</span>}
             {p.title}
           </span>
         ))}
       </div>
-      {hasPresets && <p className="helper">Replace swaps your presets for these; Add keeps yours and adds the ones you don’t have. Blocks on the calendar stay either way.</p>}
+      {hasPresets && (
+        <p className="helper">
+          {added.size === 0 ? 'You have a preset with each of these names already, so Add to mine adds none.' : `Framed: the ${addedCount} you don’t have, which Add to mine adds.`} Replace swaps your presets for all of these. Blocks on the calendar stay either way.
+        </p>
+      )}
       <div className="dialog-actions">
         <button className="btn" onClick={onClose}>
           Cancel

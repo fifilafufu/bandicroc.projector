@@ -196,6 +196,13 @@ export function mergePresets(mine: BlockPreset[], incoming: BlockPreset[], mode:
   return [...mine, ...added]
 }
 
+/** The ids of the presets in `incoming` that Add to mine would add: a name I don't have, the first of its name in the file. */
+export function addedByAdd(mine: BlockPreset[], incoming: BlockPreset[]): Set<string> {
+  return new Set(
+    incoming.filter((p, i) => incoming.findIndex((o) => sameName(o.title, p.title)) === i && !mine.some((m) => sameName(m.title, p.title))).map((p) => p.id)
+  )
+}
+
 /** A preset gone from the bar leaves its colour on its blocks, so they look the same. */
 export function keepColors(blocks: TimeBlock[], before: BlockPreset[], after: BlockPreset[]): TimeBlock[] {
   const gone = before.filter((p) => !after.some((a) => a.title === p.title))
