@@ -2588,14 +2588,14 @@ button.home-calendar {
 .block-body[data-fit='2'] .block-title.has-emoji .block-name {
   display: none;
 }
-/* A one-time block or goal: a calm solid edge all round (a repeating block has its stripe on the left instead).
-   Drawn over the block, so a short block keeps its height for the text. */
+/* A one-time block or goal: a dashed edge all round, following the block's rounded corners (a repeating block has
+   its stripe on the left instead). Drawn over the block, so a short block keeps its height for the text. */
 .block.one-time .block-body::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: 2.5px solid color-mix(in srgb, var(--block-ink) 32%, var(--block-color));
-  border-radius: inherit;
+  border: 4px dashed color-mix(in srgb, var(--block-ink) 45%, var(--block-color));
+  border-radius: var(--radius-xs);
   pointer-events: none;
 }
 .block.one-time.past .block-body::after {
