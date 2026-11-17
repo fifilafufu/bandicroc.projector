@@ -63,7 +63,11 @@ function FileCard({ file, notes, onOpen, tour }: EntryProps) {
 /** Far right of a notes pair: merges the notes with the file into a PDF/PNG/JPG in "My notes". */
 function ExportButton({ file, busy, onExport, tour }: { file: FileEntry; busy: boolean; onExport: () => void; tour?: string }) {
   const kind = file.name.split('.').pop()!.toUpperCase()
-  const label = busy ? 'Exporting…' : `Export ${kind} as notes${file.notes?.exported ? ' (replaces the earlier export)' : ''}`
+  const label = busy
+    ? 'Exporting…'
+    : file.type === 'word'
+      ? 'Save a copy of your filled-in worksheet where you pick, to send it on'
+      : `Export ${kind} as notes${file.notes?.exported ? ' (replaces the earlier export)' : ''}`
   return (
     <button className="export-btn" onClick={onExport} disabled={busy} title={label} aria-label={label} data-tour={tour}>
       <ExportIcon />
@@ -121,6 +125,12 @@ export function CategoryScreen({
   async function onExport(file: FileEntry) {
     setExporting(file.path)
     try {
+      if (file.type === 'word') {
+        // A filled-in worksheet is a Word file already: a copy goes where I pick, to send it on.
+        const saved = await window.api.exportWorksheet(file.path)
+        if (saved) setToast({ text: `Saved a copy to ${saved}`, error: false })
+        return
+      }
       setToast({ text: `Exported to ${await exportNotes(file)}`, error: false })
       await load()
     } catch (e) {
@@ -235,8 +245,7 @@ export function CategoryScreen({
                 <div key={f.path} className="file-pair">
                   {original}
                   <Entry file={f} notes={f.notes} onOpen={() => onOpenFile(f, true)} tour={f.path === firstNotes ? 'notes-entry' : undefined} />
-                  {/* A filled-in Word copy is a file already: nothing to export. */}
-                  {f.type === 'word' ? view === 'list' && <span aria-hidden="true" /> : <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} tour={f.path === firstNotes ? 'export' : undefined} />}
+                  <ExportButton file={f} busy={exporting === f.path} onExport={() => onExport(f)} tour={f.path === firstNotes ? 'export' : undefined} />
                 </div>
               )
             })}

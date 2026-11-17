@@ -39,6 +39,11 @@ export interface Api {
    * never written. Resolves to the copy's full path and its path from "My notes" on.
    */
   saveWorksheet(original: string, bytes: Uint8Array): Promise<{ path: string; shown: string }>
+  /**
+   * Saves a copy of my filled-in worksheet where I pick (Windows' Save dialog), to send it on. Never into a main
+   * folder. Resolves to where it went, or null if cancelled.
+   */
+  exportWorksheet(original: string): Promise<string | null>
   getBlocks(): Promise<CalendarBlocks>
   /** Replaces all saved blocks and presets. */
   saveBlocks(data: CalendarBlocks): Promise<void>

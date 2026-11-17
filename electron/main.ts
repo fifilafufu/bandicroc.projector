@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, shell } from 'electron'
-import { readFile, rm, stat as fsStat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { copyFile, readFile, rm, stat as fsStat } from 'node:fs/promises'
+import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
@@ -255,6 +255,21 @@ function registerIpc(): void {
     return openNotes(target)
   })
   ipcMain.handle('worksheet:copy', (_e, original: string) => worksheetCopy(original))
+  // A copy of my filled-in worksheet, saved where I pick to send it on. The originals and the main folders are never written.
+  ipcMain.handle('worksheet:export', async (e, original: string) => {
+    const copy = await worksheetCopy(original)
+    if (!copy) throw new Error('Fill in the worksheet and save it first.')
+    const win = BrowserWindow.fromWebContents(e.sender)
+    const options = { title: 'Save a copy of your worksheet', defaultPath: join(app.getPath('downloads'), basename(copy)), filters: [{ name: 'Word file', extensions: ['docx'] }] }
+    const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return null
+    const target = resolve(result.filePath.toLowerCase().endsWith('.docx') ? result.filePath : `${result.filePath}.docx`)
+    const { mainFolders } = await loadSettings()
+    if (mainFolders.some((m) => isInside(m, target))) throw new Error('Pick a place outside your main folders, such as Desktop or Downloads.')
+    if (samePath(target, resolve(copy))) return target
+    await copyFile(copy, target)
+    return target
+  })
   // The filled-in file comes from the UI; where it goes is worked out here, inside "My notes", under my name.
   ipcMain.handle('worksheet:save', async (_e, original: string, bytes: Uint8Array) => {
     const mainFolder = await mainFolderOf(original)
