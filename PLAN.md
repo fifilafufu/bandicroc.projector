@@ -213,21 +213,15 @@ Not part of the MVP. Picked up only when asked for.
 
 - [x] **Pixel-art zen scenes** Forest, Koi and Mountains in pixel art, with colours blended minute by minute from keyframes and a text plate kept readable (`src/calendar/pixel/`, `shared/pixel.ts`).
 
-- [ ] **Balmy nights, mirrored scenes**
-  Zen nights Crisp/Balmy in Settings for every scene, and a button that mirrors the scene (not Koi).
-  *Done when:* with Balmy, every scene stays warm after sunset (violet sky, turquoise koi water) and with Crisp it looks as before; the mirror button flips Forest and Mountains and is remembered after a restart.
+- [x] **Balmy nights, mirrored scenes** Zen nights Crisp or Balmy for every scene, and a button that mirrors Forest and Mountains (`zenNights`, `zenFlip` in settings).
 
-- [ ] **Theme follows the zen scene**
-  A "Theme follows the zen scene" switch in Appearance (`zenTheme` in settings): while zen is open, the app wears the Koi, Forest or Mountains theme of the scene; everywhere else, and while Appearance is open, the chosen theme.
-  *Done when:* with the switch on and Sage chosen, picking Koi, Forest and Mountains in zen changes the whole app to that theme; going to Week, Home or a category shows Sage again; with the switch off, zen keeps Sage; the switch is remembered after a restart.
+- [x] **Theme follows the zen scene** While zen is open the app wears its scene's theme when the switch is on (`zenTheme` in settings).
 
 - [ ] **Starter sets and a neater preset bar**
   Presets get their own section under the editing row (PRESETS heading with Starter sets, Import…, Export…). The first Calendar open asks "I'm a…" (job, student, free time, my own) and shows a tick-grid of presets for it, Meal/Sleep/Shower ticked in every set; Replace or Add to mine when presets exist. All presets are stored (`presetsReady` in `blocks.json`); existing calendars keep their presets, now deletable. Presets files (`shared/presets.ts`); plan import asks whether to add the plan's new presets, leaving their blocks out if not.
   *Done when:* a fresh data folder opens the Calendar on the starter screen and Student with its ticks fills the bar; Starter sets → Job → Add to mine adds without duplicates, Replace swaps them and blocks stay; my existing presets show unchanged, each with ×; Export then Import of presets works with Replace and Add; importing a plan with a preset I don't have asks, and Leave out drops its blocks.
 
-- [ ] **Fuller starter sets, changed before adding, Select tool**
-  Starter sets in groups with every x/y name split in two and no duplicates in a set (job: work, breaks, shifts and days, everyday life; student: school subjects, university, study and activities, everyday life), Polish unticked. Chips show their length; double-click one to change it before adding; Select gives several chips the same length, colour or lesson setting, and the same Select is in the PRESETS line (`BulkPresetDialog.tsx`), where it can also delete the selected presets. A Starter sets tour explains both and that presets can be edited later. Esc closes only the dialog on top; in a set's grid, Esc or a click outside goes back to the cards. Meal covers lunch (no Lunch preset). Settings is a list of rows with buttons (Calendar and Keyboard shortcuts open their own windows, interface size is in Appearance). The block dialog has How long next to From and To. The Edit calendar tour says Sleep blocks aren't needed.
-  *Done when:* the student set shows Polish unticked, subjects at 1h and Lab/Studio at 1h 30m; double-clicking a chip and changing its length shows the new length and it is added that way; Select → two chips → Change… → 30 minutes changes both; the tour shows the first time the grid opens; in Edit calendar, Select → two presets → a new colour recolours their blocks, and Select → three presets → Delete… removes all three after one confirmation, their blocks staying; Settings → Calendar → Open… shows latitude, zen nights and notifications, and Esc goes back to Settings; How long = 2 hours in a block sets To two hours after From.
+- [x] **Fuller starter sets, changed before adding, Select tool** Grouped starter sets whose chips can be changed before adding, and Select to change or delete several presets at once (`BulkPresetDialog.tsx`).
 
 - [x] **Real moon in the zen scenes** The zen moon shows its real phase and rises and sets at its real times for the latitude, worked out offline (`shared/moon.ts`).
 
