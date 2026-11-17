@@ -27,7 +27,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'calendar' }
   | { name: 'category'; category: Category; folder?: string }
-  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean; fill?: boolean }
+  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean; fromHome?: boolean; fill?: boolean }
 
 /** The folder `path` is in. */
 const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
@@ -121,7 +121,7 @@ export function App() {
   const goBack = useCallback(() => {
     const leave = () =>
       setScreen((s) => {
-        if (s.name === 'viewer') return s.fromCalendar ? { name: 'calendar' } : { name: 'category', category: s.category, folder: s.folder }
+        if (s.name === 'viewer') return s.fromHome ? { name: 'home' } : s.fromCalendar ? { name: 'calendar' } : { name: 'category', category: s.category, folder: s.folder }
         // Inside a category, Back goes up one folder at a time.
         if (s.name === 'category' && s.folder && s.folder !== s.category.path) {
           categoryScroll.current = 0
@@ -215,7 +215,7 @@ export function App() {
   /** Opens a file of a class in the viewer. False when it isn't there. */
   const mainFolders = settings?.mainFolders
   const openClassFile = useCallback(
-    async (path: string, options?: { fill?: boolean }): Promise<boolean> => {
+    async (path: string, options?: { fill?: boolean; fromHome?: boolean }): Promise<boolean> => {
       const found = mainFolders && categoryOf(mainFolders, path)
       if (!found) return false
       const category = { ...found, fileCount: 0 }
@@ -223,7 +223,7 @@ export function App() {
       const level = await window.api.listFolder(folder).catch(() => null)
       const file = level?.files.find((f) => f.path.toLowerCase() === path.toLowerCase())
       if (!file) return false
-      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: true, fill: options?.fill })
+      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: !options?.fromHome, fromHome: options?.fromHome, fill: options?.fill })
       return true
     },
     [mainFolders]
@@ -255,14 +255,14 @@ export function App() {
 
   const topBar = (
     <TopBar
-      stat={current.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} /> : undefined}
+      stat={current.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} onOpenFile={(path) => openClassFile(path, { fill: path.toLowerCase().endsWith('.docx'), fromHome: true })} /> : undefined}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         // The category screen has its own Back beside its path bar.
         current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
           : current.name === 'viewer'
-            ? { label: current.fromCalendar ? 'Calendar' : current.folder ? current.folder.split(/[\\/]/).pop()! : shownCategory(current.category).name, onClick: goBack }
+            ? { label: current.fromHome ? 'Home' : current.fromCalendar ? 'Calendar' : current.folder ? current.folder.split(/[\\/]/).pop()! : shownCategory(current.category).name, onClick: goBack }
             : undefined
       }
       onOpenSettings={() => setSettingsOpen(true)}
