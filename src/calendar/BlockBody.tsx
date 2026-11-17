@@ -3,6 +3,8 @@ import { useLayoutEffect, useRef } from 'react'
 const FULL = '0'
 const NO_TIME = '1'
 const ONLY_EMOJI = '2'
+/** How much room a block needs above its first break for its name to go there (one line of text and the padding). */
+const LINE = 18
 
 /**
  * The name and time of a block. When they don't fit whole, the block is generalised as on a map: first the topic goes
@@ -19,29 +21,47 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
     const el = body.current
     const block = el?.parentElement
     if (!el || !block) return
-    const now = `${el.textContent}|${block.offsetWidth}x${block.offsetHeight}`
+    const breaks = [...block.querySelectorAll<HTMLElement>(':scope > .block-break')]
+    const now = `${el.textContent}|${block.offsetWidth}x${block.offsetHeight}|${breaks.map((b) => `${b.offsetTop}+${b.offsetHeight}`).join(',')}`
     if (now === measured.current) return
     measured.current = now
+    const box = block.getBoundingClientRect()
+    // The name and time stay above the first break, so they never run into its band. A break at the very top leaves
+    // no room for a line there: then they use the whole block and the bands they cross keep their own text quiet.
+    const firstBreak = Math.min(...breaks.map((b) => b.getBoundingClientRect().top))
+    const bottom = firstBreak - box.top >= LINE ? firstBreak : box.bottom
     const fits = () => {
-      const box = block.getBoundingClientRect()
       const inside = (part: Element | null) => {
         if (!part) return true
         const r = part.getBoundingClientRect()
         // Not shown at all counts as fitting; shown, it has to be whole and inside the block.
         if (r.width === 0 && r.height === 0) return true
-        return r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && part.scrollWidth <= part.clientWidth + 1
+        return r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= bottom + 1 && part.scrollWidth <= part.clientWidth + 1
       }
       return inside(el.querySelector('.block-title')) && inside(el.querySelector('.block-time'))
     }
-    el.dataset.fit = FULL
-    delete el.dataset.topic
-    if (fits()) return
-    // From here on the topic is left out: a block's own name says more in a small space.
-    const hasTopic = !!el.querySelector('.block-topic')
-    el.dataset.topic = 'off'
-    for (const level of hasTopic ? [FULL, NO_TIME, ONLY_EMOJI] : [NO_TIME, ONLY_EMOJI]) {
-      el.dataset.fit = level
+    const settle = () => {
+      el.dataset.fit = FULL
+      delete el.dataset.topic
       if (fits()) return
+      // From here on the topic is left out: a block's own name says more in a small space.
+      const hasTopic = !!el.querySelector('.block-topic')
+      el.dataset.topic = 'off'
+      for (const level of hasTopic ? [FULL, NO_TIME, ONLY_EMOJI] : [NO_TIME, ONLY_EMOJI]) {
+        el.dataset.fit = level
+        if (fits()) return
+      }
+    }
+    settle()
+    // A break whose band the name or time still crosses hides its own text, so the two never print over each other.
+    const text = [el.querySelector('.block-title'), el.querySelector('.block-time')]
+      .map((part) => part?.getBoundingClientRect())
+      .filter((r): r is DOMRect => !!r && r.height > 0)
+    for (const b of breaks) {
+      const r = b.getBoundingClientRect()
+      const crossed = text.some((t) => t.top < r.bottom - 1 && t.bottom > r.top + 1)
+      if (crossed) b.dataset.covered = ''
+      else delete b.dataset.covered
     }
   }
 

@@ -78,15 +78,18 @@
   font-size: 15px;
 }
 
-/* Pills / stat pills */
+/* Pills / stat pills. Every pill and chip has the same 2px edge, so none looks like a thin string. */
+:root {
+  --pill-edge: 2px;
+}
 .pill {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: var(--pill-edge) solid var(--border);
 }
 .pill-label {
   font-size: 10.5px;
@@ -1960,12 +1963,12 @@ button.home-calendar {
   align-items: baseline;
   gap: 6px;
   max-width: 100%;
-  padding: 5px 12px;
+  padding: 4px 11px;
   font: inherit;
   font-size: 12.5px;
   color: var(--text-2);
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: var(--pill-edge) solid var(--border);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -2367,9 +2370,9 @@ button.home-calendar {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 11px;
+  padding: 3px 10px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: var(--pill-edge) solid var(--border);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -2499,6 +2502,10 @@ button.home-calendar {
 }
 .block-break-time {
   font-variant-numeric: tabular-nums;
+}
+/* The block's own name and time reach into this band (no room above it): the band keeps quiet. */
+.block-break[data-covered] .block-break-label {
+  visibility: hidden;
 }
 /* Short: only the time, smaller. Shorter still: no text (the block's tooltip names it). */
 @container (max-height: 15.9px) {
@@ -2966,9 +2973,9 @@ button.home-calendar {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px 3px 6px;
+  padding: 2px 9px 2px 5px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: var(--pill-edge) solid var(--border);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -3027,10 +3034,10 @@ button.home-calendar {
   font: inherit;
   font-size: 12.5px;
   min-width: 44px;
-  padding: 4px 8px;
+  padding: 3px 7px;
   color: var(--text);
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: var(--pill-edge) solid var(--border);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -3447,9 +3454,9 @@ button.home-calendar {
   gap: 2px;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-  padding: 3px 4px 3px 10px;
+  padding: 2px 3px 2px 9px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: var(--pill-edge) solid var(--border);
   border-radius: 999px;
 }
 .picked-chip button {
