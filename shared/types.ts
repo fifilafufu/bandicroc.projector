@@ -1,3 +1,4 @@
+import type { WindowState } from './windowState'
 import type { TourId } from './tours'
 import type { ThemeMode } from './theme'
 
@@ -62,6 +63,8 @@ export interface Settings {
   ownerName: string
   /** The folder plan, presets, goals and theme files were last exported to or imported from; null until the first one. */
   exportFolder: string | null
+  /** Where the window was last time, so it opens there again; null until it's first moved or closed. */
+  windowState: WindowState | null
 }
 
 /** The interface sizes to choose from. */
@@ -100,7 +103,8 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: {},
   toursSeen: [],
   ownerName: '',
-  exportFolder: null
+  exportFolder: null,
+  windowState: null
 }
 
 /** How a block looks. */

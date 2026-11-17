@@ -7,6 +7,7 @@ import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
+import { cleanWindowState } from '../shared/windowState'
 
 /** Running from the project, BANDICROC_DATA_DIR can point the app at a test data folder. */
 export const testDataDir = (): string | undefined => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || undefined
@@ -140,6 +141,7 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
   settings.ownerName = cleanOwnerName(saved.ownerName)
+  settings.windowState = cleanWindowState(saved.windowState)
   if (typeof settings.exportFolder !== 'string' || settings.exportFolder === '') settings.exportFolder = null
   settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
   // Create the file on first start so it's there to inspect.

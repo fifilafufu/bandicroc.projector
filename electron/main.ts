@@ -15,6 +15,7 @@ import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
 import { watchMainFolders } from './watch'
+import { keepWindowState, restoreWindow } from './windowState'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
 import appIcon from '../build/icon.ico?asset'
 
@@ -147,12 +148,20 @@ function createWindow(): void {
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
-  // The interface size is set while the window is hidden, so it never shows at another size first.
-  win.once('ready-to-show', () => {
-    loadSettings()
-      .then(({ uiScale }) => win.webContents.setZoomFactor(clampUiScale(uiScale)))
-      .catch(() => {})
-      .finally(() => win.show())
+  // The interface size and the place it was last time are set while the window is hidden, so it never shows
+  // at another size or place first.
+  win.once('ready-to-show', async () => {
+    let maximized = false
+    try {
+      const { uiScale } = await loadSettings()
+      win.webContents.setZoomFactor(clampUiScale(uiScale))
+      maximized = await restoreWindow(win)
+    } catch {
+      // Opens at the default size and place.
+    }
+    if (maximized) win.maximize()
+    win.show()
+    keepWindowState(win)
   })
 
   // Keep the native background in step when Windows switches between light and dark.
