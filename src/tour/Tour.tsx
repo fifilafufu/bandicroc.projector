@@ -7,7 +7,27 @@ import { TOURS, type TourStep } from './tours'
 export const TourContext = createContext<{ seen: TourId[]; onSeen: (id: TourId) => void } | null>(null)
 
 /** Time for a screen to settle before its tour starts. */
-const SETTLE_MS = 600
+const SETTLE_MS = 300
+
+/**
+ * The tour is drawn over the whole window, but in React it sits inside the screen it explains, so its mouse events
+ * would also reach that screen's handlers (the image viewer would grab the mouse to pan and swallow the click on
+ * Next). They stop at the tour.
+ */
+const stop = (e: React.SyntheticEvent) => e.stopPropagation()
+const KEEP_EVENTS_IN = {
+  onPointerDown: stop,
+  onPointerMove: stop,
+  onPointerUp: stop,
+  onPointerCancel: stop,
+  onMouseDown: stop,
+  onMouseUp: stop,
+  onClick: stop,
+  onDoubleClick: stop,
+  onContextMenu: stop,
+  onWheel: stop,
+  onTouchStart: stop
+}
 /** Room around the highlighted part, and between it and the bubble. */
 const PAD = 6
 const GAP = 12
@@ -164,7 +184,7 @@ function Spotlight({ steps, index, onIndex, onFinish }: { steps: TourStep[]; ind
   }, [onFinish, goNext, goBack, step])
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" {...KEEP_EVENTS_IN}>
       <div className="tour-catcher" style={step.tryIt && spot ? { clipPath: holeAt(spot) } : undefined} onPointerDown={(e) => e.preventDefault()} />
       {spot && <div className="tour-spot" style={spot} />}
       <div className="tour-bubble" ref={bubble} style={bubbleAt ?? { left: -9999, top: 0 }}>
