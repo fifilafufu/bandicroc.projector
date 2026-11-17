@@ -74,8 +74,8 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Fuller starter sets, Select tool** (`BulkPresetDialog.tsx`).
 - [x] **Block details: note and pinned folder** A block's note, and a pinned folder whose files go on its next blocks (`shared/folders.ts`, `src/calendar/files.ts`).
 - [x] **Pinned folders: your files, your order, your classes** Files dialog to leave out, reorder, group and start files, Start over, and folder changes followed live (`FolderFilesDialog.tsx`, `shared/folders.ts`).
+- [x] **Custom dates** Repeats → Custom: dates picked in a month calendar (`{ kind: dates }` schedule, `DatesPicker`).
 - [x] **Folders inside a category as tiles** (`listFolder` in `electron/files.ts`).
-- [ ] **Custom dates** Built; checks to do.
 - [ ] **Several main folders, with names and an eye on each tile** Built; checks to do.
 - [ ] **Links on classes (a Zoom meeting and the like)** Built; checks to do.
 
