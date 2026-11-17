@@ -1,26 +1,32 @@
 // Draws the marks into a copy of a PNG or JPG, the way the annotation layer shows them on screen.
 import { strokeCommands, type Mark, type PenMark, type Rect, type TextHighlightMark, type TextMark } from './model'
+import { exportScale } from './exportScale'
 import { baselineOffset, TEXT_FONT, TEXT_LINE_HEIGHT, TEXT_PADDING, textFontReady } from './textFont'
 
 /** The image with its marks flattened in, as PNG or JPG bytes. */
 export async function annotatedImage(original: Uint8Array, type: 'png' | 'jpeg', marks: Mark[]): Promise<Uint8Array> {
   const bitmap = await createImageBitmap(new Blob([original as BlobPart], { type: `image/${type}` }))
   const { width, height } = bitmap
-  const canvas = new OffscreenCanvas(width, height)
+  const scale = exportScale(width, height)
+  const canvas = new OffscreenCanvas(width * scale, height * scale)
   const ctx = canvas.getContext('2d')!
-  ctx.drawImage(bitmap, 0, 0)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(bitmap, 0, 0, width * scale, height * scale)
   bitmap.close()
-  await drawMarks(ctx, marks, width, height)
+  // The marks are kept in the image's own pixels; drawn at the export size, they stay smooth.
+  ctx.scale(scale, scale)
+  await drawMarks(ctx, marks, width, height, scale)
   const blob = await canvas.convertToBlob({ type: `image/${type}`, quality: 0.92 })
   return new Uint8Array(await blob.arrayBuffer())
 }
 
 /** Highlights (multiplied as one layer, so overlaps don't darken), then pen strokes, then text boxes. */
-async function drawMarks(ctx: OffscreenCanvasRenderingContext2D, marks: Mark[], width: number, height: number) {
+async function drawMarks(ctx: OffscreenCanvasRenderingContext2D, marks: Mark[], width: number, height: number, scale: number) {
   const highlights = marks.filter((m): m is PenMark | TextHighlightMark => m.kind === 'marker' || m.kind === 'text-highlight')
   if (highlights.length) {
-    const layer = new OffscreenCanvas(width, height)
+    const layer = new OffscreenCanvas(width * scale, height * scale)
     const lctx = layer.getContext('2d')!
+    lctx.scale(scale, scale)
     for (const m of highlights) {
       if (m.kind !== 'text-highlight') strokeMark(lctx, m)
       else {
@@ -29,7 +35,7 @@ async function drawMarks(ctx: OffscreenCanvasRenderingContext2D, marks: Mark[], 
       }
     }
     ctx.globalCompositeOperation = 'multiply'
-    ctx.drawImage(layer, 0, 0)
+    ctx.drawImage(layer, 0, 0, width, height)
     ctx.globalCompositeOperation = 'source-over'
   }
   for (const m of marks) if (m.kind === 'pen') strokeMark(ctx, m)
