@@ -673,7 +673,7 @@ export function WeekGrid({
           }}
         />
       )}
-      {movingPlan && <PlanDialog presets={data.presets} onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
+      {movingPlan && <PlanDialog presets={data.presets} goals={goals} onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
       {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
       {settingGoals && (

@@ -93,6 +93,22 @@ export function releaseGoal(blocks: TimeBlock[], goalId: string): TimeBlock[] {
   })
 }
 
+/**
+ * A plan's blocks, set to go with my goals instead of the plan's: a block ending at one of my goals follows it, and a
+ * block ending at a goal I don't have keeps ending on that goal's date.
+ */
+export function blocksWithMyGoals(blocks: TimeBlock[], planGoals: Goal[], mine: Goal[]): TimeBlock[] {
+  let next = blocks
+  for (const goal of planGoals) {
+    const my = mine.find((g) => g.id === goal.id)
+    next = my ? followGoal(next, my) : releaseGoal(next, goal.id)
+  }
+  // Ending at a goal that is in neither: it ends on the date it has.
+  const known = new Set([...planGoals, ...mine].map((g) => g.id))
+  for (const b of next) if (b.schedule?.untilGoal && !known.has(b.schedule.untilGoal)) next = releaseGoal(next, b.schedule.untilGoal)
+  return next
+}
+
 const GOALS_KIND = 'bandicroc-goals'
 const GOALS_VERSION = 1
 
