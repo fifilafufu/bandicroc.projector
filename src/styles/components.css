@@ -2486,9 +2486,15 @@ button.home-calendar {
   margin-top: 1px;
   color: var(--break-ink, var(--block-ink));
   background: var(--break-color, var(--block-color));
+  /* Cut edges: a dashed line along the top and bottom in the block's edge colour, which only breaks have. */
+  border-block: 1.5px dashed var(--block-edge, var(--block-ink));
+  box-sizing: border-box;
   pointer-events: none;
 }
 .block-break-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   max-width: 100%;
   padding: 0 6px;
   overflow: hidden;
@@ -2497,20 +2503,41 @@ button.home-calendar {
   font-size: 11px;
   line-height: 1.15;
 }
+/* A pause mark (two bars) before the name, so a break reads as a break at a glance. */
+.block-break-label::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 8px;
+  border-inline: 2.5px solid currentColor;
+  box-sizing: border-box;
+}
 .block-break-name {
   font-weight: 600;
 }
 .block-break-time {
   font-variant-numeric: tabular-nums;
 }
-/* The block's own name and time reach into this band (no room above it): the band keeps quiet. */
-.block-break[data-covered] .block-break-label {
+/* The block's own name and time reach into this band (no room above it): the break keeps its time, on the right. */
+.block-break[data-covered] {
+  justify-content: flex-end;
+}
+.block-break[data-covered] .block-break-name {
+  display: none;
+}
+/* Not even room on the right: only the cut edges are left (the block's tooltip has the time). */
+.block-break[data-covered='full'] .block-break-label {
   visibility: hidden;
 }
 /* Short: only the time, smaller. Shorter still: no text (the block's tooltip names it). */
 @container (max-height: 15.9px) {
   .block-break-label {
     font-size: 9.5px;
+  }
+  .block-break-label::before {
+    width: 6px;
+    height: 7px;
+    border-inline-width: 2px;
   }
   .block-break-name {
     display: none;

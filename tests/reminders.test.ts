@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEGACY_PRESETS } from '../shared/blocks'
 import { changeClass } from '../shared/classes'
-import { dueReminders } from '../shared/reminders'
+import { dueBreakReminders, dueReminders } from '../shared/reminders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 // Thursday 5 November 2026.
@@ -58,5 +58,34 @@ describe('dueReminders', () => {
   })
   it('sends for a class just after midnight', () => {
     expect(due([{ ...history, weekday: 4, start: 1, end: 60 }], at(23, 58))).toHaveLength(1)
+  })
+})
+
+describe('dueBreakReminders', () => {
+  // Art 13:00–15:30 with a break 14:00–14:30, and one that runs to the end.
+  const art: TimeBlock = { ...history, id: 'a', title: 'Art', start: 780, end: 930, breaks: [{ title: 'Lunch', start: 60, minutes: 30 }] }
+  const due = (blocks: TimeBlock[], now: Date, records: ClassRecord[] = []) => dueBreakReminders(blocks, records, [], now)
+
+  it('sends one when the break starts, with its hours', () => {
+    expect(due([art], at(13, 59))).toEqual([])
+    expect(due([art], at(14, 0))).toEqual([expect.objectContaining({ title: 'Lunch, 14:00–14:30', body: 'A break in Art' })])
+    expect(due([art], at(14, 1, 50))).toHaveLength(1)
+    expect(due([art], at(14, 5))).toEqual([])
+  })
+  it('sends one when the break ends', () => {
+    expect(due([art], at(14, 30))).toEqual([expect.objectContaining({ title: 'Lunch is over', body: 'Back to Art, until 15:30' })])
+  })
+  it('names a break with no name Break', () => {
+    expect(due([{ ...art, breaks: [{ title: '', start: 60, minutes: 30 }] }], at(14, 0))[0].title).toBe('Break, 14:00–14:30')
+  })
+  it('sends no end for a break that runs to the end of the block', () => {
+    expect(due([{ ...art, breaks: [{ title: 'Lunch', start: 120, minutes: 30 }] }], at(15, 30))).toEqual([])
+  })
+  it('sends nothing for a cancelled or finished block', () => {
+    expect(due([art], at(14, 0), changeClass([], 'a', '2026-11-05', { cancelled: true }))).toEqual([])
+    expect(due([art], at(14, 0), changeClass([], 'a', '2026-11-05', { doneAt: '2026-11-05T13:50:00' }))).toEqual([])
+  })
+  it('keeps the same key, so it goes out once', () => {
+    expect(due([art], at(14, 0))[0].key).toBe(due([art], at(14, 1))[0].key)
   })
 })

@@ -53,15 +53,18 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       }
     }
     settle()
-    // A break whose band the name or time still crosses hides its own text, so the two never print over each other.
-    const text = [el.querySelector('.block-title'), el.querySelector('.block-time')]
-      .map((part) => part?.getBoundingClientRect())
-      .filter((r): r is DOMRect => !!r && r.height > 0)
+    // A break whose band the name or time still crosses moves its time to the right, and only when even that would
+    // run into them does it leave out its text, so the two never print over each other.
+    const text = [...el.querySelectorAll('.block-title .block-icon, .block-title .block-name, .block-time')]
+      .flatMap((part) => [...part.getClientRects()])
+      .filter((r) => r.height > 0 && r.width > 0)
+    const overlaps = (a: DOMRect, r: DOMRect) => a.top < r.bottom - 1 && a.bottom > r.top + 1 && a.left < r.right - 1 && a.right > r.left + 1
     for (const b of breaks) {
-      const r = b.getBoundingClientRect()
-      const crossed = text.some((t) => t.top < r.bottom - 1 && t.bottom > r.top + 1)
-      if (crossed) b.dataset.covered = ''
-      else delete b.dataset.covered
+      delete b.dataset.covered
+      if (!text.some((t) => overlaps(t, b.getBoundingClientRect()))) continue
+      b.dataset.covered = ''
+      const label = b.querySelector('.block-break-label')?.getBoundingClientRect()
+      if (label && text.some((t) => overlaps(t, label))) b.dataset.covered = 'full'
     }
   }
 

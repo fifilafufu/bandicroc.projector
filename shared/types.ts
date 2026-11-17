@@ -33,6 +33,8 @@ export interface Settings {
   blockPalette: string
   /** A Windows notification before a class, while the app is open. */
   notifications: boolean
+  /** A Windows notification when a break inside a block starts and ends, while the app is open. Its own switch. */
+  breakNotifications: boolean
   /** Interface size: 1 is 100%. */
   uiScale: number
   /** Light or dark for Classic: following Windows, or always one. Other themes have their own. */
@@ -81,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   daysOff: [5, 6],
   blockPalette: 'Classic',
   notifications: true,
+  breakNotifications: true,
   uiScale: 1,
   themeMode: 'system',
   themeId: 'classic',

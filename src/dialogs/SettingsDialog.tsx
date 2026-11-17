@@ -17,6 +17,7 @@ export function SettingsDialog({
   onOwnerNameChange,
   mainFolders,
   notifications,
+  breakNotifications,
   latitude,
   onLatitudeChange,
   nights,
@@ -24,6 +25,7 @@ export function SettingsDialog({
   shortcuts,
   onAddFolder,
   onNotificationsChange,
+  onBreakNotificationsChange,
   onShortcutsChange,
   onOpenAppearance,
   toursSeen,
@@ -35,6 +37,7 @@ export function SettingsDialog({
   onOwnerNameChange: (name: string) => void
   mainFolders: string[]
   notifications: boolean
+  breakNotifications: boolean
   latitude: number
   onLatitudeChange: (latitude: number) => void
   nights: ZenNights
@@ -42,6 +45,7 @@ export function SettingsDialog({
   shortcuts: ShortcutMap
   onAddFolder: () => void
   onNotificationsChange: (on: boolean) => void
+  onBreakNotificationsChange: (on: boolean) => void
   onShortcutsChange: (shortcuts: ShortcutMap) => void
   onOpenAppearance: () => void
   /** Some tour was seen already, so there is something to show again. */
@@ -54,7 +58,7 @@ export function SettingsDialog({
   const [nameText, setNameText] = useState(ownerName)
 
   if (page === 'reset') return <ResetDialog onClose={back} />
-  if (page === 'calendar') return <CalendarSettings latitude={latitude} onLatitudeChange={onLatitudeChange} nights={nights} onNightsChange={onNightsChange} notifications={notifications} onNotificationsChange={onNotificationsChange} onClose={back} />
+  if (page === 'calendar') return <CalendarSettings latitude={latitude} onLatitudeChange={onLatitudeChange} nights={nights} onNightsChange={onNightsChange} notifications={notifications} onNotificationsChange={onNotificationsChange} breakNotifications={breakNotifications} onBreakNotificationsChange={onBreakNotificationsChange} onClose={back} />
   if (page === 'shortcuts')
     return (
       <Dialog title="Keyboard shortcuts" onClose={back} className="dialog-settings">
@@ -138,7 +142,9 @@ function CalendarSettings({
   nights,
   onNightsChange,
   notifications,
+  breakNotifications,
   onNotificationsChange,
+  onBreakNotificationsChange,
   onClose
 }: {
   latitude: number
@@ -146,7 +152,9 @@ function CalendarSettings({
   nights: ZenNights
   onNightsChange: (nights: ZenNights) => void
   notifications: boolean
+  breakNotifications: boolean
   onNotificationsChange: (on: boolean) => void
+  onBreakNotificationsChange: (on: boolean) => void
   onClose: () => void
 }) {
   // Typed freely, saved when it's a whole number in range.
@@ -201,6 +209,15 @@ function CalendarSettings({
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
+          </div>
+        </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Break notifications</div>
+            <div className="helper">When a break inside a block starts and when it ends, while the app is open.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={breakNotifications} onChange={(e) => onBreakNotificationsChange(e.target.checked)} />
           </div>
         </label>
       </section>
