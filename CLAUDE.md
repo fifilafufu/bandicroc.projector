@@ -16,7 +16,7 @@ At the start of every session, read these three files before doing anything else
 ## Rules
 - Work through `PLAN.md` in order. When a step is finished and its "done when" checks pass, tick its box (`- [x]`). Don't tick a step whose checks you couldn't verify; say what's left for the user to check instead.
 - Never build anything listed under "What we don't do" in `SPEC.md`. If a request conflicts with that list, point it out and ask first.
-- Original files in the main materials folders are never modified, moved or deleted. Annotated copies go only into the "My notes" folder next to (not inside) the main folder.
+- Original files in the main materials folders are never modified, moved or deleted. Notes and annotated copies go only into the app folder ("Bandicroc Projector", where the user chose it), which is never inside or around a main folder.
 - Commit automatically: when a PLAN.md step is finished and its "done when" checks pass, commit it as its own git commit ("Phase X.Y: name"). Other finished changes (docs, rules, fixes) get their own commit too. Only stage the files that belong to that commit.
 - Push to `origin` (https://github.com/fifilafufu/bandicroc.projector) only when the user says "push". Then push straight away, without asking again. Never push on your own.
 - When a step or fix is done, end the message with what I should see and exactly how to test it, as numbered steps I can follow in the app.
