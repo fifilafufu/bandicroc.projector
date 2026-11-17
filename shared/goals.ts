@@ -109,6 +109,39 @@ export function blocksWithMyGoals(blocks: TimeBlock[], planGoals: Goal[], mine: 
   return next
 }
 
+export type PlanGoalsMode = 'keep' | 'merge' | 'replace'
+
+/**
+ * The goals and blocks a plan brings in. Keep: my goals stay and the plan's are left out. Merge: my goals stay and the
+ * plan's I don't have are added (the same name on the same date counts as one). Replace: the plan's goals only.
+ * A block ending at a goal follows the goal it ends up with, or keeps that date when its goal is left out.
+ */
+export function planGoals(blocks: TimeBlock[], planGoals: Goal[], mine: Goal[], mode: PlanGoalsMode): { goals: Goal[]; blocks: TimeBlock[] } {
+  if (mode === 'replace') return { goals: planGoals, blocks }
+  if (mode === 'keep') return { goals: mine, blocks: blocksWithMyGoals(blocks, planGoals, mine) }
+  // The plan's goal ids as they end up: one I have already is mine; a new one keeps its id unless I use it for another.
+  const ids = new Set(mine.map((g) => g.id))
+  const map = new Map<string, string>()
+  const added: Goal[] = []
+  for (const g of planGoals) {
+    if (map.has(g.id)) continue
+    const same = mine.find((m) => sameGoal(m, g)) ?? added.find((a) => sameGoal(a, g))
+    if (same) map.set(g.id, same.id)
+    else {
+      const id = ids.has(g.id) ? crypto.randomUUID() : g.id
+      ids.add(id)
+      map.set(g.id, id)
+      added.push({ ...g, id })
+    }
+  }
+  const goals = [...mine, ...added]
+  const renamed = blocks.map((b) => {
+    const to = b.schedule?.untilGoal && map.get(b.schedule.untilGoal)
+    return to ? { ...b, schedule: { ...b.schedule!, untilGoal: to } } : b
+  })
+  return { goals, blocks: blocksWithMyGoals(renamed, goals, goals) }
+}
+
 const GOALS_KIND = 'bandicroc-goals'
 const GOALS_VERSION = 1
 

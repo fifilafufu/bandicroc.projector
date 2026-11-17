@@ -1,17 +1,25 @@
 import { useState } from 'react'
 import type { PlanFile } from '../../shared/plan'
 import { newPresets, planWithMyPresets } from '../../shared/presets'
-import { blocksWithMyGoals } from '../../shared/goals'
+import { planGoals, type PlanGoalsMode } from '../../shared/goals'
 import type { BlockPreset, Goal, Settings } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 
 const count = (n: number, name: string): string => (n === 1 ? `1 ${name}` : `${n} ${name}s`)
 
+/** What the chosen goals option does, with the counts. */
+function goalsText(mode: PlanGoalsMode, mine: Goal[], plan: PlanFile): string {
+  if (mode === 'keep') return `Your ${count(mine.length, 'goal')} stay as they are; the plan’s goals are left out.`
+  if (mode === 'replace') return `Your ${count(mine.length, 'goal')} go and the plan’s ${count(plan.goals.length, 'goal')} come in.`
+  const added = planGoals([], plan.goals, mine, 'merge').goals.length - mine.length
+  return `Your ${count(mine.length, 'goal')} stay and the plan adds ${count(added, 'goal')} you don’t have. A goal with the same name and date counts once.`
+}
+
 /** Takes the whole calendar to another PC, as a file. */
 export function PlanDialog({ presets, goals, onImported, onClose }: { presets: BlockPreset[]; goals: Goal[]; onImported: (settings: Settings) => void; onClose: () => void }) {
   const [plan, setPlan] = useState<PlanFile | null>(null)
-  // Off: my goals stay and only the plan's blocks come in.
-  const [withGoals, setWithGoals] = useState(false)
+  // What happens to my goals: they stay unless I choose otherwise.
+  const [goalsMode, setGoalsMode] = useState<PlanGoalsMode>('keep')
   /** Replacing was confirmed; the plan has presets I don't have, so it asks about them. */
   const [askingPresets, setAskingPresets] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
@@ -38,8 +46,8 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
   async function replace(addNew = true) {
     try {
       const incoming = planWithMyPresets(plan!, presets, addNew)
-      const kept = withGoals ? incoming : { ...incoming, goals, calendar: { ...incoming.calendar, blocks: blocksWithMyGoals(incoming.calendar.blocks, plan!.goals, goals) } }
-      onImported(await window.api.applyPlan(kept))
+      const result = planGoals(incoming.calendar.blocks, plan!.goals, goals, goalsMode)
+      onImported(await window.api.applyPlan({ ...incoming, goals: result.goals, calendar: { ...incoming.calendar, blocks: result.blocks } }))
     } catch {
       setPlan(null)
       setAskingPresets(false)
@@ -83,15 +91,23 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
         <p className="helper">
           This plan has {count(plan.calendar.blocks.length, 'block')} and {count(plan.goals.length, 'goal')}. It replaces the blocks on this calendar, with their topics and done marks, and its colours, days off, time range and start date. Your presets stay. This can’t be undone: to keep what’s here, cancel and export it first.
         </p>
-        <label className="check-row">
-          <input type="checkbox" checked={withGoals} onChange={(e) => setWithGoals(e.target.checked)} />
-          Replace my goals too
-        </label>
-        <p className="helper">
-          {withGoals
-            ? `Your ${count(goals.length, 'goal')} go and the plan’s ${count(plan.goals.length, 'goal')} come in.`
-            : `Your ${count(goals.length, 'goal')} stay as they are; the plan’s goals are left out.`}
-        </p>
+        <div className="lesson-field">
+          <span className="field-label">Goals</span>
+          <div className="segmented" role="group" aria-label="Goals">
+            {(
+              [
+                ['keep', 'Keep mine'],
+                ['merge', 'Merge'],
+                ['replace', 'Use the plan’s']
+              ] as const
+            ).map(([mode, label]) => (
+              <button key={mode} type="button" className={goalsMode === mode ? 'active' : ''} aria-pressed={goalsMode === mode} onClick={() => setGoalsMode(mode)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="helper">{goalsText(goalsMode, goals, plan)}</p>
         <div className="dialog-actions">
           <button className="btn" onClick={() => setPlan(null)}>
             Cancel
