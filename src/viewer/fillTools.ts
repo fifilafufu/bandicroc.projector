@@ -1,5 +1,5 @@
 // The marks made while filling in a Word worksheet, as they are on screen until they're saved into the file:
-// highlights and text colours on selected text, and drawing boxes at the end of a paragraph.
+// highlights and text colours on selected text.
 import type { TextLook } from '../../shared/docx'
 
 /** Word's own highlight colours, and "none" to take a highlight off. */
@@ -19,12 +19,10 @@ export const INKS = [
   { value: '2E7D32', name: 'Green', css: '#2e7d32' }
 ]
 
-const inDrawing = (node: Node): boolean => !!node.parentElement?.closest('[data-bp-draw]')
-
 function textNodes(el: HTMLElement): Text[] {
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
   const out: Text[] = []
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!inDrawing(n)) out.push(n as Text)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) out.push(n as Text)
   return out
 }
 
@@ -89,144 +87,11 @@ export function looksOf(el: HTMLElement, length: number): { from: number; to: nu
       return
     }
     if (node.nodeName === 'BR') at += 1
-    else if (!(node instanceof HTMLElement && node.dataset.bpDraw !== undefined)) for (const child of node.childNodes) walk(child)
+    else for (const child of node.childNodes) walk(child)
   }
   walk(el)
   return out
 }
 
-interface Stroke {
-  color: string
-  points: [number, number][]
-}
-
-interface Drawing {
-  width: number
-  height: number
-  strokes: Stroke[]
-  redraw: () => void
-}
-
-const drawings = new WeakMap<HTMLElement, Drawing>()
-const PEN_WIDTH = 2.2
-const BOX_HEIGHT = 200
-const TALLER = 100
-
-function paint(canvas: HTMLCanvasElement, drawing: Drawing, scale: number): void {
-  canvas.width = drawing.width * scale
-  canvas.height = drawing.height * scale
-  const ctx = canvas.getContext('2d')!
-  ctx.scale(scale, scale)
-  ctx.lineWidth = PEN_WIDTH
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  for (const stroke of drawing.strokes) {
-    ctx.strokeStyle = stroke.color
-    ctx.beginPath()
-    stroke.points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
-    // A single dot is a stroke too.
-    if (stroke.points.length === 1) ctx.lineTo(stroke.points[0][0] + 0.01, stroke.points[0][1])
-    ctx.stroke()
-  }
-}
-
-/**
- * Puts a box to draw in at the end of a paragraph: a pen in four colours, undo, clear, taller, and remove. When saved it
- * becomes a picture in that paragraph. `onChange` is told about every change.
- */
-export function addDrawingBox(paragraph: HTMLElement, onChange: () => void): void {
-  const host = document.createElement('span')
-  host.dataset.bpDraw = ''
-  host.className = 'bp-draw'
-  host.contentEditable = 'false'
-  const canvas = document.createElement('canvas')
-  const drawing: Drawing = { width: Math.min(560, Math.max(200, Math.floor(paragraph.clientWidth) - 4)), height: BOX_HEIGHT, strokes: [], redraw: () => {} }
-  let color = INKS[0].css
-  drawing.redraw = () => {
-    canvas.style.width = `${drawing.width}px`
-    canvas.style.height = `${drawing.height}px`
-    paint(canvas, drawing, 2)
-  }
-
-  const bar = document.createElement('span')
-  bar.className = 'bp-draw-bar'
-  const button = (label: string, title: string, onClick: () => void): HTMLButtonElement => {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.textContent = label
-    b.title = title
-    b.addEventListener('click', onClick)
-    bar.appendChild(b)
-    return b
-  }
-  const dots = INKS.map((ink) => {
-    const b = button('', `${ink.name} pen`, () => {
-      color = ink.css
-      dots.forEach((d) => d.classList.toggle('picked', d === b))
-    })
-    b.className = 'bp-draw-dot'
-    b.style.background = ink.css
-    b.setAttribute('aria-label', `${ink.name} pen`)
-    return b
-  })
-  dots[0].classList.add('picked')
-  const changed = () => {
-    drawing.redraw()
-    onChange()
-  }
-  button('Undo', 'Take back the last line', () => (drawing.strokes.pop(), changed()))
-  button('Clear', 'Wipe the drawing', () => ((drawing.strokes.length = 0), changed()))
-  button('Taller', 'Make the box taller', () => ((drawing.height += TALLER), changed()))
-  button('Remove', 'Take the drawing box away', () => (host.remove(), onChange()))
-
-  // Where the pointer is on the drawing, whatever the zoom.
-  const at = (e: PointerEvent): [number, number] => {
-    const box = canvas.getBoundingClientRect()
-    return [((e.clientX - box.left) * drawing.width) / box.width, ((e.clientY - box.top) * drawing.height) / box.height]
-  }
-  let stroke: Stroke | null = null
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return
-    e.preventDefault()
-    canvas.setPointerCapture(e.pointerId)
-    stroke = { color, points: [at(e)] }
-    drawing.strokes.push(stroke)
-    drawing.redraw()
-  })
-  canvas.addEventListener('pointermove', (e) => {
-    if (!stroke) return
-    stroke.points.push(at(e))
-    drawing.redraw()
-  })
-  const end = () => {
-    if (!stroke) return
-    stroke = null
-    onChange()
-  }
-  canvas.addEventListener('pointerup', end)
-  canvas.addEventListener('pointercancel', end)
-
-  host.append(bar, canvas)
-  paragraph.appendChild(host)
-  drawings.set(host, drawing)
-  drawing.redraw()
-  onChange()
-}
-
-/** The drawings in a paragraph that have something drawn, as PNG files with their size on the page. */
-export async function drawingsOf(el: HTMLElement): Promise<{ png: Uint8Array; width: number; height: number }[]> {
-  const out: { png: Uint8Array; width: number; height: number }[] = []
-  for (const host of el.querySelectorAll<HTMLElement>('[data-bp-draw]')) {
-    const drawing = drawings.get(host)
-    if (!drawing || drawing.strokes.length === 0) continue
-    const canvas = document.createElement('canvas')
-    paint(canvas, drawing, 2)
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-    if (blob) out.push({ png: new Uint8Array(await blob.arrayBuffer()), width: drawing.width, height: drawing.height })
-  }
-  return out
-}
-
-/** True when a paragraph has a mark that isn't saved yet: a look or a drawing with something in it. */
-export const hasMarks = (el: HTMLElement): boolean =>
-  !!el.querySelector('.bp-look') || [...el.querySelectorAll<HTMLElement>('[data-bp-draw]')].some((host) => (drawings.get(host)?.strokes.length ?? 0) > 0)
+/** True when a paragraph has a highlight or a text colour that isn't saved yet. */
+export const hasMarks = (el: HTMLElement): boolean => !!el.querySelector('.bp-look')

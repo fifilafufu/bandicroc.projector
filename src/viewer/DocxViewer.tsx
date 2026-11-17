@@ -5,10 +5,10 @@ import type { FileEntry } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { pressed, tip } from '../app/shortcuts'
 import { Dialog } from '../components/Dialog'
-import { MinusIcon, PenIcon, PlusIcon } from '../components/icons'
+import { MinusIcon, PlusIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { useIdle } from './useIdle'
-import { addDrawingBox, applyLook, drawingsOf, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
+import { applyLook, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
 import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
 import { ZOOM_STEP } from './zoom'
 
@@ -79,8 +79,6 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   /** The file on screen as it is on disk (without the viewer's bookmarks): what the answers are written into. */
   const base = useRef<Uint8Array | null>(null)
   const spots = useRef<Spot[]>([])
-  /** The paragraph last typed in: where a drawing box goes. */
-  const lastSpot = useRef<HTMLElement | null>(null)
   const busy = useRef(false)
   const latest = useRef({ dirty, ask, ownerName, shown, copy })
   latest.current = { dirty, ask, ownerName, shown, copy }
@@ -184,7 +182,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
         const now = textNow(spot)
         const textChanged = sameLetters(now) !== sameLetters(spot.shown)
         if (!textChanged && !hasMarks(spot.el)) continue
-        answers.push({ index: spot.index, text: textChanged ? answerOf(spot, now) : undefined, looks: looksOf(spot.el, now.length), pictures: await drawingsOf(spot.el) })
+        answers.push({ index: spot.index, text: textChanged ? answerOf(spot, now) : undefined, looks: looksOf(spot.el, now.length) })
       }
       const bytes = await withAnswers(base.current, answers, latest.current.ownerName)
       const saved = await window.api.saveWorksheet(file.path, bytes)
@@ -288,14 +286,6 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     else setToast({ text: 'Select some text first, then pick a colour.', error: false })
   }
 
-  /** A box to draw in, at the end of the paragraph last typed in. */
-  function draw() {
-    const el = lastSpot.current
-    if (!el || !el.isConnected || !el.isContentEditable) return setToast({ text: 'Click the line or table cell where the drawing should go, then Draw.', error: false })
-    addDrawingBox(el, () => setDirty(true))
-    el.querySelector<HTMLElement>('[data-bp-draw]:last-of-type')?.scrollIntoView({ block: 'nearest' })
-  }
-
   function onPagesClick(e: React.MouseEvent) {
     const target = e.target as Element
     // Links in the file are shown, not followed.
@@ -318,7 +308,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   return (
     <div className="stage stage-docx" onPointerMove={wake}>
       <div ref={scrollRef} className="docx-scroll">
-        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={() => setDirty(true)} onFocusCapture={(e) => (e.target as HTMLElement).classList.contains('fill-spot') && (lastSpot.current = e.target as HTMLElement)} />
+        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={() => setDirty(true)} />
       </div>
       {state === 'loading' && <span className="spinner stage-spinner" role="status" aria-label="Opening" />}
       {toast && <Toast text={toast.text} error={toast.error} />}
@@ -338,10 +328,6 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
               <span className="swatch" style={{ background: ink.css }} />
             </button>
           ))}
-          <span className="overlay-sep" />
-          <button className="overlay-btn overlay-text-btn fill-draw-btn" onClick={draw} title="Add a box to draw in, at the end of the line or cell you last clicked. It is saved as a picture there">
-            <PenIcon /> Draw
-          </button>
         </div>
       )}
       {state === 'ready' && (

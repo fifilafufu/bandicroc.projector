@@ -931,72 +931,12 @@ button.card {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-/* Fill in: the marks toolbar, and a box to draw in at the end of a paragraph. */
+/* Fill in: the marks toolbar. */
 .fill-toolbar .test-toolbar-label {
   padding: 0 4px 0 8px;
 }
-.fill-draw-btn {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.fill-draw-btn svg {
-  flex: none;
-}
 .swatch-none {
   background-image: linear-gradient(to top right, transparent 44%, #c62828 44%, #c62828 56%, transparent 56%);
-}
-.bp-draw {
-  display: block;
-  margin: 4px 0;
-  user-select: none;
-  line-height: 0;
-}
-.bp-draw canvas {
-  display: block;
-  background: #fff;
-  outline: 1px dashed rgba(0, 0, 0, 0.35);
-  cursor: crosshair;
-  touch-action: none;
-}
-.bp-draw-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 4px;
-  font: 12px/1.2 system-ui, sans-serif;
-  color: #222;
-}
-.bp-draw-bar button {
-  font: inherit;
-  padding: 3px 8px;
-  color: #222;
-  background: #f1f1f3;
-  border: 1px solid #c9c9ce;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.bp-draw-bar button:hover {
-  border-color: #888;
-}
-.bp-draw-bar .bp-draw-dot {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border-radius: 50%;
-}
-.bp-draw-bar .bp-draw-dot.picked {
-  outline: 2px solid #222;
-  outline-offset: 1px;
-}
-.docx-pages:not(.filling) .bp-draw-bar {
-  display: none;
-}
-.docx-pages:not(.filling) .bp-draw canvas {
-  pointer-events: none;
-  outline: none;
 }
 
 /* Zoomable image: positioned by a transform, top-left origin (see src/viewer/zoom.ts). */
