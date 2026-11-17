@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { chunk, fileName, type ClassSlot, type FolderLayout } from '../../shared/folders'
+import { byFileName, chunk, fileName, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { dayLabel } from '../../shared/lessons'
 import { Dialog } from '../components/Dialog'
 
@@ -60,6 +60,11 @@ export function FolderFilesDialog({
     const next = last && last.length < perClass ? [...groups.slice(0, -1), [...last, file]] : [...groups, [file]]
     set({ groups: next, leftOut: leftOut.filter((f) => f !== file) })
   }
+
+  /** Back to the folder's own order: every file ticked, by name (2 before 10), Files per block each. */
+  const original = chunk([...groups.flat(), ...leftOut].sort(byFileName), perClass)
+  const isOriginal = leftOut.length === 0 && JSON.stringify(groups) === JSON.stringify(original)
+  const startOver = () => set({ groups: original, leftOut: [] })
 
   function drop(file: string, at: DropAt) {
     if (at === 'out') return leaveOut(file)
@@ -246,6 +251,10 @@ export function FolderFilesDialog({
         {placed === 0 ? 'Nothing goes on the blocks.' : `${placed === 1 ? '1 block gets' : `${placed} blocks get`} files.`} Files added to the folder later join at the end, {perClass === 1 ? 'one' : perClass} per block.
       </p>
       <div className="dialog-actions">
+        <button className="btn" type="button" onClick={startOver} disabled={isOriginal} title="Every file ticked again, in the folder's name order, Files per block on each">
+          Start over
+        </button>
+        <span className="dialog-spacer" />
         <button className="btn" type="button" onClick={onClose}>
           Cancel
         </button>
