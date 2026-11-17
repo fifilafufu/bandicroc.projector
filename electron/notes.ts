@@ -4,46 +4,63 @@ import type { FileEntry, FileSection, NotesOpened } from '../shared/types'
 import { cleanOwnerName, ownerFileName } from '../shared/docx'
 import { isInside, isSupportedFile } from './files'
 
+/** The app folder ("Bandicroc Projector") and the folders in it. */
+export const APP_FOLDER = 'Bandicroc Projector'
 export const NOTES_FOLDER = 'My notes'
+export const NOTES_IO_FOLDER = 'Import-export notes'
+export const SETTINGS_IO_FOLDER = 'Import-export settings'
+
+/** Where one main folder's notes go: its own folder in My notes, and its own in Import-export notes. */
+export interface NotesRoots {
+  /** <app folder>\My notes\<main folder's name>: marks, base pages and filled-in worksheets. */
+  notes: string
+  /** <app folder>\Import-export notes\<main folder's name>: exported copies merged with their notes. */
+  exports: string
+}
+
+export const rootsIn = (appFolder: string, name: string): NotesRoots => ({ notes: join(appFolder, NOTES_FOLDER, name), exports: join(appFolder, NOTES_IO_FOLDER, name) })
 
 /**
- * Where the annotated copy of `original` goes: a "My notes" folder next to (not inside) the main folder, with the same
- * category and sub-folder path and the same file name. Null when there is no safe place for it: the file isn't a
- * PDF/PNG/JPG inside the main folder, or the main folder is a drive root (its "next to" would be inside it).
+ * The same place as `original` has in its main folder, under `root`: the same folders and file name. Null when there
+ * is no safe place for it: the file isn't one the app shows inside the main folder, or the place would be inside the
+ * main folder (the originals are never written).
  */
-export function notesPathFor(mainFolder: string, original: string): string | null {
+function mirrorPath(root: string, mainFolder: string, original: string): string | null {
   const main = resolve(mainFolder)
-  const parent = dirname(main)
-  if (parent === main || !isSupportedFile(original) || !isInside(main, original)) return null
+  if (!isSupportedFile(original) || !isInside(main, original)) return null
   const rel = relative(main, resolve(original))
   if (!rel) return null
-  const notes = join(parent, NOTES_FOLDER)
-  const target = join(notes, rel)
-  // Belt and braces: the copy must land inside "My notes" and never inside the main folder.
-  if (!isInside(notes, target) || isInside(main, target)) return null
+  const target = join(root, rel)
+  // Belt and braces: the copy must land under its root and never inside the main folder.
+  if (!isInside(root, target) || isInside(main, target) || isInside(root, main)) return null
   return target
 }
+
+/** Where the notes of `original` are kept: its place mirrored in the main folder's My notes folder. */
+export const notesPathFor = (roots: NotesRoots, mainFolder: string, original: string): string | null => mirrorPath(roots.notes, mainFolder, original)
+
+/** Where `original` merged with its notes is exported: its place mirrored in the main folder's Import-export notes folder. */
+export const exportPathFor = (roots: NotesRoots, mainFolder: string, original: string): string | null => mirrorPath(roots.exports, mainFolder, original)
 
 export const isWordFile = (path: string): boolean => path.toLowerCase().endsWith('.docx')
 
 /**
- * Where the filled-in copy of a Word worksheet goes: in "My notes", in the same category and folder, as
+ * Where the filled-in copy of a Word worksheet goes: in My notes, in the same folder as the original has, as
  * "<my name> <file>.docx". Null without a name, or when there is no safe place for it.
  */
-export function worksheetPathFor(mainFolder: string, original: string, owner: string): string | null {
-  const mirror = notesPathFor(mainFolder, original)
+export function worksheetPathFor(roots: NotesRoots, mainFolder: string, original: string, owner: string): string | null {
+  const mirror = notesPathFor(roots, mainFolder, original)
   if (!mirror || !isWordFile(original) || !cleanOwnerName(owner)) return null
   return join(dirname(mirror), ownerFileName(owner, basename(original)))
 }
 
-/** True for a PDF/PNG/JPG inside the "My notes" folder of this main folder. */
-export function isNoteCopy(mainFolder: string, path: string): boolean {
-  const parent = dirname(resolve(mainFolder))
-  return parent !== resolve(mainFolder) && isSupportedFile(path) && isInside(join(parent, NOTES_FOLDER), path)
+/** True for a file the app shows that is inside the app folder's My notes or Import-export notes. */
+export function isNoteCopy(appFolder: string, path: string): boolean {
+  return isSupportedFile(path) && (isInside(join(appFolder, NOTES_FOLDER), path) || isInside(join(appFolder, NOTES_IO_FOLDER), path))
 }
 
-/** The editable marks of a copy are kept in a small file next to it. */
-const marksPathFor = (copy: string): string => `${copy}.marks.json`
+/** The editable marks of a file are kept in a small file next to its place in My notes. */
+const marksPathFor = (notes: string): string => `${notes}.marks.json`
 
 /** Writes through a temp file, so a crash mid-write never leaves a half-written file. */
 async function writeSafely(target: string, bytes: Uint8Array | string): Promise<void> {
@@ -69,13 +86,13 @@ export async function writeNoteMarks(target: string, marks: unknown, fromBase: b
   if (!fromBase) await fs.rm(basePathFor(target), { force: true })
 }
 
-/** Saves an exported copy (the file merged with its marks), replacing an earlier export. */
+/** Saves a file the app made (an exported copy, a filled-in worksheet), replacing an earlier one. */
 export async function writeNoteCopy(target: string, bytes: Uint8Array): Promise<void> {
   await fs.mkdir(dirname(target), { recursive: true })
   await writeSafely(target, bytes)
 }
 
-/** The marks saved with a copy, and the base page they go on (null means the original). */
+/** The marks kept for a file, and the base page they go on (null means the original). */
 export async function openNotes(target: string): Promise<NotesOpened> {
   const base = basePathFor(target)
   try {
@@ -91,43 +108,62 @@ export async function openNotes(target: string): Promise<NotesOpened> {
   }
 }
 
-/** Adds each file's notes, looked up in "My notes" on disk so notes deleted in Explorer are gone from the list too. */
-export async function withNotes(mainFolder: string, sections: FileSection[]): Promise<FileSection[]> {
+/** Adds each file's notes, looked up on disk so notes deleted in Explorer are gone from the list too. */
+export async function withNotes(roots: NotesRoots, mainFolder: string, sections: FileSection[]): Promise<FileSection[]> {
   const addNotes = async (file: FileEntry): Promise<FileEntry> => {
-    const path = notesPathFor(mainFolder, file.path)
+    const path = notesPathFor(roots, mainFolder, file.path)
+    const exported = exportPathFor(roots, mainFolder, file.path)
     // A Word file has no marks: its notes are its filled-in copy, added by the caller.
-    if (!path || file.type === 'word') return file
+    if (!path || !exported || file.type === 'word') return file
     const statOf = (p: string) => fs.stat(p).catch(() => null)
-    const [copy, marks, base] = await Promise.all([statOf(path), statOf(marksPathFor(path)), statOf(basePathFor(path))])
-    if (!copy && !marks) return file
-    // An older copy that hasn't been opened yet has no marks file; the copy is all there is.
-    const size = marks ? marks.size + (base?.size ?? 0) : copy!.size
-    return { ...file, notes: { path, exported: !!copy, size, modified: (marks ?? copy)!.mtimeMs } }
+    const [copy, oldCopy, marks, base] = await Promise.all([statOf(exported), statOf(path), statOf(marksPathFor(path)), statOf(basePathFor(path))])
+    // An older copy kept in My notes that hasn't been opened yet has no marks file; the copy is all there is.
+    if (!marks && !oldCopy) return file
+    const size = marks ? marks.size + (base?.size ?? 0) : oldCopy!.size
+    // What the notes entry shows: the exported copy, else an older copy with the marks drawn in.
+    const shown = copy ? exported : oldCopy ? path : null
+    return { ...file, notes: { path: shown ?? path, exported: shown !== null, size, modified: (copy ?? marks ?? oldCopy)!.mtimeMs } }
   }
   return Promise.all(sections.map(async (s) => ({ ...s, files: await Promise.all(s.files.map(addNotes)) })))
 }
 
-/** Short form for messages: "My notes\<category>\...\<file>". */
-export const shownNotesPath = (mainFolder: string, target: string): string =>
-  join(NOTES_FOLDER, relative(join(dirname(resolve(mainFolder)), NOTES_FOLDER), target)) || basename(target)
+/** Short form for messages: the path from the app folder on, such as "My notes\Materials\Art\Oils.pdf". */
+export const shownNotesPath = (appFolder: string, target: string): string => relative(appFolder, target) || basename(target)
 
 /**
- * The "My notes" folders a hard reset removes: the one next to each main folder, and the ones holding the copies in the
- * notes index (from earlier main folders). Only a folder named "My notes" that is not, does not hold and does not sit
- * inside the main folder or any original file, so the materials themselves can never go with it.
+ * The folders a hard reset moves to the Recycle Bin: the app folder's My notes and Import-export notes, any old
+ * "My notes" next to a main folder, and the "My notes" folders holding copies in the notes index. Only folders that
+ * are not, do not hold and do not sit inside a main folder or an original file, so the materials can never go with them.
  */
-export function notesFoldersToRemove(mainFolders: string[], copies: string[], originals: string[]): string[] {
-  const found: string[] = []
+export function notesFoldersToRemove(appFolder: string, mainFolders: string[], copies: string[], originals: string[]): string[] {
+  const found: string[] = [join(appFolder, NOTES_FOLDER), join(appFolder, NOTES_IO_FOLDER)]
   for (const mainFolder of mainFolders) {
     const main = resolve(mainFolder)
     if (dirname(main) !== main) found.push(join(dirname(main), NOTES_FOLDER))
   }
   for (const copy of copies) {
     let dir = dirname(resolve(copy))
-    while (basename(dir) !== NOTES_FOLDER && dirname(dir) !== dir) dir = dirname(dir)
-    if (basename(dir) === NOTES_FOLDER) found.push(dir)
+    while (basename(dir) !== NOTES_FOLDER && basename(dir) !== NOTES_IO_FOLDER && dirname(dir) !== dir) dir = dirname(dir)
+    if (basename(dir) === NOTES_FOLDER || basename(dir) === NOTES_IO_FOLDER) found.push(dir)
   }
   const kept = [...mainFolders, ...originals].map((p) => resolve(p))
-  const safe = (folder: string) => basename(folder) === NOTES_FOLDER && dirname(folder) !== folder && kept.every((p) => !isInside(folder, p) && !isInside(p, folder))
+  const named = (folder: string) => basename(folder) === NOTES_FOLDER || basename(folder) === NOTES_IO_FOLDER
+  const safe = (folder: string) => named(folder) && dirname(folder) !== folder && kept.every((p) => !isInside(folder, p) && !isInside(p, folder))
   return [...new Set(found.map((f) => resolve(f)))].filter(safe)
+}
+
+/** A name for a main folder's notes folder: its own name, made unique among the names already given (" 2", " 3"…). */
+export function notesNameFor(mainFolder: string, taken: string[]): string {
+  const base = basename(resolve(mainFolder)).replace(/[\\/:*?"<>|]/g, '').trim() || 'Main folder'
+  const used = new Set(taken.map((t) => t.toLowerCase()))
+  let name = base
+  for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base} ${n}`
+  return name
+}
+
+/** The file a file in My notes belongs to: "a.pdf.marks.json" and the base page "a.pdf.base.pdf" are a.pdf's. Lower case. */
+export function originalNameOf(entry: string): string {
+  const name = entry.toLowerCase()
+  if (name.endsWith('.marks.json')) return name.slice(0, -'.marks.json'.length)
+  return name.replace(/\.base\.(pdf|png|jpe?g)$/, '')
 }

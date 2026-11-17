@@ -355,6 +355,12 @@
 .settings-section > .helper {
   margin: 8px 0 6px;
 }
+.setting-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
 .setting-control {
   flex: none;
   width: 132px;

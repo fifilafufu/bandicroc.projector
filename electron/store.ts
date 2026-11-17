@@ -85,6 +85,14 @@ export function recordNote(originalPath: string, copyPath: string): Promise<void
   })
 }
 
+/** Changes the copy paths in the notes index, after notes were moved. */
+export function rewriteNotesIndex(moved: (copyPath: string) => string): Promise<void> {
+  return inTurn(async () => {
+    const index = await loadNotesIndex()
+    await writeJson('notes-index.json', index.map((e) => ({ ...e, copyPath: moved(e.copyPath) })))
+  })
+}
+
 /** Takes a copy that was deleted out of the notes index. */
 export function forgetNote(copyPath: string): Promise<void> {
   return inTurn(async () => {
@@ -143,6 +151,9 @@ async function readSettings(): Promise<Settings> {
   settings.ownerName = cleanOwnerName(saved.ownerName)
   settings.windowState = cleanWindowState(saved.windowState)
   if (typeof settings.exportFolder !== 'string' || settings.exportFolder === '') settings.exportFolder = null
+  if (typeof settings.notesExportFolder !== 'string' || settings.notesExportFolder === '') settings.notesExportFolder = null
+  if (typeof settings.appFolder !== 'string' || settings.appFolder === '') settings.appFolder = null
+  if (typeof settings.notesNames !== 'object' || settings.notesNames === null || Array.isArray(settings.notesNames)) settings.notesNames = {}
   settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
   // Create the file on first start so it's there to inspect.
   if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)

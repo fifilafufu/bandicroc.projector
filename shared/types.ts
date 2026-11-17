@@ -63,6 +63,12 @@ export interface Settings {
   ownerName: string
   /** The folder plan, presets, goals and theme files were last exported to or imported from; null until the first one. */
   exportFolder: string | null
+  /** Where the last filled-in worksheet was sent on; null until then (Import-export notes in the app folder). */
+  notesExportFolder: string | null
+  /** The app folder ("Bandicroc Projector") where I chose it; null for DocumentsBandicroc Projector. */
+  appFolder: string | null
+  /** Each main folder's own folder name in My notes and Import-export notes, given once and kept. */
+  notesNames: Record<string, string>
   /** Where the window was last time, so it opens there again; null until it's first moved or closed. */
   windowState: WindowState | null
 }
@@ -104,6 +110,9 @@ export const DEFAULT_SETTINGS: Settings = {
   toursSeen: [],
   ownerName: '',
   exportFolder: null,
+  notesExportFolder: null,
+  appFolder: null,
+  notesNames: {},
   windowState: null
 }
 

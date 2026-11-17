@@ -33,7 +33,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'first-folder', title: 'Folders inside', text: 'Each folder inside shows as a tile with how many files it holds. Click one to go in; the path above, Back or Esc take you up again.' },
     { target: 'first-file', title: 'Open a file', text: 'Click any PDF, PNG, JPG or Word file to open it in the viewer.' },
     { target: 'notes-entry', title: 'Your notes', text: 'A file you have written on gets a “notes” entry beside it. Open it to go on editing your marks.' },
-    { target: 'export', title: 'Export', text: 'Merges your notes into a copy (PDF, PNG or JPG) in “My notes”. The original stays as it was.' },
+    { target: 'export', title: 'Export', text: 'Merges your notes into a copy (PDF, PNG or JPG) in “Import-export notes”, in the Bandicroc Projector folder. The original stays as it was.' },
     { target: 'back', title: 'Back', text: 'Back, or Esc, takes you to the screen before.' }
   ],
   viewer: [
@@ -48,7 +48,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'test-tools', title: 'Tools', text: 'Scroll and select, Pen, Highlighter (it snaps to PDF text), Text box, Eraser and Edit marks. Hold Space to move the page while you draw.' },
     { target: 'test-style', title: 'Colour and size', text: 'Pick a colour and one of three sizes. With Edit marks, a colour recolours the selected mark.' },
     { target: 'test-history', title: 'Undo and redo', text: 'Up to 200 steps. Ctrl+Z and Ctrl+Y work too.' },
-    { target: 'test-save', title: 'Save', text: 'Saves your marks as notes in “My notes”, next to your main folder. Leaving with unsaved marks asks first.' },
+    { target: 'test-save', title: 'Save', text: 'Saves your marks as notes in “My notes”, in the Bandicroc Projector folder (Settings → App folder). Leaving with unsaved marks asks first.' },
     { target: 'test-leave', title: 'Back to reading', text: 'Leaves test mode. Your marks stay on the page.' }
   ],
   calendar: [

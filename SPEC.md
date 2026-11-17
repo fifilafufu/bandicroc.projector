@@ -14,20 +14,20 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Calendar: read-only until Edit calendar; Week grid with time blocks, presets and starter sets, schedules (every day, weekdays, every few days or weeks, custom dates, one-time), times a day, breaks, move modes, cancelled blocks, topics and links with Repeat for, notes and pinned folders whose files go on the next blocks, tick circles and finished early, goals with countdown pills and files, undo/redo, plan, presets and goals files
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi) following the real time of day, with clock, what's next, a calm line and box breathing
 - Tours: a short spotlight tour on each screen's first open, only on a new install
-- Settings: Appearance, Calendar (latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, Reset everything
+- Settings: Appearance, Calendar (latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, App folder (open, Change… moves it), Reset everything
 - Appearance: theme cards, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme import/export
 
 ## 3. Stored data
-- Settings: main folders, names set in the app and hidden names, mode, theme, UI scale, shortcuts, calendar view, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications, the folder for exported files, window position
+- Settings: main folders, names set in the app and hidden names, the app folder and each main folder's name in it, mode, theme, UI scale, shortcuts, calendar view, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications, the folder for exported files, window position
 - Themes: my own themes and edits of the built-in ones
-- Notes: the marks of each file as a small file in "My notes" (next to its main folder, mirroring its folders); exported copies and filled-in Word worksheets go there too
+- App folder ("Bandicroc Projector", Documents unless I move it in Settings): "My notes" (per main folder, mirroring its folders: the marks of each file as a small file, and filled-in Word worksheets), "Import-export notes" (exported copies merged with their notes) and "Import-export settings" (where plan, presets, goals and theme files go by default); never inside or around a main folder
 - Annotation index: original path, copy path, last edited
 - Time blocks (with note, every-block link and pinned folder) and presets; each day's block (topic, link, files, started, done, cancelled, moved); goals (title, date, high priority, optional times, optional file)
 Exact file formats are in `docs/architecture.md`.
 
 ## 4. Definition of done (MVP)
 I can open the app and get to any file in my materials in 2 clicks, without the folder being asked for again after the first run.
-I can open any PDF, PNG or JPG inside the app, annotate it in test mode, save the notes, and export it as a copy in "My notes" while the original stays unchanged.
+I can open any PDF, PNG or JPG inside the app, annotate it in test mode, save the notes, and export it as a copy in the app folder while the original stays unchanged.
 I can plan my week in time blocks, tick blocks off as started and done on the calendar, and see how many days are left to my nearest and most important goals.
 
 ## 5. What we don't do

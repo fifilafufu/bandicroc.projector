@@ -1,10 +1,14 @@
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { notesFoldersToRemove } from '../electron/notes'
+import { notesFoldersToRemove as foldersToRemove } from '../electron/notes'
 import { releaseGoal } from '../shared/goals'
 import type { TimeBlock } from '../shared/types'
 
 const p = (...parts: string[]) => resolve(join('C:/', ...parts))
+// The app folder's own notes folders are always on the list (see notes.test.ts); these tests are about the older ones.
+const APP = p('app', 'Bandicroc Projector')
+const notesFoldersToRemove = (mainFolders: string[], copies: string[], originals: string[]) =>
+  foldersToRemove(APP, mainFolders, copies, originals).filter((f) => !f.startsWith(APP))
 
 describe('which My notes folders a hard reset removes', () => {
   it('takes the one next to the main folder', () => {

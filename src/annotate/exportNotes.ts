@@ -1,11 +1,11 @@
-// Merges a file's notes with the file into a PDF/PNG/JPG in "My notes".
+// Merges a file's notes with the file into a PDF/PNG/JPG in "Import-export notes".
 import type { FileEntry } from '../../shared/types'
 import { openPdf } from '../viewer/pdf'
 import { annotatedImage } from './exportImage'
 import { annotatedPdf } from './exportPdf'
 import type { PageMarks } from './model'
 
-/** Exports the saved notes of `file`. Resolves to the exported file's path from "My notes" on. */
+/** Exports the saved notes of `file`. Resolves to the exported file's path from the app folder on. */
 export async function exportNotes(file: FileEntry): Promise<string> {
   const { marks, base } = await window.api.openNotes(file.path)
   const source = await window.api.readFile(base ?? file.path)

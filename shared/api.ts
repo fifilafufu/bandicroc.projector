@@ -21,19 +21,25 @@ export interface Api {
   listCategoryFiles(categoryPath: string): Promise<FileSection[]>
   /** One level of a folder: its subfolders (with file counts at any depth) and the files right in it, with their notes. */
   listFolder(path: string): Promise<{ folders: Category[]; files: FileEntry[] }>
-  /** Bytes of a PDF/PNG/JPG inside the main folder or "My notes" (read-only; anything else is refused). */
+  /** Bytes of a file inside a main folder or the app folder's notes folders (read-only; anything else is refused). */
   readFile(path: string): Promise<Uint8Array>
   /**
-   * Saves the marks of `original` (a file inside the main folder) in the "My notes" folder next to the main folder.
+   * Saves the marks of `original` (a file inside a main folder) in its main folder's folder in the app folder's My notes.
    * `fromBase`: they were made on the notes' base page, not on a clean original. The original is never written.
    */
   saveNotes(original: string, marks: unknown, fromBase: boolean): Promise<void>
-  /** Saves `original` merged with its marks into "My notes", replacing an earlier export. Resolves to its path from "My notes" on. */
+  /** Saves `original` merged with its marks into Import-export notes, replacing an earlier export. Resolves to its path from the app folder on. */
   exportNoteCopy(original: string, bytes: Uint8Array): Promise<string>
   /** What the notes version of `original` opens with. */
   openNotes(original: string): Promise<NotesOpened>
   /** The filled-in copy of a Word worksheet in "My notes" (a full path), or null when there is none yet. */
   worksheetCopy(original: string): Promise<string | null>
+  /** The app folder ("Bandicroc Projector"), holding My notes, Import-export notes and Import-export settings. */
+  appFolder(): Promise<string>
+  /** Picks a new place for the app folder and moves it there with everything in it. Null if cancelled; throws why a place can't be used. */
+  chooseAppFolder(): Promise<string | null>
+  /** Opens the app folder in Explorer. */
+  openAppFolder(): Promise<void>
   /**
    * Saves a filled-in Word worksheet as "<my name> <file>" in "My notes", replacing the earlier copy. The original is
    * never written. Resolves to the copy's full path and its path from "My notes" on.

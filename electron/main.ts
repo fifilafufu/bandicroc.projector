@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, shell } from 'electron'
 import { copyFile, readFile, rm, stat as fsStat } from 'node:fs/promises'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
@@ -8,7 +8,8 @@ import { cleanLatitude, sunClock } from '../shared/sun'
 import { isWebLink } from '../shared/classes'
 import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type FileEntry, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
-import { isNoteCopy, isWordFile, notesPathFor, openNotes, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from './notes'
+import { NOTES_IO_FOLDER, exportPathFor, isNoteCopy, isWordFile, notesPathFor, openNotes, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from './notes'
+import { appFolder, appSubfolder, chooseAppFolder, moveOldNotesIn, notesRoots, openAppFolder } from './appFolder'
 import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan, pickPresets } from './plan'
 import { forgetNote, loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
 import { startReminders } from './reminders'
@@ -64,10 +65,11 @@ async function mainFolderOf(path: string): Promise<string | null> {
   return mainFolders.filter((m) => isInside(m, path)).sort((a, b) => b.length - a.length)[0] ?? null
 }
 
-/** The UI may only read PDF/PNG/JPG files inside a main folder, and the copies in their "My notes". */
+/** The UI may only read the files it shows inside a main folder, and the copies in the app folder's notes folders. */
 async function checkReadable(path: string): Promise<'ok' | 'not-allowed' | 'not-found'> {
   const { mainFolders } = await loadSettings()
-  if (!isSupportedFile(path) || !mainFolders.some((m) => isInside(m, path) || isNoteCopy(m, path))) return 'not-allowed'
+  const app = await appFolder()
+  if (!isSupportedFile(path) || !(mainFolders.some((m) => isInside(m, path)) || isNoteCopy(app, path))) return 'not-allowed'
   return (await checkFolder(path)) === 'not-a-folder' ? 'ok' : 'not-found'
 }
 
@@ -80,11 +82,12 @@ const samePath = (a: string, b: string): boolean => a.toLowerCase() === b.toLowe
 async function worksheetCopy(original: string): Promise<string | null> {
   const mainFolder = await mainFolderOf(original)
   if (!mainFolder || !isWordFile(original)) return null
+  const app = await appFolder()
   const saved = (await loadNotesIndex())
-    .filter((e) => samePath(e.originalPath, original) && isWordFile(e.copyPath) && isNoteCopy(mainFolder, e.copyPath))
+    .filter((e) => samePath(e.originalPath, original) && isWordFile(e.copyPath) && isNoteCopy(app, e.copyPath))
     .sort((a, b) => (b.lastEdited ?? '').localeCompare(a.lastEdited ?? ''))
     .map((e) => e.copyPath)
-  const named = worksheetPathFor(mainFolder, original, (await loadSettings()).ownerName)
+  const named = worksheetPathFor(await notesRoots(mainFolder), mainFolder, original, (await loadSettings()).ownerName)
   for (const path of named ? [...saved, named] : saved) if ((await checkFolder(path)) === 'not-a-folder') return path
   return null
 }
@@ -225,14 +228,14 @@ function registerIpc(): void {
     await checkListable(categoryPath)
     const sections = await listCategoryFiles(categoryPath)
     const mainFolder = await mainFolderOf(categoryPath)
-    const noted = mainFolder ? await withNotes(mainFolder, sections) : sections
+    const noted = mainFolder ? await withNotes(await notesRoots(mainFolder), mainFolder, sections) : sections
     return Promise.all(noted.map(async (s) => ({ ...s, files: await withWorksheets(s.files) })))
   })
   ipcMain.handle('folder:level', async (_e, dir: string) => {
     await checkListable(dir)
     const { folders, files } = await listFolder(dir)
     const mainFolder = await mainFolderOf(dir)
-    const withNoteCopies = mainFolder ? (await withNotes(mainFolder, [{ title: '', files }]))[0].files : files
+    const withNoteCopies = mainFolder ? (await withNotes(await notesRoots(mainFolder), mainFolder, [{ title: '', files }]))[0].files : files
     return { folders, files: await withWorksheets(withNoteCopies) }
   })
   ipcMain.handle('file:read', async (_e, path: string) => {
@@ -241,11 +244,13 @@ function registerIpc(): void {
     return new Uint8Array(await readFile(path))
   })
   // The UI only says which original the notes are of; the target path is worked out here, inside "My notes".
-  async function notesTarget(original: string): Promise<{ mainFolder: string; target: string }> {
+  async function notesTarget(original: string, where: 'notes' | 'export' = 'notes'): Promise<{ target: string }> {
     const mainFolder = await mainFolderOf(original)
-    const target = mainFolder && (await checkReadable(original)) === 'ok' ? notesPathFor(mainFolder, original) : null
-    if (!mainFolder || !target) throw new Error('This file can’t be saved to My notes.')
-    return { mainFolder, target }
+    const roots = mainFolder ? await notesRoots(mainFolder) : null
+    const place = where === 'notes' ? notesPathFor : exportPathFor
+    const target = mainFolder && roots && (await checkReadable(original)) === 'ok' ? place(roots, mainFolder, original) : null
+    if (!target) throw new Error('This file can’t be saved to My notes.')
+    return { target }
   }
   ipcMain.handle('notes:save', async (_e, original: string, marks: unknown, fromBase: boolean) => {
     const { target } = await notesTarget(original)
@@ -253,28 +258,34 @@ function registerIpc(): void {
     await recordNote(original, target)
   })
   ipcMain.handle('notes:export', async (_e, original: string, bytes: Uint8Array) => {
-    const { mainFolder, target } = await notesTarget(original)
+    const { target } = await notesTarget(original, 'export')
     await writeNoteCopy(target, bytes)
-    return shownNotesPath(mainFolder, target)
+    return shownNotesPath(await appFolder(), target)
   })
   ipcMain.handle('notes:open', async (_e, original: string) => {
     const mainFolder = await mainFolderOf(original)
-    const target = mainFolder ? notesPathFor(mainFolder, original) : null
+    const target = mainFolder ? notesPathFor(await notesRoots(mainFolder), mainFolder, original) : null
     if (!target) throw new Error('This file has no notes.')
     return openNotes(target)
   })
   ipcMain.handle('worksheet:copy', (_e, original: string) => worksheetCopy(original))
+  ipcMain.handle('appFolder:get', () => appFolder())
+  ipcMain.handle('appFolder:choose', (e) => chooseAppFolder(BrowserWindow.fromWebContents(e.sender)))
+  ipcMain.handle('appFolder:open', () => openAppFolder())
   // A copy of my filled-in worksheet, saved where I pick to send it on. The originals and the main folders are never written.
   ipcMain.handle('worksheet:export', async (e, original: string) => {
     const copy = await worksheetCopy(original)
     if (!copy) throw new Error('Fill in the worksheet and save it first.')
     const win = BrowserWindow.fromWebContents(e.sender)
-    const options = { title: 'Save a copy of your worksheet', defaultPath: join(app.getPath('downloads'), basename(copy)), filters: [{ name: 'Word file', extensions: ['docx'] }] }
+    const { notesExportFolder } = await loadSettings()
+    const start = notesExportFolder && (await checkFolder(notesExportFolder)) === 'ok' ? notesExportFolder : await appSubfolder(NOTES_IO_FOLDER)
+    const options = { title: 'Save a copy of your worksheet', defaultPath: join(start, basename(copy)), filters: [{ name: 'Word file', extensions: ['docx'] }] }
     const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
     if (result.canceled || !result.filePath) return null
     const target = resolve(result.filePath.toLowerCase().endsWith('.docx') ? result.filePath : `${result.filePath}.docx`)
     const { mainFolders } = await loadSettings()
     if (mainFolders.some((m) => isInside(m, target))) throw new Error('Pick a place outside your main folders, such as Desktop or Downloads.')
+    await updateSettings({ notesExportFolder: dirname(target) })
     if (samePath(target, resolve(copy))) return target
     await copyFile(copy, target)
     return target
@@ -285,7 +296,7 @@ function registerIpc(): void {
     const mainFolder = await mainFolderOf(original)
     if (!mainFolder || !isWordFile(original)) throw new Error('This file has no filled-in copy.')
     for (let copy = await worksheetCopy(original), left = 10; copy && left > 0; copy = await worksheetCopy(original), left--) {
-      if (!isNoteCopy(mainFolder, copy) || isInside(mainFolder, copy)) throw new Error('This file has no filled-in copy.')
+      if (!isNoteCopy(await appFolder(), copy) || isInside(mainFolder, copy)) throw new Error('This file has no filled-in copy.')
       await shell.trashItem(copy)
       await forgetNote(copy)
     }
@@ -296,14 +307,14 @@ function registerIpc(): void {
     if (!mainFolder || !isWordFile(original) || (await checkReadable(original)) !== 'ok') throw new Error('This file can’t be saved to My notes.')
     // A Word file is a zip: anything else isn't one.
     if (!(bytes instanceof Uint8Array) || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error('This isn’t a Word file.')
-    const target = worksheetPathFor(mainFolder, original, (await loadSettings()).ownerName)
+    const target = worksheetPathFor(await notesRoots(mainFolder), mainFolder, original, (await loadSettings()).ownerName)
     if (!target) throw new Error('Type your name first.')
     const earlier = await worksheetCopy(original)
     await writeNoteCopy(target, bytes)
     await recordNote(original, target)
     // Saved under another name before (my name changed): one copy is kept, the new one.
     if (earlier && !samePath(earlier, target)) await rm(earlier, { force: true }).catch(() => {})
-    return { path: target, shown: shownNotesPath(mainFolder, target) }
+    return { path: target, shown: shownNotesPath(await appFolder(), target) }
   })
   ipcMain.handle('blocks:get', () => loadBlocks())
   ipcMain.handle('blocks:save', (_e, data: CalendarBlocks) => saveBlocks(data))
@@ -362,6 +373,8 @@ app.whenReady().then(async () => {
 
   // A failed move just means starting with the first-run screen, so it must not stop the app.
   await migrateOldDataDir().catch(() => {})
+  // Notes from before the app folder move into it; if that fails they stay where they were and are moved next time.
+  await moveOldNotesIn().catch(() => {})
   await loadTheme().catch(() => {})
   registerIpc()
   registerFileProtocol()

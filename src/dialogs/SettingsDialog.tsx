@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { cleanOwnerName } from '../../shared/docx'
 import type { ShortcutMap } from '../../shared/shortcuts'
 import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
@@ -111,15 +111,64 @@ export function SettingsDialog({
       </section>
       <section className="settings-section">
         <div className="section-title">
+          <span>Files</span>
+        </div>
+        <AppFolderRow />
+      </section>
+      <section className="settings-section">
+        <div className="section-title">
           <span>Reset</span>
         </div>
-        <Row title="Reset everything" text="Deletes all settings, themes, the calendar, goals and My notes, and starts again like a new install. Your original files stay.">
+        <Row title="Reset everything" text="Deletes all settings, themes, the calendar, goals, My notes and Import-export notes, and starts again like a new install. Your original files and Import-export settings stay.">
           <button className="btn btn-small btn-danger" onClick={() => setPage('reset')}>
             Reset…
           </button>
         </Row>
       </section>
     </Dialog>
+  )
+}
+
+/** Where the app folder is, a button to open it in Explorer, and Change… to move it. */
+function AppFolderRow() {
+  const [folder, setFolder] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const [moving, setMoving] = useState(false)
+  useEffect(() => {
+    window.api.appFolder().then(setFolder, () => setFolder(null))
+  }, [])
+  async function change() {
+    setProblem(null)
+    setMoving(true)
+    try {
+      const moved = await window.api.chooseAppFolder()
+      if (moved) setFolder(moved)
+    } catch (error) {
+      const message = error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(error)
+      setProblem(/EBUSY|EPERM/.test(message) ? 'A file in it is open in another program. Close it and try again.' : message)
+    } finally {
+      setMoving(false)
+    }
+  }
+  return (
+    <Row
+      title="App folder"
+      text={
+        <>
+          My notes, Import-export notes and Import-export settings are kept in <code className="path">{folder ?? '…'}</code>. Change… moves it, with everything in it.
+          {problem && <span className="error"> {problem}</span>}
+        </>
+      }
+    >
+      <div className="setting-buttons">
+        <button className="btn btn-small" onClick={() => void window.api.openAppFolder()}>
+          Open
+        </button>
+        <button className="btn btn-small" onClick={() => void change()} disabled={moving}>
+          {moving ? 'Moving…' : 'Change…'}
+        </button>
+      </div>
+    </Row>
   )
 }
 

@@ -1,49 +1,74 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { promises as fs } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import type { FileEntry } from '../shared/types'
-import { isNoteCopy, notesPathFor, openNotes, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from '../electron/notes'
+import { exportPathFor, isNoteCopy, notesFoldersToRemove, notesNameFor, originalNameOf, notesPathFor, openNotes, rootsIn, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from '../electron/notes'
 
 const main = join('C:/', 'school', 'Materials')
+const app = join('C:/', 'Users', 'me', 'Documents', 'Bandicroc Projector')
+const roots = rootsIn(app, 'Materials')
 
 describe('notesPathFor', () => {
-  it('mirrors the category and sub-folders in "My notes" next to the main folder', () => {
-    expect(notesPathFor(main, join(main, 'TESTY', 'Part 1', 'test.pdf'))).toBe(join('C:/', 'school', 'My notes', 'TESTY', 'Part 1', 'test.pdf'))
+  it("mirrors the main folder's folders in its own folder in the app folder's My notes", () => {
+    expect(notesPathFor(roots, main, join(main, 'TESTY', 'Part 1', 'test.pdf'))).toBe(join(app, 'My notes', 'Materials', 'TESTY', 'Part 1', 'test.pdf'))
+  })
+  it('puts exports in Import-export notes, mirrored the same way', () => {
+    expect(exportPathFor(roots, main, join(main, 'TESTY', 'a.png'))).toBe(join(app, 'Import-export notes', 'Materials', 'TESTY', 'a.png'))
   })
   it('never points inside the main folder or at the original', () => {
     const original = join(main, 'MAPY', 'map.png')
-    const target = notesPathFor(main, original)!
+    const target = notesPathFor(roots, main, original)!
     expect(target).not.toBe(original)
     expect(target.startsWith(main + '\\') || target.startsWith(main + '/')).toBe(false)
   })
+  it('refuses an app folder inside the main folder', () => {
+    const inside = rootsIn(join(main, 'Bandicroc Projector'), 'Materials')
+    expect(notesPathFor(inside, main, join(main, 'TESTY', 'a.pdf'))).toBeNull()
+  })
   it('refuses files outside the main folder', () => {
-    expect(notesPathFor(main, join('C:/', 'school', 'other.pdf'))).toBeNull()
-    expect(notesPathFor(main, join(main, '..', 'Materials2', 'a.pdf'))).toBeNull()
+    expect(notesPathFor(roots, main, join('C:/', 'school', 'other.pdf'))).toBeNull()
+    expect(notesPathFor(roots, main, join(main, '..', 'Materials2', 'a.pdf'))).toBeNull()
   })
   it('refuses other file types', () => {
-    expect(notesPathFor(main, join(main, 'TESTY', 'notes.txt'))).toBeNull()
+    expect(notesPathFor(roots, main, join(main, 'TESTY', 'notes.txt'))).toBeNull()
   })
-  it('refuses a main folder that is a drive root', () => {
-    const root = join('D:', '/')
-    expect(notesPathFor(root, join(root, 'TESTY', 'a.pdf'))).toBeNull()
+})
+
+describe('notesNameFor', () => {
+  it("is the main folder's name, made unique", () => {
+    expect(notesNameFor(main, [])).toBe('Materials')
+    expect(notesNameFor(join('D:/', 'other', 'Materials'), ['materials', 'Materials 2'])).toBe('Materials 3')
+  })
+})
+
+describe('originalNameOf', () => {
+  it('gives the file that marks and base pages in My notes belong to', () => {
+    expect(originalNameOf('Oils.PDF.marks.json')).toBe('oils.pdf')
+    expect(originalNameOf('a.pdf.base.pdf')).toBe('a.pdf')
+    expect(originalNameOf('Painting')).toBe('painting')
   })
 })
 
 describe('shownNotesPath', () => {
-  it('shows the path from "My notes" on', () => {
-    expect(shownNotesPath(main, join('C:/', 'school', 'My notes', 'TESTY', 'a.pdf'))).toBe(join('My notes', 'TESTY', 'a.pdf'))
+  it('shows the path from the app folder on', () => {
+    expect(shownNotesPath(app, join(app, 'My notes', 'Materials', 'TESTY', 'a.pdf'))).toBe(join('My notes', 'Materials', 'TESTY', 'a.pdf'))
   })
 })
 
 describe('isNoteCopy', () => {
-  const notes = join('C:/', 'school', 'My notes')
+  it('accepts shown files in My notes and Import-export notes only', () => {
+    expect(isNoteCopy(app, join(app, 'My notes', 'Materials', 'a.pdf'))).toBe(true)
+    expect(isNoteCopy(app, join(app, 'Import-export notes', 'Materials', 'a.pdf'))).toBe(true)
+    expect(isNoteCopy(app, join(app, 'My notes', 'Materials', 'a.pdf.marks.json'))).toBe(false)
+    expect(isNoteCopy(app, join(app, 'Import-export settings', 'plan.pdf'))).toBe(false)
+    expect(isNoteCopy(app, join(main, 'TESTY', 'a.pdf'))).toBe(false)
+  })
+})
 
-  it('accepts PDF/PNG/JPG files in "My notes" only', () => {
-    expect(isNoteCopy(main, join(notes, 'TESTY', 'a.pdf'))).toBe(true)
-    expect(isNoteCopy(main, join(notes, 'TESTY', 'a.pdf.marks.json'))).toBe(false)
-    expect(isNoteCopy(main, join('C:/', 'school', 'My notes 2', 'a.pdf'))).toBe(false)
-    expect(isNoteCopy(main, join(main, 'TESTY', 'a.pdf'))).toBe(false)
+describe('notesFoldersToRemove', () => {
+  it("takes the app folder's notes folders and old My notes, never Import-export settings or the materials", () => {
+    expect(notesFoldersToRemove(app, [main], [], [])).toEqual([join(app, 'My notes'), join(app, 'Import-export notes'), join('C:/', 'school', 'My notes')].map((p) => resolve(p)))
   })
 })
 
@@ -51,8 +76,10 @@ describe('notes on disk', () => {
   let dir: string
   let materials: string
   let file: FileEntry
-  const target = () => notesPathFor(materials, file.path)!
-  const listed = async () => (await withNotes(materials, [{ title: '', files: [file] }]))[0].files[0]
+  const roots = () => rootsIn(join(dir, 'Bandicroc Projector'), 'Materials')
+  const target = () => notesPathFor(roots(), materials, file.path)!
+  const exported = () => exportPathFor(roots(), materials, file.path)!
+  const listed = async () => (await withNotes(roots(), materials, [{ title: '', files: [file] }]))[0].files[0]
 
   beforeEach(async () => {
     dir = await fs.mkdtemp(join(tmpdir(), 'notes-'))
@@ -69,10 +96,10 @@ describe('notes on disk', () => {
   it('lists nothing for a file without notes', async () => {
     expect((await listed()).notes).toBeUndefined()
   })
-  it('an export sits next to the marks and doesn’t count as their size', async () => {
+  it('an export goes to Import-export notes and doesn’t count as the notes’ size', async () => {
     await writeNoteMarks(target(), {}, false)
-    await writeNoteCopy(target(), new Uint8Array(500))
-    expect((await listed()).notes).toMatchObject({ exported: true, size: 2 })
+    await writeNoteCopy(exported(), new Uint8Array(500))
+    expect((await listed()).notes).toMatchObject({ exported: true, size: 2, path: exported() })
   })
   it('an older copy becomes the base page, moved rather than stored twice', async () => {
     await writeNoteCopy(target(), new Uint8Array(500))

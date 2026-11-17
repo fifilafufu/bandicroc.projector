@@ -29,7 +29,7 @@ export function ResetDialog({ onClose }: { onClose: () => void }) {
       <ul className="reset-list">
         <li>your settings, themes and keyboard shortcuts</li>
         <li>your calendar: blocks, presets, topics, done marks and goals</li>
-        <li>the “My notes” folder with all your marks and exported copies (it goes to the Recycle Bin, so you can still get it back from there)</li>
+        <li>the “My notes” and “Import-export notes” folders with all your marks, filled-in worksheets and exported copies (they go to the Recycle Bin, so you can still get them back from there); “Import-export settings” stays</li>
       </ul>
       <p className="helper">Your original files in the main folder are not touched. The app then starts again like a new install. To keep a copy first, use Plan file in Edit calendar, and Export… for goals and themes.</p>
       <form

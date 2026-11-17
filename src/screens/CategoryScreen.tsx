@@ -61,7 +61,7 @@ function FileCard({ file, notes, onOpen, tour }: EntryProps) {
   )
 }
 
-/** Far right of a notes pair: merges the notes with the file into a PDF/PNG/JPG in "My notes". */
+/** Far right of a notes pair: merges the notes with the file into a PDF/PNG/JPG in "Import-export notes". */
 function ExportButton({ file, busy, onExport, tour }: { file: FileEntry; busy: boolean; onExport: () => void; tour?: string }) {
   const kind = file.name.split('.').pop()!.toUpperCase()
   const label = busy

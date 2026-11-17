@@ -26,7 +26,8 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   preload.ts       safe bridge: exposes only the functions the UI needs
   files.ts         scan main folder, watch for changes, list PDF/PNG/JPG/DOCX only
   store.ts         read/write JSON data files (atomic write: temp file + rename)
-  notes.ts         save annotated copies into "My notes", keep the index
+  notes.ts         where notes, exports and filled-in worksheets go in the app folder; save them, keep the index
+  appFolder.ts     the app folder ("Bandicroc Projector"): where it is, each main folder's name in it, moving it, moving old "My notes" in
 /src (UI, React)
   app/             routing between screens, global keyboard shortcuts
   screens/         FirstRun, Home, Category, Viewer, Calendar
@@ -39,12 +40,12 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
 /tests             vitest + playwright
 ```
 
-The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside "My notes", so originals can't be overwritten even by a bug in the UI.
+The UI never touches the disk directly. It asks the main process through a small, fixed set of functions (list folder, read file, save note copy, load/save data). The "save note copy" function refuses any path outside the app folder's notes folders, so originals can't be overwritten even by a bug in the UI.
 
 Running from the project, the `BANDICROC_DATA_DIR` environment variable points the app at a test data folder instead.
 
 Data files in `%APPDATA%\BandicrocProjector\` (before the rename to Bandicroc Projector this was `%APPDATA%\ClassMaterials\`; on first start, if only the old folder exists, its `settings.json` is moved over):
-- `settings.json` — main folders (`mainFolders`), names set in the app (`folderNames`, by path), hidden names (`hiddenNames`), mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene, zoom, nights and mirroring (`zenScene`, `zenZoom`, `zenNights`, `zenFlip`), breathing seconds (`breath`), latitude (`latitude`), tours already seen (`toursSeen`), my name for filled-in worksheets (`ownerName`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off, break notifications on/off (`breakNotifications`), the folder plan, presets, goals and theme files were last exported to or imported from (`exportFolder`), where the window was last time (`windowState`: x, y, width, height, maximized; `shared/windowState.ts`)
+- `settings.json` — main folders (`mainFolders`), names set in the app (`folderNames`, by path), hidden names (`hiddenNames`), mode (`themeMode`), theme (`themeId`), UI scale, shortcuts, calendar view (`calendarView`), zen scene, zoom, nights and mirroring (`zenScene`, `zenZoom`, `zenNights`, `zenFlip`), breathing seconds (`breath`), latitude (`latitude`), tours already seen (`toursSeen`), my name for filled-in worksheets (`ownerName`), calendar time range, calendar start date (`calendarBeginsOn`), days off, block palette, notifications on/off, break notifications on/off (`breakNotifications`), the folder plan, presets, goals and theme files were last exported to or imported from (`exportFolder`, Import-export settings until then), where a filled-in worksheet was last sent on (`notesExportFolder`, Import-export notes until then), the app folder (`appFolder`, null for DocumentsBandicroc Projector) and each main folder's folder name in it (`notesNames`), where the window was last time (`windowState`: x, y, width, height, maximized; `shared/windowState.ts`)
 - `themes.json` — `Theme[]` (`shared/theme.ts`): your own themes, and edited built-ins under the built-in's id
 - `notes-index.json` — `{ originalPath, copyPath, lastEdited }[]`; a Word worksheet's entry points at its filled-in copy
 - `lessons.json` — from the lessons list, which was removed after 3.7. The app no longer reads it, and an existing file is left where it is
