@@ -20,8 +20,8 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
   const [plan, setPlan] = useState<PlanFile | null>(null)
   // What happens to my goals: they stay unless I choose otherwise.
   const [goalsMode, setGoalsMode] = useState<PlanGoalsMode>('keep')
-  /** Replacing was confirmed; the plan has presets I don't have, so it asks about them. */
-  const [askingPresets, setAskingPresets] = useState(false)
+  /** Whether the plan's presets I don't have come along (with their blocks). */
+  const [addPresets, setAddPresets] = useState(true)
   const [saved, setSaved] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -43,53 +43,25 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
     else setPlan(picked)
   }
 
-  async function replace(addNew = true) {
+  async function replace(addNew: boolean) {
     try {
       const incoming = planWithMyPresets(plan!, presets, addNew)
       const result = planGoals(incoming.calendar.blocks, plan!.goals, goals, goalsMode)
       onImported(await window.api.applyPlan({ ...incoming, goals: result.goals, calendar: { ...incoming.calendar, blocks: result.blocks } }))
     } catch {
       setPlan(null)
-      setAskingPresets(false)
       setProblem('Couldn’t import the plan.')
     }
   }
 
   const fresh = plan ? newPresets(plan, presets) : []
-
-  if (plan && askingPresets) {
-    const used = plan.calendar.blocks.filter((b) => fresh.some((p) => p.title === b.title)).length
-    return (
-      <Dialog title="Add this plan’s presets?" onClose={onClose}>
-        <p className="helper">This plan has {count(fresh.length, 'preset')} you don’t have:</p>
-        <div className="starter-preset-list">
-          {fresh.map((p) => (
-            <span key={p.id} className="preset-chip">
-              {p.emoji && <span aria-hidden="true">{p.emoji}</span>}
-              {p.title}
-            </span>
-          ))}
-        </div>
-        <p className="helper">
-          Add puts them in your preset bar and their {count(used, 'block')} on the calendar. Leave out keeps your presets as they are, and those blocks don’t come along.
-        </p>
-        <div className="dialog-actions">
-          <button className="btn" onClick={() => replace(false)}>
-            Leave them out
-          </button>
-          <button className="btn btn-primary" onClick={() => replace(true)}>
-            Add them
-          </button>
-        </div>
-      </Dialog>
-    )
-  }
+  const used = plan ? plan.calendar.blocks.filter((b) => fresh.some((p) => p.title === b.title)).length : 0
 
   if (plan) {
     return (
       <Dialog title="Replace your calendar?" onClose={onClose}>
         <p className="helper">
-          This plan has {count(plan.calendar.blocks.length, 'block')} and {count(plan.goals.length, 'goal')}. It replaces the blocks on this calendar, with their topics and done marks, and its colours, days off, time range and start date. Your presets stay. This can’t be undone: to keep what’s here, cancel and export it first.
+          This plan has {count(plan.calendar.blocks.length, 'block')} and {count(plan.goals.length, 'goal')}. It replaces the blocks on this calendar, with their topics and done marks, and its colours, days off, time range and start date. Your presets stay{fresh.length > 0 ? `; below you choose whether to add the plan’s ${count(fresh.length, 'preset')} you don’t have` : ''}. This can’t be undone: to keep what’s here, cancel and export it first.
         </p>
         <div className="lesson-field">
           <span className="field-label">Goals</span>
@@ -108,11 +80,43 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
           </div>
         </div>
         <p className="helper">{goalsText(goalsMode, goals, plan)}</p>
+        {fresh.length > 0 && (
+          <>
+            <div className="lesson-field">
+              <span className="field-label">Presets you don’t have</span>
+              <div className="starter-preset-list">
+                {fresh.map((p) => (
+                  <span key={p.id} className="preset-chip">
+                    {p.emoji && <span aria-hidden="true">{p.emoji}</span>}
+                    {p.title}
+                  </span>
+                ))}
+              </div>
+              <div className="segmented" role="group" aria-label="Presets you don’t have">
+                {(
+                  [
+                    [true, 'Add them'],
+                    [false, 'Leave them out']
+                  ] as const
+                ).map(([add, label]) => (
+                  <button key={label} type="button" className={addPresets === add ? 'active' : ''} aria-pressed={addPresets === add} onClick={() => setAddPresets(add)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="helper">
+              {addPresets
+                ? `They go in your preset bar and their ${count(used, 'block')} on the calendar.`
+                : `Your presets stay as they are, and their ${count(used, 'block')} don’t come along.`}
+            </p>
+          </>
+        )}
         <div className="dialog-actions">
           <button className="btn" onClick={() => setPlan(null)}>
             Cancel
           </button>
-          <button className="btn btn-primary" onClick={() => (fresh.length > 0 ? setAskingPresets(true) : replace())}>
+          <button className="btn btn-primary" onClick={() => replace(fresh.length === 0 || addPresets)}>
             Replace my calendar
           </button>
         </div>
