@@ -20,14 +20,28 @@ export async function appSubfolder(name: typeof NOTES_FOLDER | typeof NOTES_IO_F
 
 const sameKey = (a: string, b: string) => resolve(a).toLowerCase() === resolve(b).toLowerCase()
 
-/** The name of a main folder's own folders in My notes and Import-export notes, given once and kept. */
-export async function notesName(mainFolder: string): Promise<string> {
-  const { notesNames } = await loadSettings()
-  const known = Object.entries(notesNames).find(([path]) => sameKey(path, mainFolder))
-  if (known) return known[1]
-  const name = notesNameFor(mainFolder, Object.values(notesNames))
-  await updateSettings({ notesNames: { ...notesNames, [mainFolder]: name } })
-  return name
+// Names are given one at a time, so two main folders with the same name never get the same notes folder.
+let naming: Promise<unknown> = Promise.resolve()
+
+/**
+ * The name of a main folder's own folders in My notes and Import-export notes, given once and kept. A main folder
+ * that took the place of one no longer on Home (Change… on Home, after moving the materials) gets that one's name
+ * back when it has the same folder name, so its notes are found again.
+ */
+export function notesName(mainFolder: string): Promise<string> {
+  const run = naming.catch(() => undefined).then(async () => {
+    const { notesNames, mainFolders } = await loadSettings()
+    const known = Object.entries(notesNames).find(([path]) => sameKey(path, mainFolder))
+    if (known) return known[1]
+    const wanted = notesNameFor(mainFolder, [])
+    const left = Object.entries(notesNames).find(([path, name]) => name.toLowerCase() === wanted.toLowerCase() && !mainFolders.some((m) => sameKey(m, path)))
+    const kept = left ? Object.fromEntries(Object.entries(notesNames).filter(([path]) => path !== left[0])) : notesNames
+    const name = left ? left[1] : notesNameFor(mainFolder, Object.values(notesNames))
+    await updateSettings({ notesNames: { ...kept, [mainFolder]: name } })
+    return name
+  })
+  naming = run
+  return run
 }
 
 /** Where a main folder's notes go. */
@@ -123,6 +137,19 @@ async function exportedCopies(folder: string): Promise<string[]> {
 export async function moveOldNotesIn(): Promise<void> {
   const { mainFolders } = await loadSettings()
   const moves: [string, string][] = []
+  try {
+    await moveEach(mainFolders, moves)
+  } finally {
+    // Each index entry follows the move of the file itself, or of a folder it was in, also when a later move failed.
+    if (moves.length > 0)
+      await rewriteNotesIndex((path) => {
+        for (const [from, to] of moves) if (sameKey(path, from) || isInside(from, path)) return join(to, relative(from, path))
+        return path
+      })
+  }
+}
+
+async function moveEach(mainFolders: string[], moves: [string, string][]): Promise<void> {
   for (const mainFolder of mainFolders) {
     const main = resolve(mainFolder)
     if (dirname(main) === main) continue
@@ -145,10 +172,4 @@ export async function moveOldNotesIn(): Promise<void> {
     }
     if ((await fs.readdir(old).catch(() => ['?'])).length === 0) await fs.rmdir(old).catch(() => {})
   }
-  if (moves.length === 0) return
-  // Each index entry follows the move of the file itself, or of a folder it was in.
-  await rewriteNotesIndex((path) => {
-    for (const [from, to] of moves) if (sameKey(path, from) || isInside(from, path)) return join(to, relative(from, path))
-    return path
-  })
 }

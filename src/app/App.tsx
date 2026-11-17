@@ -160,6 +160,9 @@ export function App() {
     if (others.some((f) => same(f, path))) return 'That folder is already on Home.'
     if (others.some((f) => isInsidePath(f, path))) return 'That folder is inside one already on Home, so its files are there already.'
     if (others.some((f) => isInsidePath(path, f))) return 'That folder holds one already on Home. Remove that one first, then add this one.'
+    // Notes are never kept inside the materials.
+    const appFolder = await window.api.appFolder()
+    if (same(appFolder, path) || isInsidePath(appFolder, path) || isInsidePath(path, appFolder)) return 'That is (or holds) the Bandicroc Projector folder, where your notes are kept. Pick the folder with your materials instead.'
     return null
   }
 
