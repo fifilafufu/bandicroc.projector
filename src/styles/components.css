@@ -1972,7 +1972,14 @@ button.home-calendar {
 .goal-pill:hover {
   border-color: var(--muted);
 }
-.goal-pill.high {
+/* Marked (high priority, new on import): a soft accent tint with an accent edge, never a bare line. */
+.goal-pill.high,
+.starter-preset-list .preset-chip.preset-new {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  color: var(--text);
+}
+.goal-pill.high:hover {
   border-color: var(--accent);
 }
 .goal-pill-name {
@@ -2348,10 +2355,6 @@ button.home-calendar {
 .starter-preset-list .preset-chip {
   cursor: default;
 }
-.starter-preset-list .preset-chip.preset-new {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
 @media (max-width: 560px) {
   .starter-kinds {
     grid-template-columns: 1fr;
@@ -2585,12 +2588,13 @@ button.home-calendar {
 .block-body[data-fit='2'] .block-title.has-emoji .block-name {
   display: none;
 }
-/* Drawn over the block, so a short block keeps its height for the text. */
+/* A one-time block or goal: a calm solid edge all round (a repeating block has its stripe on the left instead).
+   Drawn over the block, so a short block keeps its height for the text. */
 .block.one-time .block-body::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: 3px dashed color-mix(in srgb, var(--block-ink) 60%, var(--block-color));
+  border: 2.5px solid color-mix(in srgb, var(--block-ink) 32%, var(--block-color));
   border-radius: inherit;
   pointer-events: none;
 }
