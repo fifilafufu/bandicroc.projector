@@ -24,6 +24,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 - Now line: 2px accent, time label in the hours column, 8px dot on today; passed time = bg 45% over the grid, hatched (muted 16%, -45°, every 9px)
 - Today's column: surface with 5% accent and a 1px accent edge at 45%, the lightest column, never grey
 - Before the start date: faint diagonal lines (muted 9%, every 11px), no hour lines, day names 40%, dashed accent line where it starts, a small note when 2+ days wide
+- Files dialog (pinned folder): the blocks list gets 3/4 of the free height and Left out 1/4, each scrolling on its own, with the Left out heading kept on top
 - Block dialog folding sections: a 1px border line above each, a 14px/600 heading with a muted chevron (turned when open), and when folded a 12.5px muted summary on the right. Inside, groups are split by a 1px dashed border line and can have a small label (stat label style)
 
 ## Zen view

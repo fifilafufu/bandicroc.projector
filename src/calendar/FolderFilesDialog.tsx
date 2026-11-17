@@ -129,28 +129,30 @@ export function FolderFilesDialog({
           />
         </label>
       </div>
-      <div className="folder-groups">
-        {groups.map((group, i) => (
-          <section key={i} className={`folder-group${over === `group:${i}` ? ' drop-into' : ''}`} {...dropProps({ group: i }, `group:${i}`)}>
-            <h3 className="folder-group-title">
-              Block {i + 1} · {fromStart[i] ? dayLabel(fromStart[i].date, now) : 'no block left for it'}
-            </h3>
-            <ul className="folder-file-list">{group.map((file) => fileRow(file, i))}</ul>
+      <div className="folder-panes">
+        <div className="folder-groups">
+          {groups.map((group, i) => (
+            <section key={i} className={`folder-group${over === `group:${i}` ? ' drop-into' : ''}`} {...dropProps({ group: i }, `group:${i}`)}>
+              <h3 className="folder-group-title">
+                Block {i + 1} · {fromStart[i] ? dayLabel(fromStart[i].date, now) : 'no block left for it'}
+              </h3>
+              <ul className="folder-file-list">{group.map((file) => fileRow(file, i))}</ul>
+            </section>
+          ))}
+          {dragging && (
+            <div className={`folder-group folder-group-new${over === 'new' ? ' drop-into' : ''}`} {...dropProps('new', 'new')}>
+              Drop here for a block of its own
+            </div>
+          )}
+          {groups.length === 0 && <p className="helper">No files go on blocks. Tick some below.</p>}
+        </div>
+        {leftOut.length > 0 && (
+          <section className="folder-group folder-left-out">
+            <h3 className="folder-group-title">Left out</h3>
+            <ul className="folder-file-list">{leftOut.map((file) => fileRow(file, null))}</ul>
           </section>
-        ))}
-        {dragging && (
-          <div className={`folder-group folder-group-new${over === 'new' ? ' drop-into' : ''}`} {...dropProps('new', 'new')}>
-            Drop here for a block of its own
-          </div>
         )}
-        {groups.length === 0 && <p className="helper">No files go on blocks. Tick some below.</p>}
       </div>
-      {leftOut.length > 0 && (
-        <section className="folder-group folder-left-out">
-          <h3 className="folder-group-title">Left out</h3>
-          <ul className="folder-file-list">{leftOut.map((file) => fileRow(file, null))}</ul>
-        </section>
-      )}
       <p className="helper">
         {placed === 0 ? 'Nothing goes on the blocks.' : `${placed === 1 ? '1 block gets' : `${placed} blocks get`} files.`} Files added to the folder later join at the end, {perClass === 1 ? 'one' : perClass} per block.
       </p>
