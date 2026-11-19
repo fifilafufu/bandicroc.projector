@@ -6,7 +6,7 @@ import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { pressed, tip } from '../app/shortcuts'
 import { Dialog } from '../components/Dialog'
 import { MinusIcon, PlusIcon } from '../components/icons'
-import { Toast } from '../components/Toast'
+import { Toast, useToast } from '../components/Toast'
 import { useIdle } from './useIdle'
 import { applyLook, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
 import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
@@ -14,7 +14,6 @@ import { ZOOM_STEP } from './zoom'
 import { errorText } from '../app/errorText'
 
 const IDLE_MS = 2000
-const TOAST_MS = 3500
 const MIN_ZOOM = 0.5
 const MAX_ZOOM = 3
 
@@ -74,7 +73,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   const [fill, setFill] = useState(!!startFilling)
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
+  const [toast, setToast] = useToast<{ text: string; error: boolean }>()
   const [ask, setAsk] = useState<{ kind: 'leave'; proceed: () => void } | { kind: 'name'; then?: () => void } | null>(null)
   const [nameText, setNameText] = useState('')
   /** The file on screen as it is on disk (without the viewer's bookmarks): what the answers are written into. */
@@ -202,12 +201,6 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
       setSaving(false)
     }
   }, [file.path])
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), TOAST_MS)
-    return () => clearTimeout(timer)
-  }, [toast])
 
   const zoomBy = useCallback((factor: number) => setZoom((z) => clamp(z * factor)), [])
 

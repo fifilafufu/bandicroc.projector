@@ -3,8 +3,7 @@ import type { FileEntry } from '../../shared/types'
 import { pressed } from '../app/shortcuts'
 import type { Annotations } from './useAnnotations'
 import { errorText } from '../app/errorText'
-
-const TOAST_MS = 3500
+import { useToast } from '../components/Toast'
 
 /** Asked before leaving the viewer. True means it's asking the user first, and calls `proceed` if they agree. */
 export type LeaveGuard = (proceed: () => void) => boolean
@@ -34,7 +33,7 @@ export interface SaveCopy {
  */
 export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSession): SaveCopy {
   const [saving, setSaving] = useState(false)
-  const [toast, setToast] = useState<SaveCopy['toast']>(
+  const [toast, setToast] = useToast<NonNullable<SaveCopy['toast']>>(
     file.path !== session.original ? { text: 'Marks from before this update are part of the page. You can add to them, but only newer marks can be erased.', error: false } : null
   )
   const [ask, setAsk] = useState<SaveCopy['ask']>(null)
@@ -74,12 +73,6 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
     },
     [session.original, session.opened]
   )
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), TOAST_MS)
-    return () => clearTimeout(timer)
-  }, [toast])
 
   // The save key (Ctrl+S unless changed) saves, also while typing in a text box (caught before the box keeps the key to itself).
   useEffect(() => {

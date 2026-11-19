@@ -4,6 +4,7 @@ import { daysLeftText, goalTimeText, upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { Goal } from '../../shared/types'
 import { FileIcon } from './icons'
+import { useToast } from './Toast'
 
 /**
  * The days left to the nearest goal (hours and minutes on its day). Reads the goals each time it's shown, so it's
@@ -12,13 +13,7 @@ import { FileIcon } from './icons'
  */
 export function DaysLeftPill({ onClick, onOpenFile }: { onClick: () => void; onOpenFile: (path: string) => Promise<boolean> }) {
   const [goals, setGoals] = useState<Goal[]>([])
-  const [missing, setMissing] = useState(false)
-
-  useEffect(() => {
-    if (!missing) return
-    const timer = setTimeout(() => setMissing(false), 3500)
-    return () => clearTimeout(timer)
-  }, [missing])
+  const [missing, setMissing] = useToast<true>()
 
   useEffect(() => {
     window.api.getGoals().then(setGoals)
@@ -36,7 +31,7 @@ export function DaysLeftPill({ onClick, onOpenFile }: { onClick: () => void; onO
     <button
       className={`goal-pill${nearest.highPriority ? ' high' : ''}`}
       data-tour="days-left"
-      onClick={() => (file ? void onOpenFile(file).then((opened) => setMissing(!opened)) : onClick())}
+      onClick={() => (file ? void onOpenFile(file).then((opened) => setMissing(opened ? null : true)) : onClick())}
       title={[nearest.title, dayLabel(nearest.date, now), goalTimeText(nearest), name && `opens ${name}`].filter(Boolean).join(', ')}
     >
       {file && <FileIcon />}

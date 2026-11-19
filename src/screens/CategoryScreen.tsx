@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { fileUrl, type Category, type CategoryView, type FileEntry, type NotesEntry } from '../../shared/types'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
 import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon, TrashIcon, WordIcon } from '../components/icons'
 import { ConfirmDelete } from '../calendar/ConfirmDelete'
-import { Toast } from '../components/Toast'
+import { Toast, useToast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 import { errorText } from '../app/errorText'
 
@@ -108,7 +108,7 @@ export function CategoryScreen({
 }) {
   const [level, setLevel] = useState<{ folders: Category[]; files: FileEntry[] } | null>(null)
   const [exporting, setExporting] = useState<string | null>(null)
-  const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null)
+  const [toast, setToast] = useToast<{ text: string; error: boolean }>()
   // The worksheet whose filled-in copy is about to be deleted (asks first).
   const [deleting, setDeleting] = useState<FileEntry | null>(null)
 
@@ -131,12 +131,6 @@ export function CategoryScreen({
       else onOpenFolder(category.path)
     })
   useFolderRefresh(load, [folder, category.path, onCategoryGone])
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), 3500)
-    return () => clearTimeout(timer)
-  }, [toast])
 
   async function onExport(file: FileEntry) {
     setExporting(file.path)

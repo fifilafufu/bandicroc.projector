@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
-import { blockColor, blockShades, blockVars, goalColor } from '../../shared/colors'
+import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -9,7 +9,7 @@ import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type TimeRange } from '../../shared/week'
 import { BackIcon, FileIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
-import { Toast } from '../components/Toast'
+import { Toast, useToast } from '../components/Toast'
 import { BlockDialog, WEEKDAYS } from './BlockDialog'
 import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
 import { calendarEdits, type Editing } from './calendarEdits'
@@ -102,7 +102,7 @@ export function WeekGrid({
   const [choosingStarter, setChoosingStarter] = useState(false)
   /** Presets read from a file, waiting for Replace or Add. */
   const [importingPresets, setImportingPresets] = useState<BlockPreset[] | null>(null)
-  const [presetNote, setPresetNote] = useState<{ text: string; error?: boolean } | null>(null)
+  const [presetNote, setPresetNote] = useToast<{ text: string; error?: boolean }>()
   const askedStarter = useRef(false)
   /** Off, the calendar is only to look at: everything that changes it is hidden. */
   const [editMode, setEditMode] = useState(false)
@@ -267,12 +267,6 @@ export function WeekGrid({
       setChoosingStarter(true)
     }
   }, [data])
-
-  useEffect(() => {
-    if (!presetNote) return
-    const timer = setTimeout(() => setPresetNote(null), 3500)
-    return () => clearTimeout(timer)
-  }, [presetNote])
 
   function applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add') {
     edits!.applyPresets(incoming, replaceOrAdd)

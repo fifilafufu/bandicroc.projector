@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext } from 'react'
+import { useToast } from '../components/Toast'
 import { assignFiles, pinnedBlocks } from '../../shared/folders'
 import type { ClassRecord, Goal, TimeBlock } from '../../shared/types'
 
@@ -39,12 +40,7 @@ export const fileName = (path: string): string => path.split(/[\\/]/).pop() ?? p
  */
 export function useGoalFile(): { open: (goal: Goal) => void; missing: string | null } {
   const { openFile } = useContext(CalendarFiles)
-  const [missing, setMissing] = useState<string | null>(null)
-  useEffect(() => {
-    if (!missing) return
-    const timer = setTimeout(() => setMissing(null), 3500)
-    return () => clearTimeout(timer)
-  }, [missing])
+  const [missing, setMissing] = useToast<string>()
   const open = (goal: Goal) => {
     const { file } = goal
     if (file) void openFile(file, { fill: file.toLowerCase().endsWith('.docx') }).then((opened) => setMissing(opened ? null : fileName(file)))
