@@ -1,19 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useWindowKeys } from '../app/keys'
 import { CloseIcon } from './icons'
 
 /** `onBack`, when given, is what Esc and a click outside do instead of closing (the × still closes). */
 export function Dialog({ title, onClose, onBack, children, className }: { title: string; onClose: () => void; onBack?: () => void; children: React.ReactNode; className?: string }) {
   const dismiss = onBack ?? onClose
   const backdrop = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // Only the dialog on top closes, not the one under it.
-      const open = document.querySelectorAll('.dialog-backdrop')
-      if (e.key === 'Escape' && open[open.length - 1] === backdrop.current) dismiss()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [dismiss])
+  useWindowKeys((e) => {
+    // Only the dialog on top closes, not the one under it.
+    const open = document.querySelectorAll('.dialog-backdrop')
+    if (e.key === 'Escape' && open[open.length - 1] === backdrop.current) dismiss()
+  })
 
   return (
     <div ref={backdrop} className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && dismiss()}>

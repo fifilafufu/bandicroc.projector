@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
+import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
@@ -71,20 +72,13 @@ export function WeekGrid({
 }) {
   const { data, change, classes, changeClasses, goals, changeGoals, failed, undo, redo } = useBlocks(daysOff)
   // Ctrl+Z and Ctrl+Y (the Undo and Redo keys from Settings) take back and redo calendar changes, unless typing or in a dialog.
-  const undoKeys = useRef({ undo, redo })
-  undoKeys.current = { undo, redo }
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement
-      if (typing || document.querySelector('.dialog-backdrop')) return
-      const back = pressed(e, 'undo')
-      if (!back && !pressed(e, 'redo')) return
-      e.preventDefault()
-      if (back ? undoKeys.current.undo() : undoKeys.current.redo()) setSelected([])
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  useWindowKeys((e) => {
+    if (isTyping(e) || dialogOpen()) return
+    const back = pressed(e, 'undo')
+    if (!back && !pressed(e, 'redo')) return
+    e.preventDefault()
+    if (back ? undo() : redo()) setSelected([])
+  })
   // Every change to the calendar, on the calendar as it is now.
   const edits = data ? calendarEdits({ data, change, classes, changeClasses, goals, changeGoals }, daysOff) : null
   const [picked, setPicked] = useState<BlockPreset | null>(null)
@@ -128,32 +122,28 @@ export function WeekGrid({
   // A drag that started on a preset ends in a click on it, which must not pick it.
   const skipClick = useRef(false)
   // Esc puts the picked preset down instead of leaving the screen.
-  useEffect(() => {
-    if (!picked) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || document.querySelector('.dialog-backdrop')) return
+  useWindowKeys(
+    (e) => {
+      if (e.key !== 'Escape' || dialogOpen()) return
       e.stopPropagation()
       setPicked(null)
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [picked])
+    },
+    { capture: true, enabled: picked !== null }
+  )
 
   // Del deletes the selected block, Esc only lets go of it.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+  useWindowKeys(
+    (e) => {
       const items = selectedItems.current
-      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement
-      if (!items.length || typing || document.querySelector('.dialog-backdrop')) return
+      if (!items.length || isTyping(e) || dialogOpen()) return
       if (e.key === 'Delete') askDelete(items)
       if (e.key === 'Escape') {
         e.stopPropagation()
         setSelected([])
       }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [])
+    },
+    { capture: true }
+  )
 
   function askDelete(items: CalendarClass[]) {
     if (items.length === 1) setDeleting(items[0])

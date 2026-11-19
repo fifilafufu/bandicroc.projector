@@ -3,6 +3,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { ShortcutId } from '../../shared/shortcuts'
 import type { FileEntry } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
+import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import { mergeLineRects, type Rect } from '../annotate/model'
 import type { Annotations } from '../annotate/useAnnotations'
@@ -187,25 +188,20 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
   }, [zoomBy])
 
   // Keys from Settings: zoom in and out, fit, actual size. Arrows, Page Up/Down, Home/End scroll natively.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (zoom === null) return
-      if ((e.target as Element).closest?.('input, textarea')) return
-      const actions: [ShortcutId, () => void][] = [
-        ['zoomIn', () => zoomBy(ZOOM_STEP)],
-        ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
-        ['fit', fit],
-        ['actualSize', () => zoomTo(1)]
-      ]
-      const action = actions.find(([id]) => pressed(e, id))?.[1]
-      if (action && !document.querySelector('.dialog-backdrop')) {
-        e.preventDefault()
-        action()
-      }
+  useWindowKeys((e) => {
+    if (zoom === null || isTyping(e)) return
+    const actions: [ShortcutId, () => void][] = [
+      ['zoomIn', () => zoomBy(ZOOM_STEP)],
+      ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
+      ['fit', fit],
+      ['actualSize', () => zoomTo(1)]
+    ]
+    const action = actions.find(([id]) => pressed(e, id))?.[1]
+    if (action && !dialogOpen()) {
+      e.preventDefault()
+      action()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [fit, zoom, zoomBy, zoomTo])
+  })
 
   // Arrow keys and Page Up/Down work as soon as the PDF opens.
   useEffect(() => {

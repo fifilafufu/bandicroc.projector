@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { pressed, released } from '../app/shortcuts'
+import { isTyping, useWindowKeys } from '../app/keys'
 import {
   addMark,
   ERASER_SIZES,
@@ -120,32 +121,26 @@ export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): An
 
 /** Delete or Backspace removes the selected mark. */
 function useDeleteKey(selection: Selection | null, edits: MarkEdits) {
-  useEffect(() => {
-    if (!selection) return
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key !== 'Delete' && e.key !== 'Backspace') || (e.target as Element).closest?.('input, textarea')) return
+  useWindowKeys(
+    (e) => {
+      if (!selection || (e.key !== 'Delete' && e.key !== 'Backspace') || isTyping(e)) return
       e.preventDefault()
       edits.remove(selection.page, selection.mark.id)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [selection, edits])
+    },
+    { enabled: selection !== null }
+  )
 }
 
 /** The undo and redo keys from Settings (Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z). Inside a text box they undo the typing instead. */
 function useUndoKeys(steps: Steps) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as Element).closest?.('input, textarea, [contenteditable="true"]')) return
-      const redoKey = pressed(e, 'redo')
-      if (!redoKey && !pressed(e, 'undo')) return
-      e.preventDefault()
-      if (redoKey) steps.redo()
-      else steps.undo()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [steps])
+  useWindowKeys((e) => {
+    if (isTyping(e)) return
+    const redoKey = pressed(e, 'redo')
+    if (!redoKey && !pressed(e, 'undo')) return
+    e.preventDefault()
+    if (redoKey) steps.redo()
+    else steps.undo()
+  })
 }
 
 /** True while the move-the-page key (Space unless changed) is held down, only listened for while `enabled`. It then no longer scrolls or presses buttons. */

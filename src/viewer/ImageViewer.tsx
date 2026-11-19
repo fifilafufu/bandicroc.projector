@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { ShortcutId } from '../../shared/shortcuts'
 import { fileUrl, type FileEntry } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
+import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
 import type { Annotations } from '../annotate/useAnnotations'
@@ -95,32 +96,28 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
   }, [apply, image, stage, zoomBy])
 
   // Keys from Settings: zoom in and out, fit, actual size. The arrows always pan.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!image) return
-      const pan = (dx: number, dy: number) => apply((v) => panBy(v, dx, dy, image, stage))
-      const arrows: Record<string, () => void> = {
-        ArrowLeft: () => pan(80, 0),
-        ArrowRight: () => pan(-80, 0),
-        ArrowUp: () => pan(0, 80),
-        ArrowDown: () => pan(0, -80)
-      }
-      const keys: [ShortcutId, () => void][] = [
-        ['zoomIn', () => zoomBy(ZOOM_STEP)],
-        ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
-        ['fit', fit],
-        ['actualSize', actualSize]
-      ]
-      const plain = !e.ctrlKey && !e.altKey && !e.metaKey
-      const action = keys.find(([id]) => pressed(e, id))?.[1] ?? (plain ? arrows[e.key] : undefined)
-      if (action && !document.querySelector('.dialog-backdrop')) {
-        e.preventDefault()
-        action()
-      }
+  useWindowKeys((e) => {
+    if (!image || isTyping(e)) return
+    const pan = (dx: number, dy: number) => apply((v) => panBy(v, dx, dy, image, stage))
+    const arrows: Record<string, () => void> = {
+      ArrowLeft: () => pan(80, 0),
+      ArrowRight: () => pan(-80, 0),
+      ArrowUp: () => pan(0, 80),
+      ArrowDown: () => pan(0, -80)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [actualSize, apply, fit, image, stage, zoomBy])
+    const keys: [ShortcutId, () => void][] = [
+      ['zoomIn', () => zoomBy(ZOOM_STEP)],
+      ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
+      ['fit', fit],
+      ['actualSize', actualSize]
+    ]
+    const plain = !e.ctrlKey && !e.altKey && !e.metaKey
+    const action = keys.find(([id]) => pressed(e, id))?.[1] ?? (plain ? arrows[e.key] : undefined)
+    if (action && !dialogOpen()) {
+      e.preventDefault()
+      action()
+    }
+  })
 
   // Drag to pan.
   const last = useRef<{ x: number; y: number } | null>(null)

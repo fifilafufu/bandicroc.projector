@@ -20,6 +20,7 @@ import { cleanShortcuts } from '../../shared/shortcuts'
 import { cleanLatitude } from '../../shared/sun'
 import { useDayMinute } from './dayClock'
 import { pressed, setShortcutMap } from './shortcuts'
+import { dialogOpen, useWindowKeys } from './keys'
 
 /** A viewer opened from a class goes back to the calendar. */
 /** `folder`: a folder inside the category, when the screen is deeper than the category itself. */
@@ -133,15 +134,11 @@ export function App() {
     if (!leaveGuard.current?.(leave)) leave()
   }, [])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // Esc in a dialog closes that dialog only.
-      if (settingsOpen || document.querySelector('.dialog-backdrop')) return
-      if (e.key === 'Escape' || pressed(e, 'back')) goBack()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [settingsOpen, goBack])
+  useWindowKeys((e) => {
+    // Esc in a dialog closes that dialog only.
+    if (settingsOpen || dialogOpen()) return
+    if (e.key === 'Escape' || pressed(e, 'back')) goBack()
+  })
 
   async function setMainFolders(mainFolders: string[]) {
     // Shown only once saved: the main process lists only folders inside the saved main folders.
