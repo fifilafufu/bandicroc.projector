@@ -1917,11 +1917,8 @@ button.home-calendar {
   border-top: 2px solid transparent;
   background: var(--surface);
   cursor: grab;
-  font-size: 13px;
-}
-.folder-file {
-  cursor: grab;
   touch-action: none;
+  font-size: 13px;
 }
 .folder-file input {
   cursor: default;
@@ -2632,10 +2629,6 @@ button.home-calendar {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text));
   background: color-mix(in srgb, var(--break-color, var(--block-color)) 60%, var(--surface));
 }
-.block-body {
-  position: relative;
-  z-index: 1;
-}
 /* Ticked done before its planned end: from the tick on, the block is washed out toward the page, so it still shows through and can't be taken for a break. */
 .block-done-early {
   position: absolute;
@@ -2863,6 +2856,8 @@ button.home-calendar {
   opacity: 0.7;
 }
 .block-body {
+  position: relative;
+  z-index: 1;
   height: 100%;
   padding: 2px 5px;
   display: flex;
