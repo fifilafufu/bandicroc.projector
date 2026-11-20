@@ -19,6 +19,8 @@ export interface NightColors {
   panel: string
   text: string
   accent: string
+  /** The floating toolbars of the night version; dark when not set. */
+  overlay?: OverlayStyle
 }
 
 export interface Theme {
@@ -201,7 +203,7 @@ export function deriveTheme(theme: Theme): DerivedTheme {
 
 const isNight = (value: unknown): boolean => {
   const n = value as Record<string, unknown> | null
-  return !!n && typeof n === 'object' && [n.bg, n.panel, n.text, n.accent].every(isHex)
+  return !!n && typeof n === 'object' && [n.bg, n.panel, n.text, n.accent].every(isHex) && (n.overlay === undefined || n.overlay === 'dark' || n.overlay === 'light')
 }
 
 /** Checks a theme read from a file; anything missing or wrong is refused. */
@@ -335,7 +337,8 @@ export function shownTheme(theme: Theme, minute: number, night: boolean, scene?:
 
 /** A light theme's night version as it is: its night colours (its own, its built-in's, or derived), dark overlay. */
 export function nightVersion(theme: Theme): Theme {
-  const night: Theme = { ...theme, ...nightOf(theme), overlay: 'dark', followPalette: false, followDay: false }
+  const colors = nightOf(theme)
+  const night: Theme = { ...theme, ...colors, overlay: colors.overlay ?? 'dark', followPalette: false, followDay: false }
   for (const key of EXACT) delete night[key]
   return night
 }
@@ -526,7 +529,7 @@ export function themeAt(theme: Theme, minute: number, scene?: ZenScene, nights?:
     return { ...shown, bg: keepApart(shown.bg, edges) }
   }
 
-  const nightTheme: Theme = { ...theme, ...night, overlay: 'dark', followPalette: false }
+  const nightTheme: Theme = { ...theme, ...night, overlay: night.overlay ?? 'dark', followPalette: false }
   for (const key of EXACT) delete nightTheme[key]
   const dayTokens = deriveTheme(theme).tokens
   const nightTokens = deriveTheme(nightTheme).tokens

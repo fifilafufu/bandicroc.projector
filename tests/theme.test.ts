@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contrast, paletteAccent } from '../shared/colors'
-import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, shownThemeId, themeCards, themeCss, themeFor, themeSource, modeApplies, shownTheme, wantsNight, windowBackground, withPaletteAccent, type Theme } from '../shared/theme'
+import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, shownThemeId, themeCards, themeCss, themeFor, themeSource, modeApplies, nightVersion, shownTheme, wantsNight, windowBackground, withPaletteAccent, type Theme } from '../shared/theme'
 
 /** Every contrast target from VISUALS.md, checked on the derived tokens. */
 function expectTargets(tokens: Record<string, string>) {
@@ -164,6 +164,13 @@ describe('choosing a theme (4.5)', () => {
   })
   it('keeps the night version readable for every light theme', () => {
     for (const t of PRESET_THEMES.filter((p) => !p.id.startsWith('classic') && p.id !== 'midnight')) expectTargets(deriveTheme(shownTheme(t, 720, true)).tokens)
+  })
+  it('gives the night version its own Overlay style, dark unless set', () => {
+    const sage = PRESET_THEMES.find((t) => t.id === 'sage')!
+    expect(nightVersion(sage).overlay).toBe('dark')
+    expect(nightVersion({ ...sage, night: { ...sage.night!, overlay: 'light' } }).overlay).toBe('light')
+    expect(isTheme({ ...sage, night: { ...sage.night!, overlay: 'light' } })).toBe(true)
+    expect(isTheme({ ...sage, night: { ...sage.night!, overlay: 'grey' } })).toBe(false)
   })
   it('gives the window the night background on Dark', () => {
     const sage = PRESET_THEMES.find((t) => t.id === 'sage')!
