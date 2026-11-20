@@ -6,14 +6,14 @@ import { appSubfolder } from './appFolder'
 import { SETTINGS_IO_FOLDER } from './notes'
 import { loadSettings, updateSettings } from './store'
 
-/** The folder plan, presets, goals and theme files were last exported to or imported from; Import-export settings in the app folder until then, or when it's gone. */
+/** The folder plan, presets, goals and theme files were last saved to; Import-export settings in the app folder (made if missing) until then, or when it's gone. Importing from somewhere doesn't change it. */
 export async function exportFolder(): Promise<string> {
   const { exportFolder: saved } = await loadSettings()
   if (saved && (await fs.stat(saved).then((s) => s.isDirectory()).catch(() => false))) return saved
   return appSubfolder(SETTINGS_IO_FOLDER)
 }
 
-/** Remembers the folder of a file just exported or imported, for the next file dialog. */
+/** Remembers the folder of a file just exported, for the next file dialog. */
 export function rememberFolderOf(path: string): Promise<unknown> {
   return updateSettings({ exportFolder: dirname(path) })
 }
@@ -40,7 +40,6 @@ export async function saveJsonFile(win: BrowserWindow, title: string, defaultPat
 export async function pickJsonFile<T>(win: BrowserWindow, title: string, filters: Filters, read: (text: string) => T | null): Promise<T | 'unreadable' | null> {
   const { canceled, filePaths } = await dialog.showOpenDialog(win, { title, defaultPath: await exportFolder(), properties: ['openFile'], filters })
   if (canceled || !filePaths[0]) return null
-  await rememberFolderOf(filePaths[0])
   const text = await fs.readFile(filePaths[0], 'utf8').catch(() => '')
   return read(text) ?? 'unreadable'
 }
