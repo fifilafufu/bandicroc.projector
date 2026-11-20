@@ -99,9 +99,10 @@ export async function chooseAppFolder(win: BrowserWindow | null): Promise<string
   }
   await rewriteNotesIndex((path) => (isInside(old, path) ? join(target, relative(old, path)) : path))
   // The remembered export places inside the old folder move with it.
-  const { exportFolder, notesExportFolder } = await loadSettings()
+  const { exportFolders, notesExportFolder } = await loadSettings()
   const moved = (p: string | null) => (p && isInside(old, p) ? join(target, relative(old, p)) : p)
-  await updateSettings({ appFolder: target, exportFolder: moved(exportFolder), notesExportFolder: moved(notesExportFolder) })
+  const movedExports = Object.fromEntries(Object.entries(exportFolders).map(([kind, p]) => [kind, moved(p)]))
+  await updateSettings({ appFolder: target, exportFolders: movedExports, notesExportFolder: moved(notesExportFolder) })
   return target
 }
 

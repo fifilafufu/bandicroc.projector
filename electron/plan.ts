@@ -16,12 +16,12 @@ const nameOf = (path: string | null) => path && basename(path)
 /** Saves the calendar as a file the user picks. Resolves to its name, or null if cancelled. */
 export async function exportPlan(win: BrowserWindow): Promise<string | null> {
   const [calendar, classes, goals, settings] = await Promise.all([loadBlocks(), loadClasses(), loadGoals(), loadSettings()])
-  return nameOf(await saveJsonFile(win, 'Export your plan', await numberedPath('Bandicroc plan'), PLAN_FILTERS, makePlan(calendar, classes, goals, settings)))
+  return nameOf(await saveJsonFile(win, 'plan', 'Export your plan', await numberedPath('plan', 'Bandicroc plan'), PLAN_FILTERS, makePlan(calendar, classes, goals, settings)))
 }
 
 /** Reads a plan file the user picks, without changing anything. Null if cancelled. */
 export function pickPlan(win: BrowserWindow): Promise<PlanFile | 'unreadable' | null> {
-  return pickJsonFile(win, 'Import a plan', PLAN_FILTERS, readPlan)
+  return pickJsonFile(win, 'plan', 'Import a plan', PLAN_FILTERS, readPlan)
 }
 
 /** Replaces the calendar on this PC with the plan. */
@@ -32,20 +32,20 @@ export async function applyPlan({ calendar, classes, goals, settings }: PlanFile
 
 /** Saves the presets as a file the user picks. Resolves to its name, or null if cancelled. */
 export async function exportPresets(win: BrowserWindow, presets: BlockPreset[]): Promise<string | null> {
-  return nameOf(await saveJsonFile(win, 'Export your presets', await numberedPath('Bandicroc presets'), PRESET_FILTERS, makePresetsFile(presets)))
+  return nameOf(await saveJsonFile(win, 'presets', 'Export your presets', await numberedPath('presets', 'Bandicroc presets'), PRESET_FILTERS, makePresetsFile(presets)))
 }
 
 /** Reads a presets file the user picks, without changing anything. Null if cancelled. */
 export function pickPresets(win: BrowserWindow): Promise<BlockPreset[] | 'unreadable' | null> {
-  return pickJsonFile(win, 'Import presets', PRESET_FILTERS, readPresetsFile)
+  return pickJsonFile(win, 'presets', 'Import presets', PRESET_FILTERS, readPresetsFile)
 }
 
 /** Saves the goals as a file the user picks. Resolves to its name, or null if cancelled. */
 export async function exportGoals(win: BrowserWindow, goals: Goal[]): Promise<string | null> {
-  return nameOf(await saveJsonFile(win, 'Export your goals', await numberedPath('Bandicroc goals'), GOAL_FILTERS, makeGoalsFile(goals)))
+  return nameOf(await saveJsonFile(win, 'goals', 'Export your goals', await numberedPath('goals', 'Bandicroc goals'), GOAL_FILTERS, makeGoalsFile(goals)))
 }
 
 /** Reads a goals file the user picks, without changing anything. Null if cancelled. */
 export function pickGoals(win: BrowserWindow): Promise<Goal[] | 'unreadable' | null> {
-  return pickJsonFile(win, 'Import goals', GOAL_FILTERS, readGoalsFile)
+  return pickJsonFile(win, 'goals', 'Import goals', GOAL_FILTERS, readGoalsFile)
 }

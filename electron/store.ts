@@ -6,7 +6,7 @@ import { withFileLists } from '../shared/folders'
 import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
-import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, type CalendarBlocks, type ClassRecord, type Goal, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type Settings } from '../shared/types'
 import { cleanWindowState } from '../shared/windowState'
 
 /** Running from the project, BANDICROC_DATA_DIR can point the app at a test data folder. */
@@ -136,7 +136,7 @@ export function saveGoals(goals: Goal[]): Promise<void> {
 
 async function readSettings(): Promise<Settings> {
   const saved = await readJson<Partial<Settings> & { mainFolder?: unknown }>('settings.json', {})
-  const { mainFolder: oldMainFolder, ...rest } = saved
+  const { mainFolder: oldMainFolder, exportFolder: _oldExportFolder, ...rest } = saved as typeof saved & { exportFolder?: unknown }
   const settings: Settings = { ...DEFAULT_SETTINGS, ...rest }
   // Settings from before there could be several main folders had one.
   if (!Array.isArray(saved.mainFolders)) settings.mainFolders = typeof oldMainFolder === 'string' && oldMainFolder ? [oldMainFolder] : []
@@ -150,7 +150,8 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
   settings.ownerName = cleanOwnerName(saved.ownerName)
   settings.windowState = cleanWindowState(saved.windowState)
-  if (typeof settings.exportFolder !== 'string' || settings.exportFolder === '') settings.exportFolder = null
+  const folders = typeof settings.exportFolders === 'object' && settings.exportFolders !== null && !Array.isArray(settings.exportFolders) ? settings.exportFolders : {}
+  settings.exportFolders = Object.fromEntries(Object.entries(folders).filter(([kind, path]) => EXPORT_KINDS.includes(kind as ExportKind) && typeof path === 'string' && path !== ''))
   if (typeof settings.notesExportFolder !== 'string' || settings.notesExportFolder === '') settings.notesExportFolder = null
   if (typeof settings.appFolder !== 'string' || settings.appFolder === '') settings.appFolder = null
   if (typeof settings.notesNames !== 'object' || settings.notesNames === null || Array.isArray(settings.notesNames)) settings.notesNames = {}

@@ -13,6 +13,10 @@ export const ZEN_NIGHTS: ZenNights[] = ['crisp', 'balmy']
 /** Zen 1 shows the whole day, Zen 2 the two hours on each side of now. */
 export type ZenZoom = 'day' | 'now'
 
+/** The kinds of files saved in Import-export settings, each in a folder of its own. */
+export type ExportKind = 'plan' | 'presets' | 'goals' | 'themes'
+export const EXPORT_KINDS: ExportKind[] = ['plan', 'presets', 'goals', 'themes']
+
 /** Which app folders Reset everything moves to the Recycle Bin. */
 export interface ResetFolders {
   notes: boolean
@@ -68,8 +72,8 @@ export interface Settings {
   toursSeen: TourId[]
   /** My name, at the start of the file name of every filled-in worksheet. */
   ownerName: string
-  /** The folder plan, presets, goals and theme files were last exported to or imported from; null until the first one. */
-  exportFolder: string | null
+  /** Per kind of file, the folder one was last saved to; missing until then (its own folder in Import-export settings). */
+  exportFolders: Partial<Record<ExportKind, string>>
   /** Where the last filled-in worksheet was sent on; null until then (Import-export notes in the app folder). */
   notesExportFolder: string | null
   /** The app folder ("Bandicroc Projector") where I chose it; null for DocumentsBandicroc Projector. */
@@ -116,7 +120,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: {},
   toursSeen: [],
   ownerName: '',
-  exportFolder: null,
+  exportFolders: {},
   notesExportFolder: null,
   appFolder: null,
   notesNames: {},
