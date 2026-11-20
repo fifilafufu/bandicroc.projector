@@ -33,6 +33,23 @@ type Screen =
 /** The folder `path` is in. */
 const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
 
+
+/**
+ * Whether the page is dark as far as light/dark goes. With Mode on System the main process leaves that to Windows,
+ * so then this is what Windows is set to (the only time it's used).
+ */
+function useWindowsDark(): boolean {
+  const query = '(prefers-color-scheme: dark)'
+  const [dark, setDark] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const list = window.matchMedia(query)
+    const onChange = () => setDark(list.matches)
+    list.addEventListener('change', onChange)
+    return () => list.removeEventListener('change', onChange)
+  }, [])
+  return dark
+}
+
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -77,6 +94,8 @@ export function App() {
   const scene = settings?.zenScene
   const nights = settings?.zenNights
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
+  const mode = cleanThemeMode(settings?.themeMode)
+  const windowsDark = useWindowsDark()
   const lastSide = useRef<{ themeId: string; side: boolean; minute: number } | null>(null)
   const switchTimer = useRef<number>(undefined)
   useLayoutEffect(() => {
@@ -101,8 +120,8 @@ export function App() {
       window.clearTimeout(switchTimer.current)
       switchTimer.current = window.setTimeout(() => root.classList.remove('day-switch'), 800)
     }
-    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights })
-  }, [themeId, palette, themes, themeDraft, minute, scene, nights])
+    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark })
+  }, [themeId, palette, themes, themeDraft, minute, scene, nights, mode, windowsDark])
 
   useEffect(() => {
     window.api.getThemes().then(setThemes)

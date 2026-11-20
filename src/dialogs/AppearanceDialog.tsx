@@ -9,9 +9,11 @@ import {
   RADIUS_MAX,
   RADIUS_MIN,
   savedTheme,
+  shownTheme,
   themeAt,
   themeCards,
   themeFor,
+  wantsNight,
   withPaletteAccent,
   type Theme,
   type ThemeMode
@@ -102,10 +104,14 @@ export function AppearanceDialog({
   const isClassic = themeId === CLASSIC || !savedTheme(themeId, themes)
   const builtIn = isPresetId(current.id)
   const hasSavedEdit = builtIn && themes.some((t) => t.id === current.id)
-  const shownNow = (theme: Theme) => withPaletteAccent(themeAt(theme, minute, scene, nights), palette)
+  // As it's shown right now: Classic's version, or a light theme's night version when Mode asks for it.
+  const shownNow = (theme: Theme) => withPaletteAccent(isClassic ? themeAt(theme, minute, scene, nights) : shownTheme(theme, minute, wantsNight(mode, scheme === 'dark'), scene, nights), palette)
   const { adjusted } = deriveTheme(shownNow(current))
-  // Only light themes can follow the time of day: dark ones already are night themes.
-  const canFollowDay = !isClassic && !isDarkTheme(current)
+  // Only light themes can follow the time of day or take Mode: dark ones already are night themes.
+  const lightTheme = !isClassic && !isDarkTheme(current)
+  // On Dark the night version shows all day, so following the time of day changes nothing.
+  const canFollowDay = lightTheme && mode !== 'dark'
+  const hasMode = isClassic || lightTheme
 
   const edit = (patch: Partial<Theme>) => onDraftChange(editTheme(current, patch))
 
@@ -287,11 +293,17 @@ export function AppearanceDialog({
         <div className="setting-row" data-tour="theme-mode">
           <div className="setting-text">
             <div className="field-label">Mode</div>
-            <div className="helper">{isClassic ? 'Classic has a dark and a light version. System follows Windows.' : 'Only for Classic.'}</div>
+            <div className="helper">
+              {isClassic
+                ? 'Classic has a dark and a light version. System follows Windows.'
+                : lightTheme
+                  ? 'Dark shows its night version, Light its day colours. System follows Windows.'
+                  : `${current.name} is always dark.`}
+            </div>
           </div>
           <div className="segmented" role="group" aria-label="Mode">
             {MODES.map(({ mode: m, label }) => (
-              <button key={m} className={mode === m ? 'active' : ''} disabled={!isClassic} onClick={() => leave(() => onModeChange(m))}>
+              <button key={m} className={mode === m ? 'active' : ''} disabled={!hasMode} onClick={() => leave(() => onModeChange(m))}>
                 {label}
               </button>
             ))}
@@ -302,10 +314,14 @@ export function AppearanceDialog({
             <div className="field-label">Follows the time of day</div>
             <div className="helper">
               {canFollowDay
-                ? 'Dims in the evening and fades to dark around sunset, back around sunrise.'
+                ? mode === 'system'
+                  ? 'Dims in the evening and fades to dark around sunset, back around sunrise, while Windows is light.'
+                  : 'Dims in the evening and fades to dark around sunset, back around sunrise.'
                 : isClassic
                   ? 'Only for light themes like Sage or Koi. Classic uses Mode instead.'
-                  : `Only for light themes like Sage or Koi. ${current.name} is always dark.`}
+                  : lightTheme
+                    ? 'Mode is Dark: the night version shows all day.'
+                    : `Only for light themes like Sage or Koi. ${current.name} is always dark.`}
             </div>
           </div>
           <div className="setting-control">
@@ -325,7 +341,7 @@ export function AppearanceDialog({
 
       <section className="settings-section">
         <div className="section-title">
-          <span>{current.followDay ? 'Colours (daytime)' : 'Colours'}</span>
+          <span>{current.followDay || (lightTheme && wantsNight(mode, scheme === 'dark')) ? 'Colours (daytime)' : 'Colours'}</span>
         </div>
         <div className="theme-fields theme-fields-4" data-tour="theme-colours">
           {COLOR_FIELDS.map(({ key, label }) => {

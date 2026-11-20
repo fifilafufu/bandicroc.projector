@@ -70,8 +70,8 @@ export const TOURS: Record<TourId, TourStep[]> = {
   ],
   appearance: [
     { target: 'theme-grid', title: 'Themes', text: 'Pick a look for the whole app. Koi, Forest and Mountains match the zen scenes. Themes you make yourself show here too, with × to delete them.', tryIt: 'Click a few and see which one you like. Each shows straight away.' },
-    { target: 'theme-mode', title: 'Mode', text: 'Only for Classic: always dark, always light, or System to follow Windows. Other themes are light or dark by themselves.' },
-    { target: 'theme-follow', title: 'Time of day and zen', text: 'Light themes like Sage, Koi or Preppy pink can dim in the evening and turn dark around sunset. Classic (it has Mode) and dark themes like Midnight can’t, so the switch is off for them. With the zen switch on, the zen view wears the theme of its scene.', tryIt: 'Tick a switch to try it. You can untick it again.' },
+    { target: 'theme-mode', title: 'Mode', text: 'Dark, Light, or System to follow Windows. Classic picks its dark or light version; light themes like Sage or Koi show their night version on Dark. Dark themes like Midnight stay dark.' },
+    { target: 'theme-follow', title: 'Time of day and zen', text: 'Light themes like Sage, Koi or Preppy pink can dim in the evening and turn dark around sunset. Classic (it has Mode), dark themes like Midnight, and any theme while Mode is Dark can’t, so the switch is off for them. With the zen switch on, the zen view wears the theme of its scene.', tryIt: 'Tick a switch to try it. You can untick it again.' },
     { target: 'theme-colours', title: 'Colours', text: 'Background, panels, text and accent. Every other colour is worked out from these four. The accent can also come from the Calendar’s palette.' },
     { target: 'theme-shape', title: 'Text and shape', text: 'Fonts for text and headings, how round the corners are, and whether the toolbars over documents are dark or light.' },
     { target: 'theme-adjusted', title: 'Kept readable', text: 'When a colour would make text hard to read, it is nudged until it’s clear again, and listed here.' },
