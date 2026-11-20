@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
-import { clamp, countsAsLesson, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, DAY_MINUTES, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -121,6 +121,19 @@ export function WeekGrid({
   const [selected, setSelected] = useState<string[]>([])
   // The selected classes on screen, for the keyboard.
   const selectedItems = useRef<CalendarClass[]>([])
+  /** The blocks on screen, for Alt-dragging every time of a block together. */
+  const shownNow = useRef<CalendarClass[]>([])
+  /** An Alt-drag happened: letting go of Alt then mustn't open the window's menu bar. */
+  const altDragged = useRef(false)
+  useEffect(() => {
+    const keepMenuHidden = (e: KeyboardEvent) => {
+      if (e.key !== 'Alt' || !altDragged.current) return
+      e.preventDefault()
+      altDragged.current = false
+    }
+    window.addEventListener('keyup', keepMenuHidden)
+    return () => window.removeEventListener('keyup', keepMenuHidden)
+  }, [])
   /** The presets waiting for "Delete": one from its ×, or several picked with Select. */
   const [deletingPresets, setDeletingPresets] = useState<BlockPreset[] | null>(null)
   /** The preset in its dialog: null for a new one. */
@@ -217,7 +230,11 @@ export function WeekGrid({
   function pressBlock(e: React.PointerEvent, item: CalendarClass, kind: Drag['kind']) {
     adding.current = e.ctrlKey || e.metaKey || e.shiftKey
     // A cancelled class stays where it is, so it doesn't move with the others.
-    const group = kind !== 'move' ? undefined : selected.length > 1 && selected.includes(item.key) ? selectedItems.current.filter((c) => !c.cancelled) : [item]
+    const picked = selected.length > 1 && selected.includes(item.key) ? selectedItems.current.filter((c) => !c.cancelled) : [item]
+    // Alt on a block that happens several times a day takes every time of it on that day along, by the same amount.
+    if (e.altKey) altDragged.current = true
+    const times = e.altKey && kind === 'move' ? shownNow.current.filter((c) => !c.cancelled && c.shownOn === item.shownOn && (c.key === item.key || (item.block.group !== undefined && c.block.group === item.block.group))) : []
+    const group = kind !== 'move' ? undefined : times.length > 1 ? [...picked, ...times.filter((c) => !picked.some((p) => p.key === c.key))] : picked
     press(e, { kind, item, group, anchor: pointAt(e).minute - item.start, span: { weekday: item.weekday, start: item.start, end: item.end } })
   }
 
@@ -236,6 +253,8 @@ export function WeekGrid({
       const { weekday, start, end } = spanOf(item)
       return { item, to: { date: weekDates[weekday], start, end } }
     })
+    // Moved together, a time near the start or end of the day could be pushed past midnight.
+    if (moves.some(({ to }) => to.start < 0 || to.end > DAY_MINUTES)) return setPresetNote({ text: 'That would push a block past midnight, so nothing was moved.', error: true })
     const keys = edits!.move(mode, moves, moveStart)
     if (!keys) return setPresetNote({ text: 'That move would have lost the block, so nothing was changed. A report was saved (move-problem.json) to get it fixed.', error: true })
     // The classes have other keys now. The selection stays on them.
@@ -329,6 +348,7 @@ export function WeekGrid({
   const coveredShown = editMode && shown.some((c) => covered.has(c.key))
   const chosenItems = shown.filter((c) => selected.includes(c.key))
   selectedItems.current = chosenItems
+  shownNow.current = shown
   // The buttons sit on the last one of the selected blocks.
   const chosen = chosenItems[chosenItems.length - 1]
   const ghost = drag?.moved && drag.kind === 'preset' && drag.over ? drag.span : null
@@ -638,7 +658,7 @@ export function WeekGrid({
               {moveMode + 1}. {MOVE_MODES[moveMode].name}
             </strong>
             <span>{MOVE_MODES[moveMode].text}</span>
-            <span className="week-mode-hint">Right-click to switch</span>
+            <span className="week-mode-hint">Right-click to switch · Hold Alt as you grab a block like Meal 1 to move all its times that day together</span>
           </p>
           <button className="btn btn-small week-plan" onClick={() => setMovingPlan(true)} data-tour="plan-file">
             Plan file
