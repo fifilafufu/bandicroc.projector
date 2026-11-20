@@ -12,8 +12,11 @@ export function CalendarScreen({
   onViewChange,
   zen,
   onZenChange,
+  glossy = false,
   ...props
 }: {
+  /** The Aero theme is on (shared/finish.ts): zen draws its smooth glossy scenes. */
+  glossy?: boolean
   view: CalendarView
   onViewChange: (view: CalendarView) => void
   zen: ZenSettings
@@ -32,6 +35,6 @@ export function CalendarScreen({
 }) {
   // Test time and Test date last until the Calendar closes.
   useEffect(() => () => (setTestMinute(null), setTestDate(null)), [])
-  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} onZenChange={onZenChange} onShowWeek={() => onViewChange('week')} />
+  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => onViewChange('week')} />
   return <WeekGrid {...props} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} />
 }

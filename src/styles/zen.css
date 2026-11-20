@@ -16,6 +16,10 @@
   pointer-events: none;
 }
 /* Mirrored: anchored bottom right instead, so the same part of the scene stays in view. */
+.zen-scene.aero {
+  /* The Aero scenes are smooth: no sharp pixel scaling. */
+  image-rendering: auto;
+}
 .zen-scene.flipped {
   left: auto;
   right: 0;

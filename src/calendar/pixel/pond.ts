@@ -5,7 +5,7 @@ import { glyph, mix, paletteOf, px, py, Raster, repeats, sceneSpan, unitX, unitY
 import type { PixelScene } from './scene'
 
 /** x, y, radius, turned by (degrees), with a flower. */
-const LILIES: [number, number, number, number, boolean][] = [
+export const LILIES: [number, number, number, number, boolean][] = [
   [110, 500, 46, 20, false], [60, 610, 34, 140, true], [180, 450, 30, 250, false], [90, 745, 46, 300, true], [340, 770, 30, 60, false],
   [510, 500, 34, 200, false], [470, 625, 44, 95, true], [350, 645, 28, 330, false], [690, 470, 44, 30, true], [755, 575, 34, 170, false],
   [690, 715, 50, 280, false], [790, 745, 30, 110, true], [560, 770, 34, 15, false], [500, 200, 42, 210, false], [620, 300, 34, 75, true],
@@ -14,12 +14,12 @@ const LILIES: [number, number, number, number, boolean][] = [
 ]
 
 /** Where rings spread out from, and when: x, y, seconds late. */
-const RINGS: [number, number, number][] = [
+export const RINGS: [number, number, number][] = [
   [280, 560, 0], [620, 590, -3.5], [150, 680, -6], [430, 470, -8.5], [800, 620, -11]
 ]
 
 /** The koi: body colour, spots as [colour, x, y, rx, ry] along the fish, size and how fast. Their colours stay the same all day. */
-const KOI = [
+export const KOI = [
   { body: '#f4efe6', spots: [['#e2572b', 12, -1, 8, 5], ['#e2572b', -8, 2, 7, 4]], size: 1.1, pace: 0.9 },
   { body: '#ee7f2f', spots: [['#f7c97a', 4, 0, 9, 3]], size: 0.95, pace: 1 },
   { body: '#f2c14e', spots: [['#f8e3a4', -4, 0, 10, 3]], size: 0.85, pace: 0.8 },
@@ -28,10 +28,10 @@ const KOI = [
 ].map((k) => ({ ...k, rgb: hexRgb(k.body), spots: k.spots.map(([color, x, y, rx, ry]) => ({ rgb: hexRgb(color as string), x: x as number, y: y as number, rx: rx as number, ry: ry as number })) }))
 
 /** A new place to swim to, once a koi is this close. */
-const ARRIVED = 18
+export const ARRIVED = 18
 /** Seen up close in the pond, so they're bigger than their drawing, and cover a bit more ground for it. */
-const CLOSE_UP = 1.7
-const CLOSE_UP_PACE = 1.4
+export const CLOSE_UP = 1.7
+export const CLOSE_UP_PACE = 1.4
 const EYE: Rgb = [27, 26, 31]
 
 const Z = [
@@ -41,7 +41,7 @@ const Z = [
 ]
 
 /** Half the width of a koi's body at a place along it, in its own units: head at 26, tail at -24. */
-function bodyHalf(u: number): number {
+export function bodyHalf(u: number): number {
   if (u > 26 || u < -24) return -1
   if (u > 6) return 9.5 * Math.sqrt(1 - ((u - 6) / 20) ** 2)
   return 9.5 * Math.sqrt(Math.max(0, 1 - ((6 - u) / 30) ** 2))

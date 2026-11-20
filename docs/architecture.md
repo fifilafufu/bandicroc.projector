@@ -42,6 +42,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   series.ts        a block and the parts it was split into: a new Repeats from a week on, deleting from a date on
   backup.ts        the all-settings file format and what each part brings in
   finish.ts        a theme's finish: the extra gloss CSS of the Aero theme
+  aeroZen.ts       the Aero theme's zen colours through the day (its scenes are in src/calendar/aero/)
   timeSpent.ts     planned and actual time per name of block over a day, week or month
 /tests             vitest + playwright
 ```

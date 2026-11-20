@@ -8,13 +8,15 @@ import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/
 import { hourLabel, hourMarks, weekDays } from '../../shared/week'
 import { moonSky } from '../../shared/moon'
 import { cleanLatitude, sunClock } from '../../shared/sun'
-import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBodies, windowHours, zenColors } from '../../shared/zen'
+import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBodies, windowHours, zenColors, type SceneColors } from '../../shared/zen'
 import { useTestClock } from '../app/dayClock'
 import { BackIcon, FileIcon, FlipIcon, ForwardIcon, LinkIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
 import { Toast } from '../components/Toast'
 import { ClassDetails } from './ClassDetails'
 import { PixelScene } from './PixelScene'
+import { AeroScene } from './AeroScene'
+import { aeroZenColors, type AeroColors } from '../../shared/aeroZen'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { shownTopic } from '../../shared/folders'
@@ -57,7 +59,7 @@ function dayTitle(date: string, daysFromToday: number): string {
 }
 
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
-export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
+export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; /** The Aero theme is on: smooth glossy scenes instead of pixel art. */ glossy?: boolean; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
   const { data, classes, changeClasses, goals, failed } = useBlocks(daysOff)
   const goalFile = useGoalFile()
   const [dayOffset, setDayOffset] = useState(0)
@@ -140,7 +142,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   // The scene follows the sun clock: in winter its evening comes earlier and lasts longer.
   const sunDate = testDate ?? now
   const sceneNow = sunClock(cleanLatitude(zen.latitude), minuteNow, sunDate)
-  const colors = zenColors(zen.zenScene, sceneNow, zen.zenNights)
+  const colors = glossy ? aeroZenColors(zen.zenScene, sceneNow, zen.zenNights) : zenColors(zen.zenScene, sceneNow, zen.zenNights)
   // The koi pond is seen from above: it has no sides to swap.
   const canFlip = zen.zenScene !== 'koi'
   // The real moon. A waxing moon is lit on the right in the north, on the left in the south, and the other way round when mirrored.
@@ -212,7 +214,11 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
 
   return (
     <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
-      <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene} sky={sky} flipped={canFlip && zen.zenFlip} />
+      {glossy ? (
+        <AeroScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene as AeroColors} sky={sky} flipped={canFlip && zen.zenFlip} />
+      ) : (
+        <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene as SceneColors} sky={sky} flipped={canFlip && zen.zenFlip} />
+      )}
       <div className="zen-side">
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek} data-tour="week-button">

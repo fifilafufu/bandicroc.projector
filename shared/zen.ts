@@ -6,11 +6,11 @@ import { DAY_MINUTES, durationLabel, timeLabel } from './blocks'
 /** When each keyframe of the scene colours is, in minutes from midnight. Between two of them the colours blend minute by minute. */
 const AT = { night: 0, lateNight: 270, dawn: 330, morning: 450, day: 750, afternoon: 990, golden: 1125, sunset: 1200, blue: 1245, evening: 1305 }
 const FRAME_ORDER = ['night', 'lateNight', 'dawn', 'morning', 'day', 'afternoon', 'golden', 'sunset', 'blue', 'evening'] as const
-type Moment = 'night' | 'dawn' | 'morning' | 'day' | 'afternoon' | 'golden' | 'sunset' | 'blue'
+export type Moment = 'night' | 'dawn' | 'morning' | 'day' | 'afternoon' | 'golden' | 'sunset' | 'blue'
 const MOMENT_OF: Record<(typeof FRAME_ORDER)[number], Moment> = { night: 'night', lateNight: 'night', dawn: 'dawn', morning: 'morning', day: 'day', afternoon: 'afternoon', golden: 'golden', sunset: 'sunset', blue: 'blue', evening: 'night' }
 
 /** Turns a table of colours per moment into keyframes. Each row lists the colours in the order of `keys`. */
-function frames<K extends string>(keys: readonly K[], table: Record<Moment, string>): Keyframe<K>[] {
+export function frames<K extends string>(keys: readonly K[], table: Record<Moment, string>): Keyframe<K>[] {
   return FRAME_ORDER.map((name) => {
     const row = table[MOMENT_OF[name]].split(' ')
     return { at: AT[name], colors: Object.fromEntries(keys.map((key, i) => [key, row[i]])) as Record<K, string> }

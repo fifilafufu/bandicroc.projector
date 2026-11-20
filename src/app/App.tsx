@@ -8,7 +8,7 @@ import { DaysLeftPill } from '../components/DaysLeftPill'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
-import { cleanThemeMode, nightSide, shownThemeId, themeCss, type Theme } from '../../shared/theme'
+import { cleanThemeMode, nightSide, savedTheme, shownThemeId, themeCss, type Theme } from '../../shared/theme'
 import { CalendarFiles } from '../calendar/files'
 import { categoryOf, isInsidePath } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
@@ -71,6 +71,8 @@ export function App() {
   // With "Theme follows the zen scene", the zen view wears its scene's theme; the Appearance dialog shows the chosen one to edit.
   const zenOpen = screen.name === 'calendar' && settings?.calendarView === 'zen' && !appearanceOpen
   const themeId = settings && themes ? shownThemeId(settings.themeId, themes, settings.zenTheme, zenOpen, settings.zenScene) : undefined
+  // The theme on screen has the gloss finish (Aero): the zen view draws its smooth glossy scenes.
+  const glossy = !!themeId && !!themes && savedTheme(themeId, themes)?.finish === 'gloss'
   const palette = settings?.blockPalette
   const scene = settings?.zenScene
   const nights = settings?.zenNights
@@ -288,7 +290,7 @@ export function App() {
                 </>
               ) : current.name === 'calendar' ? (
                 <CalendarFiles.Provider value={calendarFiles}>
-                <CalendarScreen key={plansImported} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
+                <CalendarScreen key={plansImported} glossy={glossy} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
                 </CalendarFiles.Provider>
               ) : current.name === 'category' ? (
                 <CategoryScreen
