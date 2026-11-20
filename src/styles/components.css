@@ -2734,13 +2734,13 @@ button.home-calendar {
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px dashed color-mix(in srgb, var(--block-ink) 45%, var(--block-color));
+  border: 3px dashed color-mix(in srgb, var(--block-ink) 90%, var(--block-color));
   border-radius: var(--radius-xs);
   pointer-events: none;
 }
 /* The text keeps clear of the dashed edge. */
 .block.one-time .block-body {
-  padding: 4px 8px;
+  padding: 5px 9px;
 }
 .block.one-time.past .block-body::after {
   border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
@@ -2948,10 +2948,10 @@ button.home-calendar {
     line-height: 14px;
   }
   .block.one-time .block-body::after {
-    border-width: 1.5px;
+    border-width: 2px;
   }
   .block.one-time .block-body {
-    padding: 0 8px;
+    padding: 0 9px;
   }
   .block .block-edge {
     height: 3px;
