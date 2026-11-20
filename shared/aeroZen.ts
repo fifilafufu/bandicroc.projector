@@ -39,7 +39,7 @@ const AERO_FRAMES: Record<ZenNights, Keyframe<(typeof AERO_KEYS)[number]>[]> = {
 }
 
 /** The Aero colours at a scene minute, and the plate and text that sit on the part of the scene behind the text. */
-export function aeroZenColors(scene: ZenScene, minute: number, nights: ZenNights = 'crisp'): { scene: AeroColors; sky: string; plate: string; ink: string; ink2: string; light: string } {
+export function aeroZenColors(scene: ZenScene, minute: number, nights: ZenNights = 'crisp'): { scene: AeroColors; sky: string; plate: string; ink: string; ink2: string; orb: string; light: string } {
   const colors = blendAt(AERO_FRAMES[nights], minute)
   const sky = scene === 'koi' ? colors.waterMid : scene === 'mountain' ? mixHex(colors.waterTop, colors.waterMid, 0.5) : mixHex(colors.skyTop, colors.skyLow, 0.3)
   return { scene: colors, sky, light: colors.sunGlow, ...readableOn(sky) }

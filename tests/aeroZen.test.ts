@@ -15,8 +15,9 @@ describe('Aero zen colours', () => {
     for (const nights of ['crisp', 'balmy'] as const) {
       for (const scene of ZEN_SCENES) {
         for (let m = 0; m < 1440; m += 10) {
-          const { plate, ink } = aeroZenColors(scene, m, nights)
+          const { plate, ink, orb } = aeroZenColors(scene, m, nights)
           expect(contrast(ink, plate)).toBeGreaterThanOrEqual(7)
+          expect(contrast(ink, orb)).toBeGreaterThanOrEqual(7)
         }
       }
     }
