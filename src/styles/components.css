@@ -2579,7 +2579,7 @@ button.home-calendar {
 }
 /* A one-time block is a little see-through, so its full-strength dashed edge stands out. */
 .block.one-time:not(.past) {
-  background: color-mix(in srgb, var(--block-color) 90%, transparent);
+  background: color-mix(in srgb, var(--block-color) 55%, transparent);
 }
 /* A goal is fixed to its date: it's only opened, never dragged. */
 .block.goal,
