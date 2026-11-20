@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs'
 import { basename, dirname, join, parse, relative, resolve } from 'node:path'
-import type { FileEntry, FileSection, NotesOpened } from '../shared/types'
+import type { FileEntry, FileSection, NotesOpened, ResetFolders } from '../shared/types'
 import { cleanOwnerName, ownerFileName } from '../shared/docx'
 import { isInside, isSupportedFile } from './files'
 
@@ -125,6 +125,18 @@ export async function withNotes(roots: NotesRoots, mainFolder: string, sections:
     return { ...file, notes: { path: shown ?? path, exported: shown !== null, size, modified: (copy ?? marks ?? oldCopy)!.mtimeMs } }
   }
   return Promise.all(sections.map(async (s) => ({ ...s, files: await Promise.all(s.files.map(addNotes)) })))
+}
+
+/**
+ * What Reset everything moves to the Recycle Bin, as ticked: My notes (with old "My notes" folders), Import-export
+ * notes and Import-export settings. The same safety as notesFoldersToRemove: never a main folder, around one or inside one.
+ */
+export function resetFoldersToRemove(appFolder: string, mainFolders: string[], copies: string[], originals: string[], remove: ResetFolders): string[] {
+  const notes = notesFoldersToRemove(appFolder, mainFolders, copies, originals).filter((f) => (basename(f) === NOTES_FOLDER ? remove.notes : remove.notesIo))
+  const settingsIo = resolve(join(appFolder, SETTINGS_IO_FOLDER))
+  const kept = [...mainFolders, ...originals].map((p) => resolve(p))
+  const settingsSafe = remove.settingsIo && kept.every((p) => !isInside(settingsIo, p) && !isInside(p, settingsIo))
+  return settingsSafe ? [...notes, settingsIo] : notes
 }
 
 /** Short form for messages: the path from the app folder on, such as "My notes\Materials\Art\Oils.pdf". */

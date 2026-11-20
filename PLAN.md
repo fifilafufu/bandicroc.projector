@@ -79,6 +79,7 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **Several main folders, with names and an eye on each tile** Built; checks to do.
 - [ ] **Links on classes (a Zoom meeting and the like)** Built; checks to do.
 - [ ] **App folder: notes and import/export in one place** One "Bandicroc Projector" folder, placed where I choose, holds My notes and the import/export folders.
+- [ ] **Reset everything: pick which app folders go** Tick boxes for My notes, Import-export notes and Import-export settings (`resetFoldersToRemove` in `electron/notes.ts`).
 
 ## To do / known issues
 Reported, not fixed yet. Fix only when asked; each fix is its own commit, and a fixed item moves to `docs/history/plan-steps.md`.

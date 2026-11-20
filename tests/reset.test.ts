@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { notesFoldersToRemove as foldersToRemove } from '../electron/notes'
+import { notesFoldersToRemove as foldersToRemove, resetFoldersToRemove } from '../electron/notes'
 import { releaseGoal } from '../shared/goals'
 import type { TimeBlock } from '../shared/types'
 
@@ -44,5 +44,28 @@ describe('clearing all goals', () => {
     const block = (id: string, goal: string): TimeBlock => ({ id, title: 'History', emoji: '', color: 'blue-mid', weekday: 0, start: 600, end: 690, schedule: { kind: 'weekdays', weekdays: [0], until: '2026-12-14', untilGoal: goal } })
     const blocks = ['g1', 'g2'].reduce((all, id) => releaseGoal(all, id), [block('a', 'g1'), block('b', 'g2')])
     expect(blocks.map((b) => b.schedule)).toEqual([0, 1].map(() => ({ kind: 'weekdays', weekdays: [0], until: '2026-12-14' })))
+  })
+})
+
+describe('which app folders Reset everything takes, as ticked', () => {
+  const notes = join(APP, 'My notes')
+  const io = join(APP, 'Import-export notes')
+  const settings = join(APP, 'Import-export settings')
+  const old = p('school', 'My notes')
+  const take = (notes: boolean, notesIo: boolean, settingsIo: boolean) => resetFoldersToRemove(APP, [p('school', 'Materials')], [], [], { notes, notesIo, settingsIo })
+
+  it('takes My notes and Import-export notes but keeps Import-export settings by default', () => {
+    expect(take(true, true, false)).toEqual([notes, io, old])
+  })
+  it('takes only what is ticked', () => {
+    expect(take(false, false, true)).toEqual([settings])
+    expect(take(false, true, false)).toEqual([io])
+    expect(take(false, false, false)).toEqual([])
+  })
+  it('takes all three when all are ticked', () => {
+    expect(take(true, true, true)).toEqual([notes, io, old, settings])
+  })
+  it('never takes Import-export settings when a main folder is inside it', () => {
+    expect(resetFoldersToRemove(APP, [join(settings, 'Materials')], [], [], { notes: false, notesIo: false, settingsIo: true })).toEqual([])
   })
 })

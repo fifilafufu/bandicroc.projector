@@ -6,7 +6,7 @@ import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
 import { isWebLink } from '../shared/classes'
-import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type FileEntry, type Goal, type Settings, type ZenNights, type ZenScene } from '../shared/types'
+import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type FileEntry, type Goal, type ResetFolders, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
 import { NOTES_IO_FOLDER, exportPathFor, isNoteCopy, isWordFile, notesPathFor, openNotes, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from './notes'
 import { appFolder, appSubfolder, chooseAppFolder, moveOldNotesIn, notesRoots, openAppFolder } from './appFolder'
@@ -193,7 +193,7 @@ const THEME_SETTINGS: (keyof Settings)[] = ['themeId', 'themeMode', 'blockPalett
 
 function registerIpc(): void {
   ipcMain.handle('app:is-dev', () => !app.isPackaged)
-  ipcMain.handle('app:reset', () => hardReset())
+  ipcMain.handle('app:reset', (_e, remove: ResetFolders) => hardReset({ notes: remove?.notes === true, notesIo: remove?.notesIo === true, settingsIo: remove?.settingsIo === true }))
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)

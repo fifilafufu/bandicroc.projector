@@ -120,7 +120,7 @@ export function SettingsDialog({
         <div className="section-title">
           <span>Reset</span>
         </div>
-        <Row title="Reset everything" text="Deletes all settings, themes, the calendar, goals, My notes and Import-export notes, and starts again like a new install. Your original files and Import-export settings stay.">
+        <Row title="Reset everything" text="Deletes all settings, themes, the calendar and goals, and the app folders you tick, and starts again like a new install. Your original files stay.">
           <button className="btn btn-small btn-danger" onClick={() => setPage('reset')}>
             Reset…
           </button>

@@ -13,6 +13,13 @@ export const ZEN_NIGHTS: ZenNights[] = ['crisp', 'balmy']
 /** Zen 1 shows the whole day, Zen 2 the two hours on each side of now. */
 export type ZenZoom = 'day' | 'now'
 
+/** Which app folders Reset everything moves to the Recycle Bin. */
+export interface ResetFolders {
+  notes: boolean
+  notesIo: boolean
+  settingsIo: boolean
+}
+
 export interface Settings {
   /** The folders whose subfolders show on Home, in order. Empty until the first is picked. */
   mainFolders: string[]
