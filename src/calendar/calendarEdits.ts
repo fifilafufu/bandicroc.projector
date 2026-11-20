@@ -74,9 +74,20 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       let base = data.blocks
       if (draft.id && gap === undefined && !block.date && !editing.draft.date && !sameRepeats(editing.draft, block)) {
         const ownFrom = editing.draft.schedule?.from !== block.schedule?.from
-        const result = rescheduleFrom(data.blocks, records, block, changeStart(today, editing.item?.date), daysOff, () => crypto.randomUUID(), ownFrom)
+        const cut = changeStart(today, editing.item?.date)
+        const result = rescheduleFrom(data.blocks, records, block, cut, daysOff, () => crypto.randomUUID(), ownFrom)
         base = result.blocks
         records = result.records
+        // The other times of a block that happens several times a day get the new Repeats the same way, so their
+        // earlier weeks stay too. Marked as their own series, so the times below don't copy this block's schedule onto them.
+        const repeats = { weekday: block.weekday, schedule: block.schedule }
+        for (const t of times ?? []) {
+          const other = t.id && t.id !== THIS_TIME && t.id !== block.id ? base.find((b) => b.id === t.id) : undefined
+          if (!other) continue
+          const moved = rescheduleFrom(base, records, { ...other, ...repeats }, cut, daysOff, () => crypto.randomUUID(), ownFrom)
+          base = moved.blocks.map((b) => (b.id === other.id && !b.series ? { ...b, series: b.id } : b))
+          records = moved.records
+        }
         block = base.find((b) => b.id === block.id) ?? block
       }
       // The note, the "Every block" link, the pinned folder and the breaks belong to every part of a split block.
