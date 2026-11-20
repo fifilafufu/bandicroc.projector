@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS, type Goal, type Settings, type TimeBlock } from '../s
 
 const settings: Settings = { ...DEFAULT_SETTINGS, themeId: 'midnight', shortcuts: { zen: 'Z' }, mainFolders: ['C:\\School'], ownerName: 'Me', windowState: { x: 1, y: 2, width: 3, height: 4, maximized: false }, exportFolders: { plan: 'C:\\x' }, calendarStart: 8 }
 const block = (id: string, goal?: string): TimeBlock => ({ id, title: 'History', emoji: '', color: 'blue-mid', weekday: 0, start: 600, end: 690, ...(goal ? { schedule: { kind: 'weekdays', weekdays: [0], until: '2026-12-14', untilGoal: goal } } : {}) })
-const goal = (id: string, title: string): Goal => ({ id, title, date: '2026-12-14' })
+const goal = (id: string, title: string): Goal => ({ id, title, date: '2026-12-14', highPriority: false })
 const file = () => readBackup(JSON.stringify(makeBackup(settings, [], { blocks: [block('a', 'g1')], presets: [] }, [], [goal('g1', 'Exam')])))!
 const mine = { calendar: { blocks: [block('m', 'g9')], presets: [] }, goals: [goal('g9', 'Mine')] }
 
