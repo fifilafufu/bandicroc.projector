@@ -20,6 +20,9 @@ describe('theme finish', () => {
     const sheet = css('aero')
     expect(sheet).toContain('--aero-shine')
     expect(sheet).toContain('html:root .btn-primary')
+    // The zen view is a card too, but keeps its sky and scene.
+    expect(sheet).toContain('.card:not(.zen)')
+    expect(sheet).not.toMatch(/html:root \.card[,{]/)
     for (const scheme of ['light', 'dark'] as const) expect(finishCss('gloss', scheme)).not.toMatch(/#[0-9a-f]{3,8}\b/i)
   })
 

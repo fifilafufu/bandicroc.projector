@@ -60,7 +60,7 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // Light rays from the sun at the top left, fading out.
     `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 95deg at 8% -12%, ${hi(dark ? 4 : 22)} 0deg 2.5deg, transparent 2.5deg 8deg);mask-image:radial-gradient(ellipse 80% 70% at 8% -12%, black, transparent 75%)}`,
     // Glass: see-through panels with a strong blur, a diagonal shine streak, a bright top edge and water glow below.
-    `html:root .card,html:root .dialog{background:${[
+    `html:root .card:not(.zen),html:root .dialog{background:${[
       `linear-gradient(115deg, ${hi(dark ? 12 : 45)} 0%, ${hi(dark ? 4 : 14)} 36%, transparent 36.3%)`,
       `linear-gradient(180deg, ${hi(dark ? 12 : 50)} 0, transparent 32px)`,
       `linear-gradient(0deg, ${tint(aqua, dark ? 22 : 24)} 0, transparent 50%)`,
@@ -69,7 +69,23 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // Dialogs are read longest: a little more glass in them.
     `html:root .dialog{background-color:${tint('var(--surface)', dark ? 80 : 74)}}`,
     `html:root .card h2,html:root .home-calendar{text-shadow:${dark ? `0 0 12px ${tint(aqua, 35)}` : `0 1px 0 ${hi(80)}, 0 0 10px ${hi(70)}`}}`,
-    `html:root .card-clickable:hover{border-color:${hi(dark ? 40 : 100)};box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 100)},inset 0 0 24px ${hi(dark ? 8 : 45)},inset 0 -16px 26px -14px ${tint(aqua, dark ? 65 : 80)},0 0 0 1px var(--aero-glow),0 12px 34px var(--aero-glow)}`,
+    `html:root .card-clickable:not(.zen):hover{border-color:${hi(dark ? 40 : 100)};box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 100)},inset 0 0 24px ${hi(dark ? 8 : 45)},inset 0 -16px 26px -14px ${tint(aqua, dark ? 65 : 80)},0 0 0 1px var(--aero-glow),0 12px 34px var(--aero-glow)}`,
+    // The zen day panel keeps its own fill (the scene must read through it) and gets the glass shine and edges.
+    `html:root .zen-panel{background-image:linear-gradient(115deg, ${hi(dark ? 10 : 30)} 0%, ${hi(dark ? 3 : 8)} 36%, transparent 36.3%);border-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 50)},0 10px 30px rgba(0,0,0,.25)}`,
+    // The calendar: see-through glass columns under a frosted day row; today glows; the now line is lit.
+    `html:root .week-column{background-color:${tint('var(--surface-2)', dark ? 45 : 40)}}`,
+    `html:root .week-column.off{background-color:${tint('var(--surface-2)', dark ? 20 : 15)}}`,
+    `html:root .week-column.today{background-color:${tint(aqua, dark ? 14 : 22)};box-shadow:inset 0 0 0 1px ${tint(aqua, dark ? 55 : 70)},inset 0 0 18px ${tint(aqua, dark ? 25 : 35)}}`,
+    `html:root .week-day,html:root .week-corner{background:${tint('var(--surface)', dark ? 78 : 72)};backdrop-filter:blur(12px) saturate(1.6)}`,
+    `html:root .week-now{border-top-color:${aqua};box-shadow:0 0 8px ${tint(aqua, 80)}}`,
+    `html:root .week-now-dot{background:${aqua};box-shadow:0 0 6px ${aqua},inset 0 1px 1px ${hi(80)}}`,
+    // Blocks keep their palette colour, with a glass gloss over it: a shine at the top, a light rim and a glow
+    // from below. A halo in the block's own colour keeps its ink readable over the shine.
+    `html:root .block:not(.cancelled){background-image:linear-gradient(180deg, ${hi(dark ? 26 : 40)} 0, ${hi(dark ? 8 : 12)} min(45%, 16px), transparent calc(min(45%, 16px) + 1px)),linear-gradient(0deg, ${hi(dark ? 10 : 22)} 0, transparent min(50%, 14px));box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 65)},inset 0 0 0 1px ${hi(dark ? 8 : 18)},0 1px 3px color-mix(in srgb, black ${dark ? 35 : 14}%, transparent)}`,
+    `html:root .block:not(.cancelled) .block-body{text-shadow:0 0 3px var(--block-color),0 0 1px var(--block-color)}`,
+    `html:root .block.past{background-image:linear-gradient(180deg, ${hi(dark ? 10 : 22)} 0, transparent min(45%, 16px));box-shadow:none}`,
+    `html:root .block.past .block-body{text-shadow:none}`,
+    `html:root .block:not(.cancelled):hover{filter:brightness(1.06) saturate(1.1);box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 80)},0 0 10px color-mix(in srgb, var(--block-color) 70%, transparent)}`,
     `html:root .dialog-backdrop{background:color-mix(in srgb, var(--accent) 18%, rgba(0,0,0,.4));backdrop-filter:blur(4px)}`,
     // One glass capsule for buttons, pills and the segmented control; icon buttons wear it on hover.
     `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented button.active,html:root .icon-btn:hover:not(:disabled){${capsule(plain, dark ? 55 : 70)}}`,
