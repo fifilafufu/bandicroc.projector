@@ -147,7 +147,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const latitude = cleanLatitude(zen.latitude)
   const moon = moonSky(sunDate, minuteNow, latitude)
   const sky = skyBodies(sceneNow, { along: moon.along, lit: moon.lit, litRight: (moon.waxing === latitude >= 0) !== (canFlip && zen.zenFlip) })
-  const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-light': colors.light } as React.CSSProperties
+  const sceneStyle = { '--zen-sky': colors.sky, '--zen-plate': colors.plate, '--zen-ink': colors.ink, '--zen-ink2': colors.ink2, '--zen-orb': colors.orb, '--zen-light': colors.light } as React.CSSProperties
   const countdowns = goalsToShow(goals, today, minuteNow)
   const nothing = shown.length === 0 && shownGoals.length === 0
   const nowShown = isToday && minuteNow >= first && minuteNow <= last

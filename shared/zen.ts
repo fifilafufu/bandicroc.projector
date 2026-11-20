@@ -127,7 +127,7 @@ export type PondColors = Record<(typeof POND_KEYS)[number], string>
 export type SceneColors = MountainColors | ForestColors | PondColors
 
 /** The colours of a scene at one minute, and the plate and text that sit on it. `sky` is what the text plate starts from. */
-export function zenColors(scene: ZenScene, minute: number, nights: ZenNights = 'crisp'): { scene: SceneColors; sky: string; plate: string; ink: string; ink2: string; light: string } {
+export function zenColors(scene: ZenScene, minute: number, nights: ZenNights = 'crisp'): { scene: SceneColors; sky: string; plate: string; ink: string; ink2: string; orb: string; light: string } {
   const colors = blendAt<string>(SCENE_FRAMES[nights][scene], minute)
   if (scene === 'koi') {
     const pond = colors as PondColors

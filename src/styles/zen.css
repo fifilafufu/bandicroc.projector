@@ -141,7 +141,9 @@
 .zen-orb {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--zen-light) 20%, var(--zen-sky));
+  /* Worked out with the plate (shared/pixel.ts readableOn), so its label keeps 7:1; the ring keeps its edge clear. */
+  background: var(--zen-orb);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--zen-ink) 22%, transparent);
   border-radius: 999px;
   transition-property: transform;
   transition-timing-function: ease-in-out;
@@ -154,6 +156,7 @@
   font-size: 12px;
   font-weight: 600;
   text-align: center;
+  color: var(--zen-ink);
 }
 
 .zen-panel {
