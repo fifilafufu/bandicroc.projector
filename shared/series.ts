@@ -135,16 +135,48 @@ export function rescheduleFrom(blocks: TimeBlock[], records: ClassRecord[], edit
   const fresh: TimeBlock[] = []
   if (going) {
     const { series: _series, ...alone } = going
-    fresh.push(earlier.length > 0 ? { ...alone, id: edited.id, series: root } : { ...alone, id: edited.id })
+    const groups = going.schedule?.kind === 'weekdays' ? timeGroups(parts, old, edited, going.schedule.weekdays, from, daysOff) : [{ start: edited.start, end: edited.end, days: [] }]
+    // The days at the time set in the dialog keep the edited block's id; with none, the first group does.
+    const mainAt = Math.max(0, groups.findIndex((g) => g.start === edited.start && g.end === edited.end))
+    const shared = earlier.length > 0 || groups.length > 1
+    groups.forEach((g, i) => {
+      const part: TimeBlock = { ...alone, id: i === mainAt ? edited.id : newId(), start: g.start, end: g.end }
+      if (g.days.length > 0 && part.schedule?.kind === 'weekdays') Object.assign(part, { weekday: g.days[0], schedule: { ...part.schedule, weekdays: g.days } })
+      fresh.push(shared ? { ...part, series: root } : part)
+    })
   }
 
-  const isClass = (date: string) => fresh.length > 0 && classDates(fresh[0], daysOff, date, date).length > 0
+  const ownerOf = (date: string) => fresh.find((p) => classDates(p, daysOff, date, date).length > 0)?.id
   const next = records.flatMap((r) => {
     if (!ids.has(r.blockId)) return [r]
     if (r.date < cut) return [r.blockId === edited.id && editedEarlier ? { ...r, blockId: editedEarlier } : r]
-    return isClass(r.date) ? [{ ...r, blockId: edited.id }] : []
+    const owner = ownerOf(r.date)
+    return owner ? [{ ...r, blockId: owner }] : []
   })
   return { blocks: [...blocks.filter((b) => !ids.has(b.id)), ...earlier, ...fresh], records: dedupe(next) }
+}
+
+/**
+ * The new weekdays grouped by time: a day the other parts have from `from` on keeps its time there; the edited
+ * block's own days and days new to the block take the time set in the dialog. In weekday order.
+ */
+function timeGroups(parts: TimeBlock[], old: TimeBlock, edited: TimeBlock, weekdays: number[], from: string, daysOff: number[]): { start: number; end: number; days: number[] }[] {
+  const ownDays = scheduleOf(old).kind === 'weekdays' ? (scheduleOf(old) as { weekdays: number[] }).weekdays : []
+  const timeOf = new Map<number, { start: number; end: number }>()
+  for (const part of parts) {
+    if (part.id === old.id) continue
+    const later = after(part, from, daysOff)
+    if (later?.schedule?.kind !== 'weekdays') continue
+    for (const day of later.schedule.weekdays) if (!timeOf.has(day)) timeOf.set(day, { start: part.start, end: part.end })
+  }
+  const groups: { start: number; end: number; days: number[] }[] = []
+  for (const day of [...weekdays].sort((a, b) => a - b)) {
+    const time = ownDays.includes(day) ? edited : (timeOf.get(day) ?? edited)
+    const group = groups.find((g) => g.start === time.start && g.end === time.end)
+    if (group) group.days.push(day)
+    else groups.push({ start: time.start, end: time.end, days: [day] })
+  }
+  return groups
 }
 
 /** One record per class: two parts that had the same date leave the first one's. */

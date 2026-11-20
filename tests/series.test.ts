@@ -113,3 +113,35 @@ describe('a block removed on its own', () => {
     expect(shown([block], records, '2026-11-16')).toEqual(['2026-11-16'])
   })
 })
+
+describe('a new Repeats keeps each day its own time', () => {
+  // Art history Mon/Wed/Fri, with Wednesday moved to 19:00 by a "this day from now on" drag.
+  const parts: TimeBlock[] = [
+    { ...polish('mf', [0, 4]), title: 'Art history', start: 1020, end: 1080 },
+    { ...polish('we', [2], '2026-11-09'), title: 'Art history', start: 1140, end: 1200 }
+  ]
+
+  it('adds a fourth day at the dialog time and leaves the other days where they are', () => {
+    // Opened on the Monday block (17:00): Tuesday is new and takes 17:00, Wednesday keeps 19:00.
+    const edited = { ...parts[0], schedule: { kind: 'weekdays' as const, weekdays: [0, 1, 2, 4] } }
+    const { blocks } = rescheduleFrom(parts, [], edited, '2026-11-16', [], newId)
+    const week = classesInWeek(blocks, [], [], ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'])
+    expect(week.map((c) => [c.date, c.start]).sort()).toEqual([
+      ['2026-11-23', 1020],
+      ['2026-11-24', 1020],
+      ['2026-11-25', 1140],
+      ['2026-11-27', 1020]
+    ])
+  })
+
+  it('a new day takes the time typed in the dialog, the others keep theirs', () => {
+    const tuesday = { ...parts[1], start: 1200, end: 1260, schedule: { kind: 'weekdays' as const, weekdays: [1, 2], from: '2026-11-09' } }
+    const { blocks } = rescheduleFrom(parts, [], tuesday, '2026-11-16', [], newId)
+    const week = classesInWeek(blocks, [], [], ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'])
+    expect(week.map((c) => [c.date, c.start]).sort()).toEqual([
+      ['2026-11-24', 1200],
+      ['2026-11-25', 1200]
+    ])
+    // Mon and Fri are no longer in the Repeats: they're gone from this week on.
+  })
+})
