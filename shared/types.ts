@@ -241,6 +241,8 @@ export interface ClassRecord {
   blockId: string
   date: string
   cancelled?: boolean
+  /** Deleted on its own ("Only this block"): not shown at all. Also cancelled, so everything that skips cancelled ones skips it. */
+  removed?: boolean
   movedTo?: MovedClass
   /** What this class is about, such as Mini test 1. */
   topic?: string

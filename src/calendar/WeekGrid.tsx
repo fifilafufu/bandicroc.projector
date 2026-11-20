@@ -16,6 +16,8 @@ import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
 import { calendarEdits, type Editing } from './calendarEdits'
 import { ClassDetails } from './ClassDetails'
 import { ConfirmDelete } from './ConfirmDelete'
+import { DeleteBlocksDialog, type DeleteChoice } from './DeleteBlocksDialog'
+import { canDropWeekday, changeStart } from '../../shared/series'
 import { DaysOffDialog } from './DaysOffDialog'
 import { GoalsDialog } from './GoalsDialog'
 import { MoveClassDialog } from './MoveClassDialog'
@@ -39,8 +41,8 @@ const NEW_BLOCK_MINUTES = 60
 /** What dragging or resizing a class of a repeating block changes. A right-click goes to the next one. */
 const MOVE_MODES = [
   { mode: 'class', name: 'Only this block', text: 'Only the block in hand moves. The others stay where they are.' },
-  { mode: 'weekday', name: 'This day from now on', text: 'This weekday moves, in this week and the next ones. The other days and earlier weeks stay.' },
-  { mode: 'all', name: 'All days from now on', text: 'Every day of the block from today on gets this time. Earlier days stay.' }
+  { mode: 'weekday', name: 'This day from now on', text: 'This weekday moves, from the start of this week on (earlier days of this week too). The other days and earlier weeks stay.' },
+  { mode: 'all', name: 'All days from now on', text: 'Every day of the block gets this time, from the start of this week on (earlier days of this week too). Earlier weeks stay.' }
 ] as const
 
 /** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
@@ -226,11 +228,17 @@ export function WeekGrid({
     if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => keys.get(c.key) ?? c.key))
   }
 
-  /** From which date a move of this class changes things. With all days, what already happened stays, but never the class in hand. */
+  /** From which date a "from now on" move changes things: the start of this week, or of the dragged block's week when that is earlier. */
   function moveStart({ date }: CalendarClass): string {
-    if (mode === 'weekday') return date
-    // All days from now on means from today, also when the drag is in a later week.
-    return date < today ? date : today
+    return changeStart(today, date)
+  }
+
+  /** Deletes repeating blocks as chosen in the delete dialog. */
+  function deleteAs(items: CalendarClass[], choice: DeleteChoice) {
+    if (choice === 'only') edits!.removeOnly(items)
+    else if (choice === 'all') edits!.deleteSeries(items)
+    else edits!.deleteFrom(items, choice === 'weekday')
+    setSelected([])
   }
 
   function dropPreset({ preset, moved, over, span }: Drag) {
@@ -675,27 +683,30 @@ export function WeekGrid({
           onClose={() => setSettingGoals(false)}
         />
       )}
-      {deleting && (
-        <ConfirmDelete
-          title="Delete this block?"
-          text={deleteText(deleting, now)}
-          deleteLabel={deleting.block.date ? 'Delete' : 'All of them'}
-          onClose={() => setDeleting(null)}
-          onOnlyThis={
-            deleting.block.date || deleting.cancelled
-              ? undefined
-              : () => {
-                  edits.changeOne(deleting, { cancelled: true })
-                  setDeleting(null)
-                }
-          }
-          onDelete={() => {
-            edits.deleteSeries([deleting])
-            setDeleting(null)
-            setSelected([])
-          }}
-        />
-      )}
+      {deleting &&
+        (deleting.block.date ? (
+          <ConfirmDelete
+            title="Delete this block?"
+            text={deleteText(deleting, now)}
+            onClose={() => setDeleting(null)}
+            onDelete={() => {
+              edits.deleteSeries([deleting])
+              setDeleting(null)
+              setSelected([])
+            }}
+          />
+        ) : (
+          <DeleteBlocksDialog
+            items={[deleting]}
+            title={`Delete “${blockName(deleting.block)}”?`}
+            weekdayOk={canDropWeekday(data.blocks, deleting.block)}
+            onClose={() => setDeleting(null)}
+            onChoose={(choice) => {
+              deleteAs([deleting], choice)
+              setDeleting(null)
+            }}
+          />
+        ))}
       {clearing && (
         <ConfirmDelete
           title="Clear the whole calendar?"
@@ -709,29 +720,30 @@ export function WeekGrid({
           }}
         />
       )}
-      {deletingMany && (
-        <ConfirmDelete
-          title={`Delete ${deletingMany.length} blocks?`}
-          text={deleteManyText(deletingMany)}
-          deleteLabel={deletingMany.some((c) => !c.block.date) ? 'All of them' : 'Delete'}
-          onlyLabel="Only these blocks"
-          onClose={() => setDeletingMany(null)}
-          onOnlyThis={
-            deletingMany.some((c) => !c.block.date && !c.cancelled)
-              ? () => {
-                  edits.cancelOnly(deletingMany)
-                  setDeletingMany(null)
-                  setSelected([])
-                }
-              : undefined
-          }
-          onDelete={() => {
-            edits.deleteSeries(deletingMany)
-            setDeletingMany(null)
-            setSelected([])
-          }}
-        />
-      )}
+      {deletingMany &&
+        (deletingMany.every((c) => c.block.date) ? (
+          <ConfirmDelete
+            title={`Delete ${deletingMany.length} blocks?`}
+            text={deleteManyText(deletingMany)}
+            onClose={() => setDeletingMany(null)}
+            onDelete={() => {
+              edits.deleteSeries(deletingMany)
+              setDeletingMany(null)
+              setSelected([])
+            }}
+          />
+        ) : (
+          <DeleteBlocksDialog
+            items={deletingMany}
+            title={`Delete ${deletingMany.length} blocks?`}
+            weekdayOk={deletingMany.every((c) => c.block.date || canDropWeekday(data.blocks, c.block))}
+            onClose={() => setDeletingMany(null)}
+            onChoose={(choice) => {
+              deleteAs(deletingMany, choice)
+              setDeletingMany(null)
+            }}
+          />
+        ))}
       {choosingPalette && <PaletteDialog palette={palette} tags={[...presets, ...loose]} onChange={onPaletteChange} onTagColor={edits.setTagColor} onClose={() => setChoosingPalette(false)} />}
       {editingPreset !== undefined && (
         <PresetDialog

@@ -9,6 +9,7 @@ import type { BlockDraft } from './BlockDialog'
 import { applyChange, type PresetChange } from './BulkPresetDialog'
 import { fillPinnedFolders } from './files'
 import type { ColorTag } from './PaletteDialog'
+import { changeStart, deleteFrom, rescheduleFrom, sameRepeats } from '../../shared/series'
 
 /** What useBlocks gives, once the calendar is read. */
 export interface CalendarStore {
@@ -66,11 +67,22 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     saveBlock(editing: Editing, draft: BlockDraft, asPreset: boolean, topics: TopicEdit[], gap?: number, files?: { layout?: FolderLayout; classFiles?: string[] }, times?: DayTime[], putBack?: boolean) {
       const saved = { ...draft, id: draft.id ?? crypto.randomUUID() }
       const withTopics = topics.reduce((records, topic) => setTopics(records, saved, daysOff, editing.item!.date, topic, data.blocks), classes)
-      const { block, records } = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
+      const gapped = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
+      let { block, records } = gapped
+      const today = dayKey(new Date())
+      // A new Repeats goes for the whole block, every part of it, from the start of this week on; earlier weeks stay.
+      let base = data.blocks
+      if (draft.id && gap === undefined && !block.date && !editing.draft.date && !sameRepeats(editing.draft, block)) {
+        const ownFrom = editing.draft.schedule?.from !== block.schedule?.from
+        const result = rescheduleFrom(data.blocks, records, block, changeStart(today, editing.item?.date), daysOff, () => crypto.randomUUID(), ownFrom)
+        base = result.blocks
+        records = result.records
+        block = base.find((b) => b.id === block.id) ?? block
+      }
       // The note, the "Every block" link, the pinned folder and the breaks belong to every part of a split block.
       const { note, link, folder, folderStart, perClass, leftOut, breaks } = block
       const changed = draft.id
-        ? data.blocks.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, link, folder, folderStart, perClass, leftOut, breaks } : b))
+        ? base.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, link, folder, folderStart, perClass, leftOut, breaks } : b))
         : [...data.blocks, block]
       // Several times a day: one block per time, set up together.
       const daily = times ? withDayTimes(changed, block, times.map((t) => (t.id === THIS_TIME ? { ...t, id: block.id } : t)), () => crypto.randomUUID()) : { blocks: changed, removed: [] }
@@ -81,7 +93,6 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       change({ ...data, blocks, presets: asPreset ? withPreset(data.presets, preset) : data.presets })
       // A folder pinned, changed or unpinned: the files come off the classes from today on, and the new folder's go
       // on, as laid out in the Files dialog. Then the clicked class gets the files picked for it.
-      const today = dayKey(new Date())
       const item = editing.item
       const repinned = (editing.draft.folder ?? '') !== (block.folder ?? '')
       let next = daily.removed.length ? records.filter((r) => !daily.removed.includes(r.blockId)) : records
@@ -120,12 +131,33 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       changeClasses(items.filter((c) => c.cancelled).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: false }), classes))
     },
 
-    /** "Only these classes": repeating ones are cancelled, one-time blocks among them removed. */
-    cancelOnly(items: CalendarClass[]) {
+    /** "Only these blocks": each is removed on its own, so it no longer shows; one-time blocks among them go. */
+    removeOnly(items: CalendarClass[]) {
       const gone = new Set(items.filter((c) => c.block.date).map((c) => c.block.id))
-      const cancelled = items.filter((c) => !c.block.date).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: true }), classes)
+      const removed = items.filter((c) => !c.block.date).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: true, removed: true, movedTo: undefined }), classes)
       change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
-      changeClasses(cancelled.filter((c) => !gone.has(c.blockId)))
+      changeClasses(removed.filter((c) => !gone.has(c.blockId)))
+    },
+
+    /**
+     * Deletes these blocks from their date on: on every day, or only on their weekday. Earlier blocks stay.
+     * One-time blocks among them go. Several of one block start from the earliest.
+     */
+    deleteFrom(items: CalendarClass[], weekdayOnly: boolean) {
+      const gone = new Set(items.filter((c) => c.block.date).map((c) => c.block.id))
+      let blocks = data.blocks.filter((b) => !gone.has(b.id))
+      let records = classes.filter((r) => !gone.has(r.blockId))
+      const repeating = items.filter((c) => !c.block.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+      for (const item of repeating) {
+        // A part deleted by an earlier item of the same block is found again through its series.
+        const block = blocks.find((b) => b.id === item.block.id) ?? blocks.find((b) => !b.date && sameSeries(b, item.block))
+        if (!block) continue
+        const result = deleteFrom(blocks, records, block, item.date, weekdayOnly, daysOff, () => crypto.randomUUID())
+        blocks = result.blocks
+        records = result.records
+      }
+      change({ ...data, blocks })
+      changeClasses(records)
     },
 
     /** Empties the calendar; presets and goals stay. */

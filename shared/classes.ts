@@ -174,13 +174,13 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
   const classes = blocks.flatMap((block) =>
     classDates(block, daysOff, first, last)
       .map((date) => ({ date, record: block.date ? undefined : records.find((r) => sameClass(r, block.id, date)) }))
-      .filter(({ record }) => !record?.movedTo)
+      .filter(({ record }) => !record?.movedTo && !record?.removed)
       .map(({ date, record }) => show(block, date, record))
   )
 
   // A class can arrive from another week. One whose date is no longer in the schedule is gone.
   for (const record of records) {
-    if (!record.movedTo || record.movedTo.date < first || record.movedTo.date > last) continue
+    if (!record.movedTo || record.removed || record.movedTo.date < first || record.movedTo.date > last) continue
     const block = blocks.find((b) => b.id === record.blockId)
     if (block && !block.date && classDates(block, daysOff, record.date, record.date).length > 0) classes.push(show(block, record.date, record))
   }
