@@ -84,6 +84,9 @@ export function App() {
       style = document.createElement('style')
       style.id = 'live-theme'
       document.head.appendChild(style)
+      // The first-paint sheet has done its job: the live sheet holds the whole theme from now on. Left in, the
+      // extra rules of the theme it was made for (a finish, shared/finish.ts) would stay on after a switch.
+      document.querySelector('link[href^="cmtheme:"]')?.remove()
     }
     // At sunset and sunrise a day theme switches sides: a quick crossfade then (DAY_SWITCH in base.css), never on a
     // theme pick or a big jump of the Test time slider (a fade between far-apart colours passes through grey).
