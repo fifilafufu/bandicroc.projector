@@ -23,8 +23,22 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
   const grass = 'oklch(from var(--accent) l c calc(h - 95))'
   const bubble = (x: string, y: string, r: number) =>
     `radial-gradient(circle at ${x} ${y}, ${hi(dark ? 10 : 55)} 0, ${hi(dark ? 3 : 12)} ${r * 0.7}px, ${hi(dark ? 12 : 60)} ${r}px, transparent ${r + 1.5}px)`
-  const glossOver = (base: string) =>
-    `linear-gradient(180deg, color-mix(in srgb, white ${dark ? 14 : 62}%, ${base}) 0%, color-mix(in srgb, white ${dark ? 6 : 22}%, ${base}) 48%, ${base} 52%, color-mix(in srgb, black ${dark ? 18 : 6}%, ${base}) 100%)`
+  /**
+   * The Aero glass capsule every control shares (buttons, pills, the segmented control): a white gloss on the
+   * top half with a sharp edge, the colour below lit by a glow rising from the bottom, a dark accent outline and
+   * a thin white inner line. Only how much accent is in the base changes between kinds.
+   */
+  const capsule = (base: string, glow: number) =>
+    `background:linear-gradient(180deg, ${hi(dark ? 30 : 78)} 0%, ${hi(dark ? 12 : 36)} 48%, transparent 50%),` +
+    `radial-gradient(ellipse 85% 75% at 50% 120%, color-mix(in srgb, oklch(from var(--accent) calc(l + 0.18) c h) ${glow}%, transparent), transparent 72%),` +
+    `linear-gradient(180deg, ${base} 0%, color-mix(in srgb, black ${dark ? 14 : 5}%, ${base}) 55%, ${base} 100%);` +
+    `border:1px solid color-mix(in srgb, black ${dark ? 25 : 30}%, var(--accent));` +
+    `box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 90)},inset 0 0 0 1px ${hi(dark ? 8 : 30)},0 1px 3px color-mix(in srgb, black ${dark ? 40 : 18}%, transparent);` +
+    `text-shadow:${dark ? '0 1px 2px rgba(0,0,0,.55)' : `0 1px 0 ${hi(70)}`}`
+  /** Pale aqua glass for every plain control, stronger for a selected one, full accent for primary. */
+  const plain = `color-mix(in srgb, var(--accent) ${dark ? 34 : 20}%, ${dark ? 'var(--surface)' : 'white'})`
+  const picked = `color-mix(in srgb, var(--accent) ${dark ? 55 : 42}%, ${dark ? 'var(--surface)' : 'white'})`
+
 
   return [
     `html:root{--aero-shine:${hi(shine)};--aero-edge:${hi(edge)};--aero-glow:color-mix(in srgb, var(--accent) ${dark ? 30 : 22}%, transparent)}`,
@@ -39,12 +53,15 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     `html:root .card,html:root .dialog{background:linear-gradient(180deg, color-mix(in srgb, white ${dark ? 4 : 30}%, var(--surface)) 0%, color-mix(in srgb, var(--surface) ${glass}%, transparent) 60%);backdrop-filter:blur(14px) saturate(1.35);border-color:color-mix(in srgb, var(--aero-edge) 55%, var(--border));box-shadow:inset 0 1px 0 var(--aero-shine),0 6px 20px var(--aero-glow)}`,
     `html:root .card-clickable:hover{border-color:var(--accent);box-shadow:inset 0 1px 0 var(--aero-shine),0 8px 26px color-mix(in srgb, var(--accent) ${dark ? 40 : 34}%, transparent)}`,
     `html:root .dialog-backdrop{background:color-mix(in srgb, var(--accent) 18%, rgba(0,0,0,.45));backdrop-filter:blur(3px)}`,
-    // Glossy buttons, pills and the segmented control: a light top half over the colour.
-    `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented{background:${glossOver('var(--surface-2)')};box-shadow:inset 0 1px 0 var(--aero-shine),0 1px 3px color-mix(in srgb, var(--text) 14%, transparent)}`,
-    `html:root .btn-primary:not(.btn-ghost){background:${glossOver('var(--accent)')};border-color:color-mix(in srgb, black 12%, var(--accent));box-shadow:inset 0 1px 0 var(--aero-shine),0 2px 8px var(--aero-glow)}`,
-    `html:root .btn.btn-selected{background:${glossOver('var(--selected-bg)')}}`,
-    `html:root .btn:not(.btn-ghost):hover:not(:disabled){box-shadow:inset 0 1px 0 var(--aero-shine),0 0 0 3px var(--aero-glow)}`,
-    `html:root .segmented button.active{background:${glossOver('var(--surface)')};box-shadow:inset 0 1px 0 var(--aero-shine),0 1px 3px color-mix(in srgb, var(--accent) 40%, transparent)}`,
+    // One glass capsule for buttons, pills and the segmented control; icon buttons wear it on hover.
+    `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented button.active,html:root .icon-btn:hover:not(:disabled){${capsule(plain, dark ? 55 : 70)}}`,
+    `html:root .btn.btn-selected{${capsule(picked, dark ? 70 : 80)};color:var(--text)}`,
+    `html:root .btn-primary:not(.btn-ghost){${capsule('var(--accent)', 90)};color:var(--accent-ink);text-shadow:0 1px 0 ${hi(dark ? 25 : 55)}}`,
+    `html:root .btn:not(.btn-ghost):hover:not(:disabled){filter:brightness(1.07) saturate(1.1);box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 90)},0 0 10px var(--aero-glow),0 0 0 1px var(--aero-glow)}`,
+    `html:root .btn:not(.btn-ghost):active:not(:disabled){filter:brightness(0.94)}`,
+    // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised capsule.
+    `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,
+    `html:root .segmented button.active{color:var(--text)}`,
     `html:root .app-title{text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow)}`
   ].join('\n') + '\n'
 }
