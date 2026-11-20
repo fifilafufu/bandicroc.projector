@@ -11,7 +11,7 @@ import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFil
 import { NOTES_IO_FOLDER, exportPathFor, isNoteCopy, isWordFile, notesPathFor, openNotes, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from './notes'
 import { appFolder, appSubfolder, chooseAppFolder, moveOldNotesIn, notesRoots, openAppFolder } from './appFolder'
 import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan, pickPresets } from './plan'
-import { forgetNote, loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
+import { forgetNote, saveMoveReport, loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
@@ -327,6 +327,7 @@ function registerIpc(): void {
   ipcMain.handle('plan:export', (e) => exportPlan(windowOf(e)))
   ipcMain.handle('plan:pick', (e) => pickPlan(windowOf(e)))
   ipcMain.handle('plan:apply', (_e, plan: PlanFile) => applyPlan(plan))
+  ipcMain.handle('debug:move-report', (_e, report: unknown) => saveMoveReport(report))
   ipcMain.handle('backup:export', (e) => exportBackup(windowOf(e)))
   ipcMain.handle('backup:pick', (e) => pickBackup(windowOf(e)))
   // The file is read again here, so only what readBackup lets through is written.

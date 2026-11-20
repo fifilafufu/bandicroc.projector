@@ -184,6 +184,15 @@ export function updateSettings(patch: Partial<Settings>): Promise<Settings> {
 }
 
 /** Saved themes: the user's own and edited built-ins (under the built-in's id). */
+/** Keeps the last 10 reports of drags that would have lost a block, to find out why. */
+export function saveMoveReport(report: unknown): Promise<void> {
+  return inTurn(async () => {
+    const saved = await readJson<unknown>('move-problem.json', [])
+    const list = Array.isArray(saved) ? saved : []
+    await writeJson('move-problem.json', [...list, report].slice(-10))
+  })
+}
+
 export async function loadThemes(): Promise<Theme[]> {
   return cleanThemes(await readJson<unknown>('themes.json', []))
 }

@@ -38,6 +38,7 @@ const api: Api = {
   exportGoals: (goals) => ipcRenderer.invoke('goals:export', goals),
   pickGoals: () => ipcRenderer.invoke('goals:pick'),
   hardReset: (remove) => ipcRenderer.invoke('app:reset', remove),
+  saveMoveReport: (report) => ipcRenderer.invoke('debug:move-report', report),
   exportBackup: () => ipcRenderer.invoke('backup:export'),
   pickBackup: () => ipcRenderer.invoke('backup:pick'),
   applyBackup: (file, parts) => ipcRenderer.invoke('backup:apply', file, parts),

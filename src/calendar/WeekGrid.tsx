@@ -227,6 +227,7 @@ export function WeekGrid({
       return { item, to: { date: weekDates[weekday], start, end } }
     })
     const keys = edits!.move(mode, moves, moveStart)
+    if (!keys) return setPresetNote({ text: 'That move would have lost the block, so nothing was changed. A report was saved (move-problem.json) to get it fixed.', error: true })
     // The classes have other keys now. The selection stays on them.
     if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => keys.get(c.key) ?? c.key))
   }

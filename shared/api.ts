@@ -78,6 +78,8 @@ export interface Api {
   pickGoals(): Promise<Goal[] | 'unreadable' | null>
   /** Moves the ticked app folders to the Recycle Bin, deletes all app data and restarts the app as a new install. */
   hardReset(remove: ResetFolders): Promise<void>
+  /** Keeps a report of a drag that would have lost a block (move-problem.json in the data folder, the last 10). */
+  saveMoveReport(report: unknown): Promise<void>
   /** Saves everything the app keeps as one file the user picks. Resolves to its name, or null if cancelled. */
   exportBackup(): Promise<string | null>
   /** Reads an all-settings file the user picks, changing nothing. Null if cancelled. */

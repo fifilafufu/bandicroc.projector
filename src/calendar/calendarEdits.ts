@@ -1,5 +1,5 @@
 import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
-import { advanceClass, applyMove, changeClass, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
+import { advanceClass, applyMove, changeClass, classesInWeek, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey } from '../../shared/lessons'
@@ -109,9 +109,20 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       }
     },
 
-    /** Puts dragged classes where they were dropped. Returns the key each one has afterwards. */
-    move(mode: MoveMode, moves: { item: CalendarClass; to: MovedClass }[], cutOf: (item: CalendarClass) => string): Map<string, string> {
+    /**
+     * Puts dragged classes where they were dropped. Returns the key each one has afterwards, or null when a dropped
+     * class wouldn't show where it was dropped: then nothing changes and a report of the move is saved for fixing it.
+     */
+    move(mode: MoveMode, moves: { item: CalendarClass; to: MovedClass }[], cutOf: (item: CalendarClass) => string): Map<string, string> | null {
       const result = applyMove(data.blocks, classes, daysOff, mode, moves, cutOf, () => crypto.randomUUID())
+      const landed = moves.every(({ item, to }) =>
+        classesInWeek(result.blocks, result.records, daysOff, [to.date]).some((c) => c.shownOn === to.date && c.start === to.start && sameSeries(c.block, item.block))
+      )
+      if (!landed) {
+        const report = { at: new Date().toISOString(), mode, daysOff, moves: moves.map(({ item, to }) => ({ blockId: item.block.id, date: item.date, cut: cutOf(item), to })), blocks: data.blocks, classes }
+        void window.api.saveMoveReport(report).catch(() => {})
+        return null
+      }
       if (result.records !== classes) changeClasses(result.records)
       if (result.blocks !== data.blocks) change({ ...data, blocks: result.blocks })
       return result.keys
