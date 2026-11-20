@@ -2,7 +2,8 @@
  * A theme's finish: how its surfaces are drawn. "flat" (every theme by default) adds nothing. "gloss" is the
  * Frutiger Aero look of the Aero theme: a deep sky with light rays, water arcs, a green hill and glossy bubbles;
  * see-through glass cards and dialogs (strong blur, a diagonal shine streak, a bright top edge, water glow at the
- * bottom); and one glass capsule for buttons and pills. It is extra CSS that only the theme wearing it gets
+ * bottom) in a thick light frame; one glass orb (curved reflection on top, glow from below) for buttons, pills,
+ * round icon buttons and blocks; sparkles; and a thin title with a reflection. It is extra CSS that only the theme wearing it gets
  * (`themeCss` appends it), so every other theme's stylesheet stays exactly as it is.
  * Every colour comes from the theme tokens (grass is the accent turned toward green), so colour edits and the
  * time of day reach it. On a dark scheme the white highlights are much weaker.
@@ -29,26 +30,36 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
   const arc = (w: number, h: number, x: string, y: string, color: string) =>
     `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent 58%, ${color} 60%, transparent 63.5%)`
   /**
-   * The Aero glass capsule every control shares (buttons, pills, the segmented control): a white gloss on the
-   * top half with a sharp edge, the colour below lit by a glow rising from the bottom, a dark accent outline and
-   * a thin white inner line. Only how much accent is in the base changes between kinds.
+   * The Aero orb every control shares (buttons, pills, round icon buttons, the active segment), built like a
+   * glass orb: the colour, a curved white reflection over the top that fades downward, and a brighter, more
+   * saturated glow of the same colour rising from the bottom so it looks lit from inside. A rim, a thin white
+   * inner line and a soft shadow set it on the page.
    */
-  const capsule = (base: string, glow: number) =>
-    `background:linear-gradient(180deg, ${hi(dark ? 30 : 78)} 0%, ${hi(dark ? 12 : 36)} 48%, transparent 50%),` +
-    `radial-gradient(ellipse 85% 75% at 50% 120%, color-mix(in srgb, oklch(from var(--accent) calc(l + 0.18) c h) ${glow}%, transparent), transparent 72%),` +
-    `linear-gradient(180deg, ${base} 0%, color-mix(in srgb, black ${dark ? 14 : 5}%, ${base}) 55%, ${base} 100%);` +
-    `border:1px solid color-mix(in srgb, black ${dark ? 25 : 30}%, var(--accent));` +
-    `box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 90)},inset 0 0 0 1px ${hi(dark ? 8 : 30)},0 1px 3px color-mix(in srgb, black ${dark ? 40 : 18}%, transparent);` +
+  const orb = (base: string, rim: string) =>
+    `background:radial-gradient(ellipse 56% 54% at 50% 0%, ${hi(dark ? 42 : 95)} 0%, ${hi(dark ? 22 : 62)} 62%, ${hi(dark ? 10 : 30)} 96%, transparent 100%),` +
+    `radial-gradient(ellipse 62% 58% at 50% 100%, oklch(from ${base} calc(l + 0.14) calc(c * 1.35) h / ${dark ? 0.75 : 0.9}) 0%, transparent 100%),` +
+    `linear-gradient(180deg, ${base} 0%, color-mix(in srgb, black ${dark ? 12 : 7}%, ${base}) 62%, ${base} 100%);` +
+    `border:1px solid ${rim};` +
+    `box-shadow:inset 0 0 0 1px ${hi(dark ? 10 : 45)},0 2px 5px ${tint('oklch(from var(--accent) calc(l - 0.3) c h)', dark ? 55 : 30)};` +
     `text-shadow:${dark ? '0 1px 2px rgba(0,0,0,.55)' : `0 1px 0 ${hi(70)}`}`
-  /** Pale aqua glass for every plain control, stronger for a selected one, full accent for primary. */
-  const plain = `color-mix(in srgb, var(--accent) ${dark ? 34 : 20}%, ${dark ? 'var(--surface)' : 'white'})`
-  const picked = `color-mix(in srgb, var(--accent) ${dark ? 55 : 42}%, ${dark ? 'var(--surface)' : 'white'})`
+  /** Silver-white glass with a blue rim for plain controls, more blue for a selected one, full accent for primary. */
+  const plain = dark ? 'color-mix(in srgb, var(--accent) 30%, var(--surface))' : 'color-mix(in srgb, var(--accent) 12%, white)'
+  const plainRim = dark ? 'color-mix(in srgb, var(--accent) 55%, var(--surface))' : 'color-mix(in srgb, var(--accent) 70%, white)'
+  const picked = `color-mix(in srgb, var(--accent) ${dark ? 55 : 40}%, ${dark ? 'var(--surface)' : 'white'})`
+  const strongRim = 'color-mix(in srgb, black 22%, var(--accent))'
+  /** A four-point twinkle, as in the Aero player skies. */
+  const sparkle = (x: string, y: string, size: number) => [
+    `radial-gradient(circle 3px at ${x} ${y}, ${hi(dark ? 70 : 100)}, transparent)`,
+    `radial-gradient(ellipse ${size}px 1.2px at ${x} ${y}, ${hi(dark ? 55 : 95)}, transparent)`,
+    `radial-gradient(ellipse 1.2px ${size}px at ${x} ${y}, ${hi(dark ? 55 : 95)}, transparent)`
+  ]
 
 
   return [
     `html:root{--aero-shine:${hi(dark ? 18 : 75)};--aero-glow:${tint('var(--accent)', dark ? 30 : 26)}}`,
     // The sky: saturated at the top, a sun glow at the top left, water arcs and a green hill at the bottom, bubbles.
     `html:root body{background:${[
+      ...sparkle('30%', '9%', 14), ...sparkle('63%', '5%', 10), ...sparkle('95%', '42%', 12), ...sparkle('4%', '40%', 9), ...sparkle('55%', '83%', 11),
       ...bubble('9%', '74%', 46), ...bubble('15%', '87%', 18), ...bubble('91%', '24%', 38), ...bubble('85%', '11%', 14), ...bubble('68%', '90%', 26), ...bubble('40%', '96%', 11),
       arc(150, 70, '15%', '118%', hi(dark ? 12 : 55)),
       arc(120, 55, '85%', '122%', tint(aqua, dark ? 28 : 60)),
@@ -66,6 +77,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
       `linear-gradient(0deg, ${tint(aqua, dark ? 22 : 24)} 0, transparent 50%)`,
       tint('var(--surface)', dark ? 58 : 50)
     ].join(',')};backdrop-filter:blur(18px) saturate(1.8);border:1px solid ${hi(dark ? 20 : 80)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 10px 30px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
+    // Top-level panels and dialogs sit in a thick light glass frame, like an Aero window.
+    `html:root .card:not(.zen):not(.card .card),html:root .dialog{box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 0 0 4px ${hi(dark ? 10 : 45)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
     // Dialogs are read longest: a little more glass in them.
     `html:root .dialog{background-color:${tint('var(--surface)', dark ? 80 : 74)}}`,
     `html:root .card h2,html:root .home-calendar{text-shadow:${dark ? `0 0 12px ${tint(aqua, 35)}` : `0 1px 0 ${hi(80)}, 0 0 10px ${hi(70)}`}}`,
@@ -81,21 +94,23 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     `html:root .week-now-dot{background:${aqua};box-shadow:0 0 6px ${aqua},inset 0 1px 1px ${hi(80)}}`,
     // Blocks keep their palette colour, with a glass gloss over it: a shine at the top, a light rim and a glow
     // from below. A halo in the block's own colour keeps its ink readable over the shine.
-    `html:root .block:not(.cancelled){background-image:linear-gradient(180deg, ${hi(dark ? 26 : 40)} 0, ${hi(dark ? 8 : 12)} min(45%, 16px), transparent calc(min(45%, 16px) + 1px)),linear-gradient(0deg, ${hi(dark ? 10 : 22)} 0, transparent min(50%, 14px));box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 65)},inset 0 0 0 1px ${hi(dark ? 8 : 18)},0 1px 3px color-mix(in srgb, black ${dark ? 35 : 14}%, transparent)}`,
+    `html:root .block:not(.cancelled){background-image:radial-gradient(ellipse 54% 22px at 50% 0, ${hi(dark ? 40 : 80)} 0%, ${hi(dark ? 20 : 45)} 70%, ${hi(dark ? 10 : 22)} 97%, transparent 100%),radial-gradient(ellipse 65% 24px at 50% 100%, oklch(from var(--block-color) calc(l + 0.1) calc(c * 1.3) h / 0.85), transparent);box-shadow:inset 0 0 0 1px ${hi(dark ? 10 : 30)},0 1px 3px color-mix(in srgb, black ${dark ? 35 : 14}%, transparent)}`,
     `html:root .block:not(.cancelled) .block-body{text-shadow:0 0 3px var(--block-color),0 0 1px var(--block-color)}`,
-    `html:root .block.past{background-image:linear-gradient(180deg, ${hi(dark ? 10 : 22)} 0, transparent min(45%, 16px));box-shadow:none}`,
+    `html:root .block.past{background-image:radial-gradient(ellipse 54% 22px at 50% 0, ${hi(dark ? 10 : 25)}, transparent);box-shadow:none}`,
     `html:root .block.past .block-body{text-shadow:none}`,
     `html:root .block:not(.cancelled):hover{filter:brightness(1.06) saturate(1.1);box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 80)},0 0 10px color-mix(in srgb, var(--block-color) 70%, transparent)}`,
     `html:root .dialog-backdrop{background:color-mix(in srgb, var(--accent) 18%, rgba(0,0,0,.4));backdrop-filter:blur(4px)}`,
-    // One glass capsule for buttons, pills and the segmented control; icon buttons wear it on hover.
-    `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented button.active,html:root .icon-btn:hover:not(:disabled){${capsule(plain, dark ? 55 : 70)}}`,
-    `html:root .btn.btn-selected{${capsule(picked, dark ? 70 : 80)};color:var(--text)}`,
-    `html:root .btn-primary:not(.btn-ghost){${capsule('var(--accent)', 90)};color:var(--accent-ink);text-shadow:0 1px 0 ${hi(dark ? 25 : 55)}}`,
-    `html:root .btn:not(.btn-ghost):hover:not(:disabled){filter:brightness(1.07) saturate(1.1);box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 90)},0 0 10px var(--aero-glow),0 0 0 1px var(--aero-glow)}`,
-    `html:root .btn:not(.btn-ghost):active:not(:disabled){filter:brightness(0.94)}`,
-    // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised capsule.
+    // One glass orb for buttons, pills, icon buttons (round, as in the Aero players) and the active segment.
+    `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented button.active,html:root .icon-btn:not(:disabled){${orb(plain, plainRim)}}`,
+    `html:root .icon-btn,html:root .icon-btn:hover{border-radius:50%}`,
+    `html:root .btn.btn-selected{${orb(picked, strongRim)};color:var(--text)}`,
+    `html:root .btn-primary:not(.btn-ghost){${orb('var(--accent)', strongRim)};color:var(--accent-ink);text-shadow:0 1px 0 ${hi(dark ? 25 : 55)}}`,
+    `html:root .icon-btn:hover:not(:disabled){filter:brightness(1.07) saturate(1.15);box-shadow:inset 0 0 0 1px ${hi(dark ? 12 : 55)},0 0 10px var(--aero-glow)}`,
+    `html:root .btn:not(.btn-ghost):hover:not(:disabled){filter:brightness(1.07) saturate(1.15);box-shadow:inset 0 0 0 1px ${hi(dark ? 12 : 55)},0 0 10px var(--aero-glow),0 0 0 1px var(--aero-glow)}`,
+    `html:root .btn:not(.btn-ghost):active:not(:disabled),html:root .icon-btn:active:not(:disabled){filter:brightness(0.92)}`,
+    // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised orb.
     `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,
     `html:root .segmented button.active{color:var(--text)}`,
-    `html:root .app-title{text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow)}`
+    `html:root .app-title{font-weight:300;color:var(--accent-text);text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow);-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`
   ].join('\n') + '\n'
 }
