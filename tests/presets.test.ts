@@ -94,4 +94,12 @@ describe('importing a plan', () => {
     expect(left.calendar.blocks.map((b) => b.title)).toEqual(['Maths', 'Loose'])
     expect(left.classes.map((c) => c.blockId)).toEqual(['a'])
   })
+  it('picked, only the ticked ones come with their blocks', () => {
+    const guitar = newPresets(plan, mine)[0]
+    expect(planWithMyPresets(plan, mine, [guitar.id]).calendar.presets.map((p) => p.title)).toEqual(['maths', 'Sleep', 'Guitar'])
+    expect(planWithMyPresets(plan, mine, [guitar.id]).calendar.blocks).toHaveLength(3)
+    const none = planWithMyPresets(plan, mine, [])
+    expect(none.calendar.presets).toEqual(mine)
+    expect(none.calendar.blocks.map((b) => b.title)).toEqual(['Maths', 'Loose'])
+  })
 })

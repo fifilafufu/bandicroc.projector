@@ -219,15 +219,18 @@ export function newPresets(plan: PlanFile, mine: BlockPreset[]): BlockPreset[] {
 }
 
 /**
- * The plan as it goes onto this PC: my presets stay, with the plan's new ones added or not.
- * Left out, the blocks of those presets don't come along, nor what was set on their classes.
+ * The plan as it goes onto this PC: my presets stay, with the plan's new ones added: all (true), none (false) or
+ * those whose ids are listed. Left out, the blocks of a preset don't come along, nor what was set on their classes.
  */
-export function planWithMyPresets(plan: PlanFile, mine: BlockPreset[], addNew: boolean): PlanFile {
+export function planWithMyPresets(plan: PlanFile, mine: BlockPreset[], add: boolean | string[]): PlanFile {
   const fresh = newPresets(plan, mine)
-  if (addNew) return { ...plan, calendar: { blocks: plan.calendar.blocks, presets: mergePresets(mine, fresh, 'add'), presetsReady: true } }
-  const blocks = plan.calendar.blocks.filter((b) => !fresh.some((p) => sameName(p.title, b.title)))
+  const added = fresh.filter((p) => (typeof add === 'boolean' ? add : add.includes(p.id)))
+  const left = fresh.filter((p) => !added.includes(p))
+  if (left.length === 0) return { ...plan, calendar: { blocks: plan.calendar.blocks, presets: mergePresets(mine, added, 'add'), presetsReady: true } }
+  const blocks = plan.calendar.blocks.filter((b) => !left.some((p) => sameName(p.title, b.title)))
   const kept = new Set(blocks.map((b) => b.id))
-  return { ...plan, calendar: { blocks, presets: mine, presetsReady: true }, classes: plan.classes.filter((c) => kept.has(c.blockId)) }
+  const presets = added.length > 0 ? mergePresets(mine, added, 'add') : mine
+  return { ...plan, calendar: { blocks, presets, presetsReady: true }, classes: plan.classes.filter((c) => kept.has(c.blockId)) }
 }
 
 const KIND = 'bandicroc-presets'
