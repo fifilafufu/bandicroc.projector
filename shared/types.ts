@@ -14,8 +14,8 @@ export const ZEN_NIGHTS: ZenNights[] = ['crisp', 'balmy']
 export type ZenZoom = 'day' | 'now'
 
 /** The kinds of files saved in Import-export settings, each in a folder of its own. */
-export type ExportKind = 'plan' | 'presets' | 'goals' | 'themes'
-export const EXPORT_KINDS: ExportKind[] = ['plan', 'presets', 'goals', 'themes']
+export type ExportKind = 'plan' | 'presets' | 'goals' | 'themes' | 'backup'
+export const EXPORT_KINDS: ExportKind[] = ['plan', 'presets', 'goals', 'themes', 'backup']
 
 /** Which app folders Reset everything moves to the Recycle Bin. */
 export interface ResetFolders {

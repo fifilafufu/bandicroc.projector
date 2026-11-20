@@ -1,3 +1,4 @@
+import type { BackupFile, BackupPart } from './backup'
 import type { PlanFile } from './plan'
 import type { Theme } from './theme'
 import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileEntry, FileSection, FolderCheck, Goal, NotesOpened, ResetFolders, Settings } from './types'
@@ -77,6 +78,12 @@ export interface Api {
   pickGoals(): Promise<Goal[] | 'unreadable' | null>
   /** Moves the ticked app folders to the Recycle Bin, deletes all app data and restarts the app as a new install. */
   hardReset(remove: ResetFolders): Promise<void>
+  /** Saves everything the app keeps as one file the user picks. Resolves to its name, or null if cancelled. */
+  exportBackup(): Promise<string | null>
+  /** Reads an all-settings file the user picks, changing nothing. Null if cancelled. */
+  pickBackup(): Promise<BackupFile | 'unreadable' | null>
+  /** Brings in the ticked parts of the file and restarts the app. */
+  applyBackup(file: BackupFile, parts: BackupPart[]): Promise<void>
   /** The user's own themes and edited built-ins (themes.json). */
   getThemes(): Promise<Theme[]>
   /** Tells the main process whether the zen view is open, for the theme that follows the zen scene. */

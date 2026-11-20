@@ -5,12 +5,13 @@ import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
 import { timeLabel } from '../../shared/blocks'
 import type { ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { BackupDialog } from './BackupDialog'
 import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
 import { errorText } from '../app/errorText'
 
 /** A part of Settings in its own window; closing it goes back to Settings. */
-type Page = 'calendar' | 'shortcuts' | 'reset'
+type Page = 'calendar' | 'shortcuts' | 'reset' | 'backup'
 
 /** Settings: one row per part, each opened from its own button. */
 export function SettingsDialog({
@@ -59,6 +60,7 @@ export function SettingsDialog({
   const [nameText, setNameText] = useState(ownerName)
 
   if (page === 'reset') return <ResetDialog onClose={back} />
+  if (page === 'backup') return <BackupDialog onClose={back} />
   if (page === 'calendar') return <CalendarSettings latitude={latitude} onLatitudeChange={onLatitudeChange} nights={nights} onNightsChange={onNightsChange} notifications={notifications} onNotificationsChange={onNotificationsChange} breakNotifications={breakNotifications} onBreakNotificationsChange={onBreakNotificationsChange} onClose={back} />
   if (page === 'shortcuts')
     return (
@@ -115,6 +117,11 @@ export function SettingsDialog({
           <span>Files</span>
         </div>
         <AppFolderRow />
+        <Row title="All settings" text="Everything the app keeps in one file, to back it up or bring it to another PC: appearance, shortcuts, calendar, goals, folders and more.">
+          <button className="btn btn-small" onClick={() => setPage('backup')}>
+            Open…
+          </button>
+        </Row>
       </section>
       <section className="settings-section">
         <div className="section-title">

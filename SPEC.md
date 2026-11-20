@@ -14,7 +14,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Calendar: read-only until Edit calendar; Week grid with time blocks, presets and starter sets, schedules (every day, weekdays, every few days or weeks, custom dates, one-time), times a day, breaks, move modes, cancelled blocks, topics and links with Repeat for, notes and pinned folders whose files go on the next blocks, tick circles and finished early, goals with countdown pills and files, undo/redo, plan, presets and goals files
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi) following the real time of day, with clock, what's next, a calm line and box breathing
 - Tours: a short spotlight tour on each screen's first open, only on a new install
-- Settings: Appearance, Calendar (latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, App folder (open, Change… moves it), Reset everything
+- Settings: Appearance, Calendar (latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, App folder (open, Change… moves it), All settings (one file to export, and import whole or by part), Reset everything
 - Appearance: theme cards, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme import/export
 
 ## 3. Stored data

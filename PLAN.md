@@ -79,6 +79,7 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **Several main folders, with names and an eye on each tile** Built; checks to do.
 - [ ] **Links on classes (a Zoom meeting and the like)** Built; checks to do.
 - [ ] **App folder: notes and import/export in one place** One "Bandicroc Projector" folder, placed where I choose, holds My notes and the import/export folders.
+- [ ] **All settings in one file** Settings → All settings: export everything, import it whole or by part (`shared/backup.ts`, `electron/backup.ts`).
 - [ ] **Reset everything: pick which app folders go** Tick boxes for My notes, Import-export notes and Import-export settings (`resetFoldersToRemove` in `electron/notes.ts`).
 
 ## To do / known issues

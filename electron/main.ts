@@ -15,6 +15,8 @@ import { forgetNote, loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSet
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
+import { applyBackup, exportBackup, pickBackup } from './backup'
+import { readBackup, type BackupFile, type BackupPart } from '../shared/backup'
 import { watchMainFolders } from './watch'
 import { keepWindowState, restoreWindow } from './windowState'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
@@ -325,6 +327,14 @@ function registerIpc(): void {
   ipcMain.handle('plan:export', (e) => exportPlan(windowOf(e)))
   ipcMain.handle('plan:pick', (e) => pickPlan(windowOf(e)))
   ipcMain.handle('plan:apply', (_e, plan: PlanFile) => applyPlan(plan))
+  ipcMain.handle('backup:export', (e) => exportBackup(windowOf(e)))
+  ipcMain.handle('backup:pick', (e) => pickBackup(windowOf(e)))
+  // The file is read again here, so only what readBackup lets through is written.
+  ipcMain.handle('backup:apply', (_e, file: BackupFile, parts: BackupPart[]) => {
+    const clean = readBackup(JSON.stringify(file))
+    if (!clean) throw new Error('That file isn’t a Bandicroc all-settings file.')
+    return applyBackup(clean, Array.isArray(parts) ? parts : [])
+  })
   ipcMain.handle('presets:export', (e, presets: BlockPreset[]) => exportPresets(windowOf(e), presets))
   ipcMain.handle('presets:pick', (e) => pickPresets(windowOf(e)))
   ipcMain.handle('goals:export', (e, goals: Goal[]) => exportGoals(windowOf(e), goals))

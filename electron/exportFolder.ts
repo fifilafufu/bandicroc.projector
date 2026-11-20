@@ -8,7 +8,7 @@ import { SETTINGS_IO_FOLDER } from './notes'
 import { loadSettings, updateSettings } from './store'
 
 /** Each kind's own folder in Import-export settings. */
-export const EXPORT_SUBFOLDERS: Record<ExportKind, string> = { plan: 'Plans', presets: 'Presets', goals: 'Goals', themes: 'Themes' }
+export const EXPORT_SUBFOLDERS: Record<ExportKind, string> = { plan: 'Plans', presets: 'Presets', goals: 'Goals', themes: 'Themes', backup: 'All settings' }
 
 /**
  * Where a kind of file starts: the folder one was last saved to, or its own folder in Import-export settings (made if
