@@ -121,8 +121,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   ])
 
   const position = (span: Span, shownOn: string, id: string) => {
-    const { lane, lanes: count } = lanes.get(id) ?? { lane: 0, lanes: 1 }
-    const across = { '--block-day': lane / count, '--block-width': 1 / count }
+    const { lane, lanes: count, span: wide = 1 } = lanes.get(id) ?? { lane: 0, lanes: 1 }
+    const across = { '--block-day': lane / count, '--block-width': wide / count }
     if (!closeUp) {
       return { ...across, '--block-top': (Math.max(span.start, first) - first) / 60, '--block-height': (Math.min(span.end, last) - Math.max(span.start, first)) / 60 }
     }

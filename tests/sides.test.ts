@@ -44,7 +44,7 @@ describe('a side drop in a crowded day', () => {
 
   it('starts with the short blocks on the left and the third block on the right', () => {
     const lanes = layoutDay(day)
-    expect(lanes.get('german')).toEqual({ lane: 0, lanes: 3 })
+    expect(lanes.get('german')).toEqual({ lane: 0, lanes: 3, span: 2 })
     expect(lanes.get('artClass')!.lane).toBe(2)
   })
 

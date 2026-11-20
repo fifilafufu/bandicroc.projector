@@ -109,6 +109,16 @@ describe('layoutDay', () => {
     expect(lanes.get('c')?.lanes).toBe(2)
     expect(lanes.get('b')?.lane).toBe(lanes.get('c')?.lane)
   })
+  it('widens a block into the lanes to its right that are free all through its time', () => {
+    // A long class on the left, Maths and Polish side by side, then Meal under them: Meal takes both their lanes.
+    const lanes = layoutDay([block('art', 600, 900), block('maths', 600, 720), block('polish', 600, 720), block('meal', 720, 780)])
+    expect(lanes.get('meal')).toEqual({ lane: 0, lanes: 3, span: 2 })
+    expect(lanes.get('maths')?.span).toBeUndefined()
+  })
+  it('stops widening at a lane that is busy during its time', () => {
+    const lanes = layoutDay([block('a', 600, 900), block('b', 600, 700), block('c', 600, 800), block('d', 720, 780)])
+    expect(lanes.get('d')).toEqual({ lane: 0, lanes: 3 })
+  })
 })
 
 describe('shiftInside with a blank start of the week', () => {

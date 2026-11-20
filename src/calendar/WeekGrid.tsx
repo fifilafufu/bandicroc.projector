@@ -370,10 +370,10 @@ export function WeekGrid({
   const alertColor = goalColor(palette)
   const alertStyle = blockVars(alertColor)
 
-  const position = (b: Span, lane = 0, count = 1) =>
+  const position = (b: Span, lane = 0, count = 1, span = 1) =>
     ({
       '--block-day': b.weekday + lane / count,
-      '--block-width': 1 / count,
+      '--block-width': span / count,
       '--block-top': (Math.max(b.start, first) - first) / 60,
       '--block-height': (Math.min(b.end, last) - Math.max(b.start, first)) / 60
     }) as React.CSSProperties
@@ -523,12 +523,12 @@ export function WeekGrid({
               </div>
             )}
             {shown.map((item) => {
-              const { lane, lanes: count } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
+              const { lane, lanes: count, span } = lanes[item.weekday].get(item.key) ?? { lane: 0, lanes: 1 }
               return (
                 <WeekBlock
                   key={item.key}
                   item={item}
-                  style={{ ...position(item, lane, count), ...colored(colorOf(item.block)) } as React.CSSProperties}
+                  style={{ ...position(item, lane, count, span), ...colored(colorOf(item.block)) } as React.CSSProperties}
                   covered={covered.has(item.key)}
                   passed={hasPassed(weekDates[item.weekday], item.end, today, minuteNow)}
                   selected={selected.includes(item.key)}
@@ -544,12 +544,12 @@ export function WeekGrid({
             })}
             {shownGoals.map((span) => {
               const { goal } = span
-              const { lane, lanes: count } = lanes[span.weekday].get(goalKey(goal.id)) ?? { lane: 0, lanes: 1 }
+              const { lane, lanes: count, span: wide } = lanes[span.weekday].get(goalKey(goal.id)) ?? { lane: 0, lanes: 1 }
               return (
                 <div
                   key={goal.id}
                   className={`block one-time goal${hasPassed(goal.date, span.end, today, minuteNow) ? ' past' : ''}`}
-                  style={{ ...position(span, lane, count), ...alertStyle } as React.CSSProperties}
+                  style={{ ...position(span, lane, count, wide), ...alertStyle } as React.CSSProperties}
                   role="button"
                   tabIndex={0}
                   title={`${goal.title}, ${goalTimeText(goal)}, ${daysLeftText(goal, today, minuteNow)}`}
@@ -570,7 +570,7 @@ export function WeekGrid({
               </div>
             )}
             {chosen && !drag?.moved && (
-              <div className="block-actions" style={position(chosen, lanes[chosen.weekday].get(chosen.key)?.lane, lanes[chosen.weekday].get(chosen.key)?.lanes)}>
+              <div className="block-actions" style={position(chosen, lanes[chosen.weekday].get(chosen.key)?.lane, lanes[chosen.weekday].get(chosen.key)?.lanes, lanes[chosen.weekday].get(chosen.key)?.span)}>
                 {chosenItems.length === 1 && (
                   <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
                     <PencilIcon />

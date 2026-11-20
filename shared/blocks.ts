@@ -208,6 +208,8 @@ export function firstCharacter(text: string): string {
 export interface Lane {
   lane: number
   lanes: number
+  /** How many lanes it takes: it widens into the lanes to its right that are free all through its time. Missing is 1. */
+  span?: number
 }
 
 type LaidOut = { id: string; start: number; end: number; order?: number }
@@ -231,7 +233,13 @@ export function layoutDay(blocks: LaidOut[]): Map<string, Lane> {
       ;(lanes[lane] ??= []).push(block)
       result.set(block.id, { lane, lanes: 0 })
     }
-    for (const block of group) result.get(block.id)!.lanes = lanes.length
+    for (const block of group) {
+      const place = result.get(block.id)!
+      place.lanes = lanes.length
+      let span = 1
+      while (place.lane + span < lanes.length && lanes[place.lane + span].every((o) => o.end <= block.start || o.start >= block.end)) span++
+      if (span > 1) place.span = span
+    }
     group = []
   }
 
