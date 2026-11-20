@@ -26,6 +26,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 - Before the start date: faint diagonal lines (muted 9%, every 11px), no hour lines, day names 40%, dashed accent line where it starts, a small note when 2+ days wide
 - Files dialog (pinned folder): the blocks list gets 3/4 of the free height and Left out 1/4, each scrolling on its own, with the Left out heading kept on top
 - Block dialog folding sections: a 1px border line above each, a 14px/600 heading with a muted chevron (turned when open), and when folded a 12.5px muted summary on the right. Inside, groups are split by a 1px dashed border line and can have a small label (stat label style)
+- Time dialog: a segmented Day/Week/Month and icon-button arrows around the period name; rows of surface-2 (radius-sm) with a colour dot of the block's tag, its emoji and name, then Planned and Actual in tabular figures with muted 11.5px lines below (daily average, "N of M done"); headers 10.5px uppercase muted; the total row bold with a border
 
 ## Zen view
 Scene art itself is in `docs/zen-scenes.md`.

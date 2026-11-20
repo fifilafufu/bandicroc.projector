@@ -41,6 +41,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
 /shared            types used by both sides (Settings, Goal, NoteIndexEntry)
   series.ts        a block and the parts it was split into: a new Repeats from a week on, deleting from a date on
   backup.ts        the all-settings file format and what each part brings in
+  timeSpent.ts     planned and actual time per name of block over a day, week or month
 /tests             vitest + playwright
 ```
 

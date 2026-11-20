@@ -17,6 +17,7 @@ import { calendarEdits, type Editing } from './calendarEdits'
 import { ClassDetails } from './ClassDetails'
 import { ConfirmDelete } from './ConfirmDelete'
 import { DeleteBlocksDialog, type DeleteChoice } from './DeleteBlocksDialog'
+import { TimeDialog } from './TimeDialog'
 import { canDropWeekday, changeStart } from '../../shared/series'
 import { DaysOffDialog } from './DaysOffDialog'
 import { GoalsDialog } from './GoalsDialog'
@@ -94,6 +95,8 @@ export function WeekGrid({
   /** A goal with a file opens it; any other opens the goals. While editing, every goal opens the goals. */
   const openGoal = (goal: Goal) => (goal.file && !editMode ? goalFile.open(goal) : setSettingGoals(true))
   const [movingPlan, setMovingPlan] = useState(false)
+  /** The time per block is open. */
+  const [showingTime, setShowingTime] = useState(false)
   /** The "I'm a…" starter sets are open. */
   const [choosingStarter, setChoosingStarter] = useState(false)
   /** Presets read from a file, waiting for Replace or Add. */
@@ -443,6 +446,9 @@ export function WeekGrid({
               </button>
             </>
           )}
+          <button className="btn week-days-off" onClick={() => setShowingTime(true)} title="How much time each block takes, planned and actual">
+            Time
+          </button>
           {!editMode && (
             <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene" data-tour="zen-button">
               Zen
@@ -667,6 +673,7 @@ export function WeekGrid({
           }}
         />
       )}
+      {showingTime && <TimeDialog blocks={data.blocks} records={classes} daysOff={daysOff} presets={data.presets} palette={palette} beginsOn={beginsOn} today={today} onClose={() => setShowingTime(false)} />}
       {movingPlan && <PlanDialog presets={data.presets} goals={goals} onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
       {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}

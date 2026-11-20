@@ -28,6 +28,7 @@ import { TestClock } from './TestClock'
 import { ZenBreath } from './ZenBreath'
 import { Tour } from '../tour/Tour'
 import { BlockBody } from './BlockBody'
+import { TimeDialog } from './TimeDialog'
 
 interface Span {
   start: number
@@ -61,6 +62,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
   const goalFile = useGoalFile()
   const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
+  const [showingTime, setShowingTime] = useState(false)
   /** Test time and Test date (dev only, TestClock). */
   const { testMinute, testDate } = useTestClock()
   const now = useNow()
@@ -216,6 +218,9 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
           <button className="btn btn-small" onClick={onShowWeek} data-tour="week-button">
             Week
           </button>
+          <button className="btn btn-small" onClick={() => setShowingTime(true)} title="How much time each block takes, planned and actual">
+            Time
+          </button>
           <div className="segmented" role="group" aria-label="Zen view" data-tour="zen-zoom">
             {ZOOMS.map(({ zoom, name, text }) => (
               <button key={zoom} className={zen.zenZoom === zoom ? 'active' : ''} aria-pressed={zen.zenZoom === zoom} title={text} onClick={() => onZenChange({ zenZoom: zoom })}>
@@ -332,6 +337,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, onZenChange, on
         )}
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
+      {showingTime && <TimeDialog blocks={data.blocks} records={classes} daysOff={daysOff} presets={presets} palette={palette} beginsOn={beginsOn} today={today} onClose={() => setShowingTime(false)} />}
       {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
       {goalFile.missing && <Toast text={`File not found: ${goalFile.missing}`} error />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
