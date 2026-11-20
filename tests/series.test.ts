@@ -138,10 +138,35 @@ describe('a new Repeats keeps each day its own time', () => {
     const tuesday = { ...parts[1], start: 1200, end: 1260, schedule: { kind: 'weekdays' as const, weekdays: [1, 2], from: '2026-11-09' } }
     const { blocks } = rescheduleFrom(parts, [], tuesday, '2026-11-16', [], newId)
     const week = classesInWeek(blocks, [], [], ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'])
+    // Mon and Fri belong to the other part: they stay at 17:00. Tue is new and Wed is this part's: 20:00.
     expect(week.map((c) => [c.date, c.start]).sort()).toEqual([
+      ['2026-11-23', 1020],
       ['2026-11-24', 1200],
-      ['2026-11-25', 1200]
+      ['2026-11-25', 1200],
+      ['2026-11-27', 1020]
     ])
-    // Mon and Fri are no longer in the Repeats: they're gone from this week on.
+  })
+
+  it('unticking one of its own days takes only that day away', () => {
+    const noWednesday = { ...parts[1], schedule: { kind: 'weekdays' as const, weekdays: [1], from: '2026-11-09' } }
+    const { blocks } = rescheduleFrom(parts, [], noWednesday, '2026-11-16', [], newId)
+    const week = classesInWeek(blocks, [], [], ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'])
+    expect(week.map((c) => c.date).sort()).toEqual(['2026-11-23', '2026-11-24', '2026-11-27'])
+  })
+
+  it('adding Friday on the Monday part keeps Tuesday, moved earlier and longer', () => {
+    // Mon+Tue at 17:00, then Tuesday dragged to 15:00 and made longer from this week on.
+    const split: TimeBlock[] = [
+      { ...polish('mon', [0], '2026-11-16'), title: 'Art history', start: 1020, end: 1080 },
+      { ...polish('tue', [1], '2026-11-16'), title: 'Art history', start: 900, end: 1020 }
+    ]
+    const edited = { ...split[0], schedule: { kind: 'weekdays' as const, weekdays: [0, 4], from: '2026-11-16' } }
+    const { blocks } = rescheduleFrom(split, [], edited, '2026-11-16', [], newId)
+    const week = classesInWeek(blocks, [], [], ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'])
+    expect(week.map((c) => [c.date, c.start, c.end]).sort()).toEqual([
+      ['2026-11-23', 1020, 1080],
+      ['2026-11-24', 900, 1020],
+      ['2026-11-27', 1020, 1080]
+    ])
   })
 })
