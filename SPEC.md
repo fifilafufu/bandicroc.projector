@@ -15,7 +15,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi) following the real time of day, with clock, what's next, a calm line and box breathing
 - Tours: a short spotlight tour on each screen's first open, only on a new install
 - Settings: Appearance, Calendar (latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, App folder (open, Change… moves it), All settings (one file to export, and import whole or by part), Reset everything
-- Appearance: theme cards, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme import/export
+- Appearance: theme cards, Mode (System, Light, Dark) for every theme that has a dark and a light look, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme import/export
 
 ## 3. Stored data
 - Settings: main folders, names set in the app and hidden names, the app folder and each main folder's name in it, mode, theme, UI scale, shortcuts, calendar view, days off hidden, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications, the folder for exported files, window position

@@ -307,12 +307,39 @@ export function themeFor(id: string, saved: Theme[], scheme: 'dark' | 'light'): 
 }
 
 /**
- * What Windows' light/dark should be for the app (Electron's nativeTheme.themeSource): the Mode for Classic,
- * otherwise the theme's own, since Midnight is always dark and Sage always light.
+ * Mode, for every theme that can be dark or light: Classic picks its dark or light version; a light theme shows
+ * its night version on Dark, its day colours on Light (following the time of day if that's on), and on System
+ * whichever Windows is set to. A theme that is only dark (Midnight) has no Mode.
+ */
+export const wantsNight = (mode: ThemeMode, windowsDark: boolean): boolean => mode === 'dark' || (mode === 'system' && windowsDark)
+
+/** Whether Mode applies to a theme: Classic and the light themes, not one that is only dark. */
+export const modeApplies = (id: string, saved: Theme[]): boolean => id === CLASSIC || !savedTheme(id, saved) || !isDark(savedTheme(id, saved)!.bg)
+
+/** A theme as Mode and the time of day show it: its night version when Mode asks for it, else as `themeAt`. */
+export function shownTheme(theme: Theme, minute: number, night: boolean, scene?: ZenScene, nights?: ZenNights): Theme {
+  if (night && !isDark(theme.bg)) return nightVersion(theme)
+  return themeAt(theme, minute, scene, nights)
+}
+
+/** A light theme's night version as it is: its night colours (its own, its built-in's, or derived), dark overlay. */
+export function nightVersion(theme: Theme): Theme {
+  const night: Theme = { ...theme, ...nightOf(theme), overlay: 'dark', followPalette: false, followDay: false }
+  for (const key of EXACT) delete night[key]
+  return night
+}
+
+/**
+ * What Windows' light/dark should be for the app (Electron's nativeTheme.themeSource): the Mode for Classic; for a
+ * light theme System while Mode is System (so the app can tell what Windows is set to), else the theme as shown;
+ * a theme that is only dark is dark.
  */
 export function themeSource(id: string, saved: Theme[], mode: ThemeMode, minute = NOON): ThemeMode {
   if (id === CLASSIC || !savedTheme(id, saved)) return mode
-  return isDark(themeAt(savedTheme(id, saved)!, minute).bg) ? 'dark' : 'light'
+  const theme = savedTheme(id, saved)!
+  if (isDark(theme.bg)) return 'dark'
+  if (mode !== 'light') return mode
+  return isDark(themeAt(theme, minute).bg) ? 'dark' : 'light'
 }
 
 /** The theme with the palette's accent put in, when it follows the palette. */
@@ -349,8 +376,13 @@ const block = (tokens: Record<string, string>, scheme: string): string =>
  * The stylesheet of the chosen theme. Classic gives both versions, the light one in a media query, so it
  * follows prefers-color-scheme (which Mode drives). `draft` is an unsaved edit shown live in its place.
  */
-export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene, nights }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene; nights?: ZenNights }): string {
-  const pick = (id: string) => themeAt(draft && draft.id === id ? draft : savedTheme(id, saved)!, minute, scene, nights)
+export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene, nights, mode = 'light', windowsDark = false }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene; nights?: ZenNights; mode?: ThemeMode; windowsDark?: boolean }): string {
+  const night = wantsNight(mode, windowsDark)
+  const pick = (id: string) => {
+    const theme = draft && draft.id === id ? draft : savedTheme(id, saved)!
+    // Classic's two versions are picked by the media query below; Mode turns every other light theme to its night.
+    return id === CLASSIC_DARK || id === CLASSIC_LIGHT ? themeAt(theme, minute, scene, nights) : shownTheme(theme, minute, night, scene, nights)
+  }
   const css = (theme: Theme) => {
     const { scheme, tokens } = deriveTheme(withPaletteAccent(theme, palette))
     return block(tokens, scheme)
@@ -364,9 +396,11 @@ export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene,
 `
 }
 
-/** Background of the window before the page paints. */
-export function windowBackground(themeId: string, saved: Theme[], dark: boolean, minute = NOON): string {
-  return themeAt(themeFor(themeId, saved, dark ? 'dark' : 'light'), minute).bg
+/** Background of the window before the page paints. `dark`: Windows (or Classic's Mode) is dark. */
+export function windowBackground(themeId: string, saved: Theme[], dark: boolean, minute = NOON, mode: ThemeMode = 'light'): string {
+  const theme = themeFor(themeId, saved, dark ? 'dark' : 'light')
+  if (themeId === CLASSIC || !savedTheme(themeId, saved)) return themeAt(theme, minute).bg
+  return shownTheme(theme, minute, wantsNight(mode, dark)).bg
 }
 
 /** Reads themes.json: anything that isn't a valid theme is left out. */

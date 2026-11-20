@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contrast, paletteAccent } from '../shared/colors'
-import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, shownThemeId, themeCards, themeCss, themeFor, themeSource, withPaletteAccent, type Theme } from '../shared/theme'
+import { CLASSIC, cleanThemeMode, cleanThemes, CONTRAST, deriveTheme, editTheme, fixContrast, isTheme, PRESET_THEMES, radiusScale, shownThemeId, themeCards, themeCss, themeFor, themeSource, modeApplies, shownTheme, wantsNight, windowBackground, withPaletteAccent, type Theme } from '../shared/theme'
 
 /** Every contrast target from VISUALS.md, checked on the derived tokens. */
 function expectTargets(tokens: Record<string, string>) {
@@ -136,11 +136,39 @@ describe('choosing a theme (4.5)', () => {
     expect(themeFor(CLASSIC, [], 'light').id).toBe('classic-light')
     expect(themeFor('gone', [], 'dark').id).toBe('classic-dark')
   })
-  it('uses Mode only for Classic', () => {
+  it('uses Mode for Classic and the light themes, not for a dark-only theme', () => {
     expect(themeSource(CLASSIC, [], 'light')).toBe('light')
     expect(themeSource('midnight', [], 'light')).toBe('dark')
-    expect(themeSource('sage', [], 'dark')).toBe('light')
+    expect(themeSource('midnight', [], 'system')).toBe('dark')
+    expect(themeSource('sage', [], 'dark')).toBe('dark')
+    expect(themeSource('sage', [], 'light')).toBe('light')
+    // System leaves light/dark to Windows, so the app can tell what Windows is set to.
+    expect(themeSource('sage', [], 'system')).toBe('system')
     expect(themeSource('gone', [], 'system')).toBe('system')
+    expect(modeApplies('sage', [])).toBe(true)
+    expect(modeApplies(CLASSIC, [])).toBe(true)
+    expect(modeApplies('midnight', [])).toBe(false)
+  })
+  it('shows the night version of a light theme on Dark, and on System while Windows is dark', () => {
+    const sage = PRESET_THEMES.find((t) => t.id === 'sage')!
+    const bg = (mode: 'system' | 'light' | 'dark', windowsDark: boolean) => /--bg:(#[0-9a-f]{6})/.exec(themeCss({ themeId: 'sage', saved: [], palette: 'Classic', mode, windowsDark }))![1]
+    expect(bg('light', true)).toBe(sage.bg)
+    expect(bg('system', false)).toBe(sage.bg)
+    expect(bg('dark', false)).not.toBe(sage.bg)
+    expect(bg('system', true)).toBe(bg('dark', false))
+    expect(wantsNight('system', true)).toBe(true)
+    expect(wantsNight('light', true)).toBe(false)
+    // A dark-only theme is unchanged by Mode.
+    const midnight = (mode: 'light' | 'dark') => themeCss({ themeId: 'midnight', saved: [], palette: 'Classic', mode })
+    expect(midnight('dark')).toBe(midnight('light'))
+  })
+  it('keeps the night version readable for every light theme', () => {
+    for (const t of PRESET_THEMES.filter((p) => !p.id.startsWith('classic') && p.id !== 'midnight')) expectTargets(deriveTheme(shownTheme(t, 720, true)).tokens)
+  })
+  it('gives the window the night background on Dark', () => {
+    const sage = PRESET_THEMES.find((t) => t.id === 'sage')!
+    expect(windowBackground('sage', [], false, 720, 'light')).toBe(sage.bg)
+    expect(windowBackground('sage', [], false, 720, 'dark')).not.toBe(sage.bg)
   })
   it('gives Classic the palette accent, and other themes their own', () => {
     expect(withPaletteAccent(PRESET_THEMES[0], 'Sage').accent).toBe(paletteAccent('Sage').dark.accent)

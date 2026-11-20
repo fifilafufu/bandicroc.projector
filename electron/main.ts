@@ -44,7 +44,8 @@ async function loadTheme(): Promise<void> {
   applyThemeSource()
 }
 
-const themeBackground = (): string => windowBackground(shownId(), theme.saved, nativeTheme.shouldUseDarkColors, minuteNow())
+// With Mode on System the app leaves light/dark to Windows (themeSource 'system'), so this is what Windows is set to.
+const themeBackground = (): string => windowBackground(shownId(), theme.saved, nativeTheme.shouldUseDarkColors, minuteNow(), theme.mode)
 
 /** Day themes change with the time: light/dark and the window background are brought up to date every minute. */
 function followTheClock(): void {
@@ -123,7 +124,7 @@ function registerFileProtocol(): void {
 function registerThemeProtocol(): void {
   protocol.handle('cmtheme', async () => {
     await loadTheme().catch(() => {})
-    const css = themeCss({ themeId: shownId(), saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights })
+    const css = themeCss({ themeId: shownId(), saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights, mode: theme.mode, windowsDark: nativeTheme.shouldUseDarkColors })
     return new Response(css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' } })
   })
 }
