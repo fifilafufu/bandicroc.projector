@@ -49,9 +49,10 @@ const INK2_TARGET = 4.8
 
 /**
  * Text colours for a plate on this background. The plate starts as the background and is only darkened or lightened
- * as far as needed for the text to keep 7:1, and the secondary text 4.5:1.
+ * as far as needed for the text to keep 7:1, and the secondary text 4.5:1. The breathing circle on the plate is the
+ * plate moved a step further away from the text, so it shows on the plate and its label reads even better.
  */
-export function readableOn(background: string): { plate: string; ink: string; ink2: string } {
+export function readableOn(background: string): { plate: string; ink: string; ink2: string; orb: string } {
   const light = contrast(LIGHT_INK, background) >= contrast(DARK_INK, background)
   const ink = light ? LIGHT_INK : DARK_INK
   const away = light ? '#05070e' : '#ffffff'
@@ -63,7 +64,7 @@ export function readableOn(background: string): { plate: string; ink: string; in
     if (contrast(next, plate) < INK2_TARGET) break
     ink2 = next
   }
-  return { plate, ink, ink2 }
+  return { plate, ink, ink2, orb: mixHex(plate, away, 0.25) }
 }
 
 /** 4×4 ordered dither: a threshold from 0 up to 1 for each pixel. */

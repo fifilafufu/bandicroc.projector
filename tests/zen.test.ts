@@ -256,6 +256,9 @@ describe('scene colours', () => {
           const { plate, ink, ink2 } = zenColors(scene, minute, nights)
           expect(contrast(ink, plate), `${scene} ${nights} at ${minute}`).toBeGreaterThanOrEqual(7)
           expect(contrast(ink2, plate), `${scene} ${nights} at ${minute}`).toBeGreaterThanOrEqual(4.5)
+          // The breathing circle's label reads at least as well as the plate's text.
+          const { orb } = zenColors(scene, minute, nights)
+          expect(contrast(ink, orb), `orb ${scene} ${nights} at ${minute}`).toBeGreaterThanOrEqual(7)
         }
       }
     }

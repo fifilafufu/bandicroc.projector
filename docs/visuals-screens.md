@@ -33,7 +33,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 Scene art itself is in `docs/zen-scenes.md`.
 - Scenes in pixel art (Forest, Mountains, Koi; on the Aero theme smooth glossy scenes instead, see `docs/zen-scenes.md`, with the text plate as glass: a shine streak and light edge over its fill), colours from the time of day and Zen nights (Crisp or Balmy), not the theme; mirrored left to right by a toggle button beside the scene picker (selected state when on; not for Koi). With reduced motion on in Windows, everything stands still
 - Text on a plate at 86% in the upper sky's colour (water for Koi), adjusted so text is ≥ 7:1 and secondary ≥ 4.5:1 at every minute: date 12.5px, clock 64px/650, status 16px/600, the next thing under it 14px/600 secondary (only after a block finished early), calm line 13px
-- Breathing circle 96px, only while running; a button beside Breathe shows the seconds (4-4-4-4)
+- Breathing circle 96px, only while running: the plate a step further from the text colour, with a 2px ring in the text colour at 22%, its label in the plate's text colour (≥ 7:1 at every minute); a button beside Breathe shows the seconds (4-4-4-4)
 - Day panel: frosted glass, surface 72% over the scene blurred 6px (day column 55%), at most 420px or 46% of the card
 - Zen 2: 4 hours, now line in the middle, above it dimmed, sliding 1 second per minute, block text 15px
 - Test time and Test date sliders with that date's sunrise and sunset: dashed plate at the bottom (in Week view too), only when running from the project, shared by both views until the Calendar closes. The time moves the now line and passed time; the date moves only the sun clock, not the calendar
