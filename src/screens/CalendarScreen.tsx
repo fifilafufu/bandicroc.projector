@@ -24,6 +24,8 @@ export function CalendarScreen({
   onBeginsOnChange: (date: string | null) => void
   daysOff: number[]
   onDaysOffChange: (daysOff: number[]) => void
+  hideDaysOff: boolean
+  onHideDaysOffChange: (hide: boolean) => void
   palette: string
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void

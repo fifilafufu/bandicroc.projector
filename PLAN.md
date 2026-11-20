@@ -79,6 +79,7 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **Several main folders, with names and an eye on each tile** Built; checks to do.
 - [ ] **Links on classes (a Zoom meeting and the like)** Built; checks to do.
 - [ ] **App folder: notes and import/export in one place** One "Bandicroc Projector" folder, placed where I choose, holds My notes and the import/export folders.
+- [ ] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
 - [ ] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).
 - [ ] **Block parts: Repeats for the whole block, delete choices** Repeats and "from now on" drags work from the start of this week on every part; delete offers only this, weekday or all days from here, all (`shared/series.ts`).
 - [ ] **All settings in one file** Settings → All settings: export everything, import it whole or by part (`shared/backup.ts`, `electron/backup.ts`).

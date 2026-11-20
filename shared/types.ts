@@ -72,6 +72,8 @@ export interface Settings {
   toursSeen: TourId[]
   /** My name, at the start of the file name of every filled-in worksheet. */
   ownerName: string
+  /** The Week view leaves out the days off. */
+  hideDaysOff: boolean
   /** Per kind of file, the folder one was last saved to; missing until then (its own folder in Import-export settings). */
   exportFolders: Partial<Record<ExportKind, string>>
   /** Where the last filled-in worksheet was sent on; null until then (Import-export notes in the app folder). */
@@ -120,6 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: {},
   toursSeen: [],
   ownerName: '',
+  hideDaysOff: false,
   exportFolders: {},
   notesExportFolder: null,
   appFolder: null,

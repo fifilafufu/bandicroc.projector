@@ -54,6 +54,8 @@ interface Options {
   last: number
   /** Days at the start of the week before the calendar starts: nothing can go there. */
   blankDays: number
+  /** The weekday of each column, left to right (days off can be left out). */
+  columnDays: number[]
   /** A box drag touches these blocks (their data-key). */
   onSelect: (keys: string[]) => void
   /** The press or drag is over. */
@@ -77,11 +79,12 @@ export function useWeekDrag(options: Options) {
 
   /** The day and minute under the mouse. */
   function pointAt(e: { clientX: number; clientY: number }) {
-    const { week, first, last, blankDays } = latest.current
+    const { week, first, last, blankDays, columnDays } = latest.current
     const columns = [...week.current!.querySelectorAll('.week-column')].map((c) => c.getBoundingClientRect())
     const found = columns.findIndex((c) => e.clientX < c.right)
-    const weekday = found < 0 ? columns.length - 1 : found
-    const { top, height, bottom } = columns[weekday]
+    const column = found < 0 ? columns.length - 1 : found
+    const weekday = columnDays[column] ?? column
+    const { top, height, bottom } = columns[column]
     const over = weekday >= blankDays && e.clientX >= columns[0].left && e.clientX <= columns[columns.length - 1].right && e.clientY >= top && e.clientY <= bottom
     return { weekday, over, minute: first + ((e.clientY - top) / height) * (last - first) }
   }

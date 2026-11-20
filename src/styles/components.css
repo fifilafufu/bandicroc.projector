@@ -159,6 +159,12 @@
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
+/* A switch button that is on: the selected state. */
+.btn.btn-selected {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
 .btn-danger:hover:not(:disabled) {
   border-color: var(--danger);
 }
@@ -2241,7 +2247,7 @@ button.home-calendar {
   --week-head: 34px;
   --week-row-height: max(32px, round(down, (100cqh - var(--week-head) - 8px) / var(--week-hours), 1px));
   display: grid;
-  grid-template-columns: 48px repeat(7, minmax(64px, 1fr));
+  grid-template-columns: 48px repeat(var(--week-days, 7), minmax(64px, 1fr));
   grid-template-rows: var(--week-head) calc(var(--week-hours) * var(--week-row-height));
   column-gap: 1px;
   padding-bottom: 8px;
@@ -2549,8 +2555,8 @@ button.home-calendar {
 }
 .block {
   position: absolute;
-  left: calc(var(--block-day) * 100% / 7 + 1px);
-  width: calc(var(--block-width) * 100% / 7 - 3px);
+  left: calc(var(--block-day) * 100% / var(--week-days, 7) + 1px);
+  width: calc(var(--block-width) * 100% / var(--week-days, 7) - 3px);
   top: calc(var(--block-top) * var(--week-row-height) + 1px);
   height: calc(var(--block-height) * var(--week-row-height) - 2px);
   container-type: size;
@@ -2789,8 +2795,8 @@ button.home-calendar {
 }
 .week-past {
   position: absolute;
-  left: calc(var(--block-day) * 100% / 7);
-  width: calc(var(--block-width) * 100% / 7);
+  left: calc(var(--block-day) * 100% / var(--week-days, 7));
+  width: calc(var(--block-width) * 100% / var(--week-days, 7));
   top: 0;
   height: calc(var(--block-height) * var(--week-row-height));
   /* Passed time: dimmed, with faint diagonal hatching. */
@@ -2803,7 +2809,7 @@ button.home-calendar {
   z-index: 2;
   left: 0;
   top: 0;
-  width: calc(var(--block-width) * 100% / 7);
+  width: calc(var(--block-width) * 100% / var(--week-days, 7));
   height: calc(var(--block-height) * var(--week-row-height));
   display: flex;
   align-items: center;
@@ -2835,7 +2841,7 @@ button.home-calendar {
 }
 .week-now-dot {
   position: absolute;
-  left: calc(var(--block-day) * 100% / 7 - 4px);
+  left: calc(var(--block-day) * 100% / var(--week-days, 7) - 4px);
   top: -5px;
   width: 8px;
   height: 8px;
@@ -2863,7 +2869,7 @@ button.home-calendar {
 }
 .block-actions {
   position: absolute;
-  left: calc((var(--block-day) + var(--block-width)) * 100% / 7 - 4px);
+  left: calc((var(--block-day) + var(--block-width)) * 100% / var(--week-days, 7) - 4px);
   top: calc(var(--block-top) * var(--week-row-height) + 3px);
   transform: translateX(-100%);
   display: flex;

@@ -54,6 +54,8 @@ export function WeekGrid({
   onBeginsOnChange,
   daysOff,
   onDaysOffChange,
+  hideDaysOff,
+  onHideDaysOffChange,
   palette,
   onPaletteChange,
   onPlanImported,
@@ -66,6 +68,9 @@ export function WeekGrid({
   onBeginsOnChange: (date: string | null) => void
   daysOff: number[]
   onDaysOffChange: (daysOff: number[]) => void
+  /** The days off are left out of the week. */
+  hideDaysOff: boolean
+  onHideDaysOffChange: (hide: boolean) => void
   palette: string
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void
@@ -174,13 +179,18 @@ export function WeekGrid({
   const last = range.end * 60
   const { testMinute } = useTestClock()
   const minuteNow = testMinute ?? now.getHours() * 60 + now.getMinutes()
-  const pastDays = weekDates.filter((date) => date < today).length
-  const todayShown = weekDates.includes(today)
+  /** The weekdays shown as columns, left to right: all seven, or without the days off (never none). */
+  const columnDays = hideDaysOff && daysOff.length < 7 ? WEEKDAYS.map((_, d) => d).filter((d) => !daysOff.includes(d)) : WEEKDAYS.map((_, d) => d)
+  const columnOf = (weekday: number) => Math.max(0, columnDays.indexOf(weekday))
+  const todayShown = weekDates.includes(today) && columnDays.includes(weekDates.indexOf(today))
+  /** How many shown columns are wholly in the past. */
+  const pastDays = columnDays.filter((d) => weekDates[d] < today).length
   /** How many days of this week are before the calendar starts: those stay blank. */
   const blankDays = beginsOn ? weekDates.filter((date) => date < beginsOn).length : 0
+  const blankColumns = columnDays.filter((d) => d < blankDays).length
   const nowShown = todayShown && minuteNow >= first && minuteNow <= last
 
-  const { drag, press, pointAt } = useWeekDrag({ week, first, last, blankDays, onSelect: setSelected, onEnd: endDrag })
+  const { drag, press, pointAt } = useWeekDrag({ week, first, last, blankDays, columnDays, onSelect: setSelected, onEnd: endDrag })
 
   function endDrag(drag: Drag) {
     if (drag.kind === 'preset') dropPreset(drag)
@@ -308,13 +318,13 @@ export function WeekGrid({
   const inRange = (b: Span) => b.start < last && b.end > first
   const goalKey = (id: string) => `goal:${id}`
   const weekGoals = goalsInWeek(goals, weekDates).filter((g) => !beginsOn || g.goal.date >= beginsOn)
-  const shownGoals = weekGoals.filter(inRange)
+  const shownGoals = weekGoals.filter((g) => inRange(g) && columnDays.includes(g.weekday))
   // A cancelled class with another block over it hides outside Edit calendar; in Edit calendar it shows faint.
   const covered = coveredCancelled([
     ...items.map((c) => ({ id: c.key, day: c.weekday, start: c.start, end: c.end, cancelled: c.cancelled })),
     ...weekGoals.map((g) => ({ id: goalKey(g.goal.id), day: g.weekday, start: g.start, end: g.end }))
   ])
-  const shown = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)))
+  const shown = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)) && columnDays.includes(c.weekday))
   const hidden = items.filter((c) => !covered.has(c.key)).length - shown.filter((c) => !covered.has(c.key)).length + weekGoals.length - shownGoals.length
   const coveredShown = editMode && shown.some((c) => covered.has(c.key))
   const chosenItems = shown.filter((c) => selected.includes(c.key))
@@ -346,7 +356,7 @@ export function WeekGrid({
     if (span.weekday !== item.weekday || span.start !== item.start || span.end !== item.end) return null
     const day = baseLanes[item.weekday]
     const own = day.get(item.key)
-    const column = week.current?.querySelectorAll('.week-column')[item.weekday]?.getBoundingClientRect()
+    const column = week.current?.querySelectorAll('.week-column')[columnOf(item.weekday)]?.getBoundingClientRect()
     if (!own || own.lanes < 2 || !column) return null
     const target = clamp(Math.floor(((drag.mouseX - column.left) / column.width) * own.lanes), 0, own.lanes - 1)
     // Worked out once for each side the mouse is over, not on every move of it.
@@ -372,7 +382,7 @@ export function WeekGrid({
 
   const position = (b: Span, lane = 0, count = 1, span = 1) =>
     ({
-      '--block-day': b.weekday + lane / count,
+      '--block-day': columnOf(b.weekday) + lane / count,
       '--block-width': span / count,
       '--block-top': (Math.max(b.start, first) - first) / 60,
       '--block-height': (Math.min(b.end, last) - Math.max(b.start, first)) / 60
@@ -447,6 +457,15 @@ export function WeekGrid({
               </button>
             </>
           )}
+          <button
+            className={`btn week-days-off${hideDaysOff ? ' btn-selected' : ''}`}
+            onClick={() => onHideDaysOffChange(!hideDaysOff)}
+            aria-pressed={hideDaysOff}
+            disabled={daysOff.length === 0}
+            title={hideDaysOff ? 'Show the days off again' : 'Leave the days off out of the week'}
+          >
+            Hide days off
+          </button>
           <button className="btn week-days-off" onClick={() => setShowingTime(true)} title="How much time each block takes, planned and actual">
             Time
           </button>
@@ -493,10 +512,10 @@ export function WeekGrid({
         <div
           ref={week}
           className={`week${picked ? ' placing' : ''}${editMode ? '' : ' viewing'}`}
-          style={{ '--week-hours': hours.length - 1 } as React.CSSProperties}
+          style={{ '--week-hours': hours.length - 1, '--week-days': columnDays.length } as React.CSSProperties}
         >
           <span className="week-corner" />
-          {days.map((day) => (
+          {columnDays.map((d) => days[d]).map((day) => (
             <div key={dayKey(day)} className={`week-day${dayKey(day) === today ? ' today' : ''}${beginsOn && dayKey(day) < beginsOn ? ' blank' : ''}`}>
               <span className="week-day-name">{day.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
               <span className="week-day-number">{day.getDate()}</span>
@@ -509,17 +528,17 @@ export function WeekGrid({
               </span>
             ))}
           </div>
-          {days.map((day, weekday) => (
-            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: weekday + 2 }} onPointerDown={editMode && weekday >= blankDays ? (e) => pressColumn(e, weekday) : undefined} />
+          {columnDays.map((weekday) => [days[weekday], weekday] as const).map(([day, weekday]) => (
+            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: columnOf(weekday) + 2 }} onPointerDown={editMode && weekday >= blankDays ? (e) => pressColumn(e, weekday) : undefined} />
           ))}
           <div className="week-blocks">
             {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
             {todayShown && minuteNow > first && (
-              <div className="week-past" style={{ '--block-day': pastDays, '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
+              <div className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
             )}
-            {blankDays > 0 && (
-              <div className={`week-before${blankDays < 7 ? ' edge' : ''}`} style={{ '--block-width': blankDays, '--block-height': hours.length - 1 } as React.CSSProperties}>
-                {blankDays > 1 && <span>Your calendar starts on {dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}</span>}
+            {blankColumns > 0 && (
+              <div className={`week-before${blankColumns < columnDays.length ? ' edge' : ''}`} style={{ '--block-width': blankColumns, '--block-height': hours.length - 1 } as React.CSSProperties}>
+                {blankColumns > 1 && <span>Your calendar starts on {dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}</span>}
               </div>
             )}
             {shown.map((item) => {
@@ -564,7 +583,7 @@ export function WeekGrid({
               )
             })}
             {nowShown && (
-              <div className="week-now" style={{ '--block-day': pastDays, '--block-top': (minuteNow - first) / 60 } as React.CSSProperties}>
+              <div className="week-now" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-top': (minuteNow - first) / 60 } as React.CSSProperties}>
                 <span className="week-now-time">{timeLabel(minuteNow)}</span>
                 <span className="week-now-dot" />
               </div>

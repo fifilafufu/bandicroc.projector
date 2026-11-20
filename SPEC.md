@@ -18,7 +18,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Appearance: theme cards, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme import/export
 
 ## 3. Stored data
-- Settings: main folders, names set in the app and hidden names, the app folder and each main folder's name in it, mode, theme, UI scale, shortcuts, calendar view, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications, the folder for exported files, window position
+- Settings: main folders, names set in the app and hidden names, the app folder and each main folder's name in it, mode, theme, UI scale, shortcuts, calendar view, days off hidden, zen scene, zoom, nights and mirroring, breathing seconds, latitude, tours seen, my name, time range, start date, days off, block palette, notifications, break notifications, the folder for exported files, window position
 - Themes: my own themes and edits of the built-in ones
 - App folder ("Bandicroc Projector", Documents unless I move it in Settings): "My notes" (per main folder, mirroring its folders: the marks of each file as a small file, and filled-in Word worksheets), "Import-export notes" (exported copies merged with their notes) and "Import-export settings" (where plan, presets, goals and theme files go by default, each kind in its own folder); never inside or around a main folder
 - Annotation index: original path, copy path, last edited
