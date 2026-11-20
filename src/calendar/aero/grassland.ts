@@ -14,7 +14,7 @@ export function grasslandScene(): AeroScene {
       paintSunMoon(st, c, t, sky, sunUp)
       paintClouds(st, c, t, 150, 380, 1.2)
       city(st, c, stars)
-      hills(st, c, sky.sun ? sky.sun.x : 0.5, sunUp)
+      hills(st, c, sky.sun ? sky.sun.x : 0.5, sunUp, stars)
       floatingBubbles(st, t, 1 - 0.6 * stars)
       grass(st, c, t)
       fireflies(st, t, Math.round(18 * (st.span / 1200)), 600, 780, stars)
@@ -25,15 +25,18 @@ export function grasslandScene(): AeroScene {
 /** A clean glass city far away on the horizon, lit windows at night. */
 function city(st: Stage, c: AeroColors, night: number): void {
   const { ctx } = st
-  const glass = mixHex(c.skyTop, c.haze, 0.45)
+  // Lighter than the sky behind it at every hour, so it reads at night too.
+  const glass = mixHex(mixHex(c.skyLow, c.haze, 0.5), '#ffffff', 0.12 + 0.18 * night)
+  // The towers go down behind the far ridge, so they stand on the ground.
+  const ground = HORIZON + 70
   for (let i = 0; i < 9; i++) {
     const u = 330 + i * 26 + rand(i + 70) * 10
     const wide = 16 + rand(i + 80) * 16
-    const high = 50 + rand(i + 90) * 120 * (1 - Math.abs(i - 4) / 6)
+    const high = 50 + rand(i + 90) * 120 * (1 - Math.abs(i - 4) / 6) + 70
     const x = st.X(u)
     const y = st.Y(HORIZON - high)
     const w = wide * st.s
-    const h = st.Y(HORIZON) - y
+    const h = st.Y(ground) - y
     const g = ctx.createLinearGradient(x, 0, x + w, 0)
     g.addColorStop(0, rgba(mixHex(glass, '#ffffff', 0.35), 0.6))
     g.addColorStop(0.5, rgba(glass, 0.5))
@@ -42,8 +45,9 @@ function city(st: Stage, c: AeroColors, night: number): void {
     ctx.beginPath()
     ctx.roundRect(x, y, w, h + 2, [Math.min(w / 2, 6 * st.s), Math.min(w / 2, 6 * st.s), 0, 0])
     ctx.fill()
-    ctx.fillStyle = rgba('#ffffff', 0.35 * (1 - night))
-    ctx.fillRect(x + w * 0.15, y + 3 * st.s, Math.max(1, w * 0.12), h * 0.8)
+    // A bright edge down the lit side: sunlight by day, moonlight (the aurora's colour) at night.
+    ctx.fillStyle = rgba(night > 0.5 ? c.caustic : '#ffffff', 0.35 + 0.15 * night)
+    ctx.fillRect(x + w * 0.12, y + 3 * st.s, Math.max(1, w * 0.1), h * 0.8)
     if (night > 0) {
       ctx.fillStyle = rgba('#ffe9a8', 0.8 * night)
       for (let k = 0; k < 10; k++) {
@@ -55,7 +59,7 @@ function city(st: Stage, c: AeroColors, night: number): void {
 }
 
 /** A soft far ridge, then the big rolling hill, lit where the sun is. */
-function hills(st: Stage, c: AeroColors, sunX: number, sunUp: number): void {
+function hills(st: Stage, c: AeroColors, sunX: number, sunUp: number, night: number): void {
   const { ctx, span } = st
   ctx.beginPath()
   ctx.moveTo(st.X(0), st.Y(800))
@@ -93,7 +97,8 @@ function hills(st: Stage, c: AeroColors, sunX: number, sunUp: number): void {
   ctx.restore()
   ctx.beginPath()
   for (let u = 0; u <= span; u += 10) ctx.lineTo(st.X(u), st.Y(crest(u) + 2))
-  ctx.strokeStyle = rgba(mixHex(c.grassLit, '#ffffff', 0.35), 0.5 * sunUp)
+  // The hill's rim: sunlit by day, moonlit at night, so it stands apart from the ridge behind it.
+  ctx.strokeStyle = night > sunUp ? rgba(c.caustic, 0.45 * night) : rgba(mixHex(c.grassLit, '#ffffff', 0.35), 0.5 * sunUp)
   ctx.lineWidth = 3 * st.s
   ctx.filter = `blur(${Math.max(1, 2 * st.s)}px)`
   ctx.stroke()
