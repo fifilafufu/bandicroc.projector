@@ -1,5 +1,6 @@
 import { contrast, mix, paletteAccent } from './colors'
 import { FONTS, fontStack, isFontName, type FontName } from './fonts'
+import { finishCss, isFinish, type Finish } from './finish'
 import { ZEN_SCENES, type ZenNights, type ZenScene } from './types'
 import { zenColors } from './zen'
 
@@ -10,7 +11,7 @@ import { zenColors } from './zen'
  * paint (cm-theme://), and the Appearance dialog puts the same CSS in a <style> for live preview.
  */
 
-export { FONTS, type FontName }
+export { FONTS, type FontName, type Finish }
 export type OverlayStyle = 'dark' | 'light'
 /** The 4 main colours of a theme's night version. */
 export interface NightColors {
@@ -32,6 +33,8 @@ export interface Theme {
   /** Corner roundness, 0 to 24. */
   radius: number
   overlay: OverlayStyle
+  /** How surfaces are drawn (`shared/finish.ts`): flat by default, gloss for Aero. */
+  finish?: Finish
   /** The accent comes from the calendar palette (3.8c) instead of `accent`. On for Classic. */
   followPalette?: boolean
   /** Follows the time of day: dims in the evening and switches to `night` (or derived night colours) after sunset. */
@@ -214,6 +217,7 @@ export function isTheme(value: unknown): value is Theme {
     isFontName(t.headingFont) &&
     typeof t.radius === 'number' &&
     (t.overlay === 'dark' || t.overlay === 'light') &&
+    (t.finish === undefined || isFinish(t.finish)) &&
     (t.followPalette === undefined || typeof t.followPalette === 'boolean') &&
     (t.followDay === undefined || typeof t.followDay === 'boolean') &&
     (t.night === undefined || isNight(t.night)) &&
@@ -264,6 +268,13 @@ export const PRESET_THEMES: Theme[] = [
     id: 'mountain', name: 'Mountains', bg: '#f4f1e2', panel: '#fffdf3', text: '#262816', accent: '#b97d1e',
     bodyFont: 'Atkinson Hyperlegible', headingFont: 'Lora', radius: 8, overlay: 'light', followDay: true, scene: 'mountain',
     night: { bg: '#0f141c', panel: '#171e28', text: '#efe8d6', accent: '#e3b25a' }
+  },
+  // Frutiger Aero: sky blue and aqua, glass and gloss (`shared/finish.ts`), Segoe UI through System.
+  {
+    id: 'aero', name: 'Aero', bg: '#d9eef9', panel: '#f6fbff', text: '#0e2a40', accent: '#3fb4ea',
+    accentInk: '#08263a', accentText: '#0b74b0', border: '#b9dcef',
+    bodyFont: 'System', headingFont: 'System', radius: 12, overlay: 'light', finish: 'gloss',
+    night: { bg: '#061a2c', panel: '#0c2740', text: '#e2f2fc', accent: '#4cc3f2' }
   }
 ]
 
@@ -353,7 +364,7 @@ export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene,
   const pick = (id: string) => themeAt(draft && draft.id === id ? draft : savedTheme(id, saved)!, minute, scene, nights)
   const css = (theme: Theme) => {
     const { scheme, tokens } = deriveTheme(withPaletteAccent(theme, palette))
-    return block(tokens, scheme)
+    return block(tokens, scheme) + finishCss(theme.finish, scheme)
   }
   if (themeId === CLASSIC || !savedTheme(themeId, saved)) {
     return `${css(pick(CLASSIC_DARK))}

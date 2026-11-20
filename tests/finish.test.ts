@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { finishCss } from '../shared/finish'
+import { PRESET_THEMES, isTheme, themeCss, type Theme } from '../shared/theme'
+
+const css = (themeId: string, saved: Theme[] = []) => themeCss({ themeId, saved, palette: 'Classic' })
+
+describe('theme finish', () => {
+  it('only Aero has the gloss finish', () => {
+    expect(PRESET_THEMES.filter((t) => t.finish === 'gloss').map((t) => t.id)).toEqual(['aero'])
+  })
+
+  it('flat themes get no extra CSS', () => {
+    expect(finishCss(undefined, 'light')).toBe('')
+    expect(finishCss('flat', 'dark')).toBe('')
+    for (const t of PRESET_THEMES.filter((p) => p.id !== 'aero')) expect(css(t.id)).not.toContain('--aero-')
+    expect(css('classic')).not.toContain('--aero-')
+  })
+
+  it('Aero gets glass and gloss built from tokens only', () => {
+    const sheet = css('aero')
+    expect(sheet).toContain('--aero-shine')
+    expect(sheet).toContain('html:root .btn-primary')
+    for (const scheme of ['light', 'dark'] as const) expect(finishCss('gloss', scheme)).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+  })
+
+  it('weaker highlights on a dark scheme', () => {
+    expect(finishCss('gloss', 'light')).toContain('white 75%')
+    expect(finishCss('gloss', 'dark')).toContain('white 18%')
+  })
+
+  it('a theme file with a wrong finish is refused', () => {
+    const aero = PRESET_THEMES.find((t) => t.id === 'aero')!
+    expect(isTheme(aero)).toBe(true)
+    expect(isTheme({ ...aero, finish: 'shiny' })).toBe(false)
+  })
+})
