@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { FONT_NAMES, fontStack, type FontName } from '../../shared/fonts'
 import {
   CLASSIC,
-  nightOf,
   deriveTheme,
   editTheme,
   importedTheme,
@@ -113,9 +112,6 @@ export function AppearanceDialog({
   // On Dark the night version shows all day, so following the time of day changes nothing.
   const canFollowDay = lightTheme && mode !== 'dark'
   const hasMode = isClassic || lightTheme
-  // A light theme's night version is on screen (by Mode or the time of day): Overlay style edits the night's own.
-  const nightShown = lightTheme && deriveTheme(shownNow(current)).scheme === 'dark'
-  const overlayShown = nightShown ? (nightOf(current).overlay ?? 'dark') : current.overlay
 
   const edit = (patch: Partial<Theme>) => onDraftChange(editTheme(current, patch))
 
@@ -387,12 +383,12 @@ export function AppearanceDialog({
         <div className="setting-row" data-tour="theme-shape">
           <div className="setting-text">
             <div className="field-label">Overlay style</div>
-            <div className="helper">{nightShown ? 'The floating toolbars over a document, in the night version (on screen now).' : 'The floating toolbars over a document.'}</div>
+            <div className="helper">The floating toolbars and the background around a document, whatever the Mode. Auto is light with the day colours and dark at night.</div>
           </div>
           <div className="segmented" role="group" aria-label="Overlay style">
-            {(['dark', 'light'] as const).map((o) => (
-              <button key={o} className={overlayShown === o ? 'active' : ''} onClick={() => (nightShown ? edit({ night: { ...nightOf(current), overlay: o } }) : edit({ overlay: o }))}>
-                {o === 'dark' ? 'Dark' : 'Light'}
+            {(['auto', 'dark', 'light'] as const).map((o) => (
+              <button key={o} className={current.overlay === o ? 'active' : ''} onClick={() => edit({ overlay: o })}>
+                {o === 'auto' ? 'Auto' : o === 'dark' ? 'Dark' : 'Light'}
               </button>
             ))}
           </div>

@@ -165,12 +165,18 @@ describe('choosing a theme (4.5)', () => {
   it('keeps the night version readable for every light theme', () => {
     for (const t of PRESET_THEMES.filter((p) => !p.id.startsWith('classic') && p.id !== 'midnight')) expectTargets(deriveTheme(shownTheme(t, 720, true)).tokens)
   })
-  it('gives the night version its own Overlay style, dark unless set', () => {
+  it('keeps one Overlay style for the day and the night version: Auto follows the colours, Dark and Light hold', () => {
     const sage = PRESET_THEMES.find((t) => t.id === 'sage')!
-    expect(nightVersion(sage).overlay).toBe('dark')
-    expect(nightVersion({ ...sage, night: { ...sage.night!, overlay: 'light' } }).overlay).toBe('light')
-    expect(isTheme({ ...sage, night: { ...sage.night!, overlay: 'light' } })).toBe(true)
-    expect(isTheme({ ...sage, night: { ...sage.night!, overlay: 'grey' } })).toBe(false)
+    const overlay = (theme: Theme, night: boolean) => deriveTheme(shownTheme(theme, 720, night)).tokens['--overlay-bg']
+    expect(sage.overlay).toBe('auto')
+    expect(overlay(sage, false)).toContain('255, 255, 255')
+    expect(overlay(sage, true)).toContain('24, 25, 28')
+    expect(overlay({ ...sage, overlay: 'light' }, true)).toContain('255, 255, 255')
+    expect(overlay({ ...sage, overlay: 'dark' }, false)).toContain('24, 25, 28')
+    expect(isTheme({ ...sage, overlay: 'auto' })).toBe(true)
+    expect(isTheme({ ...sage, overlay: 'grey' })).toBe(false)
+    // An older file's extra key under `night` is left out, not used.
+    expect(nightVersion({ ...sage, overlay: 'dark', night: { ...sage.night!, overlay: 'light' } as never }).overlay).toBe('dark')
   })
   it('gives the window the night background on Dark', () => {
     const sage = PRESET_THEMES.find((t) => t.id === 'sage')!

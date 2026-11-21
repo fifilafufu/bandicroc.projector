@@ -12,15 +12,14 @@ import { zenColors } from './zen'
  */
 
 export { FONTS, type FontName, type Finish }
-export type OverlayStyle = 'dark' | 'light'
+/** The floating toolbars and the background around a document. Auto: light with light colours, dark with dark ones. */
+export type OverlayStyle = 'dark' | 'light' | 'auto'
 /** The 4 main colours of a theme's night version. */
 export interface NightColors {
   bg: string
   panel: string
   text: string
   accent: string
-  /** The floating toolbars of the night version; dark when not set. */
-  overlay?: OverlayStyle
 }
 
 export interface Theme {
@@ -92,7 +91,7 @@ const HEAT = {
   light: ['#f3d7ae', '#e4ae67', '#c47f26', '#8a530e']
 }
 
-const OVERLAY: Record<OverlayStyle, Record<string, string>> = {
+const OVERLAY: Record<'dark' | 'light', Record<string, string>> = {
   dark: {
     '--overlay-bg': 'rgba(24, 25, 28, 0.88)',
     '--overlay-border': 'rgba(255, 255, 255, 0.08)',
@@ -190,7 +189,8 @@ export function deriveTheme(theme: Theme): DerivedTheme {
     '--heat-2': heat[1],
     '--heat-3': heat[2],
     '--heat-4': heat[3],
-    ...OVERLAY[theme.overlay],
+    // One choice for the day and the night version alike; Auto follows the colours on screen.
+    ...OVERLAY[theme.overlay === 'auto' ? scheme : theme.overlay],
     '--radius': `${radius.base}px`,
     '--radius-xs': `${radius.xs}px`,
     '--radius-sm': `${radius.sm}px`,
@@ -203,7 +203,7 @@ export function deriveTheme(theme: Theme): DerivedTheme {
 
 const isNight = (value: unknown): boolean => {
   const n = value as Record<string, unknown> | null
-  return !!n && typeof n === 'object' && [n.bg, n.panel, n.text, n.accent].every(isHex) && (n.overlay === undefined || n.overlay === 'dark' || n.overlay === 'light')
+  return !!n && typeof n === 'object' && [n.bg, n.panel, n.text, n.accent].every(isHex)
 }
 
 /** Checks a theme read from a file; anything missing or wrong is refused. */
@@ -218,7 +218,7 @@ export function isTheme(value: unknown): value is Theme {
     isFontName(t.bodyFont) &&
     isFontName(t.headingFont) &&
     typeof t.radius === 'number' &&
-    (t.overlay === 'dark' || t.overlay === 'light') &&
+    (t.overlay === 'dark' || t.overlay === 'light' || t.overlay === 'auto') &&
     (t.finish === undefined || isFinish(t.finish)) &&
     (t.followPalette === undefined || typeof t.followPalette === 'boolean') &&
     (t.followDay === undefined || typeof t.followDay === 'boolean') &&
@@ -243,7 +243,7 @@ export const PRESET_THEMES: Theme[] = [
   {
     id: 'preppy-pink', name: 'Preppy pink', bg: '#fdf5f8', panel: '#ffffff', text: '#2e2329', accent: '#f4bccc',
     accentInk: '#3b2230', accentText: '#ad4a74', border: '#f2d8e1',
-    bodyFont: 'Nunito', headingFont: 'Playfair Display', radius: 16, overlay: 'light',
+    bodyFont: 'Nunito', headingFont: 'Playfair Display', radius: 16, overlay: 'auto',
     night: { bg: '#1d1519', panel: '#271c22', text: '#f4e4eb', accent: '#f4bccc' }
   },
   {
@@ -252,30 +252,30 @@ export const PRESET_THEMES: Theme[] = [
   },
   {
     id: 'sage', name: 'Sage', bg: '#f1f4ee', panel: '#ffffff', text: '#1d2820', accent: '#3d7651',
-    bodyFont: 'Inter', headingFont: 'Lora', radius: 12, overlay: 'light',
+    bodyFont: 'Inter', headingFont: 'Lora', radius: 12, overlay: 'auto',
     night: { bg: '#111712', panel: '#19211b', text: '#e4ebe3', accent: '#86bb95' }
   },
   // The day themes: the mood of their zen scene, following the time of day.
   {
     id: 'koi', name: 'Koi', bg: '#eef5f3', panel: '#fbfdfc', text: '#163030', accent: '#c24f36',
-    bodyFont: 'Nunito', headingFont: 'Nunito', radius: 14, overlay: 'light', followDay: true, scene: 'koi',
+    bodyFont: 'Nunito', headingFont: 'Nunito', radius: 14, overlay: 'auto', followDay: true, scene: 'koi',
     night: { bg: '#0b1820', panel: '#12232c', text: '#e2eeec', accent: '#f2a6b8' }
   },
   {
     id: 'forest', name: 'Forest', bg: '#eef3ec', panel: '#fbfcf9', text: '#18261d', accent: '#3f7a58',
-    bodyFont: 'Inter', headingFont: 'Lora', radius: 10, overlay: 'light', followDay: true, scene: 'forest',
+    bodyFont: 'Inter', headingFont: 'Lora', radius: 10, overlay: 'auto', followDay: true, scene: 'forest',
     night: { bg: '#0d1120', panel: '#151a2c', text: '#e3e7f0', accent: '#8fbf9f' }
   },
   {
     id: 'mountain', name: 'Mountains', bg: '#f4f1e2', panel: '#fffdf3', text: '#262816', accent: '#b97d1e',
-    bodyFont: 'Atkinson Hyperlegible', headingFont: 'Lora', radius: 8, overlay: 'light', followDay: true, scene: 'mountain',
+    bodyFont: 'Atkinson Hyperlegible', headingFont: 'Lora', radius: 8, overlay: 'auto', followDay: true, scene: 'mountain',
     night: { bg: '#0f141c', panel: '#171e28', text: '#efe8d6', accent: '#e3b25a' }
   },
   // Frutiger Aero: sky blue and aqua, glass and gloss (`shared/finish.ts`), Segoe UI through System.
   {
     id: 'aero', name: 'Aero', bg: '#d9eef9', panel: '#f6fbff', text: '#0e2a40', accent: '#3fb4ea',
     accentInk: '#08263a', accentText: '#0b74b0', border: '#b9dcef',
-    bodyFont: 'System', headingFont: 'System', radius: 12, overlay: 'light', finish: 'gloss',
+    bodyFont: 'System', headingFont: 'System', radius: 12, overlay: 'auto', finish: 'gloss',
     night: { bg: '#061a2c', panel: '#0c2740', text: '#e2f2fc', accent: '#4cc3f2' }
   }
 ]
@@ -337,8 +337,7 @@ export function shownTheme(theme: Theme, minute: number, night: boolean, scene?:
 
 /** A light theme's night version as it is: its night colours (its own, its built-in's, or derived), dark overlay. */
 export function nightVersion(theme: Theme): Theme {
-  const colors = nightOf(theme)
-  const night: Theme = { ...theme, ...colors, overlay: colors.overlay ?? 'dark', followPalette: false, followDay: false }
+  const night: Theme = { ...theme, ...nightColors(theme), followPalette: false, followDay: false }
   for (const key of EXACT) delete night[key]
   return night
 }
@@ -467,6 +466,12 @@ export const darkness = (minute: number): number => ramp(DARKNESS, minute)
 export const nightSide = (minute: number): boolean => darkness(minute) >= SWITCH
 
 /** The night colours: the theme's own, its built-in's, or derived (near-black tinted with the accent). */
+/** The night colours only (a theme file from an older version may carry more under `night`). */
+function nightColors(theme: Theme): NightColors {
+  const { bg, panel, text, accent } = nightOf(theme)
+  return { bg, panel, text, accent }
+}
+
 export function nightOf(theme: Theme): NightColors {
   const preset = PRESET_THEMES.find((t) => t.id === theme.id)
   return theme.night ?? preset?.night ?? { bg: mix('#121216', theme.accent, 0.06), panel: mix('#1b1b20', theme.accent, 0.08), text: '#ececee', accent: theme.accent }
@@ -529,7 +534,7 @@ export function themeAt(theme: Theme, minute: number, scene?: ZenScene, nights?:
     return { ...shown, bg: keepApart(shown.bg, edges) }
   }
 
-  const nightTheme: Theme = { ...theme, ...night, overlay: night.overlay ?? 'dark', followPalette: false }
+  const nightTheme: Theme = { ...theme, ...nightColors(theme), followPalette: false }
   for (const key of EXACT) delete nightTheme[key]
   const dayTokens = deriveTheme(theme).tokens
   const nightTokens = deriveTheme(nightTheme).tokens
