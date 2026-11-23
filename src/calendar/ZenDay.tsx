@@ -219,7 +219,9 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
       ) : (
         <PixelScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene as SceneColors} sky={sky} flipped={canFlip && zen.zenFlip} />
       )}
-      <div className="zen-side">
+      {/* The view buttons sit on a glass bar across the top, as on the Week view; the scene shows through it. */}
+      <header className="zen-bar">
+        <h2>Zen</h2>
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek} data-tour="week-button">
             Week
@@ -247,6 +249,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
             </button>
           )}
         </div>
+      </header>
+      <div className="zen-side">
         <div className="zen-hero">
           <p className="zen-date">{dayLabel(date, now).replace(/^(Today|Tomorrow), /, '')}</p>
           <p className="zen-clock">{isToday ? timeLabel(minuteNow) : dayTitle(date, daysFromToday)}</p>
