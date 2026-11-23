@@ -15,6 +15,7 @@ import { CalendarFiles, folderFiles } from './files'
 import { LengthInput, lengthLabel } from './LengthInput'
 import { WeekdayPicker } from './WeekdayPicker'
 import { DatesPicker } from './DatesPicker'
+import { Help } from '../components/Help'
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -384,8 +385,8 @@ export function BlockDialog({
           <div data-tour="block-name">
             <p className="block-tag">
               {block.emoji} {block.title}
+              <Help>Double-click this preset above the calendar to change its name, emoji or colour.</Help>
             </p>
-            <p className="helper">Double-click this preset above the calendar to change its name, emoji or colour.</p>
           </div>
         ) : (
           <>
@@ -395,12 +396,13 @@ export function BlockDialog({
                 <input className="input" value={block.emoji} onChange={(e) => set({ emoji: firstCharacter(e.target.value) })} aria-label="Emoji" />
               </label>
               <label className="lesson-field lesson-field-title">
-                <span className="field-label">Name</span>
+                <span className="field-label">
+                  Name{draft.id && <Help>Changing the emoji or name changes every block named {draft.title}.</Help>}
+                </span>
                 <input className="input" value={block.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!draft.id} />
               </label>
             </div>
             <EmojiChooser value={block.emoji} onChange={(emoji) => set({ emoji })} />
-            {draft.id && <p className="helper">Changing these changes every block named {draft.title}.</p>}
           </>
         )}
         {item && showDay && (
@@ -417,8 +419,8 @@ export function BlockDialog({
                   Put back on {dayLabel(item.date, new Date())}
                 </button>
               )}
+              <Help>{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</Help>
             </div>
-            <p className="helper">{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</p>
             {gapShown && (
               <>
                 <hr className="section-divider" />
@@ -437,7 +439,9 @@ export function BlockDialog({
         )}
         <DialogSection title="Time" summary={timeSummary} open={isOpen('time')} onToggle={() => toggle('time')}>
           <div className="lesson-field" data-tour="block-repeat">
-            <span className="field-label">Repeats</span>
+            <span className="field-label">
+              Repeats{repeatsText() && <Help>{repeatsText()}</Help>}
+            </span>
             <div>
               <div className="segmented">
                 {(
@@ -577,8 +581,9 @@ export function BlockDialog({
                 <button className="btn btn-small" type="button" onClick={addBreak} disabled={blockLength < 10}>
                   Add a break
                 </button>
+                {breaks.length > 0 && <Help>Breaks move and resize with the block, and show as darker or lighter bands inside it.</Help>}
               </div>
-              {breaks.length > 0 && <p className="helper">{breaksOk ? 'Breaks move and resize with the block, and show as darker or lighter bands inside it.' : 'Each break must be inside the block, from ' + timeBoxValue(block.start) + ' to ' + timeBoxValue(block.end) + '.'}</p>}
+              {!breaksOk && <p className="helper error">{'Each break must be inside the block, from ' + timeBoxValue(block.start) + ' to ' + timeBoxValue(block.end) + '.'}</p>}
             </div>
           )}
           {several && (
@@ -607,7 +612,12 @@ export function BlockDialog({
                 </div>
               ))}
               <div className="day-time-fill">
-                <span>Spread them evenly:</span>
+                <span>
+                  Spread them evenly:
+                  <Help>
+                    One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}. The time between them is from one ending to the next starting.
+                  </Help>
+                </span>
                 <LengthInput
                   value={fillEvery}
                   choices={GAPS}
@@ -641,15 +651,15 @@ export function BlockDialog({
                   <option value="before">before this one</option>
                 </select>
               </div>
-              <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
+              {(fillNote || !timesOk) && (
+                <p className={`helper${timesOk ? '' : ' error'}`}>
+                  {fillNote.trim()}
+                  {timesOk ? '' : ' Each time must end after it starts, before midnight.'}
+                </p>
+              )}
             </div>
           )}
-          {(repeatsText() || block.end <= block.start) && (
-            <p className="helper">
-              {repeatsText()}
-              {block.end <= block.start ? ' The block must end after it starts.' : ''}
-            </p>
-          )}
+          {block.end <= block.start && <p className="helper error">The block must end after it starts.</p>}
         </DialogSection>
         <DialogSection title="Details" summary={detailsSummary} open={isOpen('details')} onToggle={() => toggle('details')}>
           <label className="lesson-field" data-tour="block-details">
@@ -677,8 +687,8 @@ export function BlockDialog({
                   <label className="check-row">
                     <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
                     Number them
+                    <Help>{topicText()}</Help>
                   </label>
-                  <p className="helper">{topicText()}</p>
                 </>
               )}
             </>
@@ -691,8 +701,8 @@ export function BlockDialog({
           <label className="check-row">
             <input type="checkbox" checked={block.asBreak === true} onChange={(e) => set({ asBreak: e.target.checked })} />
             Shows as a break inside a longer block
+            <Help>Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</Help>
           </label>
-          {block.asBreak && <p className="helper">Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</p>}
           {!tagged && (
             <label className="check-row">
               <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
@@ -703,7 +713,15 @@ export function BlockDialog({
         <DialogSection title="Links and files" summary={linksSummary} open={isOpen('links')} onToggle={() => toggle('links')}>
           {showDay && (
             <>
-              <span className="section-label">Web link</span>
+              <span className="section-label">
+                Web link
+                {!linkProblem && (everyLinkText() || (!linkEvery && (linkFollowing > 0 || run.link > 0))) && (
+                  <Help>
+                    {everyLinkText()}
+                    {!linkEvery && (linkFollowing > 0 || run.link > 0) ? ` ${linkText()}` : ''}
+                  </Help>
+                )}
+              </span>
               <div className="block-fields" data-tour="block-link">
                 <label className="lesson-field">
                   <span className="field-label">What it says</span>
@@ -728,14 +746,21 @@ export function BlockDialog({
                 </label>
               )}
               {linkProblem && <p className="helper error">{linkProblem}</p>}
-              {!linkProblem && everyLinkText() && <p className="helper">{everyLinkText()}</p>}
-              {!linkEvery && (linkFollowing > 0 || run.link > 0) && <p className="helper">{linkText()}</p>}
             </>
           )}
           {repeat !== 'once' && (
             <>
               {showDay && <hr className="section-divider" />}
-              <span className="section-label" data-tour="block-folder">Pinned folder</span>
+              <span className="section-label" data-tour="block-folder">
+                Pinned folder
+                {hasFolders && (
+                  <Help>
+                    {!block.folder || !Array.isArray(folderList)
+                      ? 'Its files go on the blocks one by one, in name order, as their topics.'
+                      : `${folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Starts on picks the first block; Files… picks which files and their order. Files added later join at the end.`}
+                  </Help>
+                )}
+              </span>
             </>
           )}
           {repeat !== 'once' && (
@@ -793,17 +818,8 @@ export function BlockDialog({
               </div>
             )
           })()}
-          {repeat !== 'once' && (
-            <p className="helper">
-              {folderNote ??
-                (!hasFolders
-                  ? 'Pick a main folder first to pin one of its folders here.'
-                  : !block.folder
-                    ? 'Its files go on the blocks one by one, in name order, as their topics.'
-                    : folderList === 'missing'
-                      ? 'This folder can’t be found. It may have been moved or renamed.'
-                      : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Starts on picks the first block; Files… picks which files and their order. Files added later join at the end.`)}
-            </p>
+          {repeat !== 'once' && (folderNote || !hasFolders || folderList === 'missing') && (
+            <p className={`helper${hasFolders || folderNote ? ' error' : ''}`}>{folderNote ?? (!hasFolders ? 'Pick a main folder first to pin one of its folders here.' : 'This folder can’t be found. It may have been moved or renamed.')}</p>
           )}
           {item && showDay && (
             <>

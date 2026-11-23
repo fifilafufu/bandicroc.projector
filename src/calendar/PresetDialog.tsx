@@ -5,6 +5,7 @@ import { Dialog } from '../components/Dialog'
 import { ColorChooser } from './ColorChooser'
 import { EmojiChooser } from './EmojiChooser'
 import { LengthInput } from './LengthInput'
+import { Help } from '../components/Help'
 
 
 /** Makes a new preset of your own, such as Astronomy, or changes `preset`; with `starter`, one from a starter set before it is added. */
@@ -32,7 +33,16 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
             <input className="input" value={emoji} onChange={(e) => setEmoji(firstCharacter(e.target.value))} aria-label="Emoji" />
           </label>
           <label className="lesson-field lesson-field-title">
-            <span className="field-label">Name</span>
+            <span className="field-label">
+              Name
+              {preset && (
+                <Help>
+                  {starter
+                    ? 'Only changes it here, before it is added. You can edit it again later in Presets.'
+                    : `Blocks named ${preset.title} change with it. The length and “Has a tick circle” only apply to blocks you place from now on; “Shows as a break” applies to all of them, except blocks where you set it yourself.`}
+                </Help>
+              )}
+            </span>
             <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
           </label>
           <label className="lesson-field">
@@ -50,8 +60,6 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
           <input type="checkbox" checked={asBreak} onChange={(e) => setAsBreak(e.target.checked)} />
           Shows as a break inside a longer block
         </label>
-        {preset && starter && <p className="helper">Only changes it here, before it is added. You can edit it again later in Presets.</p>}
-        {preset && !starter && <p className="helper">Blocks named {preset.title} change with it. The length and “Has a tick circle” only apply to blocks you place from now on; “Shows as a break” applies to all of them, except blocks where you set it yourself.</p>}
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

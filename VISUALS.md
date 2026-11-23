@@ -41,6 +41,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Popovers: surface, border, radius, shadow 0 8px 24px rgba(0,0,0,.25). Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560–760px
 - Folding sections: border line above, heading with chevron, muted summary when folded; groups inside split by a dashed line
 - Spinner 16px ring, accent top, 0.8s. Tooltip inverted, radius-xs, 12px
+- Help: explanations are a small ? (18px round, `Help`) that shows the text in a popover on hover or click; only warnings and errors stay as text on the page
 - Lists: rows on surface-2, radius-sm, 4–6px gap; key lists striped
 - Settings-style sections: heading with actions on the right, rows split by 1px lines, label left, control right
 - Themed scrollbars: muted at 60%

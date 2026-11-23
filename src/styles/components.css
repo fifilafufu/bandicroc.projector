@@ -1806,6 +1806,45 @@ button.home-calendar {
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
+/* A small ? in place of a grey helper sentence (src/components/Help.tsx). */
+.help-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0;
+  vertical-align: 1px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: help;
+}
+.help-btn:hover,
+.help-btn.pinned {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.help-pop {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
 /* The choice on the circle of a block that is over (src/calendar/ProgressCircle.tsx): a popover. */
 .late-menu {
   position: fixed;
