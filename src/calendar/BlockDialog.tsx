@@ -326,11 +326,12 @@ export function BlockDialog({
     return edits
   }
 
+  /** What the schedule means in words; nothing for plain Weekly, which the picked button already says. */
   function repeatsText(): string {
     if (repeat === 'once') return 'Shows on this date only.'
     if (!whenOk) return 'Pick at least one day.'
     if (!periodOk) return 'The end must be after the start.'
-    return schedule ? scheduleText(schedule, daysOff, dayKey(new Date()), block.end) : 'Repeats every week.'
+    return schedule ? scheduleText(schedule, daysOff, dayKey(new Date()), block.end) : ''
   }
 
   const showDay = item && !item.block.date ? item : null
@@ -607,10 +608,12 @@ export function BlockDialog({
               <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
             </div>
           )}
-          <p className="helper">
-            {repeatsText()}
-            {block.end <= block.start ? ' The block must end after it starts.' : ''}
-          </p>
+          {(repeatsText() || block.end <= block.start) && (
+            <p className="helper">
+              {repeatsText()}
+              {block.end <= block.start ? ' The block must end after it starts.' : ''}
+            </p>
+          )}
         </DialogSection>
         <DialogSection title="Details" summary={detailsSummary} open={isOpen('details')} onToggle={() => toggle('details')}>
           <label className="lesson-field" data-tour="block-details">

@@ -372,7 +372,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
             }}
           >
             <p className="helper">It goes at the start of the file name of every worksheet you fill in, so your teacher sees whose it is. You type it once; it can be changed in Settings.</p>
-            <input className="input" value={nameText} onChange={(e) => setNameText(e.target.value)} placeholder="Name and surname" aria-label="Your name" maxLength={60} autoFocus />
+            <input className="input" value={nameText} onChange={(e) => setNameText(e.target.value)} placeholder="Full name" aria-label="Your name" maxLength={60} autoFocus />
             <p className="helper">{cleanName ? `Your copy: “${ownerFileName(cleanName, file.name)}”` : ' '}</p>
             <div className="dialog-actions">
               <button type="button" className="btn" onClick={closeAsk}>

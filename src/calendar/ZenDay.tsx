@@ -285,13 +285,13 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
           <div className="week-goals">
             {countdowns.map((goal) => (
               goal.file ? (
-                <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => goalFile.open(goal)} title={[dayLabel(goal.date, now), goalTimeText(goal), `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
+                <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => goalFile.open(goal)} title={[goal.highPriority && 'High priority', dayLabel(goal.date, now), goalTimeText(goal), `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
                   <FileIcon />
                   {goal.title}
                   <strong>{daysLeftText(goal, today, minuteNow)}</strong>
                 </button>
               ) : (
-                <span key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} title={[dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
+                <span key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} title={[goal.highPriority && 'High priority', dayLabel(goal.date, now), goalTimeText(goal)].filter(Boolean).join(', ')}>
                   {goal.title}
                   <strong>{daysLeftText(goal, today, minuteNow)}</strong>
                 </span>

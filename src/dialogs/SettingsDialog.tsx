@@ -96,7 +96,7 @@ export function SettingsDialog({
           <input
             className="input"
             value={nameText}
-            placeholder="Name and surname"
+            placeholder="Full name"
             aria-label="My name"
             maxLength={60}
             onChange={(e) => {

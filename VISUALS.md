@@ -24,8 +24,9 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Typography
 - App title: 40px, centred in the top bar, weight 650, letter-spacing -0.01em
-- Card headings (h2): 26px, UPPERCASE, letter-spacing 0.08em, text-2, weight 700
-- Field labels 12.5px text-2; helper text under settings 11.5px muted, line-height 1.35
+- Card and dialog headings (h2): 22px, UPPERCASE, letter-spacing 0.06em, text-2, weight 650
+- Field labels 12.5px text-2; helper text under settings 11.5px muted, line-height 1.5
+- One size scale: 10.5 (tiny uppercase labels), 11.5, 12.5, 14, 16, 22, 26 (stat numbers), 40 (title); zen clocks 30/44/64. Blocks: 12px names, 11px times
 - Stat tiles: number 26px/650, label 10.5px UPPERCASE, letter-spacing .06em, muted
 - Shortcut keys: monospace (ui-monospace, Cascadia Mono, Consolas)
 
@@ -52,4 +53,4 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Layout
 - Main screen width grows with the window: 1100px up to 78% of it, at most 1680px; centred, 18px/22px padding; below 900px 10–12px. Rows of controls wrap on narrow windows
-- Top bar: 3 columns, title in the middle, stat pills and settings gear on the right
+- Top bar: 3 columns, title in the middle, settings gear on the right. Home's days-left pill sits on the Calendar tile

@@ -32,7 +32,7 @@ export function DaysLeftPill({ onClick, onOpenFile }: { onClick: () => void; onO
       className={`goal-pill${nearest.highPriority ? ' high' : ''}`}
       data-tour="days-left"
       onClick={() => (file ? void onOpenFile(file).then((opened) => setMissing(opened ? null : true)) : onClick())}
-      title={[nearest.title, dayLabel(nearest.date, now), goalTimeText(nearest), name && `opens ${name}`].filter(Boolean).join(', ')}
+      title={[nearest.title, nearest.highPriority && 'high priority', dayLabel(nearest.date, now), goalTimeText(nearest), name && `opens ${name}`].filter(Boolean).join(', ')}
     >
       {file && <FileIcon />}
       <span className="goal-pill-name">{nearest.title}</span>

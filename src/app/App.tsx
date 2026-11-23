@@ -277,9 +277,11 @@ export function App() {
   // The category as the app names it: its own name, the one set in the app, or dots.
   const shownCategory = (c: Category): Category => ({ ...c, name: categoryLabel(c, settings.folderNames, settings.hiddenNames) })
 
+  // The days left to the nearest goal, on Home's Calendar tile.
+  const goalPill = <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} onOpenFile={(path) => openClassFile(path, { fill: path.toLowerCase().endsWith('.docx'), fromHome: true })} />
+
   const topBar = (
     <TopBar
-      stat={current.name === 'home' ? <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} onOpenFile={(path) => openClassFile(path, { fill: path.toLowerCase().endsWith('.docx'), fromHome: true })} /> : undefined}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         // The category screen has its own Back beside its path bar.
@@ -304,7 +306,7 @@ export function App() {
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
               {showFirstRun ? (
                 <>
-                  <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />
+                  <CalendarButton onClick={() => setScreen({ name: 'calendar' })} pill={goalPill} />
                   <FirstRun onChosen={(path) => void setMainFolders([path])} />
                 </>
               ) : current.name === 'calendar' ? (
@@ -338,6 +340,7 @@ export function App() {
                   onToggleHidden={toggleHidden}
                   onOpenCategory={openCategory}
                   onOpenCalendar={() => setScreen({ name: 'calendar' })}
+                  goalPill={goalPill}
                 />
               )}
             </main>

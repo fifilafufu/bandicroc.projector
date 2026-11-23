@@ -26,7 +26,8 @@ export function Home({
   onRename,
   onToggleHidden,
   onOpenCategory,
-  onOpenCalendar
+  onOpenCalendar,
+  goalPill
 }: {
   mainFolders: string[]
   folderNames: Record<string, string>
@@ -40,6 +41,8 @@ export function Home({
   onToggleHidden: (path: string) => void
   onOpenCategory: (category: Category) => void
   onOpenCalendar: () => void
+  /** The days left to the nearest goal, shown on the Calendar tile. */
+  goalPill?: React.ReactNode
 }) {
   const [message, setMessage] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
@@ -67,7 +70,7 @@ export function Home({
         void add(window.api.pathForDropped(files[0]))
       }}
     >
-      <CalendarButton onClick={onOpenCalendar} />
+      <CalendarButton onClick={onOpenCalendar} pill={goalPill} />
       <Tour id="home" />
       {mainFolders.map((folder, index) => (
         <FolderSection

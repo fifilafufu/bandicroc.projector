@@ -46,6 +46,9 @@ const MOVE_MODES = [
   { mode: 'all', name: 'All days from now on', text: 'Every day of the block gets this time, for this whole week and every week after. Past weeks stay.' }
 ] as const
 
+/** Minutes either side of the now time where its pill would cover an hour label, so that label steps aside. */
+const NOW_LABEL_ROOM = 15
+
 /** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
 export function WeekGrid({
   range,
@@ -202,6 +205,7 @@ export function WeekGrid({
   const blankDays = beginsOn ? weekDates.filter((date) => date < beginsOn).length : 0
   const blankColumns = columnDays.filter((d) => d < blankDays).length
   const nowShown = todayShown && minuteNow >= first && minuteNow <= last
+
 
   const { drag, press, pointAt } = useWeekDrag({ week, first, last, blankDays, columnDays, onSelect: setSelected, onEnd: endDrag })
 
@@ -440,7 +444,7 @@ export function WeekGrid({
         {goalsToShow(goals, today, minuteNow).length > 0 && (
           <div className="week-goals" data-tour="goal-pills">
             {goalsToShow(goals, today, minuteNow).map((goal) => (
-              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => openGoal(goal)} title={[dayLabel(goal.date, now), goalTimeText(goal), goal.file && !editMode && `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
+              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => openGoal(goal)} title={[goal.highPriority && 'High priority', dayLabel(goal.date, now), goalTimeText(goal), goal.file && !editMode && `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
                 {goal.file && <FileIcon />}
                 {goal.title}
                 <strong>{daysLeftText(goal, today, minuteNow)}</strong>
@@ -543,7 +547,7 @@ export function WeekGrid({
           ))}
           <div className="week-hours">
             {hours.map((hour, i) => (
-              <span key={hour} className="week-hour" style={{ '--week-row': i } as React.CSSProperties}>
+              <span key={hour} className={`week-hour${nowShown && Math.abs(minuteNow - hour * 60) < NOW_LABEL_ROOM ? ' under-now' : ''}`} style={{ '--week-row': i } as React.CSSProperties}>
                 {hourLabel(hour)}
               </span>
             ))}

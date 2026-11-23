@@ -125,7 +125,7 @@
   color: var(--zen-ink2);
 }
 .zen-line {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--zen-ink2);
 }
 
@@ -157,7 +157,7 @@
 }
 .zen-orb-label {
   position: relative;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   text-align: center;
   color: var(--zen-ink);
@@ -186,7 +186,7 @@
 }
 .zen-panel-head h2 {
   margin: 0 6px;
-  font-size: 18px;
+  font-size: 16px;
 }
 .zen-panel-head .btn {
   margin-left: auto;
@@ -228,7 +228,7 @@
   left: calc(var(--block-day) * 100% + 1px);
   width: calc(var(--block-width) * 100% - 3px);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .zen-column .block.goal {
   cursor: default;
@@ -259,7 +259,7 @@
   border-bottom: 0;
 }
 .zen-window .block {
-  font-size: 15px;
+  font-size: 16px;
 }
 .zen-hour-line {
   position: absolute;
@@ -282,7 +282,7 @@
   margin: 0;
   padding: 16px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
