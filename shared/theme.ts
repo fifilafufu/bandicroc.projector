@@ -292,9 +292,20 @@ export const CLASSIC_LIGHT = 'classic-light'
 const presetOf = (id: string): Theme | undefined => PRESET_THEMES.find((t) => t.id === id)
 export const isPresetId = (id: string): boolean => PRESET_THEMES.some((t) => t.id === id)
 
-/** A theme as saved: an edited built-in is kept in themes.json under the built-in's id, so it wins over the preset. */
+/**
+ * A theme as saved: an edited built-in is kept in themes.json under the built-in's id, so it wins over the preset.
+ * An edit with the built-in's own four colours takes the exact values it lacks (such as a muted colour the built-in
+ * gained after the edit was saved) from the built-in, so it looks as the built-in does now.
+ */
 export function savedTheme(id: string, saved: Theme[]): Theme | undefined {
-  return saved.find((t) => t.id === id) ?? presetOf(id)
+  const own = saved.find((t) => t.id === id)
+  const preset = presetOf(id)
+  if (!own || !preset) return own ?? preset
+  const sameColours = (['bg', 'panel', 'text', 'accent'] as const).every((k) => own[k].toLowerCase() === preset[k].toLowerCase())
+  if (!sameColours) return own
+  const filled: Theme = { ...own }
+  for (const key of EXACT) if (filled[key] === undefined && preset[key] !== undefined) filled[key] = preset[key]
+  return filled
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { finishCss } from '../shared/finish'
-import { deriveTheme, PRESET_THEMES, isTheme, themeCss, type Theme } from '../shared/theme'
+import { deriveTheme, PRESET_THEMES, isTheme, savedTheme, themeCss, type Theme } from '../shared/theme'
 
 const css = (themeId: string, saved: Theme[] = []) => themeCss({ themeId, saved, palette: 'Classic' })
 
@@ -40,5 +40,22 @@ describe('theme finish', () => {
     const aero = PRESET_THEMES.find((t) => t.id === 'aero')!
     expect(isTheme(aero)).toBe(true)
     expect(isTheme({ ...aero, finish: 'shiny' })).toBe(false)
+  })
+})
+
+describe('an edit of a built-in saved before it gained a colour', () => {
+  it('takes the colour it lacks from the built-in when its four colours are the built-in ones', () => {
+    const aero = PRESET_THEMES.find((t) => t.id === 'aero')!
+    const { muted: _muted, ...older } = aero
+    const shown = savedTheme('aero', [{ ...older, overlay: 'light' }])!
+    expect(shown.muted).toBe(aero.muted)
+    expect(shown.overlay).toBe('light')
+    expect(deriveTheme(shown).adjusted).toEqual([])
+  })
+
+  it('keeps an edit with its own colours as it is', () => {
+    const aero = PRESET_THEMES.find((t) => t.id === 'aero')!
+    const { muted: _muted, ...older } = aero
+    expect(savedTheme('aero', [{ ...older, text: '#123456' }])!.muted).toBeUndefined()
   })
 })

@@ -213,7 +213,7 @@ export function AppearanceDialog({
   }
 
   return (
-    <Dialog title="Appearance" onClose={close} className="dialog-wide">
+    <Dialog title="Appearance" onClose={close} className="dialog-wide dialog-appearance">
       <Tour id="appearance" inDialog />
       <section className="settings-section">
         <label className="setting-row" data-tour="ui-scale">

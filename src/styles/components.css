@@ -317,6 +317,11 @@
   padding: 16px;
   z-index: 100;
 }
+/* Appearance changes its own content height as themes are clicked (fonts, the Adjusted list): a fixed frame,
+   as tall as the window allows, keeps it from jumping; its content scrolls inside. */
+.dialog.dialog-appearance {
+  height: min(1080px, calc(100vh - 32px));
+}
 .dialog {
   background: var(--surface);
   border: 1px solid var(--border);
