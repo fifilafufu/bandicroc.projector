@@ -66,6 +66,8 @@ export function AppearanceDialog({
   onModeChange,
   zenTheme,
   onZenThemeChange,
+  docTheme,
+  onDocThemeChange,
   onSaveThemes,
   onClose
 }: {
@@ -87,6 +89,9 @@ export function AppearanceDialog({
   /** While zen is open, the app wears the theme of its scene. */
   zenTheme: boolean
   onZenThemeChange: (on: boolean) => void
+  /** Theme follows the document: in the viewer, the app takes the open file's colours. */
+  docTheme: boolean
+  onDocThemeChange: (on: boolean) => void
   /** Saves the themes, then picks `pick` if given. */
   onSaveThemes: (themes: Theme[], pick?: string) => Promise<void>
   onClose: () => void
@@ -335,6 +340,15 @@ export function AppearanceDialog({
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={zenTheme} onChange={(e) => onZenThemeChange(e.target.checked)} />
+          </div>
+        </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Theme follows the document</div>
+            <div className="helper">While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme's fonts and shape. A file with no real colour keeps this theme. Everywhere else it goes back to the theme picked above.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />
           </div>
         </label>
       </section>

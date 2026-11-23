@@ -6,6 +6,9 @@ import type { LeaveGuard, ViewerSession } from '../annotate/useSaveCopy'
 import { DocxViewer } from '../viewer/DocxViewer'
 import { ImageViewer } from '../viewer/ImageViewer'
 import { PdfViewer } from '../viewer/PdfViewer'
+import { imageColors, pdfColors } from '../viewer/docColors'
+import { openPdf } from '../viewer/pdf'
+import type { DocColors } from '../../shared/docTheme'
 
 interface Props {
   file: FileEntry
@@ -22,14 +25,41 @@ interface Props {
   /** My name, at the start of the file name of a filled-in worksheet. */
   ownerName: string
   onOwnerName: (name: string) => Promise<unknown>
+  /** Theme follows the document: given, the file's colours are read and reported (null when it has none). */
+  onColors?: (colors: DocColors | null) => void
 }
 
 export function Viewer(props: Props) {
   // Keyed by file, so test mode and marks start fresh for each file.
   const key = `${props.file.path}|${props.notes}`
+  useFileColors(props.file, props.onColors)
   // A Word file has no marks: it is filled in, as a copy.
-  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} />
+  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
+}
+
+/** Reads the colours of a PDF or an image for Theme follows the document, once per file; a Word file reports its own. */
+function useFileColors(file: FileEntry, onColors: Props['onColors']) {
+  const wanted = !!onColors
+  useEffect(() => {
+    if (!onColors || file.type === 'word') return
+    let current = true
+    void (async () => {
+      try {
+        if (file.type === 'image') return onColors(current ? await imageColors(file.path) : null)
+        const task = openPdf(await window.api.readFile(file.path))
+        try {
+          const colors = await pdfColors(await task.promise)
+          if (current) onColors(colors)
+        } finally {
+          void task.destroy()
+        }
+      } catch {
+        if (current) onColors(null)
+      }
+    })()
+    return () => void (current = false)
+  }, [file.path, wanted])
 }
 
 /** The notes version is the original (or an older copy's base page) with the saved marks on top, so they stay editable. */

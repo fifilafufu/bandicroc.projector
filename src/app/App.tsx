@@ -8,7 +8,8 @@ import { DaysLeftPill } from '../components/DaysLeftPill'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
-import { cleanThemeMode, nightSide, savedTheme, shownThemeId, themeCss, type Theme } from '../../shared/theme'
+import { cleanThemeMode, nightSide, savedTheme, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
+import { documentTheme, type DocColors } from '../../shared/docTheme'
 import { CalendarFiles } from '../calendar/files'
 import { categoryOf, isInsidePath } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
@@ -83,6 +84,10 @@ export function App() {
   // Unsaved edits from the Appearance dialog, shown live.
   const [themeDraft, setThemeDraft] = useState<Theme | null>(null)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
+  // Theme follows the document: the colours of the file in the viewer, once read (null: none, or not read yet).
+  const [docColors, setDocColors] = useState<DocColors | null>(null)
+  const viewing = screen.name === 'viewer' ? screen.file.path : null
+  useEffect(() => setDocColors(null), [viewing])
 
   // The theme as a <style> after the cmtheme:// sheet (which covers the first paint), so changes show at once.
   // With "Theme follows the zen scene", the zen view wears its scene's theme; the Appearance dialog shows the chosen one to edit.
@@ -120,8 +125,10 @@ export function App() {
       window.clearTimeout(switchTimer.current)
       switchTimer.current = window.setTimeout(() => root.classList.remove('day-switch'), 800)
     }
-    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark })
-  }, [themeId, palette, themes, themeDraft, minute, scene, nights, mode, windowsDark])
+    // In the viewer, with Theme follows the document on, the file's colours on the chosen theme's fonts and shape.
+    const fixed = settings?.docTheme && viewing && docColors && !appearanceOpen ? documentTheme(themeFor(themeId, themes, 'light'), docColors) : null
+    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark, fixed })
+  }, [themeId, palette, themes, themeDraft, minute, scene, nights, mode, windowsDark, settings?.docTheme, viewing, docColors, appearanceOpen])
 
   useEffect(() => {
     window.api.getThemes().then(setThemes)
@@ -305,7 +312,7 @@ export function App() {
       <div className="app">
         {topBar}
         {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
@@ -369,6 +376,8 @@ export function App() {
             onModeChange={(themeMode) => void saveSettings({ themeMode })}
             zenTheme={settings.zenTheme}
             onZenThemeChange={(zenTheme) => void saveSettings({ zenTheme })}
+            docTheme={settings.docTheme}
+            onDocThemeChange={(docTheme) => void saveSettings({ docTheme })}
             onSaveThemes={saveThemes}
             // Appearance opens from Settings, so closing it goes back there.
             onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}

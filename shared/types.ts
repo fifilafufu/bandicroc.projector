@@ -38,6 +38,8 @@ export interface Settings {
   fillGrows: boolean
   /** Dev mode: the Test time and Test date panel. Typed in Settings: DEV.MODE.NOW turns it on, DEV.MODE.GONE off. */
   devMode: boolean
+  /** Theme follows the document: in the viewer, the app wears colours taken from the open file. */
+  docTheme: boolean
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -107,6 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pdfSidebar: true,
   fillGrows: false,
   devMode: false,
+  docTheme: false,
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,

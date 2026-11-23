@@ -84,6 +84,7 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **Block parts: Repeats for the whole block, delete choices** Repeats and "from now on" drags work from the start of this week on every part; Alt-drag moves all times of a day; delete offers only this, weekday or all days from here, all (`shared/series.ts`).
 - [ ] **All settings in one file** Settings → All settings: export everything, import it whole or by part (`shared/backup.ts`, `electron/backup.ts`).
 - [ ] **Reset everything: pick which app folders go** Tick boxes for My notes, Import-export notes and Import-export settings (`resetFoldersToRemove` in `electron/notes.ts`).
+- [ ] **Theme follows the document** In the viewer, the app wears colours read from the open file (`shared/docTheme.ts`, `src/viewer/docColors.ts`); a switch in Appearance.
 
 ## To do / known issues
 Reported, not fixed yet. Fix only when asked; each fix is its own commit, and a fixed item moves to `docs/history/plan-steps.md`.
