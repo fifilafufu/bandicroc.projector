@@ -941,6 +941,7 @@ button.card {
 
 /* Viewer stage */
 .stage {
+  --page-frame: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.28);
   flex: 1;
   min-height: 0;
   display: flex;
@@ -969,8 +970,10 @@ button.card {
   align-items: safe center;
   min-width: max-content;
 }
+/* Pages follow the theme's corner roundness and sit in a thin frame with a soft shadow, like the cards. */
 .docx-pages .docx-wrapper > section.docx {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--page-frame);
   margin-bottom: 16px;
 }
 .docx-pages a {
@@ -1026,6 +1029,8 @@ button.card {
   cursor: grabbing;
 }
 .zoom-image {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--page-frame);
   position: absolute;
   left: 0;
   top: 0;
@@ -1183,8 +1188,10 @@ button.card {
   align-items: center;
   gap: 6px;
   padding: 12px 0;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  /* Part of the document viewer: it takes the Document viewer colours, like the toolbar. */
+  color: var(--overlay-text);
+  background: var(--overlay-bg);
+  border-right: 1px solid var(--overlay-border);
 }
 .pdf-thumb {
   display: flex;
@@ -1192,7 +1199,7 @@ button.card {
   align-items: center;
   gap: 4px;
   padding: 5px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--overlay-text) 65%, transparent);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -1201,16 +1208,18 @@ button.card {
   cursor: pointer;
 }
 .pdf-thumb:hover {
-  border-color: var(--border);
+  border-color: var(--overlay-sep);
 }
 .pdf-thumb.selected {
-  color: var(--accent-text);
-  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  color: var(--overlay-text);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
   border-color: var(--accent);
 }
 .pdf-thumb-image {
   display: block;
   background: #fff;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 .pdf-thumb-image canvas {
@@ -1230,7 +1239,9 @@ button.card {
 .pdf-page {
   position: absolute;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--page-frame);
 }
 .pdf-canvas,
 .pdf-canvas canvas {

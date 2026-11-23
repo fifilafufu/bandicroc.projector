@@ -40,9 +40,11 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Below 760px: panel under the clock, clock 44px
 
 ## Viewer and notes mode
-- Overlay style ("Document viewer" in Appearance) per theme, dark or light (values in `shared/theme.ts`)
+- Overlay style ("Document viewer" in Appearance) per theme, dark or light (values in `shared/theme.ts`). It colours the toolbars, the background around the pages and the PDF thumbnails sidebar
+- Pages (PDF, Word, images) take the theme's small corner radius (radius-sm) and sit in a soft frame (`--page-frame`: a thin dark line and a shadow)
+- Aero: the document area is a glass pane inset 14px from the window (radius-lg, blur, light frame like the cards), so the sky shows around it; pages get a light glass frame; toolbars are glass with a shine on top
 - Toolbar: radius 14, padding 6, blur 8px, fades and slides down 8px when idle; toggled button = accent 22% bg, 50% border
-- Word file: its own white pages (black text, as in Word) on the stage on every theme, a soft 1px shadow, 16px apart; text wraps inside its column, also one long word, and tables keep the column widths the file gives them; toolbar with Fill in (toggled style when on; the toolbar then stays shown), Save, −, %, + and 100%. While filling in: a typable paragraph gets a 1px dashed accent outline on hover and a 2px accent outline with a 10% accent wash when typed in; empty ones keep a faint dashed outline so answer lines and cells can be seen; empty lines one after another are one place to type (the first), which grows with the answer. A marks toolbar at the top, in the test-toolbar style: Highlight swatches (yellow, green, turquoise, pink, and white with a red stroke for none), and Text swatches (black, red, blue, green)
+- Word file: its own white pages (black text, as in Word) on the stage on every theme, in the page frame, 16px apart; text wraps inside its column, also one long word, and tables keep the column widths the file gives them; toolbar with Fill in (toggled style when on; the toolbar then stays shown), Save, −, %, + and 100%. While filling in: a typable paragraph gets a 1px dashed accent outline on hover and a 2px accent outline with a 10% accent wash when typed in; empty ones keep a faint dashed outline so answer lines and cells can be seen; empty lines one after another are one place to type (the first), which grows with the answer. A marks toolbar at the top, in the test-toolbar style: Highlight swatches (yellow, green, turquoise, pink, and white with a red stroke for none), and Text swatches (black, red, blue, green)
 - Toasts and badges: fully rounded, dark translucent
 
 ## Settings and Appearance

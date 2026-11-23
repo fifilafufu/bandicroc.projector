@@ -79,6 +79,15 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     ].join(',')};backdrop-filter:blur(18px) saturate(1.8);border:1px solid ${hi(dark ? 20 : 80)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 10px 30px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
     // Top-level panels and dialogs sit in a thick light glass frame, like an Aero window.
     `html:root .card:not(.zen):not(.card .card),html:root .dialog{box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 0 0 4px ${hi(dark ? 10 : 45)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
+    // The viewer: the area around a document is a glass pane inset from the window, in the overlay's colour, so the
+    // sky shows around it and there is no hard edge under the top bar; the pages sit in the same light frame as cards.
+    `html:root .stage{margin:2px 14px 14px;border-radius:var(--radius-lg);overflow:hidden;background:${[
+      `linear-gradient(180deg, ${hi(dark ? 10 : 30)} 0, transparent 40px)`,
+      `color-mix(in srgb, var(--stage-bg) 82%, transparent)`
+    ].join(',')};backdrop-filter:blur(18px) saturate(1.6);border:1px solid ${hi(dark ? 20 : 70)};box-shadow:inset 0 1px 0 ${hi(dark ? 30 : 85)},0 0 0 4px ${hi(dark ? 10 : 40)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)};--page-frame:0 0 0 3px ${hi(dark ? 22 : 60)},0 0 0 4px ${tint('var(--accent)', 45)},0 8px 24px rgba(0,0,0,.3)}`,
+    `html:root .pdf-thumbs{background:color-mix(in srgb, var(--overlay-bg) 50%, transparent)}`,
+    // Floating toolbars over a document are glass too: a shine on top, a light rim and a soft blur.
+    `html:root .overlay{background:linear-gradient(180deg, ${hi(dark ? 14 : 40)} 0, transparent 55%),var(--overlay-bg);border-color:${hi(dark ? 22 : 75)};backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 ${hi(dark ? 30 : 90)},0 0 0 1px ${tint('var(--accent)', 35)},0 8px 24px rgba(0,0,0,.3)}`,
     // Dialogs are read longest: a little more glass in them.
     `html:root .dialog{background-color:${tint('var(--surface)', dark ? 80 : 74)}}`,
     `html:root .card h2,html:root .home-calendar{text-shadow:${dark ? `0 0 12px ${tint(aqua, 35)}` : `0 1px 0 ${hi(80)}, 0 0 10px ${hi(70)}`}}`,
