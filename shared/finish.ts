@@ -115,6 +115,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised orb.
     `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,
     `html:root .segmented button.active{color:var(--text)}`,
-    `html:root .app-title{font-weight:300;color:var(--accent-text);text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow);-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`
+    `html:root .topbar:not(.topbar-file) .app-title{font-weight:300;color:var(--accent-text);text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow);-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`,
+    // A file's name stays plain: no glow or reflection on a long document title.
+    `html:root .topbar-file .app-title{text-shadow:0 1px 0 var(--aero-shine)}`
   ].join('\n') + '\n'
 }

@@ -282,6 +282,7 @@ export function App() {
 
   const topBar = (
     <TopBar
+      kind={current.name === 'viewer' ? 'file' : current.name === 'calendar' ? 'screen' : 'brand'}
       title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         // The category screen has its own Back beside its path bar.

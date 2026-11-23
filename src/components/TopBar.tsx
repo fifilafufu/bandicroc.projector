@@ -2,11 +2,14 @@ import { BackIcon, GearIcon } from './icons'
 
 export function TopBar({
   title = 'Bandicroc Projector',
+  kind = 'brand',
   back,
   stat,
   onOpenSettings
 }: {
   title?: string
+  /** brand: the app name on Home, big; screen: a screen's name (Calendar); file: an open file's name, plain and smaller. */
+  kind?: 'brand' | 'screen' | 'file'
   /** Shows a back button on the left, e.g. { label: 'Home', onClick }. */
   back?: { label: string; onClick: () => void }
   /** Shown next to the settings gear. */
@@ -14,10 +17,10 @@ export function TopBar({
   onOpenSettings: () => void
 }) {
   return (
-    <header className="topbar">
+    <header className={`topbar topbar-${kind}`}>
       <div className="topbar-left">
         {back && (
-          <button className="btn btn-ghost back-btn" onClick={back.onClick} title="Back (Esc)" data-tour="back">
+          <button className="btn back-btn" onClick={back.onClick} title="Back (Esc)" data-tour="back">
             <BackIcon />
             <span className="back-label">{back.label}</span>
           </button>

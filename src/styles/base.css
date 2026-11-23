@@ -157,7 +157,7 @@ code {
 }
 
 .app-title {
-  font-size: 40px;
+  font-size: 36px;
   font-weight: 650;
   letter-spacing: -0.01em;
   text-align: center;
@@ -165,6 +165,25 @@ code {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: min(60vw, 720px);
+}
+
+/* A screen's name (Calendar) is a step down from the app's name on Home. */
+.topbar-screen .app-title {
+  font-size: 28px;
+}
+/* An open file's name: plain text, like a document title, so a long Word or PDF name reads calmly. */
+.topbar-file .app-title {
+  font-size: 18px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+  max-width: min(64vw, 900px);
+}
+/* Back is a real button, the same size and look as the settings button on the other side. */
+.topbar .back-btn {
+  padding-left: 10px;
+  color: var(--text);
 }
 
 @media (max-width: 900px) {
@@ -177,6 +196,12 @@ code {
     padding: 10px 10px 0 12px;
   }
   .app-title {
-    font-size: 30px;
+    font-size: 28px;
+  }
+  .topbar-screen .app-title {
+    font-size: 22px;
+  }
+  .topbar-file .app-title {
+    font-size: 16px;
   }
 }
