@@ -8,6 +8,8 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
+  /* Clips the frosted bar's blur to the rounded corners too (overflow alone doesn't), with one smooth edge. */
+  clip-path: inset(0 round var(--radius-lg));
   min-height: 420px;
   background: var(--zen-sky);
 }
@@ -52,7 +54,6 @@
   -webkit-backdrop-filter: blur(10px) saturate(1.3);
   backdrop-filter: blur(10px) saturate(1.3);
   border-bottom: 1px solid var(--divider);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 30%, transparent);
 }
 .zen-bar h2 {
   margin: 0;
