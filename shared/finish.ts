@@ -1,11 +1,12 @@
 /**
  * A theme's finish: how its surfaces are drawn. "flat" (every theme by default) adds nothing. "gloss" is the
- * Frutiger Aero look of the Aero theme: a deep sky with light rays, water arcs, a green hill and glossy bubbles;
+ * Frutiger Aero look of the Aero theme: a deep blue sky with silky light ribbons, streaks of light, a light burst
+ * with rays at the top right and specks of light;
  * see-through glass cards and dialogs (strong blur, a diagonal shine streak, a bright top edge, water glow at the
  * bottom) in a thick light frame; one glass orb (curved reflection on top, glow from below) for buttons, pills,
  * round icon buttons and blocks; sparkles; and a thin title with a reflection. It is extra CSS that only the theme wearing it gets
  * (`themeCss` appends it), so every other theme's stylesheet stays exactly as it is.
- * Every colour comes from the theme tokens (grass is the accent turned toward green), so colour edits and the
+ * Every colour comes from the theme tokens (the sky is the accent made deeper), so colour edits and the
  * time of day reach it. On a dark scheme the white highlights are much weaker.
  */
 
@@ -19,16 +20,20 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
   const dark = scheme === 'dark'
   const hi = (p: number) => `color-mix(in srgb, white ${p}%, transparent)`
   const tint = (color: string, p: number) => `color-mix(in srgb, ${color} ${p}%, transparent)`
-  const grass = 'oklch(from var(--accent) l c calc(h - 95))'
   const aqua = 'oklch(from var(--accent) calc(l + 0.12) c h)'
-  /** A soap bubble: clear middle, a bright rim, and a shine spot at its top left. */
-  const bubble = (x: string, y: string, r: number) => [
-    `radial-gradient(ellipse ${Math.round(r * 0.42)}px ${Math.round(r * 0.28)}px at calc(${x} - ${Math.round(r * 0.38)}px) calc(${y} - ${Math.round(r * 0.42)}px), ${hi(dark ? 30 : 85)}, transparent)`,
-    `radial-gradient(circle ${r}px at ${x} ${y}, ${hi(dark ? 2 : 8)} 0, ${tint(aqua, dark ? 8 : 14)} 72%, ${hi(dark ? 30 : 75)} 93%, ${hi(dark ? 8 : 25)} 98%, transparent 100%)`
-  ]
-  /** A thin bright arc, like a ripple of light on water. */
-  const arc = (w: number, h: number, x: string, y: string, color: string) =>
-    `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent 58%, ${color} 60%, transparent 63.5%)`
+  /** The sky's blues: the accent made deeper and a little more royal, darkest at the bottom left. */
+  const sky = (dl: number) => `oklch(from var(--accent) calc(l - ${dl}) calc(c * 1.35) calc(h + 8))`
+  /**
+   * A silky ribbon of light: a soft band along part of a huge ellipse, brightest along its middle line, so the
+   * ribbons sweep across the window and cross each other.
+   */
+  const ribbon = (w: number, h: number, x: string, y: string, strength: number) =>
+    `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent 50%, ${hi(strength * 0.12)} 56%, ${hi(strength * 0.4)} 61%, ${hi(strength)} 64%, ${hi(strength * 0.55)} 65.5%, ${hi(strength * 0.15)} 69%, transparent 73%)`
+  /** A thin streak of light, like a long exposure: a hairline along an ellipse. */
+  const streak = (w: number, h: number, x: string, y: string, strength: number) =>
+    `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent 69.4%, ${hi(strength)} 69.7%, transparent 70%)`
+  /** A tiny speck of light floating in the sky. */
+  const speck = (x: string, y: string, r: number, strength: number) => `radial-gradient(circle ${r}px at ${x} ${y}, ${hi(strength)}, transparent)`
   /**
    * The Aero orb every control shares (buttons, pills, round icon buttons, the active segment), built like a
    * glass orb: the colour, a curved white reflection over the top that fades downward, and a brighter, more
@@ -57,25 +62,33 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
 
   return [
     `html:root{--aero-shine:${hi(dark ? 18 : 75)};--aero-glow:${tint('var(--accent)', dark ? 30 : 26)}}`,
-    // The sky: saturated at the top, a sun glow at the top left, water arcs and a green hill at the bottom, bubbles.
+    // The sky: deep blue, lighter toward a light burst at the top right, silky ribbons and thin streaks of light
+    // sweeping across it, specks of light near the burst and a few twinkles.
     `html:root body{background:${[
-      ...sparkle('30%', '9%', 14), ...sparkle('63%', '5%', 10), ...sparkle('95%', '42%', 12), ...sparkle('4%', '40%', 9), ...sparkle('55%', '83%', 11),
-      ...bubble('9%', '74%', 46), ...bubble('15%', '87%', 18), ...bubble('91%', '24%', 38), ...bubble('85%', '11%', 14), ...bubble('68%', '90%', 26), ...bubble('40%', '96%', 11),
-      arc(150, 70, '15%', '118%', hi(dark ? 12 : 55)),
-      arc(120, 55, '85%', '122%', tint(aqua, dark ? 28 : 60)),
-      arc(170, 60, '50%', '135%', hi(dark ? 8 : 40)),
-      `radial-gradient(ellipse 70% 26% at 78% 108%, color-mix(in srgb, white ${dark ? 0 : 25}%, ${grass}) 0, ${tint(grass, dark ? 35 : 75)} 55%, transparent 72%)`,
-      `radial-gradient(ellipse 55% 40% at 12% -8%, ${hi(dark ? 10 : 85)}, transparent 70%)`,
-      `linear-gradient(180deg, color-mix(in srgb, var(--accent) ${dark ? 30 : 72}%, var(--bg)) 0%, color-mix(in srgb, var(--accent) ${dark ? 12 : 30}%, var(--bg)) 45%, var(--bg) 80%, color-mix(in srgb, ${grass} ${dark ? 14 : 30}%, var(--bg)) 100%)`
+      ...sparkle('78%', '9%', 14), ...sparkle('94%', '38%', 10), ...sparkle('22%', '14%', 9),
+      speck('70%', '22%', 3, dark ? 45 : 85), speck('82%', '30%', 2, dark ? 40 : 80), speck('63%', '15%', 2, dark ? 35 : 70), speck('88%', '18%', 3, dark ? 45 : 85),
+      speck('58%', '34%', 2, dark ? 30 : 60), speck('76%', '44%', 2, dark ? 30 : 60), speck('91%', '52%', 2, dark ? 35 : 70), speck('52%', '8%', 2, dark ? 30 : 60),
+      speck('40%', '28%', 1.5, dark ? 25 : 50), speck('67%', '56%', 1.5, dark ? 25 : 50),
+      `radial-gradient(ellipse 18% 22% at 96% 2%, ${hi(dark ? 45 : 95)}, transparent 70%)`,
+      `radial-gradient(ellipse 45% 50% at 96% 0%, ${tint(aqua, dark ? 45 : 75)}, transparent 75%)`,
+      ribbon(150, 95, '-5%', '108%', dark ? 22 : 42),
+      ribbon(120, 70, '115%', '95%', dark ? 18 : 34),
+      ribbon(95, 150, '-12%', '30%', dark ? 16 : 30),
+      ribbon(170, 60, '70%', '-20%', dark ? 14 : 26),
+      streak(130, 85, '0%', '112%', dark ? 30 : 55), streak(127, 83, '0%', '112%', dark ? 22 : 40), streak(124, 81, '0%', '112%', dark ? 16 : 30),
+      streak(140, 72, '108%', '100%', dark ? 22 : 45), streak(137, 70, '108%', '100%', dark ? 14 : 30),
+      `linear-gradient(200deg, ${sky(dark ? 0.32 : 0.1)} 0%, ${sky(dark ? 0.42 : 0.24)} 40%, ${sky(dark ? 0.5 : 0.33)} 100%)`
     ].join(',')};background-attachment:fixed}`,
-    // Light rays from the sun at the top left, fading out.
-    `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 95deg at 8% -12%, ${hi(dark ? 4 : 22)} 0deg 2.5deg, transparent 2.5deg 8deg);mask-image:radial-gradient(ellipse 80% 70% at 8% -12%, black, transparent 75%)}`,
+    // Soft rays of light fanning out from the burst at the top right.
+    `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 96% -4%, ${hi(dark ? 5 : 16)} 0deg 2deg, transparent 2deg 7deg);mask-image:radial-gradient(ellipse 75% 75% at 96% -4%, black, transparent 75%)}`,
+    // Text straight on the sky (the title, a screen's heading) is white with a deep blue glow, readable on any part of it.
+    `html:root .topbar .app-title,html:root .topbar:not(.topbar-file) .app-title,html:root .screen-heading{color:white;text-shadow:0 1px 2px ${sky(0.4)},0 0 14px ${sky(0.3)}}`,
     // Glass: see-through panels with a strong blur, a diagonal shine streak, a bright top edge and water glow below.
     `html:root .card:not(.zen),html:root .dialog{background:${[
       `linear-gradient(115deg, ${hi(dark ? 12 : 45)} 0%, ${hi(dark ? 4 : 14)} 36%, transparent 36.3%)`,
       `linear-gradient(180deg, ${hi(dark ? 12 : 50)} 0, transparent 32px)`,
       `linear-gradient(0deg, ${tint(aqua, dark ? 22 : 24)} 0, transparent 50%)`,
-      tint('var(--surface)', dark ? 58 : 50)
+      tint('var(--surface)', dark ? 64 : 66)
     ].join(',')};backdrop-filter:blur(18px) saturate(1.8);border:1px solid ${hi(dark ? 20 : 80)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 10px 30px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
     // Top-level panels and dialogs sit in a thick light glass frame, like an Aero window.
     `html:root .card:not(.zen):not(.card .card),html:root .dialog{box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 0 0 4px ${hi(dark ? 10 : 45)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
@@ -131,8 +144,7 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised orb.
     `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,
     `html:root .segmented button.active{color:var(--text)}`,
-    `html:root .topbar:not(.topbar-file) .app-title{color:var(--accent-text);text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow);-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`,
-    // A file's name stays plain: no glow or reflection on a long document title.
-    `html:root .topbar-file .app-title{text-shadow:0 1px 0 var(--aero-shine)}`
+    // The app's and a screen's name get a reflection; a file's name doesn't.
+    `html:root .topbar:not(.topbar-file) .app-title{-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`
   ].join('\n') + '\n'
 }
