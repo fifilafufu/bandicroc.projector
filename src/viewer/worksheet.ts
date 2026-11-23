@@ -1,6 +1,6 @@
 // A Word worksheet as the viewer needs it: marked for showing, and written with the answers for saving.
 import JSZip from 'jszip'
-import { answerFont, blockParagraphs, holdsPicture, markParagraphs, nearbyFont, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
+import { answerFont, blockParagraphs, holdsBreak, holdsPicture, markParagraphs, nearbyFont, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
 
 const PART = 'word/document.xml'
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -44,18 +44,20 @@ function close(zip: JSZip, doc: Document): Promise<Uint8Array> {
  * The file as it is shown: every paragraph carries a bookmark (`paragraphMark`), so the one on screen can be matched to
  * the one in the file. `texts` are the paragraphs' texts as the file has them; `fonts`, for each empty one, the font
  * and size an answer typed there gets in the file (`answerFont`), so the screen shows it the same; `pictures`, which
- * ones hold a picture (`holdsPicture`), never places to type.
+ * ones hold a picture (`holdsPicture`); `breaks`, which ones hold a page or section break (`holdsBreak`), never taken
+ * out.
  */
 export async function forViewing(
   bytes: Uint8Array
-): Promise<{ bytes: Uint8Array; texts: string[]; fonts: ({ family?: string; points?: number } | null)[]; pictures: boolean[] }> {
+): Promise<{ bytes: Uint8Array; texts: string[]; fonts: ({ family?: string; points?: number } | null)[]; pictures: boolean[]; breaks: boolean[] }> {
   const { zip, doc } = await open(bytes)
   const paragraphs = blockParagraphs(doc)
   const texts = paragraphs.map(paragraphText)
   const fonts = texts.map((text, i) => (text.trim() === '' ? answerFont(paragraphs, i) : null))
   const pictures = paragraphs.map(holdsPicture)
+  const breaks = paragraphs.map(holdsBreak)
   markParagraphs(doc)
-  return { bytes: await close(zip, doc), texts, fonts, pictures }
+  return { bytes: await close(zip, doc), texts, fonts, pictures, breaks }
 }
 
 /**
@@ -75,7 +77,8 @@ export async function withAnswers(bytes: Uint8Array, answers: Answer[], owner: s
   // always keeps at least one paragraph, as Word needs.
   for (const answer of answers) {
     const paragraph = paragraphs[answer.index]
-    if (!answer.remove || !paragraph?.parentNode) continue
+    // A page or section break is never taken out with its line.
+    if (!answer.remove || !paragraph?.parentNode || holdsBreak(paragraph)) continue
     const siblings = Array.from(paragraph.parentNode.childNodes).filter((n) => (n as Element).localName === 'p')
     if (siblings.length > 1) paragraph.parentNode.removeChild(paragraph)
   }

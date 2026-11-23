@@ -8,6 +8,8 @@ export const isSpare = (el: Element | null): boolean => el instanceof HTMLElemen
 export const isUsedUp = (el: HTMLElement): boolean => el.dataset.usedUp === '1'
 /** An empty line taken out with Backspace or Delete: hidden on screen, left out of the saved file. */
 export const isDeleted = (el: Element | null): boolean => el instanceof HTMLElement && el.dataset.deleted === '1'
+/** A line holding a page or section break: it looks empty, but is never room for an answer nor taken out. */
+export const isFixed = (el: Element | null): boolean => el instanceof HTMLElement && el.dataset.fixed === '1'
 
 /** Takes an empty line out, as Backspace or Delete does in Word. */
 export function deleteLine(line: HTMLElement): void {

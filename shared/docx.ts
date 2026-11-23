@@ -72,6 +72,23 @@ export function holdsPicture(paragraph: Element): boolean {
   return walk(paragraph)
 }
 
+/**
+ * Whether a paragraph ends a section (its settings hold the section's page layout) or holds a page or column break.
+ * Such a paragraph looks empty but is never taken out of the file.
+ */
+export function holdsBreak(paragraph: Element): boolean {
+  const ns = paragraph.namespaceURI
+  const pPr = kids(paragraph).find((el) => el.localName === 'pPr')
+  if (pPr && kids(pPr).some((el) => el.localName === 'sectPr')) return true
+  const walk = (el: Element): boolean =>
+    kids(el).some((child) => {
+      if (SKIPPED.has(child.localName)) return false
+      if (child.localName === 'br' && ['page', 'column'].includes(child.getAttributeNS(ns, 'type') ?? '')) return true
+      return walk(child)
+    })
+  return walk(paragraph)
+}
+
 /** A paragraph's text as typed: tabs as \t, line breaks as \n. */
 export const paragraphText = (paragraph: Element): string => pieces(paragraph).map((p) => p.text).join('')
 

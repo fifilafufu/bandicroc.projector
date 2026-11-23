@@ -11,7 +11,7 @@ import { useIdle } from './useIdle'
 import { applyLook, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
 import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
 import { ZOOM_STEP } from './zoom'
-import { deleteLine, fitBox, hasRoomForLine, isDeleted, isSpare, isUsedUp, lineBeside, sizeSpare, splitBox } from './answerRoom'
+import { deleteLine, fitBox, hasRoomForLine, isDeleted, isFixed, isSpare, isUsedUp, lineBeside, sizeSpare, splitBox } from './answerRoom'
 import { wordColors } from './docColors'
 import { DoneAtEnd, useScrollResume, type Resume } from './resume'
 import type { DocColors } from '../../shared/docTheme'
@@ -75,7 +75,7 @@ function answerOf(spot: Spot, now: string): string {
  * docx-preview draws it as a 0×0 inline box with the picture spilling out, but that box still sits on the text's
  * baseline, so its line grows to the picture's height and the empty lines under it come on top. Lined up at the top,
  * the box takes no room. The empty lines under it are its room, as the teacher left them in Word; where they come out
- * shorter on screen (another font, other line heights), the last of them is made taller so the text after them starts
+ * shorter on screen (another font, other line heights), the text after them gets more room above it, so it starts
  * under the picture. Only the screen changes, never the file.
  */
 function floatPictures(pages: HTMLElement): void {
@@ -91,11 +91,14 @@ function floatPictures(pages: HTMLElement): void {
       last = next
       next = next.nextElementSibling
     }
-    if (!last || !next) continue
+    if (!last || !(next instanceof HTMLElement)) continue
     const shown = picture.getBoundingClientRect()
     const scale = picture instanceof HTMLElement && picture.offsetHeight > 0 ? shown.height / picture.offsetHeight : 1
     const short = (shown.bottom - next.getBoundingClientRect().top) / scale
-    if (short > 0) last.style.marginBottom = `${parseFloat(getComputedStyle(last).marginBottom) + short}px`
+    // Added above the text after them (their margins meet, so the bigger one counts), not under the last empty line:
+    // that line can be taken out with Backspace, and the room has to stay.
+    const [under, over] = [parseFloat(getComputedStyle(last).marginBottom) || 0, parseFloat(getComputedStyle(next).marginTop) || 0]
+    if (short > 0) next.style.marginTop = `${Math.max(under, over) + short}px`
   }
 }
 
@@ -168,12 +171,14 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
         // A paragraph can be typed in when the screen shows exactly the text the file has for it.
         const found: Spot[] = []
         marked.texts.forEach((inFile, index) => {
-          if (marked.pictures[index]) return
+          // A picture with no text is never a place to type: the empty lines under it are its room.
+          if (marked.pictures[index] && inFile.trim() === '') return
           const el = pages.querySelector(`article [id="${paragraphMark(index)}"]`)?.closest('p')
           if (!el || found.some((s) => s.el === el)) return
           const text = shownText(el)
           if (sameLetters(text) !== sameLetters(inFile)) return
           found.push({ index, el, inFile, shown: text })
+          if (marked.breaks[index]) el.dataset.fixed = '1'
           // An empty one shows typing in the font, size and colour the answer gets in the file: the question's font and size.
           const font = marked.fonts[index]
           if (font?.family) el.style.fontFamily = `"${font.family.replace(/["\\]/g, '')}"`
@@ -182,7 +187,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           if (font) el.style.color = '#000000'
         })
         // Empty lines under an empty box are its room to write in, not boxes of their own.
-        const empty = new Set(found.filter((s) => shownText(s.el).trim() === '').map((s) => s.el))
+        const empty = new Set(found.filter((s) => shownText(s.el).trim() === '' && !isFixed(s.el)).map((s) => s.el))
         for (const { el } of found) {
           if (!empty.has(el) || !empty.has(el.previousElementSibling as HTMLElement)) continue
           el.dataset.spare = '1'
@@ -275,16 +280,25 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     // The browser can leave a line break at the end of a typed-in box; it isn't text.
     if (between !== '' && !(side === 'after' && between === '\n')) return false
     const isEmpty = (el: HTMLElement) => shownText(el).trim() === ''
-    const isLine = (el: HTMLElement | null): el is HTMLElement => !!el && spots.current.some((s) => s.el === el)
+    const isLine = (el: HTMLElement | null): el is HTMLElement => !!el && !isFixed(el) && spots.current.some((s) => s.el === el)
     const beside = lineBeside(box, side)
     // A table cell always keeps one line.
     const kept = (el: HTMLElement) => !!lineBeside(el, 'before') || !!lineBeside(el, 'after')
     let gone: HTMLElement | null = null
-    if (isEmpty(box) && kept(box)) gone = box
+    if (isEmpty(box) && !isFixed(box) && kept(box)) gone = box
     else if (isLine(beside) && isEmpty(beside)) gone = beside
     if (!gone) {
       if (beside) setToast({ text: 'Only empty lines can be taken out; lines with text stay apart.', error: false })
       return true
+    }
+    // An empty box taken out leaves its empty lines as they are: the first becomes a box of its own, so they never turn
+    // into room for the line above, which would use them up for its own wrapped text.
+    if (!isSpare(gone)) {
+      const freed = splitBox(gone)
+      if (freed) {
+        freed.setAttribute('contenteditable', 'plaintext-only')
+        freed.classList.add('fill-spot', 'fill-empty')
+      }
     }
     // Where the caret goes when the box itself is taken out: the nearest line to type in, at its end or start.
     let to: HTMLElement | null = null

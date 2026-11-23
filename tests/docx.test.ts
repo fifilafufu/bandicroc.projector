@@ -1,6 +1,6 @@
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom'
 import { describe, expect, it } from 'vitest'
-import { answerFont, blockParagraphs, cleanOwnerName, holdsPicture, markParagraphs, nearbyFont, ownerFileName, paragraphMark, paragraphText, setParagraphText } from '../shared/docx'
+import { answerFont, blockParagraphs, cleanOwnerName, holdsBreak, holdsPicture, markParagraphs, nearbyFont, ownerFileName, paragraphMark, paragraphText, setParagraphText } from '../shared/docx'
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 const parse = (body: string): Document => new DOMParser().parseFromString(`<w:document ${W}><w:body>${body}</w:body></w:document>`, 'text/xml') as unknown as Document
@@ -159,5 +159,18 @@ describe('holdsPicture', () => {
         `<w:p>${run('text only')}</w:p><w:p/>`
     )
     expect(blockParagraphs(doc).map(holdsPicture)).toEqual([true, true, true, false, false])
+  })
+})
+
+describe('holdsBreak', () => {
+  it('finds a section end, a page break and a column break, but not a line break or a page break in a text box', () => {
+    const doc = parse(
+      `<w:p><w:pPr><w:sectPr/></w:pPr></w:p>` +
+        `<w:p><w:r><w:br w:type="page"/></w:r></w:p>` +
+        `<w:p><w:r><w:br w:type="column"/></w:r></w:p>` +
+        `<w:p><w:r><w:br/></w:r></w:p>` +
+        `<w:p><w:r><w:pict><w:txbxContent><w:p><w:r><w:br w:type="page"/></w:r></w:p></w:txbxContent></w:pict></w:r></w:p><w:p/>`
+    )
+    expect(blockParagraphs(doc).map(holdsBreak)).toEqual([true, true, true, false, false, false])
   })
 })
