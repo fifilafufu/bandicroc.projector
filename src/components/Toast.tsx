@@ -4,7 +4,7 @@ import { OnPage } from './OnPage'
 /** How long a toast stays on screen. */
 export const TOAST_MS = 3500
 
-/** Short message floating over the bottom of the viewer (VISUALS.md: fully rounded, dark translucent). */
+/** Short message floating over the bottom of the screen: a pill in the theme's colours (VISUALS.md). */
 export function Toast({ text, error }: { text: string; error?: boolean }) {
   return (
     <div className={`toast${error ? ' error' : ''}`} role="status" aria-live="polite">
@@ -25,7 +25,7 @@ export function UndoToast({ text, onUndo }: { text: string; onUndo: () => void }
     <OnPage>
       <div className="toast toast-window" role="status" aria-live="polite">
         {text}
-        <button type="button" className="toast-action" onClick={onUndo}>
+        <button type="button" className="btn btn-small" onClick={onUndo}>
           Undo
         </button>
       </div>

@@ -1135,12 +1135,13 @@ button.card {
   transform: translateX(-50%);
   max-width: calc(100% - 32px);
   padding: 9px 18px;
+  /* A pill in the theme's colours, with the popover shadow so it stands off the page. */
   border-radius: 999px;
-  background: rgba(24, 25, 28, 0.88);
-  color: #ececee;
+  background: var(--surface);
+  color: var(--text);
+  border: var(--pill-edge, 2px) solid var(--border);
   font-size: 14px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   overflow-wrap: anywhere;
   z-index: 11;
   pointer-events: none;
@@ -1152,25 +1153,17 @@ button.card {
   display: flex;
   align-items: center;
   gap: 14px;
+  padding: 6px 6px 6px 18px;
   z-index: 1000;
+  /* Its Undo takes clicks (other toasts let them through). */
+  pointer-events: auto;
 }
-.toast-action {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 3px 12px;
-  border: 1px solid rgba(236, 236, 238, 0.45);
+.toast-window .btn {
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.toast-action:hover,
-.toast-action:focus-visible {
-  background: rgba(236, 236, 238, 0.16);
 }
 .toast.error {
-  background: rgba(120, 28, 28, 0.92);
+  color: var(--danger);
+  border-color: var(--danger);
 }
 @keyframes toast-in {
   from {
