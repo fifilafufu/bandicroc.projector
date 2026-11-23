@@ -77,6 +77,18 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
             <span role="columnheader">Planned</span>
             <span role="columnheader">Actual</span>
           </div>
+          {/* The sum first, so it shows without scrolling. */}
+          <div className="time-row time-total" role="row">
+            <span role="cell">All blocks</span>
+            <span className="time-num" role="cell">
+              {minutesText(planned)}
+              {perDay(planned)}
+            </span>
+            <span className="time-num" role="cell">
+              {anyTickable ? minutesText(actual) : '—'}
+              {anyTickable && perDay(actual)}
+            </span>
+          </div>
           {rows.map((r) => (
             <div key={r.title} className="time-row" role="row">
               <span className="time-name" role="cell">
@@ -103,17 +115,6 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
               </span>
             </div>
           ))}
-          <div className="time-row time-total" role="row">
-            <span role="cell">All blocks</span>
-            <span className="time-num" role="cell">
-              {minutesText(planned)}
-              {perDay(planned)}
-            </span>
-            <span className="time-num" role="cell">
-              {anyTickable ? minutesText(actual) : '—'}
-              {anyTickable && perDay(actual)}
-            </span>
-          </div>
         </div>
       )}
       <p className="helper">Planned leaves out cancelled blocks and breaks. Actual counts blocks with a tick circle that were ticked done, from started to done (from the planned start when both were ticked at once), without breaks.</p>
