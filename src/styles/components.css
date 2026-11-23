@@ -1665,6 +1665,143 @@ button.home-calendar {
   margin-top: 4px;
 }
 
+/* A wide dialog in bands (Edit block): a header and a footer set off by full-width lines, with the same 18px above and
+   below their contents and 24px at the sides; two columns between them, split by a line that meets both. Only the
+   columns scroll, so the rounded corners stay whole. */
+.dialog.dialog-wide {
+  max-width: 900px;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.dialog-wide > .dialog-head {
+  align-items: flex-start;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--divider);
+}
+.dialog-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.dialog-wide .block-tag {
+  margin: 0;
+}
+.lesson-edit.wide-form {
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+.wide-name {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--divider);
+}
+.wide-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Each column's sections take the next free row on their side, so the pairs (This block and Details, Time and
+     Options) start on the same line. */
+  grid-auto-flow: row dense;
+}
+.wide-col {
+  display: contents;
+}
+.wide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px 24px 0;
+}
+.wide-col:first-child > .wide-section {
+  grid-column: 1;
+}
+.wide-col:last-child > .wide-section {
+  grid-column: 2;
+  border-left: 1px solid var(--divider);
+}
+.wide-section:first-child {
+  padding-top: 18px;
+}
+.wide-section:last-child {
+  padding-bottom: 18px;
+}
+/* The weekdays on one line, as wide as the column. */
+.dialog-wide .weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.dialog-wide .weekday-chip {
+  min-width: 0;
+  padding-inline: 0;
+}
+/* Inside a section, a group's name reads as a field label, not as a section of its own. */
+.dialog-wide .wide-section .section-label {
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+}
+.wide-label {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.wide-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.wide-two .wide-full {
+  grid-column: 1 / -1;
+}
+.wide-two .input:not(.every-days),
+.wide-two .length-box {
+  width: 100%;
+}
+.wide-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* One height for every box and button, so the rows line up across the columns. */
+.dialog-wide input.input:not([type='checkbox']),
+.dialog-wide select.input,
+.dialog-wide .wide-section .btn-small {
+  height: 32px;
+  box-sizing: border-box;
+}
+.dialog-wide .section-divider {
+  display: none;
+}
+.dialog-wide .dialog-actions {
+  margin: 0;
+  padding: 18px 24px;
+  border-top: 1px solid var(--divider);
+}
+@media (max-width: 760px) {
+  .wide-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wide-body .wide-col > .wide-section {
+    grid-column: auto;
+    border-left: 0;
+  }
+}
+
 /* A dialog split into parts that fold open and closed: a line above each, its heading, and when folded a summary. */
 .dialog-section {
   border-top: 1px solid var(--divider);
