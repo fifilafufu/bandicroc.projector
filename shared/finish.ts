@@ -24,11 +24,13 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
   /** The sky's blues: the accent made deeper and a little more royal, darkest at the bottom left. */
   const sky = (dl: number) => `oklch(from var(--accent) calc(l - ${dl}) calc(c * 1.35) calc(h + 8))`
   /**
-   * A silky ribbon of light: a soft band along part of a huge ellipse, brightest along its middle line, so the
-   * ribbons sweep across the window and cross each other.
+   * A silky ribbon of light: a wide see-through band along part of a huge ellipse, its two edges brighter than its
+   * middle like a fold of silk, so the ribbons sweep across the window and cross each other.
    */
-  const ribbon = (w: number, h: number, x: string, y: string, strength: number) =>
-    `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent 50%, ${hi(strength * 0.12)} 56%, ${hi(strength * 0.4)} 61%, ${hi(strength)} 64%, ${hi(strength * 0.55)} 65.5%, ${hi(strength * 0.15)} 69%, transparent 73%)`
+  const ribbon = (w: number, h: number, x: string, y: string, strength: number, width = 7) => {
+    const o = 64 - width
+    return `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent ${o - 1.5}%, ${hi(strength * 0.9)} ${o}%, ${hi(strength * 0.45)} ${o + 1}%, ${hi(strength * 0.3)} ${o + width / 2}%, ${hi(strength * 0.5)} 63%, ${hi(strength)} 64%, transparent 65.2%)`
+  }
   /** A thin streak of light, like a long exposure: a hairline along an ellipse. */
   const streak = (w: number, h: number, x: string, y: string, strength: number) =>
     `radial-gradient(ellipse ${w}% ${h}% at ${x} ${y}, transparent 69.4%, ${hi(strength)} 69.7%, transparent 70%)`
@@ -65,22 +67,23 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // The sky: deep blue, lighter toward a light burst at the top right, silky ribbons and thin streaks of light
     // sweeping across it, specks of light near the burst and a few twinkles.
     `html:root body{background:${[
-      ...sparkle('78%', '9%', 14), ...sparkle('94%', '38%', 10), ...sparkle('22%', '14%', 9),
-      speck('70%', '22%', 3, dark ? 45 : 85), speck('82%', '30%', 2, dark ? 40 : 80), speck('63%', '15%', 2, dark ? 35 : 70), speck('88%', '18%', 3, dark ? 45 : 85),
-      speck('58%', '34%', 2, dark ? 30 : 60), speck('76%', '44%', 2, dark ? 30 : 60), speck('91%', '52%', 2, dark ? 35 : 70), speck('52%', '8%', 2, dark ? 30 : 60),
-      speck('40%', '28%', 1.5, dark ? 25 : 50), speck('67%', '56%', 1.5, dark ? 25 : 50),
-      `radial-gradient(ellipse 18% 22% at 96% 2%, ${hi(dark ? 45 : 95)}, transparent 70%)`,
-      `radial-gradient(ellipse 45% 50% at 96% 0%, ${tint(aqua, dark ? 45 : 75)}, transparent 75%)`,
-      ribbon(150, 95, '-5%', '108%', dark ? 22 : 42),
-      ribbon(120, 70, '115%', '95%', dark ? 18 : 34),
-      ribbon(95, 150, '-12%', '30%', dark ? 16 : 30),
-      ribbon(170, 60, '70%', '-20%', dark ? 14 : 26),
-      streak(130, 85, '0%', '112%', dark ? 30 : 55), streak(127, 83, '0%', '112%', dark ? 22 : 40), streak(124, 81, '0%', '112%', dark ? 16 : 30),
-      streak(140, 72, '108%', '100%', dark ? 22 : 45), streak(137, 70, '108%', '100%', dark ? 14 : 30),
-      `linear-gradient(200deg, ${sky(dark ? 0.32 : 0.1)} 0%, ${sky(dark ? 0.42 : 0.24)} 40%, ${sky(dark ? 0.5 : 0.33)} 100%)`
+      ...sparkle('93%', '7%', 16), ...sparkle('97%', '30%', 9),
+      speck('86%', '14%', 3, dark ? 50 : 90), speck('80%', '22%', 2, dark ? 40 : 80), speck('74%', '12%', 2, dark ? 35 : 70), speck('90%', '26%', 3, dark ? 45 : 85),
+      speck('68%', '30%', 2, dark ? 30 : 60), speck('77%', '38%', 1.5, dark ? 30 : 60), speck('62%', '20%', 1.5, dark ? 30 : 60), speck('84%', '44%', 2, dark ? 35 : 70),
+      speck('56%', '36%', 1.5, dark ? 25 : 50), speck('70%', '48%', 1.5, dark ? 25 : 50), speck('48%', '26%', 1.5, dark ? 20 : 45),
+      `radial-gradient(ellipse 14% 26% at 100% 0%, ${hi(dark ? 50 : 100)}, transparent 70%)`,
+      `radial-gradient(ellipse 40% 60% at 100% 0%, ${tint(aqua, dark ? 55 : 85)}, transparent 75%)`,
+      // The big loop: from the burst across the top and down the left side.
+      ribbon(110, 190, '62%', '96%', dark ? 26 : 48, 5),
+      // Two wide ribbons from the burst sweeping down to the bottom left, crossing in the middle.
+      ribbon(160, 120, '20%', '160%', dark ? 22 : 42, 9),
+      ribbon(150, 160, '-10%', '150%', dark ? 18 : 34, 8),
+      ribbon(140, 90, '105%', '135%', dark ? 16 : 30, 6),
+      streak(158, 118, '20%', '160%', dark ? 22 : 40), streak(108, 188, '62%', '96%', dark ? 18 : 34),
+      `linear-gradient(210deg, ${sky(dark ? 0.3 : 0.02)} 0%, ${sky(dark ? 0.4 : 0.16)} 45%, ${sky(dark ? 0.48 : 0.26)} 100%)`
     ].join(',')};background-attachment:fixed}`,
     // Soft rays of light fanning out from the burst at the top right.
-    `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 96% -4%, ${hi(dark ? 5 : 16)} 0deg 2deg, transparent 2deg 7deg);mask-image:radial-gradient(ellipse 75% 75% at 96% -4%, black, transparent 75%)}`,
+    `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 100% -4%, ${hi(dark ? 6 : 20)} 0deg 3deg, transparent 3deg 9deg);mask-image:radial-gradient(ellipse 70% 80% at 100% -4%, black, transparent 75%)}`,
     // Text straight on the sky (the title, a screen's heading) is white with a deep blue glow, readable on any part of it.
     `html:root .topbar .app-title,html:root .topbar:not(.topbar-file) .app-title,html:root .screen-heading{color:white;text-shadow:0 1px 2px ${sky(0.4)},0 0 14px ${sky(0.3)}}`,
     // Glass: see-through panels with a strong blur, a diagonal shine streak, a bright top edge and water glow below.

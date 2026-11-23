@@ -58,7 +58,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top
 
 ## Aero (gloss finish)
-- A deep blue sky behind everything (the accent made deeper, darkest at the bottom left), with a light burst and rays at the top right, silky ribbons and thin streaks of light sweeping across, specks of light and a few twinkles
+- A vivid blue sky behind everything (the accent made deeper, darkest at the bottom left), with a bright burst and rays in the top right corner, a wide silk ribbon looping down the left side and silk ribbons (bright edges, see-through middle) sweeping across the bottom, thin streaks of light, specks of light and a few twinkles
 - See-through glass cards (surface 66%) and dialogs with a shine streak, in a thick light frame (zen keeps its scene); glass calendar columns
 - Buttons, pills, the active segment and blocks share one glass orb: a curved reflection on top, a glow from below. Icon buttons are round orbs at the usual Corner roundness and get squarer as it goes down (square at 0)
 - Text straight on the sky (the app name, screen titles, a screen's heading, an open file's name) is white with a deep blue glow; the app name and screen titles also get a reflection
