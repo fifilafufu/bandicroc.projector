@@ -1550,6 +1550,19 @@ button.card {
   top: 50%;
   transform: translateY(-50%);
 }
+/* A long goal name is cut short, so the pill never reaches the tile's middle. */
+.home-calendar-pill .goal-pill {
+  max-width: 240px;
+}
+/* In a narrow window there's no room beside the word: the pill goes under the tile, on the right. */
+@media (max-width: 900px) {
+  .home-calendar-pill {
+    position: static;
+    transform: none;
+    align-self: flex-end;
+    margin-top: 8px;
+  }
+}
 button.home-calendar {
   flex-direction: row;
   align-items: center;

@@ -54,7 +54,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
   calendar: [
     { target: 'week-nav', title: 'Weeks', text: 'Step through the weeks. The now line and the dimmed past show where you are today.' },
     { target: 'goal-pills', title: 'Goal countdowns', text: 'Days left to your nearest and your high-priority goals. Click one to see all your goals.' },
-    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block with a tick circle: click it once for started, again for done.' },
+    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block with a tick circle can be ticked off: click the circle once for started, again for done.' },
     { target: 'zen-button', title: 'Zen', text: 'One quiet day beside a pixel-art scene that follows the real time of day, with a clock, what’s next and a breathing circle.' },
     { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
   ],
