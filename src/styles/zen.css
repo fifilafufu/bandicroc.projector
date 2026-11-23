@@ -217,10 +217,11 @@
 .zen-panel-head .btn {
   margin-left: auto;
 }
-/* The countdowns start where the blocks do, after the hours column, so goals and blocks share one edge. */
+/* The countdowns sit at the panel's left edge, with a divider between them and the day's blocks. */
 .zen-panel .week-goals {
   flex: none;
-  padding-left: 48px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
   justify-content: flex-start;
   align-items: center;
   flex-wrap: wrap;
