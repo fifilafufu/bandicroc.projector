@@ -19,8 +19,12 @@ export interface Span {
 /** What a press on the grid is doing. `span` is where the block would end up. */
 export interface Drag {
   kind: 'select' | 'move' | 'resize-start' | 'resize-end' | 'preset'
-  /** The class being moved or resized. */
+  /** The class being moved or resized; for 'select', the block a Ctrl or Shift press began on. */
   item?: CalendarClass
+  /** For 'select': the blocks already selected, which the box adds to (Ctrl held). */
+  keep?: string[]
+  /** For 'select' begun on a block: Shift was held (a click selects the range up to it). */
+  range?: boolean
   /** Every class moving with it, itself included, for 'move'. */
   group?: CalendarClass[]
   /** The preset being dragged onto the grid. */
@@ -38,7 +42,7 @@ export interface Drag {
   span: Span
 }
 
-export type Press = Pick<Drag, 'kind' | 'item' | 'group' | 'preset' | 'anchor' | 'span'>
+export type Press = Pick<Drag, 'kind' | 'item' | 'group' | 'preset' | 'anchor' | 'span' | 'keep' | 'range'>
 
 /** Where a class ends up when the block being dragged has gone where `span` says. */
 export function shifted(c: CalendarClass, { item, span }: Drag): Span {
@@ -109,8 +113,8 @@ export function useWeekDrag(options: Options) {
 
   function onMove(e: PointerEvent) {
     const drag = live.current
-    // A cancelled class stays where it is: it can only be opened.
-    if (!drag || drag.item?.cancelled) return
+    // A cancelled class stays where it is: it can only be opened (a box can still start on it).
+    if (!drag || (drag.item?.cancelled && drag.kind !== 'select')) return
     const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PIXELS
     if (!moved) return
     const { first, last, blankDays } = latest.current
@@ -142,7 +146,7 @@ export function useWeekDrag(options: Options) {
       }
     }
     setDrag({ ...drag, moved, over, mouseX: e.clientX, mouseY: e.clientY, span: next() })
-    if (drag.kind === 'select') latest.current.onSelect(blocksIn(drag.x, drag.y, e.clientX, e.clientY))
+    if (drag.kind === 'select') latest.current.onSelect([...new Set([...(drag.keep ?? []), ...blocksIn(drag.x, drag.y, e.clientX, e.clientY)])])
   }
 
   function onUp() {

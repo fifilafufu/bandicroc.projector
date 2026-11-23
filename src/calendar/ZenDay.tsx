@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { countsAsLesson, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
-import { addDays, advanceClass, doneEarlyAt, classesInWeek, hasPassed, type CalendarClass } from '../../shared/classes'
+import { addDays, advanceClass, doneEarlyAt, classesInWeek, hasPassed, isoAt, lateClass, lateTimes, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -185,7 +185,15 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
             {note && <span className="block-note"> · {note}</span>}
           </span>
         </BlockBody>
-        {circle && <ProgressCircle progress={item} name={classTitle(shownTitle(block), shownTopic(item))} onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))} />}
+        {circle && (
+          <ProgressCircle
+            progress={item}
+            name={classTitle(shownTitle(block), shownTopic(item))}
+            onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))}
+            late={hasPassed(item.shownOn, item.end, today, minuteNow) ? lateTimes(item) : undefined}
+            onLate={(choice) => changeClasses(lateClass(classes, item, choice))}
+          />
+        )}
       </div>
     )
   }
@@ -348,7 +356,19 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
       {showingTime && <TimeDialog blocks={data.blocks} records={classes} daysOff={daysOff} presets={presets} palette={palette} beginsOn={beginsOn} today={today} onClose={() => setShowingTime(false)} />}
-      {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
+      {details && (
+        <ClassDetails
+          item={details}
+          title={blockName(details.block)}
+          marked={countsAsLesson(details.block, presets)}
+          now={now}
+          onClose={() => setDetails(null)}
+          onTimes={(from, to) => {
+            changeClasses(lateClass(classes, details, { kind: 'times', from, to }))
+            setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })
+          }}
+        />
+      )}
       {goalFile.missing && <Toast text={`File not found: ${goalFile.missing}`} error />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>

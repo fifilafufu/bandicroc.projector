@@ -201,6 +201,65 @@ export function advanceClass(records: ClassRecord[], { block, date, startedAt, d
   return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: next.startedAt, doneAt: next.doneAt })
 }
 
+/** A time on a date in local time, as the started and done times are stored. */
+export function isoAt(date: string, minute: number): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(y, m - 1, d, 0, minute).toISOString()
+}
+
+/** The minute of `date` an ISO time falls on, kept within the day. */
+function minuteOf(date: string, iso: string): number {
+  const [y, m, d] = date.split('-').map(Number)
+  const minutes = Math.round((Date.parse(iso) - new Date(y, m - 1, d).getTime()) / 60_000)
+  return Math.min(24 * 60, Math.max(0, minutes))
+}
+
+type Timed = Pick<CalendarClass, 'shownOn' | 'start' | 'end' | 'startedAt' | 'doneAt'>
+
+/**
+ * Done as planned, ticked after the block was over: done at its planned end, started when it was ticked started (if
+ * that was within its time) or else at its planned start.
+ */
+export function asPlanned(item: Timed): { startedAt: string; doneAt: string } {
+  const doneAt = isoAt(item.shownOn, item.end)
+  const startedAt = item.startedAt && Date.parse(item.startedAt) < Date.parse(doneAt) ? item.startedAt : isoAt(item.shownOn, item.start)
+  return { startedAt, doneAt }
+}
+
+/**
+ * What a class ticked done took, as minutes of its day: from started (or its planned start, when it wasn't ticked
+ * started or both ticks came within a minute, as Time per block counts it) to done. Null when it isn't done.
+ */
+export function didTimes(item: Timed): { from: number; to: number } | null {
+  if (!item.doneAt) return null
+  const done = Date.parse(item.doneAt)
+  const started = item.startedAt ? Date.parse(item.startedAt) : NaN
+  const from = Number.isFinite(started) && done - started >= 60_000 ? minuteOf(item.shownOn, item.startedAt!) : item.start
+  return { from, to: minuteOf(item.shownOn, item.doneAt) }
+}
+
+/** Records with a class's started and done times set as given (both undefined clears them). */
+export function setClassTimes(records: ClassRecord[], { block, date }: Pick<CalendarClass, 'block' | 'date'>, times: { startedAt?: string; doneAt?: string }): ClassRecord[] {
+  return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: times.startedAt, doneAt: times.doneAt })
+}
+
+/** For the circle of a class that is over: the times "Done at other times" starts from, and whether it can be cancelled. */
+export function lateTimes(item: CalendarClass): { from: number; to: number; skippable: boolean } {
+  const { from, to } = didTimes({ ...item, ...asPlanned(item) })!
+  return { from, to, skippable: !item.block.date }
+}
+
+/** What was picked on the circle of a block that is over: done as planned, done at other times, or it didn't happen. */
+export type LateChoice = { kind: 'planned' } | { kind: 'times'; from: number; to: number } | { kind: 'skipped' }
+
+/** Records with the choice made on the circle of a class that is over. "Didn't happen" cancels it (a repeating block only). */
+export function lateClass(records: ClassRecord[], item: CalendarClass, choice: LateChoice): ClassRecord[] {
+  if (choice.kind === 'planned') return setClassTimes(records, item, asPlanned(item))
+  if (choice.kind === 'times') return setClassTimes(records, item, { startedAt: isoAt(item.shownOn, choice.from), doneAt: isoAt(item.shownOn, choice.to) })
+  if (item.block.date) return records
+  return changeClass(records, item.block.id, item.date, { cancelled: true, startedAt: undefined, doneAt: undefined })
+}
+
 /** One class of a block: what's set on it is kept under `date`; it shows on `shownOn` (where it was moved to). */
 export interface ClassRef {
   block: TimeBlock

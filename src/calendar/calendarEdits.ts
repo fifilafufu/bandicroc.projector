@@ -1,5 +1,5 @@
 import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
-import { advanceClass, applyMove, changeClass, classesInWeek, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
+import { advanceClass, applyMove, lateClass, type LateChoice, changeClass, classesInWeek, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey } from '../../shared/lessons'
@@ -146,6 +146,14 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     /** The next state of a class's circle: not started, started, done. */
     advance(item: CalendarClass) {
       changeClasses(advanceClass(classes, item, new Date().toISOString()))
+    },
+    /** The choice on the circle of a class that is over. */
+    late(item: CalendarClass, choice: LateChoice) {
+      changeClasses(lateClass(classes, item, choice))
+    },
+    /** Started and done times changed by hand. */
+    setTimes(item: CalendarClass, from: number, to: number) {
+      changeClasses(lateClass(classes, item, { kind: 'times', from, to }))
     },
 
     /** Brings back the cancelled ones among these classes. */

@@ -1,5 +1,5 @@
 import { timeLabel, shownTitle } from '../../shared/blocks'
-import { doneEarlyAt, type CalendarClass } from '../../shared/classes'
+import { doneEarlyAt, lateTimes, type CalendarClass, type LateChoice } from '../../shared/classes'
 import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
 import { classTitle } from './blockText'
@@ -23,7 +23,8 @@ export function WeekBlock({
   onPress,
   onOpen,
   onEdit,
-  onAdvance
+  onAdvance,
+  onLate
 }: {
   item: CalendarClass
   /** Where it sits and its colours. */
@@ -40,6 +41,8 @@ export function WeekBlock({
   onOpen: () => void
   onEdit: () => void
   onAdvance: () => void
+  /** The choice on the circle once the block is over. */
+  onLate: (choice: LateChoice) => void
 }) {
   const { block } = item
   const note = covered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : block.date ? 'once' : null
@@ -78,7 +81,7 @@ export function WeekBlock({
         </span>
       </BlockBody>
       {resizable && <span className="block-edge block-edge-end" onPointerDown={(e) => onPress(e, 'resize-end')} />}
-      {circle && <ProgressCircle progress={item} name={classTitle(shownTitle(block), topic)} onClick={onAdvance} />}
+      {circle && <ProgressCircle progress={item} name={classTitle(shownTitle(block), topic)} onClick={onAdvance} late={passed ? lateTimes(item) : undefined} onLate={onLate} />}
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { clamp, countsAsLesson, DAY_MINUTES, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
-import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, sameSeries, type CalendarClass } from '../../shared/classes'
+import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, isoAt, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
@@ -213,15 +213,33 @@ export function WeekGrid({
   function endDrag(drag: Drag) {
     if (drag.kind === 'preset') dropPreset(drag)
     else if (drag.kind === 'select') {
-      if (!drag.moved) place(drag)
+      if (drag.moved) return
+      if (!drag.item) return place(drag)
+      // Shift+click selects every block from the last one clicked up to this one, in time order; Ctrl+click adds this
+      // one to the selection or takes it off.
+      const key = drag.item.key
+      if (drag.range) return setSelected(rangeTo(key))
+      anchorKey.current = key
+      setSelected((before) => (before.includes(key) ? before.filter((k) => k !== key) : [...before, key]))
     } else if (!drag.moved) {
-      // Ctrl+click (or Shift+click) adds a block to the selection or takes it off; a plain click picks only it.
-      const key = drag.item!.key
-      setSelected((before) => (adding.current ? (before.includes(key) ? before.filter((k) => k !== key) : [...before, key]) : [key]))
+      // A plain click picks only this block.
+      anchorKey.current = drag.item!.key
+      setSelected([drag.item!.key])
     } else finishMove(drag)
   }
-  /** Whether Ctrl or Shift was held when the block in hand was pressed. */
-  const adding = useRef(false)
+  /** The block a Shift+click range starts from: the last one clicked. */
+  const anchorKey = useRef<string | null>(null)
+  /** The keys of the blocks shown from the last one clicked to `key`, both included, in time order (day, then time). */
+  function rangeTo(key: string): string[] {
+    const order = [...shownNow.current].sort((a, b) => a.shownOn.localeCompare(b.shownOn) || a.start - b.start || a.end - b.end)
+    const to = order.findIndex((c) => c.key === key)
+    const from = order.findIndex((c) => c.key === anchorKey.current)
+    if (from < 0 || to < 0) {
+      anchorKey.current = key
+      return [key]
+    }
+    return order.slice(Math.min(from, to), Math.max(from, to) + 1).map((c) => c.key)
+  }
   /** The sides a sideways drag would give, left to right, as last drawn. */
   const sideDropRef = useRef<CalendarClass[] | null>(null)
   /** The last side drop worked out: for which block over which side, and the order it gives. */
@@ -229,11 +247,17 @@ export function WeekGrid({
 
   function pressColumn(e: React.PointerEvent, weekday: number) {
     const minute = clamp(Math.floor(pointAt(e).minute / SNAP_MINUTES) * SNAP_MINUTES, first, last - SNAP_MINUTES)
-    press(e, { kind: 'select', anchor: 0, span: { weekday, start: minute, end: minute + SNAP_MINUTES } })
+    // With Ctrl held, the box adds to what is selected.
+    press(e, { kind: 'select', anchor: 0, span: { weekday, start: minute, end: minute + SNAP_MINUTES }, keep: e.ctrlKey || e.metaKey ? selected : undefined })
   }
 
   function pressBlock(e: React.PointerEvent, item: CalendarClass, kind: Drag['kind']) {
-    adding.current = e.ctrlKey || e.metaKey || e.shiftKey
+    // Ctrl or Shift on a block selects, never moves: a click adds it (Ctrl) or the range up to it (Shift), a drag draws
+    // a box that adds the blocks it touches.
+    if (kind === 'move' && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+      const span = { weekday: item.weekday, start: item.start, end: item.end }
+      return press(e, { kind: 'select', item, anchor: 0, span, keep: selected, range: e.shiftKey && !(e.ctrlKey || e.metaKey) })
+    }
     // A cancelled class stays where it is, so it doesn't move with the others.
     const picked = selected.length > 1 && selected.includes(item.key) ? selectedItems.current.filter((c) => !c.cancelled) : [item]
     // Alt on a block that happens several times a day takes every time of it on that day along, by the same amount.
@@ -334,7 +358,7 @@ export function WeekGrid({
 
   // Classes as they look right now, with the one being dragged where the mouse has it.
   const beingDragged = (c: CalendarClass) =>
-    drag?.moved === true && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (mode === 'all' && !c.block.date && sameSeries(d.block, c.block) && c.date >= moveStart(d)))
+    drag?.moved === true && drag.kind !== 'select' && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (mode === 'all' && !c.block.date && sameSeries(d.block, c.block) && c.date >= moveStart(d)))
   const items = classesInWeek(data.blocks, classes, daysOff, weekDates).filter((c) => !beginsOn || c.shownOn >= beginsOn).map((c) => {
     if (!beingDragged(c)) return c
     return { ...c, ...(drag!.group ? shifted(c, drag!) : { start: drag!.span.start, end: drag!.span.end }) }
@@ -583,6 +607,7 @@ export function WeekGrid({
                   onOpen={() => setDetails(item)}
                   onEdit={() => setEditing({ draft: item.block, item })}
                   onAdvance={() => edits.advance(item)}
+                  onLate={(choice) => edits.late(item, choice)}
                 />
               )
             })}
@@ -725,7 +750,19 @@ export function WeekGrid({
       {showingTime && <TimeDialog blocks={data.blocks} records={classes} daysOff={daysOff} presets={data.presets} palette={palette} beginsOn={beginsOn} today={today} onClose={() => setShowingTime(false)} />}
       {movingPlan && <PlanDialog presets={data.presets} goals={goals} onImported={onPlanImported} onClose={() => setMovingPlan(false)} />}
       {settingDaysOff && <DaysOffDialog daysOff={daysOff} onChange={onDaysOffChange} onClose={() => setSettingDaysOff(false)} />}
-      {details && <ClassDetails item={details} title={blockName(details.block)} marked={countsAsLesson(details.block, presets)} now={now} onClose={() => setDetails(null)} />}
+      {details && (
+        <ClassDetails
+          item={details}
+          title={blockName(details.block)}
+          marked={countsAsLesson(details.block, presets)}
+          now={now}
+          onClose={() => setDetails(null)}
+          onTimes={(from, to) => {
+            edits?.setTimes(details, from, to)
+            setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })
+          }}
+        />
+      )}
       {settingGoals && (
         <GoalsDialog
           goals={goals}

@@ -1,11 +1,13 @@
 import { timeLabel } from '../../shared/blocks'
-import { minutesLeft, type CalendarClass } from '../../shared/classes'
+import { didTimes, minutesLeft, type CalendarClass } from '../../shared/classes'
+import { actualMinutes } from '../../shared/timeSpent'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { useContext, useEffect, useState } from 'react'
 import { fileName, shownTopic } from '../../shared/folders'
 import { Dialog } from '../components/Dialog'
 import { CalendarFiles } from './files'
-import { FileIcon, LinkIcon } from '../components/icons'
+import { FileIcon, LinkIcon, PencilIcon } from '../components/icons'
+import { DidTimes } from './DidTimes'
 import type { ClassLink } from '../../shared/types'
 
 const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', started: 'Started', done: 'Done' }
@@ -18,7 +20,24 @@ function lengthLabel(minutes: number): string {
 }
 
 /** What the calendar knows about one class, to read only. */
-export function ClassDetails({ item, title, marked, now, onClose }: { item: CalendarClass; title: string; marked: boolean; now: Date; onClose: () => void }) {
+export function ClassDetails({
+  item,
+  title,
+  marked,
+  now,
+  onClose,
+  onTimes
+}: {
+  item: CalendarClass
+  title: string
+  marked: boolean
+  now: Date
+  onClose: () => void
+  /** Started and done times changed on the Did line. */
+  onTimes?: (from: number, to: number) => void
+}) {
+  const [changing, setChanging] = useState(false)
+  const did = marked && !item.cancelled ? didTimes(item) : null
   const { block } = item
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const topic = shownTopic(item)
@@ -44,6 +63,33 @@ export function ClassDetails({ item, title, marked, now, onClose }: { item: Cale
               {left !== null && <strong> · {lengthLabel(left)} left</strong>}
             </span>
           </dd>
+          {did && (
+            <>
+              <dt>Did</dt>
+              <dd>
+                {changing && onTimes ? (
+                  <DidTimes
+                    from={did.from}
+                    to={did.to}
+                    onCancel={() => setChanging(false)}
+                    onSave={(from, to) => {
+                      onTimes(from, to)
+                      setChanging(false)
+                    }}
+                  />
+                ) : (
+                  <span className="class-time">
+                    {timeLabel(did.from)}–{timeLabel(did.to)} · {lengthLabel(actualMinutes(item)) || '0 min'}
+                    {onTimes && (
+                      <button className="btn btn-small btn-ghost class-did-change" type="button" onClick={() => setChanging(true)} title="Change when it really started and was done">
+                        <PencilIcon /> Change
+                      </button>
+                    )}
+                  </span>
+                )}
+              </dd>
+            </>
+          )}
         </dl>
 
         {block.note && <p className="class-note">{block.note}</p>}
