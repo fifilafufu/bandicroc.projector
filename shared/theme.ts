@@ -176,6 +176,9 @@ export function deriveTheme(theme: Theme): DerivedTheme {
     '--surface': panel,
     '--surface-2': surface2,
     '--border': border,
+    // Lines that split content (section headings, setting rows, the folding sections): firmer than an edge, so they
+    // show at a glance on every theme; the calendar grid keeps the quieter border.
+    '--divider': mix(panel, text, dark ? 0.26 : 0.28),
     '--text': text,
     '--text-2': text2,
     '--muted': muted,

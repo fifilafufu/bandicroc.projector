@@ -52,3 +52,12 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Appearance is a fixed-height dialog (as tall as the window allows, at most 1080px), so clicking themes never moves it; its content scrolls inside
 - Appearance sections: Theme (8 cards, wrapping when narrow, Name for my own, Mode for Classic and light themes (dark-only themes say they are always dark), Follows the time of day: switched off with the reason for Classic, dark themes and while Mode is Dark), Colours headed "Colours (day version, shown on Light)" while the night version shows and "Colours (daytime)" when following the time of day, Colours (Background, Panels, Text, Accent in one row; Accent follows the calendar palette), Text and shape (Body font, Heading font, Corner roundness; Document viewer). Settings sections: General (Interface size, Appearance, Tours, My name, Main folder), Calendar (Latitude with °N, Zen nights, Notifications), Keyboard shortcuts
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top
+
+## Aero (gloss finish)
+- A sky with sun rays, sparkles, water arcs, a green hill and bubbles behind everything
+- See-through glass cards and dialogs with a shine streak, in a thick light frame (zen keeps its scene); glass calendar columns
+- Buttons, pills, the active segment and blocks share one glass orb: a curved reflection on top, a glow from below. Icon buttons are round orbs at the usual Corner roundness and get squarer as it goes down (square at 0)
+- The app name and screen titles in accent-text, bold like every theme, with a shine, glow and reflection; an open file's name is plain
+- An icon beside a heading (the Calendar tile) gets the same glow as its letters, so both read as one colour
+- Dividers are the text colour at 26% (30% at night), see-through, so they show on glass and sky alike
+- Highlights are weaker in the night version. All of it is extra CSS only Aero's sheet gets, built from tokens (`shared/finish.ts`)

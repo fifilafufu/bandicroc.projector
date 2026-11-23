@@ -91,6 +91,10 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // Dialogs are read longest: a little more glass in them.
     `html:root .dialog{background-color:${tint('var(--surface)', dark ? 80 : 74)}}`,
     `html:root .card h2,html:root .home-calendar{text-shadow:${dark ? `0 0 12px ${tint(aqua, 35)}` : `0 1px 0 ${hi(80)}, 0 0 10px ${hi(70)}`}}`,
+    // Glass lets the sky through, so a solid divider colour fades into it: a see-through line of the text colour shows on both.
+    `html:root{--divider:color-mix(in srgb, var(--text) ${dark ? 30 : 26}%, transparent)}`,
+    // An icon beside a heading gets the same glow as its letters, so the two read as one colour.
+    `html:root .home-calendar svg{filter:${dark ? `drop-shadow(0 0 6px ${tint(aqua, 35)})` : `drop-shadow(0 1px 0 ${hi(80)}) drop-shadow(0 0 5px ${hi(70)})`}}`,
     `html:root .card-clickable:not(.zen):hover{border-color:${hi(dark ? 40 : 100)};box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 100)},inset 0 0 24px ${hi(dark ? 8 : 45)},inset 0 -16px 26px -14px ${tint(aqua, dark ? 65 : 80)},0 0 0 1px var(--aero-glow),0 12px 34px var(--aero-glow)}`,
     // The zen day panel keeps its own fill (the scene must read through it) and gets the glass shine and edges.
     `html:root .zen-panel{background-image:linear-gradient(115deg, ${hi(dark ? 10 : 30)} 0%, ${hi(dark ? 3 : 8)} 36%, transparent 36.3%);border-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 50)},0 10px 30px rgba(0,0,0,.25)}`,
@@ -125,7 +129,7 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised orb.
     `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,
     `html:root .segmented button.active{color:var(--text)}`,
-    `html:root .topbar:not(.topbar-file) .app-title{font-weight:300;color:var(--accent-text);text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow);-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`,
+    `html:root .topbar:not(.topbar-file) .app-title{color:var(--accent-text);text-shadow:0 1px 0 var(--aero-shine),0 0 18px var(--aero-glow);-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`,
     // A file's name stays plain: no glow or reflection on a long document title.
     `html:root .topbar-file .app-title{text-shadow:0 1px 0 var(--aero-shine)}`
   ].join('\n') + '\n'
