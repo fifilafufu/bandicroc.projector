@@ -412,7 +412,7 @@ export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene,
   }
   const css = (theme: Theme) => {
     const { scheme, tokens } = deriveTheme(withPaletteAccent(theme, palette))
-    return block(tokens, scheme) + finishCss(gloss ? 'gloss' : theme.finish, scheme)
+    return block(tokens, scheme) + finishCss(gloss ? 'gloss' : theme.finish, scheme, theme.finish === 'gloss')
   }
   // The document's theme (Theme follows the document) is shown as it is: it decides light or dark itself.
   if (fixed) return `${css(fixed)}

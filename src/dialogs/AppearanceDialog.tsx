@@ -363,8 +363,8 @@ export function AppearanceDialog({
         </label>
         <label className="setting-row">
           <div className="setting-text">
-            <div className="field-label">Aero glass on every theme</div>
-            <div className="helper">Puts the Aero look on whichever theme is picked: its blue sky with silk ribbons, glass panels and glossy buttons, in the theme's own colours.</div>
+            <div className="field-label">Aero glass and gloss on every theme</div>
+            <div className="helper">Gives whichever theme is picked the Aero glass panels and glossy buttons, in its own colours and over its own background. The blue sky stays Aero's own.</div>
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={aeroGloss} onChange={(e) => onAeroGlossChange(e.target.checked)} />

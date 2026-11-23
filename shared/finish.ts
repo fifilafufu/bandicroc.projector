@@ -15,7 +15,8 @@ export const FINISHES: Finish[] = ['flat', 'gloss']
 
 export const isFinish = (value: unknown): value is Finish => FINISHES.includes(value as Finish)
 
-export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'): string {
+/** `withSky`: the Aero sky behind everything; off when the glass and gloss are worn by another theme over its own background. */
+export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', withSky = true): string {
   if (finish !== 'gloss') return ''
   const dark = scheme === 'dark'
   const hi = (p: number) => `color-mix(in srgb, white ${p}%, transparent)`
@@ -64,6 +65,7 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
 
   return [
     `html:root{--aero-shine:${hi(dark ? 18 : 75)};--aero-glow:${tint('var(--accent)', dark ? 30 : 26)}}`,
+    ...(withSky ? [
     // The sky: deep blue, lighter toward a light burst at the top right, silky ribbons and thin streaks of light
     // sweeping across it, specks of light near the burst and a few twinkles.
     `html:root body{background:${[
@@ -85,7 +87,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     // Soft rays of light fanning out from the burst at the top right.
     `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 100% -4%, ${hi(dark ? 6 : 20)} 0deg 3deg, transparent 3deg 9deg);mask-image:radial-gradient(ellipse 70% 80% at 100% -4%, black, transparent 75%)}`,
     // Text straight on the sky (the title, a screen's heading) is white with a deep blue glow, readable on any part of it.
-    `html:root .topbar .app-title,html:root .topbar:not(.topbar-file) .app-title,html:root .screen-heading{color:white;text-shadow:0 1px 2px ${sky(0.4)},0 0 14px ${sky(0.3)}}`,
+    `html:root .topbar .app-title,html:root .topbar:not(.topbar-file) .app-title,html:root .screen-heading{color:white;text-shadow:0 1px 2px ${sky(0.4)},0 0 14px ${sky(0.3)}}`
+    ] : []),
     // Glass: see-through panels with a strong blur, a diagonal shine streak, a bright top edge and water glow below.
     `html:root .card:not(.zen),html:root .dialog{background:${[
       `linear-gradient(115deg, ${hi(dark ? 12 : 45)} 0%, ${hi(dark ? 4 : 14)} 36%, transparent 36.3%)`,
