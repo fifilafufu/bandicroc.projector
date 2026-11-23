@@ -355,7 +355,7 @@ export function App() {
   // The category as the app names it: its own name, the one set in the app, or dots.
   const shownCategory = (c: Category): Category => ({ ...c, name: categoryLabel(c, settings.folderNames, settings.hiddenNames) })
 
-  // The days left to the nearest goal, on Home's Calendar tile.
+  // The days left to the nearest goal, in the top bar beside the settings gear.
   const goalPill = <DaysLeftPill onClick={() => setScreen({ name: 'calendar' })} onOpenFile={(path) => openClassFile(path, { fill: path.toLowerCase().endsWith('.docx'), fromHome: true })} />
 
   const topBar = (
@@ -371,12 +371,16 @@ export function App() {
             : undefined
       }
       stat={
-        // While the open file's colours are on screen, they can be kept as a theme of my own.
-        current.name === 'viewer' && settings.docTheme && docColors ? (
-          <button className="btn btn-small" onClick={() => setSavingDocTheme(true)} title="Keep the colours of this file as one of your own themes" data-tour="save-doc-theme">
-            Save colours as theme
-          </button>
-        ) : undefined
+        <>
+          {/* While the open file's colours are on screen, they can be kept as a theme of my own. */}
+          {current.name === 'viewer' && settings.docTheme && docColors && (
+            <button className="btn btn-small" onClick={() => setSavingDocTheme(true)} title="Keep the colours of this file as one of your own themes" data-tour="save-doc-theme">
+              Save colours as theme
+            </button>
+          )}
+          {/* The days left to the nearest goal, beside the gear on every screen. */}
+          {goalPill}
+        </>
       }
       onOpenSettings={() => setSettingsOpen(true)}
     />
@@ -393,7 +397,7 @@ export function App() {
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
               {showFirstRun ? (
                 <>
-                  <CalendarButton onClick={() => setScreen({ name: 'calendar' })} pill={goalPill} />
+                  <CalendarButton onClick={() => setScreen({ name: 'calendar' })} />
                   <FirstRun onChosen={(path) => void setMainFolders([path])} />
                 </>
               ) : current.name === 'calendar' ? (
@@ -427,7 +431,6 @@ export function App() {
                   onToggleHidden={toggleHidden}
                   onOpenCategory={openCategory}
                   onOpenCalendar={() => setScreen({ name: 'calendar' })}
-                  goalPill={goalPill}
                 />
               )}
             </main>
