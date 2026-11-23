@@ -24,9 +24,14 @@ describe('document colours', () => {
     expect(colors?.text).toBe('#f2f2f2')
   })
 
-  it('gives nothing for a file with no colour, so the chosen theme stays', () => {
-    expect(docColors([sample('#ffffff', 900), sample('#111111', 100), sample('#777777', 20)])).toBeNull()
+  it('gives a black-and-white file its own black-and-white look', () => {
+    expect(docColors([sample('#ffffff', 900), sample('#111111', 100), sample('#777777', 20)])).toEqual({ bg: '#ffffff', panel: '#ffffff', text: '#111111', accent: '#777777' })
+    expect(docColors([sample('#ffffff', 900), sample('#111111', 100)])?.accent).toBe('#111111')
+  })
+
+  it('gives nothing for an empty or one-colour file, so the chosen theme stays', () => {
     expect(docColors([])).toBeNull()
+    expect(docColors([sample('#ffffff', 100)])).toBeNull()
   })
 
   it('counts close shades as one colour and leaves out specks', () => {

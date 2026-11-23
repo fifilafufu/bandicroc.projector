@@ -345,7 +345,7 @@ export function AppearanceDialog({
         <label className="setting-row">
           <div className="setting-text">
             <div className="field-label">Theme follows the document</div>
-            <div className="helper">While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme's fonts and shape. A file with no real colour keeps this theme. Everywhere else it goes back to the theme picked above.</div>
+            <div className="helper">While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme's fonts and shape. A black-and-white file gives a black-and-white look. Everywhere else it goes back to the theme picked above.</div>
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />

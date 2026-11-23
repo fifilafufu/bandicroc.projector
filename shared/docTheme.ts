@@ -1,7 +1,7 @@
 // Theme follows the document: the app's colours taken from the file open in the viewer. Only colours that are in
 // the file are used (the usual contrast check may still nudge one to keep text readable); fonts, roundness and the
-// finish stay the chosen theme's. A file with no real colour (black text on white) gives none, and the chosen theme
-// stays.
+// finish stay the chosen theme's. A black-and-white file gets its own black-and-white look; only a file with a
+// single colour (or none) keeps the chosen theme.
 
 import { contrast } from './colors'
 import { editTheme, type Theme } from './theme'
@@ -67,22 +67,24 @@ export function mainColors(samples: ColorSample[]): { color: string; share: numb
 /**
  * The theme colours of a document: its most used colour as the background, its main text colour, its most used
  * colourful one as the accent, and a second background colour for panels (the background again when there is none).
- * Null when the file has no colourful colour to build on.
+ * Null when the file has no text colour to build on (empty, or a single colour).
  */
 export function docColors(samples: ColorSample[]): DocColors | null {
   const colors = mainColors(samples)
   if (colors.length === 0) return null
   const bg = colors[0].color
   // The accent first: the most used colourful colour that isn't the background.
-  const accent = colors.find((c) => c.color !== bg && chroma(c.color) >= ACCENT_CHROMA && contrast(c.color, bg) >= 1.3)?.color
-  if (!accent) return null
+  const colourful = colors.find((c) => c.color !== bg && chroma(c.color) >= ACCENT_CHROMA && contrast(c.color, bg) >= 1.3)?.color
   // The text: the most used plain colour that reads on the background; else any other that does; else the one that
   // stands out most.
-  const others = colors.filter((c) => c.color !== bg && c.color !== accent)
+  const others = colors.filter((c) => c.color !== bg && c.color !== colourful)
   const reads = others.filter((c) => contrast(c.color, bg) >= TEXT_CONTRAST)
   const text = reads.find((c) => chroma(c.color) < ACCENT_CHROMA)?.color ?? reads[0]?.color ?? [...others].sort((a, b) => contrast(b.color, bg) - contrast(a.color, bg))[0]?.color
   if (!text || contrast(text, bg) < 1.5) return null
-  const panel = colors.find((c) => c.color !== bg && c.color !== accent && contrast(c.color, bg) < PANEL_CONTRAST)?.color ?? bg
+  // A file with no colour of its own (black on white) still has its look: the accent is its most used other shade
+  // that stands out from the background (a grey), or else its text colour. Never a colour that isn't in the file.
+  const accent = colourful ?? colors.find((c) => c.color !== bg && c.color !== text && contrast(c.color, bg) >= 1.6)?.color ?? text
+  const panel = colors.find((c) => c.color !== bg && c.color !== accent && c.color !== text && contrast(c.color, bg) < PANEL_CONTRAST)?.color ?? bg
   return { bg, panel, text, accent }
 }
 
