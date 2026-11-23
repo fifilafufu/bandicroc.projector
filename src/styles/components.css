@@ -1051,6 +1051,16 @@ button.card {
   gap: 6px;
   padding: 8px 16px 96px;
   text-align: center;
+  /* Stays in the middle of the window when a zoomed page is wider than it. */
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: min(100%, calc(100vw - 40px));
+}
+/* A full-size primary button, as big as the action it ends the file with. */
+.viewer-done .btn {
+  padding: 10px 32px;
+  font-size: 15px;
 }
 .viewer-done .helper {
   max-width: 420px;

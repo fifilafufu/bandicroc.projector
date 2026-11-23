@@ -42,7 +42,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 
 ## Viewer and notes mode
 - Overlay style ("Document viewer" in Appearance) per theme, dark or light (values in `shared/theme.ts`). It colours the toolbars, the background around the pages and the PDF thumbnails sidebar
-- Done at the end of a file: a primary button centred under the last page, with a line under it saying what it does (which day it ticks), in the Document viewer text colour; on an image, a Done button on the toolbar
+- Done at the end of a file: a primary button (10px 32px, 15px), centred in the window under the last page even when a zoomed page is wider, with a line under it saying what it does (which day it ticks), in the Document viewer text colour; on an image, a Done button on the toolbar
 - Pages (PDF, Word, images) take the theme's small corner radius (radius-sm) and sit in a soft frame (`--page-frame`: a thin dark line and a shadow)
 - Aero: the document area is a glass pane inset 14px from the window (radius-lg, blur, light frame like the cards), so the sky shows around it; pages get a light glass frame; toolbars are glass with a shine on top
 - Text selection in a PDF: one even blue (the highlighter's colour while it is picked), also where the text spans overlap
