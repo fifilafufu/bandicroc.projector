@@ -1,6 +1,8 @@
 /* Calendar: zen view. One day on a panel, and a pixel-art scene that follows the time of day behind it. */
 /* A glass bar across the top, then the text side and the day panel; the scene fills the whole card behind them. */
 .zen {
+  /* On the frosted bar and panel a solid line fades into the glass: a see-through line of the text colour shows. */
+  --zen-divider: color-mix(in srgb, var(--text) 32%, transparent);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(420px, 46%);
@@ -53,7 +55,7 @@
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   -webkit-backdrop-filter: blur(10px) saturate(1.3);
   backdrop-filter: blur(10px) saturate(1.3);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--zen-divider);
 }
 .zen-bar h2 {
   margin: 0;
@@ -221,7 +223,7 @@
 .zen-panel .week-goals {
   flex: none;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--zen-divider);
   justify-content: flex-start;
   align-items: center;
   flex-wrap: wrap;
