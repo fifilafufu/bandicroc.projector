@@ -1326,13 +1326,21 @@ button.card {
   user-select: none;
   cursor: default;
 }
+/* The selection is solid inside the layer and the whole layer is see-through, so where the text spans overlap
+   (between words, on accented letters) the selection stays one even colour instead of doubling up. */
+.textLayer {
+  opacity: 0.3;
+}
 .textLayer ::selection {
-  background: color-mix(in srgb, #3b82f6 30%, transparent);
+  background: #3b82f6;
   color: transparent;
 }
 /* Highlighter picked: the selection already shows in the highlighter colour. */
+.pdf-scroll.highlighting .textLayer {
+  opacity: 0.55;
+}
 .pdf-scroll.highlighting .textLayer ::selection {
-  background: color-mix(in srgb, var(--highlight) 55%, transparent);
+  background: var(--highlight);
 }
 .textLayer br::selection {
   background: transparent;
