@@ -61,6 +61,17 @@ function pieces(paragraph: Element): Piece[] {
   return out
 }
 
+const PICTURES = new Set(['drawing', 'pict', 'object'])
+
+/**
+ * Whether a paragraph holds a picture, a shape or a text box. Such a paragraph is never a place to type: a picture
+ * floating over the empty lines under it needs them to keep its room, in the app and in Word.
+ */
+export function holdsPicture(paragraph: Element): boolean {
+  const walk = (el: Element): boolean => kids(el).some((child) => PICTURES.has(child.localName) || walk(child))
+  return walk(paragraph)
+}
+
 /** A paragraph's text as typed: tabs as \t, line breaks as \n. */
 export const paragraphText = (paragraph: Element): string => pieces(paragraph).map((p) => p.text).join('')
 

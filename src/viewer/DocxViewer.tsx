@@ -71,6 +71,35 @@ function answerOf(spot: Spot, now: string): string {
 }
 
 /**
+ * A picture placed in front of or behind the text (Word's "wrapNone") floats over the lines under it, as in Word.
+ * docx-preview draws it as a 0×0 inline box with the picture spilling out, but that box still sits on the text's
+ * baseline, so its line grows to the picture's height and the empty lines under it come on top. Lined up at the top,
+ * the box takes no room. The empty lines under it are its room, as the teacher left them in Word; where they come out
+ * shorter on screen (another font, other line heights), the last of them is made taller so the text after them starts
+ * under the picture. Only the screen changes, never the file.
+ */
+function floatPictures(pages: HTMLElement): void {
+  const isEmpty = (el: Element | null): el is HTMLElement =>
+    el instanceof HTMLElement && el.tagName === 'P' && (el.textContent ?? '').trim() === '' && !el.querySelector('img, svg')
+  for (const el of pages.querySelectorAll<HTMLElement>('article div')) {
+    const picture = el.querySelector<HTMLElement>('img, svg')
+    if (el.style.width !== '0px' || el.style.height !== '0px' || el.style.position !== 'relative' || !picture) continue
+    el.style.verticalAlign = 'top'
+    let last: HTMLElement | null = null
+    let next = el.closest('p')?.nextElementSibling ?? null
+    while (isEmpty(next)) {
+      last = next
+      next = next.nextElementSibling
+    }
+    if (!last || !next) continue
+    const shown = picture.getBoundingClientRect()
+    const scale = picture instanceof HTMLElement && picture.offsetHeight > 0 ? shown.height / picture.offsetHeight : 1
+    const short = (shown.bottom - next.getBoundingClientRect().top) / scale
+    if (short > 0) last.style.marginBottom = `${parseFloat(getComputedStyle(last).marginBottom) + short}px`
+  }
+}
+
+/**
  * Word (.docx) viewer: the file's pages laid out close to Word. Ctrl+wheel or +/− to zoom (50–300%). Fill in makes its
  * paragraphs and table cells typable; Save writes them into a copy in "My notes", and the original is only read.
  */
@@ -139,6 +168,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
         // A paragraph can be typed in when the screen shows exactly the text the file has for it.
         const found: Spot[] = []
         marked.texts.forEach((inFile, index) => {
+          if (marked.pictures[index]) return
           const el = pages.querySelector(`article [id="${paragraphMark(index)}"]`)?.closest('p')
           if (!el || found.some((s) => s.el === el)) return
           const text = shownText(el)
@@ -158,6 +188,8 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           el.dataset.spare = '1'
           sizeSpare(el)
         }
+        // Once every line has its height.
+        floatPictures(pages)
         base.current = bytes
         spots.current = found
         setDirty(false)

@@ -1,6 +1,6 @@
 // A Word worksheet as the viewer needs it: marked for showing, and written with the answers for saving.
 import JSZip from 'jszip'
-import { answerFont, blockParagraphs, markParagraphs, nearbyFont, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
+import { answerFont, blockParagraphs, holdsPicture, markParagraphs, nearbyFont, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
 
 const PART = 'word/document.xml'
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -43,15 +43,19 @@ function close(zip: JSZip, doc: Document): Promise<Uint8Array> {
 /**
  * The file as it is shown: every paragraph carries a bookmark (`paragraphMark`), so the one on screen can be matched to
  * the one in the file. `texts` are the paragraphs' texts as the file has them; `fonts`, for each empty one, the font
- * and size an answer typed there gets in the file (`answerFont`), so the screen shows it the same.
+ * and size an answer typed there gets in the file (`answerFont`), so the screen shows it the same; `pictures`, which
+ * ones hold a picture (`holdsPicture`), never places to type.
  */
-export async function forViewing(bytes: Uint8Array): Promise<{ bytes: Uint8Array; texts: string[]; fonts: ({ family?: string; points?: number } | null)[] }> {
+export async function forViewing(
+  bytes: Uint8Array
+): Promise<{ bytes: Uint8Array; texts: string[]; fonts: ({ family?: string; points?: number } | null)[]; pictures: boolean[] }> {
   const { zip, doc } = await open(bytes)
   const paragraphs = blockParagraphs(doc)
   const texts = paragraphs.map(paragraphText)
   const fonts = texts.map((text, i) => (text.trim() === '' ? answerFont(paragraphs, i) : null))
+  const pictures = paragraphs.map(holdsPicture)
   markParagraphs(doc)
-  return { bytes: await close(zip, doc), texts, fonts }
+  return { bytes: await close(zip, doc), texts, fonts, pictures }
 }
 
 /**

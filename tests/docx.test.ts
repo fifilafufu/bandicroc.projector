@@ -1,6 +1,6 @@
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom'
 import { describe, expect, it } from 'vitest'
-import { answerFont, blockParagraphs, cleanOwnerName, markParagraphs, nearbyFont, ownerFileName, paragraphMark, paragraphText, setParagraphText } from '../shared/docx'
+import { answerFont, blockParagraphs, cleanOwnerName, holdsPicture, markParagraphs, nearbyFont, ownerFileName, paragraphMark, paragraphText, setParagraphText } from '../shared/docx'
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 const parse = (body: string): Document => new DOMParser().parseFromString(`<w:document ${W}><w:body>${body}</w:body></w:document>`, 'text/xml') as unknown as Document
@@ -147,5 +147,17 @@ describe('an answer written in an empty line the teacher coloured', () => {
     expect(out).toContain('<w:r><w:rPr><w:rFonts w:ascii="Montserrat"/><w:sz w:val="21"/></w:rPr><w:t xml:space="preserve">rzeźba pełna</w:t></w:r>')
     // The empty line's own mark keeps its colour: only the answer is black.
     expect(out.match(/E36C0A/g)).toHaveLength(1)
+  })
+})
+
+describe('holdsPicture', () => {
+  it('finds a floating or inline picture, an old-style picture and an embedded object, at any depth', () => {
+    const doc = parse(
+      `<w:p><w:r><w:drawing><wp:anchor xmlns:wp="urn:wp"/></w:drawing></w:r></w:p>` +
+        `<w:p><w:hyperlink><w:r><w:pict/></w:r></w:hyperlink></w:p>` +
+        `<w:p><w:r><w:object/></w:r></w:p>` +
+        `<w:p>${run('text only')}</w:p><w:p/>`
+    )
+    expect(blockParagraphs(doc).map(holdsPicture)).toEqual([true, true, true, false, false])
   })
 })
