@@ -91,7 +91,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     ] : []),
     // Glass: see-through panels with a strong blur, a diagonal shine streak, a bright top edge and water glow below.
     `html:root .card:not(.zen),html:root .dialog{background:${[
-      `linear-gradient(115deg, ${hi(dark ? 12 : 45)} 0%, ${hi(dark ? 4 : 14)} 36%, transparent 36.3%)`,
+      // The shine fades out softly: a hard edge reads as a big triangle on a tall dialog.
+      `linear-gradient(115deg, ${hi(dark ? 10 : 35)} 0, ${hi(dark ? 3 : 10)} 160px, transparent 340px)`,
       `linear-gradient(180deg, ${hi(dark ? 12 : 50)} 0, transparent 32px)`,
       `linear-gradient(0deg, ${tint(aqua, dark ? 22 : 24)} 0, transparent 50%)`,
       tint('var(--surface)', dark ? 64 : 66)
