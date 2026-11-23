@@ -44,7 +44,7 @@ export function PresetBar({
       <div className="preset-head">
         <h3 className="preset-title">Presets</h3>
         <div className="preset-actions">
-          <button className="btn btn-small" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : (onPick(null), setSelecting(true)))} disabled={!selecting && presets.length < 2} title="Select several presets to give them the same length, colour or tickable setting" data-tour="preset-select">
+          <button className="btn btn-small" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : (onPick(null), setSelecting(true)))} disabled={!selecting && presets.length < 2} title="Select several presets to give them the same length, colour or tick circle" data-tour="preset-select">
             {selecting ? 'Done selecting' : 'Select'}
           </button>
           {selecting && (
@@ -91,7 +91,7 @@ export function PresetBar({
         </button>
       </div>
       <p className="helper">
-        {selecting ? 'Click presets to select them, then Change… gives them all the same length, colour or tickable setting, or Delete… removes them.' : picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : presets.length === 0 ? 'No presets yet. Add one with +, or pick a starter set.' : 'Drag a preset onto the calendar. Click empty time for a new block, drag to select several, double-click a block or preset to edit it.'}
+        {selecting ? 'Click presets to select them, then Change… gives them all the same length, colour or tick circle, or Delete… removes them.' : picked ? `Click the calendar to place ${picked.title}. Click it again or press Esc to stop.` : presets.length === 0 ? 'No presets yet. Add one with +, or pick a starter set.' : 'Drag a preset onto the calendar. Click empty time for a new block, drag to select several, double-click a block or preset to edit it.'}
       </p>
     </section>
   )

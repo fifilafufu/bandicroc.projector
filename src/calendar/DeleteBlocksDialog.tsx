@@ -18,10 +18,10 @@ export function DeleteBlocksDialog({ items, title, weekdayOk, onChoose, onClose 
   const choices: { choice: DeleteChoice; label: string; text: string }[] = [
     { choice: 'only', label: one ? 'Only this block' : 'Only these blocks', text: one ? 'Removes just this one; the others stay.' : 'Removes just the selected ones; the others stay.' },
     ...(weekdayOk
-      ? [{ choice: 'weekday' as const, label: one ? `Every ${day} from here on` : 'Their weekdays from here on', text: one ? `Removes this one and every later ${day}. Other days and earlier weeks stay.` : 'Removes these and every later one on the same weekday. Other days and earlier ones stay.' }]
+      ? [{ choice: 'weekday' as const, label: one ? `Every ${day} from here on` : 'Each one’s weekday from here on', text: one ? `Removes this one and every later ${day}. Other days and earlier weeks stay.` : 'Removes these and every later one on the same weekday. Other days and earlier ones stay.' }]
       : []),
-    { choice: 'from', label: 'All days from here on', text: one ? 'Removes this one and every later one, on every day. Earlier ones stay.' : 'Removes these and every later one of their blocks, on every day. Earlier ones stay.' },
-    { choice: 'all', label: 'All of them', text: 'Removes the whole block from every week, earlier ones too. One-time blocks among them go with any choice.' }
+    { choice: 'from', label: 'All days from here on', text: one ? 'Removes this one and every later day of this block. Earlier days stay.' : 'Removes these, and every later day of the same blocks. Earlier days stay.' },
+    { choice: 'all', label: 'All of them', text: 'Removes the block from every week, past ones too. One-time blocks are removed whichever you pick.' }
   ]
   return (
     <Dialog title={title} onClose={onClose}>

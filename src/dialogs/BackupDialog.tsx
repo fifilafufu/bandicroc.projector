@@ -43,7 +43,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       // The app restarts from here, so this only comes back when something went wrong.
       await window.api.applyBackup(file, mode === 'all' ? ALL : parts)
     } catch {
-      setProblem('Couldn’t bring the file in. Nothing was restarted; check the app and try again.')
+      setProblem('Couldn’t import the file. Nothing was restarted; check the app and try again.')
       setWorking(false)
     }
   }
@@ -53,11 +53,11 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
 
   if (file) {
     return (
-      <Dialog title="Bring in all settings?" onClose={() => !working && setFile(null)}>
+      <Dialog title="Import all settings?" onClose={() => !working && setFile(null)}>
         <p className="helper">
-          What you bring in replaces what is here now, then the app restarts. This can’t be undone: to keep what’s here, cancel and export it first. Main folders that aren’t on this PC are left out. Your notes on files aren’t in the file.
+          What you import replaces what is here now, then the app restarts. This can’t be undone: to keep what’s here, cancel and export it first. Main folders that aren’t on this PC are left out. Your notes on files aren’t in the file.
         </p>
-        <div className="segmented" role="group" aria-label="What to bring in">
+        <div className="segmented" role="group" aria-label="What to import">
           {(
             [
               ['all', 'Everything'],
@@ -91,7 +91,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
             Cancel
           </button>
           <button className="btn btn-primary" onClick={() => void apply()} disabled={working || chosen.length === 0}>
-            {working ? 'Bringing in…' : mode === 'all' ? 'Replace everything' : `Bring in ${chosen.length === 1 ? '1 part' : `${chosen.length} parts`}`}
+            {working ? 'Importing…' : mode === 'all' ? 'Replace everything' : `Import ${chosen.length === 1 ? '1 part' : `${chosen.length} parts`}`}
           </button>
         </div>
       </Dialog>

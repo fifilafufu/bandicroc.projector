@@ -34,7 +34,7 @@ export interface SaveCopy {
 export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSession): SaveCopy {
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useToast<NonNullable<SaveCopy['toast']>>(
-    file.path !== session.original ? { text: 'Marks from before this update are part of the page. You can add to them, but only newer marks can be erased.', error: false } : null
+    file.path !== session.original ? { text: 'Marks saved with an older version of the app are part of the page now. You can draw over them, but only newer marks can be erased.', error: false } : null
   )
   const [ask, setAsk] = useState<SaveCopy['ask']>(null)
   const [replaces, setReplaces] = useState(session.opened === 'original' && !!file.notes)

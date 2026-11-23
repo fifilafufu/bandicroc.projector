@@ -315,7 +315,7 @@ export function AppearanceDialog({
             <div className="helper">
               {canFollowDay
                 ? mode === 'system'
-                  ? 'Dims in the evening and fades to dark around sunset, back around sunrise, while Windows is light.'
+                  ? 'Dims in the evening and fades to dark around sunset, back around sunrise. With Mode on System, only while Windows is set to light.'
                   : 'Dims in the evening and fades to dark around sunset, back around sunrise.'
                 : isClassic
                   ? 'Only for light themes like Sage or Koi. Classic uses Mode instead.'
@@ -341,7 +341,7 @@ export function AppearanceDialog({
 
       <section className="settings-section">
         <div className="section-title">
-          <span>{current.followDay || (lightTheme && wantsNight(mode, scheme === 'dark')) ? 'Colours (daytime)' : 'Colours'}</span>
+          <span>{lightTheme && wantsNight(mode, scheme === 'dark') ? 'Colours (day version, shown on Light)' : current.followDay ? 'Colours (daytime)' : 'Colours'}</span>
         </div>
         <div className="theme-fields theme-fields-4" data-tour="theme-colours">
           {COLOR_FIELDS.map(({ key, label }) => {
@@ -360,7 +360,7 @@ export function AppearanceDialog({
         <label className="setting-row" data-tour="theme-colours">
           <div className="setting-text">
             <div className="field-label">Accent follows the calendar palette</div>
-            <div className="helper">Now “{palette}”, set in the Calendar’s Colours panel.</div>
+            <div className="helper">Your calendar palette now is “{palette}” (Calendar → Edit calendar → Colours).</div>
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={current.followPalette === true} onChange={(e) => onDraftChange({ ...current, followPalette: e.target.checked })} />
@@ -376,16 +376,16 @@ export function AppearanceDialog({
           <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
           <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
           <label className="theme-field">
-            <span className="field-label">Corner roundness: {current.radius}</span>
+            <span className="field-label">Corner roundness: {current.radius === 0 ? 'square' : `${current.radius} px`}</span>
             <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
           </label>
         </div>
         <div className="setting-row" data-tour="theme-shape">
           <div className="setting-text">
-            <div className="field-label">Overlay style</div>
-            <div className="helper">The floating toolbars and the background around a document, whatever the Mode. Auto is light with the day colours and dark at night.</div>
+            <div className="field-label">Document viewer</div>
+            <div className="helper">The toolbar over an open PDF, image or Word file, and the background around its pages. Only the viewer changes, whatever the Mode. Auto is light by day and dark at night.</div>
           </div>
-          <div className="segmented" role="group" aria-label="Overlay style">
+          <div className="segmented" role="group" aria-label="Document viewer">
             {(['auto', 'dark', 'light'] as const).map((o) => (
               <button key={o} className={current.overlay === o ? 'active' : ''} onClick={() => edit({ overlay: o })}>
                 {o === 'auto' ? 'Auto' : o === 'dark' ? 'Dark' : 'Light'}

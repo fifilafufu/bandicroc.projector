@@ -43,10 +43,10 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
         <ColorChooser value={color} palette={palette} onChange={setColor} />
         <label className="check-row">
           <input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} />
-          Counts as tickable
+          Has a tick circle
         </label>
         {preset && starter && <p className="helper">Only changes it here, before it is added. You can edit it again later in Presets.</p>}
-        {preset && !starter && <p className="helper">Blocks named {preset.title} change with it. The length and “Counts as tickable” only apply to blocks you place from now on.</p>}
+        {preset && !starter && <p className="helper">Blocks named {preset.title} change with it. The length and “Has a tick circle” only apply to blocks you place from now on.</p>}
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

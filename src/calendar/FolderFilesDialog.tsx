@@ -249,7 +249,7 @@ export function FolderFilesDialog({
         {placed === 0 ? 'Nothing goes on the blocks.' : `${placed === 1 ? '1 block gets' : `${placed} blocks get`} files.`} Files added to the folder later join at the end, {perClass === 1 ? 'one' : perClass} per block.
       </p>
       <div className="dialog-actions">
-        <button className="btn" type="button" onClick={startOver} disabled={isOriginal} title="Every file ticked again, in the folder's name order, Files per block on each">
+        <button className="btn" type="button" onClick={startOver} disabled={isOriginal} title="Ticks every file again and puts them back in name order">
           Start over
         </button>
         <span className="dialog-spacer" />

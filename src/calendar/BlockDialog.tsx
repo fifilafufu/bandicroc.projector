@@ -338,7 +338,7 @@ export function BlockDialog({
   const { isOpen, toggle } = useSections({ day: true, time: true, details: false, links: false }, tourPending)
   const repeatLabel = allDays ? 'Every day' : workDays ? 'Mon–Fri' :(REPEATS.find((r) => r.value === repeat)?.label ?? '')
   const timeSummary = `${repeatLabel} · ${several ? `${times.length} times a day` : `${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`}`
-  const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tickable' : 'not tickable', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
+  const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tick circle' : 'no tick circle', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
   const linksSummary = [showDay && linkUrl.trim() && (linkEvery ? 'link on every block' : 'link'), block.folder && 'folder'].filter(Boolean).join(', ') || 'Nothing set'
 
   return (
@@ -393,12 +393,12 @@ export function BlockDialog({
                 </button>
               )}
             </div>
-            <p className="helper">{item.cancelled ? 'Cancelled blocks stay crossed out. With another block over them, they hide outside Edit calendar.' : 'A cancelled block stays crossed out. To use its time for something else, put another block over it: it then hides by itself, no need to delete anything.'}</p>
+            <p className="helper">{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</p>
             {gapShown && (
               <>
                 <hr className="section-divider" />
                 <label className="lesson-field">
-                  <span className="field-label">Extra weeks after this block</span>
+                  <span className="field-label">Skip extra weeks after this one</span>
                   <input className="input every-days" type="number" min={0} value={gap} onChange={(e) => setGap(Math.max(0, Math.floor(Number(e.target.value))))} />
                 </label>
                 {gap > 0 && (
@@ -455,13 +455,13 @@ export function BlockDialog({
             <div className="block-fields" data-tour="block-repeat">
               {repeat === 'weeks' && (
                 <label className="lesson-field">
-                  <span className="field-label">Every (weeks)</span>
+                  <span className="field-label">Every how many weeks</span>
                   <input className="input every-days" type="number" min={1} value={everyWeeks} onChange={(e) => setEveryWeeks(Math.floor(Number(e.target.value)))} />
                 </label>
               )}
               {repeat === 'every' && (
                 <label className="lesson-field">
-                  <span className="field-label">Every (days)</span>
+                  <span className="field-label">Every how many days</span>
                   <input className="input every-days" type="number" min={1} value={everyDays} onChange={(e) => setEveryDays(Math.floor(Number(e.target.value)))} />
                 </label>
               )}
@@ -583,7 +583,7 @@ export function BlockDialog({
                 </div>
               ))}
               <div className="day-time-fill">
-                <span>Same for all:</span>
+                <span>Spread them evenly:</span>
                 <LengthInput
                   value={fillEvery}
                   choices={GAPS}
@@ -647,7 +647,7 @@ export function BlockDialog({
           <hr className="section-divider" />
           <label className="check-row" data-tour="block-lesson">
             <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
-            Counts as tickable
+            Has a tick circle
           </label>
           {!tagged && (
             <label className="check-row">

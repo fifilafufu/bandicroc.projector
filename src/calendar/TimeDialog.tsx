@@ -98,7 +98,7 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
                     {r.done > 0 && perDay(r.actual)}
                   </>
                 ) : (
-                  <span className="time-avg">not tickable</span>
+                  <span className="time-avg">no tick circle</span>
                 )}
               </span>
             </div>
@@ -116,7 +116,7 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
           </div>
         </div>
       )}
-      <p className="helper">Planned leaves out cancelled blocks and breaks. Actual counts tickable blocks ticked done, from started to done (from the planned start when both were ticked at once), without breaks.</p>
+      <p className="helper">Planned leaves out cancelled blocks and breaks. Actual counts blocks with a tick circle that were ticked done, from started to done (from the planned start when both were ticked at once), without breaks.</p>
     </Dialog>
   )
 }

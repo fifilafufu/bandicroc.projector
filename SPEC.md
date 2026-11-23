@@ -3,14 +3,14 @@
 What the app is and does now. Full behaviour of each screen is in `docs/spec-screens.md`; read the section for the screen you are working on.
 
 ## 1. What and for whom
-A Windows 10 and 11 desktop app that shows a folder of PDFs, images (PNG, JPG) and Word worksheets (.docx) as categories, opens them in a built-in viewer with an annotation test mode, and lets me plan my week in blocks and tick them off toward my goals. On screen, each day's occurrence of a block is called a block too, never a class or lesson.
+A Windows 10 and 11 desktop app that shows a folder of PDFs, images (PNG, JPG) and Word worksheets (.docx) as categories, opens them in a built-in viewer with an annotation notes mode, and lets me plan my week in blocks and tick them off toward my goals. On screen, each day's occurrence of a block is called a block too, never a class or lesson.
 The user is a person who likes organisation, whose materials come as one folder with subfolders, and who wants to find, read and work on them faster than in Explorer and the browser.
 
 ## 2. Screens
 - First run: pick the main folder (picker or drag and drop); Calendar and the goal pill work without one
 - Home: one card per main folder with its subfolders as category tiles; add, change, remove folders; per tile a display name and an eye that hides the name; Calendar button and a days-left goal pill
 - Category: one folder level at a time (folder tiles, then files as list or grid), path bar and Back/Esc; "notes" and "filled in" entries with export
-- Viewer: PDF, PNG, JPG with zoom and the test-mode toolbar (pen, text box, highlighter, eraser, edit marks, undo/redo, save); Word files as pages with Fill in, highlights and text colours, saved as "<my name> <file>.docx" in "My notes"
+- Viewer: PDF, PNG, JPG with zoom and the notes-mode toolbar (pen, text box, highlighter, eraser, edit marks, undo/redo, save); Word files as pages with Fill in, highlights and text colours, saved as "<my name> <file>.docx" in "My notes"
 - Calendar: read-only until Edit calendar; Week grid with time blocks, presets and starter sets, schedules (every day, weekdays, every few days or weeks, custom dates, one-time), times a day, breaks, move modes, cancelled blocks, topics and links with Repeat for, notes and pinned folders whose files go on the next blocks, tick circles and finished early, goals with countdown pills and files, Time per block (planned and actual, by day, week or month; also in Zen), undo/redo, plan, presets and goals files
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi; smooth glossy Aero scenes on the Aero theme) following the real time of day, with clock, what's next, a calm line and box breathing
 - Tours: a short spotlight tour on each screen's first open, only on a new install
@@ -27,7 +27,7 @@ Exact file formats are in `docs/architecture.md`.
 
 ## 4. Definition of done (MVP)
 I can open the app and get to any file in my materials in 2 clicks, without the folder being asked for again after the first run.
-I can open any PDF, PNG or JPG inside the app, annotate it in test mode, save the notes, and export it as a copy in the app folder while the original stays unchanged.
+I can open any PDF, PNG or JPG inside the app, annotate it in notes mode, save the notes, and export it as a copy in the app folder while the original stays unchanged.
 I can plan my week in time blocks, tick blocks off as started and done on the calendar, and see how many days are left to my nearest and most important goals.
 
 ## 5. What we don't do

@@ -41,9 +41,9 @@ const NEW_BLOCK_MINUTES = 60
 
 /** What dragging or resizing a class of a repeating block changes. A right-click goes to the next one. */
 const MOVE_MODES = [
-  { mode: 'class', name: 'Only this block', text: 'Only the block in hand moves. The others stay where they are.' },
-  { mode: 'weekday', name: 'This day from now on', text: 'This weekday moves, from the start of this week on (earlier days of this week too). The other days and earlier weeks stay.' },
-  { mode: 'all', name: 'All days from now on', text: 'Every day of the block gets this time, from the start of this week on (earlier days of this week too). Earlier weeks stay.' }
+  { mode: 'class', name: 'Only this block', text: 'Only the block you drag moves. Its other days stay where they are.' },
+  { mode: 'weekday', name: 'This day from now on', text: 'This weekday moves for this whole week and every week after. Other weekdays and past weeks stay.' },
+  { mode: 'all', name: 'All days from now on', text: 'Every day of the block gets this time, for this whole week and every week after. Past weeks stay.' }
 ] as const
 
 /** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
@@ -256,7 +256,7 @@ export function WeekGrid({
     // Moved together, a time near the start or end of the day could be pushed past midnight.
     if (moves.some(({ to }) => to.start < 0 || to.end > DAY_MINUTES)) return setPresetNote({ text: 'That would push a block past midnight, so nothing was moved.', error: true })
     const keys = edits!.move(mode, moves, moveStart)
-    if (!keys) return setPresetNote({ text: 'That move would have lost the block, so nothing was changed. A report was saved (move-problem.json) to get it fixed.', error: true })
+    if (!keys) return setPresetNote({ text: 'That move would have lost the block, so nothing was changed. Details were saved for fixing it.', error: true })
     // The classes have other keys now. The selection stays on them.
     if (drag.group && selected.includes(drag.item!.key)) setSelected(group.map((c) => keys.get(c.key) ?? c.key))
   }
@@ -658,7 +658,7 @@ export function WeekGrid({
               {moveMode + 1}. {MOVE_MODES[moveMode].name}
             </strong>
             <span>{MOVE_MODES[moveMode].text}</span>
-            <span className="week-mode-hint">Right-click to switch · Hold Alt as you grab a block like Meal 1 to move all its times that day together</span>
+            <span className="week-mode-hint">Right-click to switch · For a block that happens several times a day (Meal 1, Meal 2…), hold Alt while dragging to move all of that day’s times together</span>
           </p>
           <button className="btn btn-small week-plan" onClick={() => setMovingPlan(true)} data-tour="plan-file">
             Plan file

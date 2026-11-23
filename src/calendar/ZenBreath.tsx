@@ -36,8 +36,8 @@ export function ZenBreath({ seconds, onChange }: { seconds: number[]; onChange: 
       <button className="btn btn-small" onClick={() => setStep(step === null ? 0 : null)}>
         {step === null ? 'Breathe' : 'Stop'}
       </button>
-      <button className="btn btn-small" onClick={() => setChoosing(true)} title="How long each side of the breath takes">
-        {seconds.join('-')}
+      <button className="btn btn-small" onClick={() => setChoosing(true)} title="Seconds to breathe in, hold, breathe out and hold">
+        Timing {seconds.join('-')}
       </button>
       {choosing && <BreathDialog seconds={seconds} onChange={onChange} onClose={() => setChoosing(false)} />}
     </div>
@@ -47,7 +47,7 @@ export function ZenBreath({ seconds, onChange }: { seconds: number[]; onChange: 
 function BreathDialog({ seconds, onChange, onClose }: { seconds: number[]; onChange: (seconds: number[]) => void; onClose: () => void }) {
   return (
     <Dialog title="Breathing" onClose={onClose}>
-      <p className="helper">Seconds for each side of the breath. Box breathing keeps all four the same. A hold of 0 leaves it out.</p>
+      <p className="helper">Seconds for each part of the breath: in, hold, out, hold. Box breathing keeps all four the same. A hold of 0 leaves it out.</p>
       {BREATH_SIDES.map(({ label, least }, i) => (
         <label key={i} className="setting-row">
           <span className="field-label">{i === 3 ? 'Hold, empty' : i === 1 ? 'Hold, full' : label}</span>

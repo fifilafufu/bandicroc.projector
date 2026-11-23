@@ -85,11 +85,11 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
     <div
       className={`test-toolbar overlay${idle ? ' idle' : ''}`}
       role="toolbar"
-      aria-label="Test mode"
+      aria-label="Notes mode"
       // Clicking the toolbar must not take the focus away from a text box being typed in.
       onPointerDown={(e) => e.preventDefault()}
     >
-      <span className="test-toolbar-label">Test mode</span>
+      <span className="test-toolbar-label">Notes mode</span>
       <span className="overlay-sep" />
       {toolButton('hand', 'Scroll and select (no drawing)', <CursorIcon />)}
       {toolButton('pen', 'Pen (hold Space to move the page)', <PenIcon />)}
@@ -149,7 +149,7 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
         <SaveIcon />
       </button>
       <span className="overlay-sep" />
-      <button className="overlay-btn" onClick={onClose} title="Leave test mode" aria-label="Leave test mode" data-tour="test-leave">
+      <button className="overlay-btn" onClick={onClose} title="Leave notes mode" aria-label="Leave notes mode" data-tour="test-leave">
         <CloseIcon />
       </button>
     </div>
@@ -174,8 +174,8 @@ export function TestModeButton({ on, onChange }: { on: boolean; onChange: (on: b
     <button
       className={`overlay-btn${on ? ' toggled' : ''}`}
       onClick={() => onChange(!on)}
-      title={on ? 'Leave test mode' : 'Test mode: draw and write on this file'}
-      aria-label="Test mode"
+      title={on ? 'Leave notes mode' : 'Notes mode: draw and write on this file'}
+      aria-label="Notes mode"
       aria-pressed={on}
       data-tour="test-mode"
     >

@@ -5,10 +5,10 @@ export const SHORTCUT_ACTIONS = [
   { id: 'zoomOut', name: 'Zoom out', where: 'Viewer', key: '-' },
   { id: 'fit', name: 'Fit to window', where: 'Viewer', key: '0' },
   { id: 'actualSize', name: 'Actual size (100%)', where: 'Viewer', key: '1' },
-  { id: 'undo', name: 'Undo', where: 'Test mode, calendar', key: 'Ctrl+Z' },
-  { id: 'redo', name: 'Redo', where: 'Test mode, calendar', key: 'Ctrl+Y', also: ['Ctrl+Shift+Z'] },
-  { id: 'save', name: 'Save your notes', where: 'Test mode', key: 'Ctrl+S' },
-  { id: 'pan', name: 'Move the page (hold)', where: 'Test mode', key: 'Space' }
+  { id: 'undo', name: 'Undo', where: 'Notes mode, calendar', key: 'Ctrl+Z' },
+  { id: 'redo', name: 'Redo', where: 'Notes mode, calendar', key: 'Ctrl+Y', also: ['Ctrl+Shift+Z'] },
+  { id: 'save', name: 'Save your notes', where: 'Notes mode', key: 'Ctrl+S' },
+  { id: 'pan', name: 'Move the page (hold)', where: 'Notes mode', key: 'Space' }
 ] as const
 
 export type ShortcutId = (typeof SHORTCUT_ACTIONS)[number]['id']

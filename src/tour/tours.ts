@@ -18,15 +18,15 @@ export const TOURS: Record<TourId, TourStep[]> = {
   firstRun: [
     { target: 'pick-folder', title: 'Your main folder', text: 'Pick the folder that holds your PDFs and images, or drag it here from Explorer. Each folder inside it becomes a category. Your files are only read, never changed.' },
     { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even before you pick a folder.' },
-    { target: 'settings', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
+    { target: 'settings', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folders, and these tours again.' }
   ],
   home: [
     { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even without a main folder.' },
     { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
-    { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many PDFs and images it holds. Folders with no files wait folded under Empty. Files you add in Explorer show up here by themselves.' },
+    { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many files it holds. Folders with no files wait folded under Empty. Files you add in Explorer show up here by themselves.' },
     { target: 'main-folder', title: 'Main folders', text: 'The eye shows where it is. Add a folder… at the bottom adds another, in a card of its own. Your original files are only read, never changed.' },
     { target: 'folder-edit', title: 'Edit', text: 'Edit shows Change… and Remove for the folder, and a pencil and an eye on each tile: the pencil sets the name the app shows (the folder on disk keeps its own), the eye turns the name into dots, handy when you share your screen.' },
-    { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folder, and these tours again.' }
+    { target: 'settings', skipAfter: 'firstRun', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folders, and these tours again.' }
   ],
   category: [
     { target: 'file-view', title: 'List or grid', text: 'Show the files as a list with dates and sizes, or as a grid of previews.', tryIt: 'Switch between them and see which you like.' },
@@ -37,7 +37,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'back', title: 'Back', text: 'Back, or Esc, takes you to the screen before.' }
   ],
   viewer: [
-    { target: 'test-mode', title: 'Test mode', text: 'Write on the file: pen, highlighter, text boxes and an eraser. Your marks are saved as notes, never into the file itself.' },
+    { target: 'test-mode', title: 'Notes mode', text: 'Write on the file: pen, highlighter, text boxes and an eraser. Your marks are saved as notes, never into the file itself.' },
     { target: 'notes-eye', title: 'Hide your notes', text: 'Hides your marks to see the clean page, and shows them again.' },
     { target: 'thumbnails', title: 'Pages', text: 'Shows or hides the page thumbnails. Click one to jump to that page.' },
     { target: 'zoom', title: 'Zoom', text: 'Zoom out and in, fit the page to the window, or show it at 100%. Ctrl and the mouse wheel zoom where the mouse is.', tryIt: 'Give the buttons a try.' },
@@ -49,19 +49,19 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'test-style', title: 'Colour and size', text: 'Pick a colour and one of three sizes. With Edit marks, a colour recolours the selected mark.' },
     { target: 'test-history', title: 'Undo and redo', text: 'Up to 200 steps. Ctrl+Z and Ctrl+Y work too.' },
     { target: 'test-save', title: 'Save', text: 'Saves your marks as notes in “My notes”, in the Bandicroc Projector folder (Settings → App folder). Leaving with unsaved marks asks first.' },
-    { target: 'test-leave', title: 'Back to reading', text: 'Leaves test mode. Your marks stay on the page.' }
+    { target: 'test-leave', title: 'Back to reading', text: 'Leaves notes mode. Your marks stay on the page.' }
   ],
   calendar: [
     { target: 'week-nav', title: 'Weeks', text: 'Step through the weeks. The now line and the dimmed past show where you are today.' },
     { target: 'goal-pills', title: 'Goal countdowns', text: 'Days left to your nearest and your high-priority goals. Click one to see all your goals.' },
-    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block that counts as tickable has a circle: click it once for started, again for done.' },
+    { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block with a tick circle: click it once for started, again for done.' },
     { target: 'zen-button', title: 'Zen', text: 'One quiet day beside a pixel-art scene that follows the real time of day, with a clock, what’s next and a breathing circle.' },
     { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
   ],
   calendarEdit: [
     { target: 'presets', title: 'Presets', text: 'Click a preset, then click empty time to place it, or drag it onto the week. Double-click one to edit it. Starter sets, Import and Export are on this line.' },
-    { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets: Change… gives them all the same length, colour or tickable setting, and Delete… removes them together.' },
-    { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, or Ctrl+click blocks to pick them one by one, even on different days. Drag a block to move it, or sideways to swap sides with a block at the same time.' },
+    { target: 'preset-select', title: 'Change several at once', text: 'Select, then click presets: Change… gives them all the same length, colour or tick circle, and Delete… removes them together.' },
+    { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, or Ctrl+click blocks to pick them one by one, even on different days. Drag a block to move it. Two blocks at the same time sit side by side: drag one sideways to swap their places.' },
     { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
     { target: 'calendar-tools', title: 'No need to plan your sleep', text: 'Set the hours to show so your day starts when you get up and ends when you go to bed. It looks cleaner than Sleep blocks, and with the calendar open all day you can see when your day ends.' },
     { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and goals with their countdowns. Clear empties the calendar (presets stay).' },
@@ -80,20 +80,20 @@ export const TOURS: Record<TourId, TourStep[]> = {
   ],
   starter: [
     { target: 'starter-grid', title: 'Tick what you need', text: 'Ticked presets are added. Each shows its length: classes are 1 hour; lectures, seminars, labs, studios and workshops 90.' },
-    { target: 'starter-grid', title: 'Change them first', text: 'None of these is fixed. Double-click a chip to change its name, emoji, length, colour or whether it counts as tickable before you add it.' },
-    { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or tickable setting.' },
+    { target: 'starter-grid', title: 'Change them first', text: 'None of these is fixed. Double-click a chip to change its name, emoji, length, colour or whether it has a tick circle before you add it.' },
+    { target: 'starter-select', title: 'Several at once', text: 'Select, then click chips (or Select ticked), and Change… gives them all the same length, colour or tick circle.' },
     { target: 'starter-apply', title: 'Edit them any time', text: 'Once added they sit in Presets under Edit calendar: double-click one to edit it, use Select to change several, × to delete, and Starter sets to come back here.' }
   ],
   blockEdit: [
     { target: 'block-class', title: 'This block only', text: 'The dialog is in parts that fold open and closed, and it remembers which you keep open. Opened from a block on the calendar, the top part is about that one day’s block: cancel it or move it. Under Details you can give it a topic such as “Mini test”: Repeat for puts the same topic on that many blocks after it, and Number them counts them: Mini test 1, 2, 3. Opened again, it shows how many still have it.' },
     { target: 'block-class-files', title: 'Files of this block', text: 'The files from the pinned folder that go with this block. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other blocks stay as they are.' },
-    { target: 'block-link', title: 'A link for this block', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Its own Repeat for puts it on the following blocks too, apart from the topic; Every block from now on keeps it on all of them, with no end. It opens only when you click its button in the block’s details.' },
+    { target: 'block-link', title: 'A link for this block', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Repeat for copies it to the next few blocks (separately from the topic); Every block from now on puts it on all later ones. It opens only when you click its button in the block’s details.' },
     { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
     { target: 'block-repeat', title: 'When it repeats', text: 'Every day in one click, weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or How long: pick one or type your own, such as 40 or 2h 40m. Times a day sets up several of the same block in one go, like five meals, each with its own time and length.' },
     { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click the block, its topic, and whether you can tick it off.', tryIt: 'Type a note to try it.' },
     { target: 'block-folder', title: 'Pinned folder', text: 'Pin a folder from your materials and its files go on the next blocks, so a block opens its files with one click. Files… lets you leave files out, drag them into your own order, put several on one block and pick the first one.' },
-    { target: 'block-lesson', title: 'Counts as tickable', text: 'Gives the block a circle in the calendar, so you can tick it off: click once for started, again for done.' },
+    { target: 'block-lesson', title: 'Has a tick circle', text: 'Gives the block a circle in the calendar, so you can tick it off: click once for started, again for done.' },
     { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block from every day it repeats on.' }
   ],
   zen: [

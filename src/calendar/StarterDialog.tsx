@@ -189,7 +189,7 @@ export function ImportPresetsDialog({ presets, mine, onApply, onClose }: { prese
       <p className="helper">This file has {count}:</p>
       <div className="starter-preset-list">
         {presets.map((p) => (
-          <span key={p.id} className={`preset-chip${added.has(p.id) ? ' preset-new' : ''}`} title={added.has(p.id) ? 'New: Add to mine adds it' : hasPresets ? 'You have a preset with this name already' : undefined}>
+          <span key={p.id} className={`preset-chip${added.has(p.id) ? ' preset-new' : ''}`} title={added.has(p.id) ? 'New to you: Add to mine adds this one' : hasPresets ? 'You have a preset with this name already' : undefined}>
             {p.emoji && <span aria-hidden="true">{p.emoji}</span>}
             {p.title}
           </span>
@@ -197,7 +197,7 @@ export function ImportPresetsDialog({ presets, mine, onApply, onClose }: { prese
       </div>
       {hasPresets && (
         <p className="helper">
-          {added.size === 0 ? 'You have a preset with each of these names already, so Add to mine adds none.' : `Framed: the ${addedCount} you don’t have, which Add to mine adds.`} Replace swaps your presets for all of these. Blocks on the calendar stay either way.
+          {added.size === 0 ? 'You have a preset with each of these names already, so Add to mine adds none.' : `The ${addedCount} with a frame are new to you; Add to mine adds only those.`} Replace swaps your presets for all of these. Blocks on the calendar stay either way.
         </p>
       )}
       <div className="dialog-actions">

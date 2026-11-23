@@ -106,7 +106,7 @@ export function SettingsDialog({
             onBlur={() => setNameText(cleanOwnerName(nameText))}
           />
         </Row>
-        <Row title="Main folders" text={mainFolders.length === 0 ? <code className="path">Not chosen yet</code> : `${mainFolders.length === 1 ? '1 folder' : `${mainFolders.length} folders`} on Home, where each can be changed or removed.`}>
+        <Row title="Main folders" text={mainFolders.length === 0 ? <code className="path">Not chosen yet</code> : `${mainFolders.length === 1 ? '1 folder' : `${mainFolders.length} folders`} on Home. Change or remove them there with Edit.`}>
           <button className="btn btn-small" onClick={onAddFolder}>
             Add…
           </button>
@@ -250,19 +250,19 @@ function CalendarSettings({
         <label className="setting-row">
           <div className="setting-text">
             <div className="field-label">Zen nights</div>
-            <div className="helper">How the zen scenes look after sunset. Balmy stays warm and lively: a violet dusk and turquoise water instead of deep blue.</div>
+            <div className="helper">How the zen scenes look after sunset. Crisp: cool, deep blue nights. Balmy: warmer, a violet dusk and turquoise water.</div>
           </div>
           <div className="setting-control">
             <select className="input" value={nights} onChange={(e) => onNightsChange(e.target.value as ZenNights)}>
-              <option value="crisp">Crisp</option>
-              <option value="balmy">Balmy</option>
+              <option value="crisp">Crisp (cool blue)</option>
+              <option value="balmy">Balmy (warm violet)</option>
             </select>
           </div>
         </label>
         <label className="setting-row">
           <div className="setting-text">
             <div className="field-label">Notifications</div>
-            <div className="helper">5 minutes before a block that counts as tickable, while the app is open.</div>
+            <div className="helper">5 minutes before a block with a tick circle, while the app is open.</div>
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
