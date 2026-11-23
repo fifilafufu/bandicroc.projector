@@ -1,6 +1,6 @@
 // A Word worksheet as the viewer needs it: marked for showing, and written with the answers for saving.
 import JSZip from 'jszip'
-import { blockParagraphs, markParagraphs, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
+import { answerFont, blockParagraphs, markParagraphs, nearbyFont, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
 
 const PART = 'word/document.xml'
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -40,13 +40,16 @@ function close(zip: JSZip, doc: Document): Promise<Uint8Array> {
 
 /**
  * The file as it is shown: every paragraph carries a bookmark (`paragraphMark`), so the one on screen can be matched to
- * the one in the file. `texts` are the paragraphs' texts as the file has them.
+ * the one in the file. `texts` are the paragraphs' texts as the file has them; `fonts`, for each empty one, the font
+ * and size an answer typed there gets in the file (`answerFont`), so the screen shows it the same.
  */
-export async function forViewing(bytes: Uint8Array): Promise<{ bytes: Uint8Array; texts: string[] }> {
+export async function forViewing(bytes: Uint8Array): Promise<{ bytes: Uint8Array; texts: string[]; fonts: ({ family?: string; points?: number } | null)[] }> {
   const { zip, doc } = await open(bytes)
-  const texts = blockParagraphs(doc).map(paragraphText)
+  const paragraphs = blockParagraphs(doc)
+  const texts = paragraphs.map(paragraphText)
+  const fonts = texts.map((text, i) => (text.trim() === '' ? answerFont(paragraphs, i) : null))
   markParagraphs(doc)
-  return { bytes: await close(zip, doc), texts }
+  return { bytes: await close(zip, doc), texts, fonts }
 }
 
 /**
@@ -59,7 +62,7 @@ export async function withAnswers(bytes: Uint8Array, answers: Answer[], owner: s
   for (const answer of answers) {
     const paragraph = paragraphs[answer.index]
     if (!paragraph) continue
-    if (answer.text !== undefined) setParagraphText(paragraph, answer.text)
+    if (answer.text !== undefined) setParagraphText(paragraph, answer.text, nearbyFont(paragraphs, answer.index))
     for (const { from, to, look } of answer.looks) setRangeLook(paragraph, from, to, look)
   }
   // Last, so the places of the paragraphs above are still the ones on screen.

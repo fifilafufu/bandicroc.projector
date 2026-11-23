@@ -67,9 +67,10 @@ export const paragraphText = (paragraph: Element): string => pieces(paragraph).m
 /**
  * Changes a paragraph's text to `text`, touching only the part that differs: text before and after it keeps its runs
  * and their formatting. New text typed over old text (an answer over its ____ line) takes that text's formatting; added
- * text takes the formatting of the text it follows. In an empty paragraph it gets the paragraph's own text formatting.
+ * text takes the formatting of the text it follows. In an empty paragraph it gets the paragraph's own text formatting,
+ * with the font and size it doesn't set taken from `nearby` (`nearbyFont`), so an answer matches the question above it.
  */
-export function setParagraphText(paragraph: Element, text: string): void {
+export function setParagraphText(paragraph: Element, text: string, nearby: Element[] = []): void {
   const items = pieces(paragraph)
   const old = items.map((p) => p.text).join('')
   if (old === text) return
@@ -148,12 +149,11 @@ export function setParagraphText(paragraph: Element, text: string): void {
       .find((el) => el.localName === 'pPr')
       ?.childNodes
     const rPr = look && Array.from(look).filter(isElement).find((el) => el.localName === 'rPr')
-    if (rPr) {
-      const copy = rPr.cloneNode(true) as Element
-      // Marks of tracked changes belong to the paragraph mark, not to new text.
-      for (const child of kids(copy)) if (['ins', 'del', 'moveFrom', 'moveTo', 'rPrChange'].includes(child.localName)) copy.removeChild(child)
-      run.appendChild(copy)
-    }
+    const copy = rPr ? (rPr.cloneNode(true) as Element) : make('rPr')
+    // Marks of tracked changes belong to the paragraph mark, not to new text.
+    for (const child of kids(copy)) if (['ins', 'del', 'moveFrom', 'moveTo', 'rPrChange'].includes(child.localName)) copy.removeChild(child)
+    for (const part of nearby) if (!kids(copy).some((el) => el.localName === part.localName)) copy.appendChild(part.cloneNode(true))
+    if (kids(copy).length > 0) run.appendChild(copy)
     for (const node of nodesFor(added)) run.appendChild(node)
     paragraph.appendChild(run)
     return
@@ -176,6 +176,36 @@ export function setParagraphText(paragraph: Element, text: string): void {
   piece.node.textContent = before
   keepSpaces(piece.node)
   insertAfter([...nodesFor(added), ...(after ? [textNode(after)] : [])], piece.node)
+}
+
+/** A run's own font and size settings (rFonts, sz, szCs), from its rPr. */
+const fontParts = (rPr: Element | undefined): Element[] => (rPr ? kids(rPr).filter((el) => ['rFonts', 'sz', 'szCs'].includes(el.localName)) : [])
+
+/**
+ * The font and size an answer typed into the empty paragraph `index` takes where the paragraph sets none: those of the
+ * nearest text before it (the question it answers). Only font and size, never colour, bold or the like.
+ */
+export function nearbyFont(paragraphs: Element[], index: number): Element[] {
+  for (let i = index - 1; i >= 0; i--) {
+    const run = kids(paragraphs[i]).find((el) => el.localName === 'r' && kids(el).some((t) => t.localName === 't' && (t.textContent ?? '').trim() !== ''))
+    if (run) return fontParts(kids(run).find((el) => el.localName === 'rPr'))
+  }
+  return []
+}
+
+/**
+ * How an answer in the empty paragraph `index` will look in the file: its font name and size in points, from the
+ * paragraph's own text settings or else `nearbyFont`. For the screen, so typing looks as the saved file will.
+ */
+export function answerFont(paragraphs: Element[], index: number): { family?: string; points?: number } {
+  const pPr = kids(paragraphs[index]).find((el) => el.localName === 'pPr')
+  const own = fontParts(pPr && kids(pPr).find((el) => el.localName === 'rPr'))
+  const parts = [...own, ...nearbyFont(paragraphs, index).filter((p) => !own.some((o) => o.localName === p.localName))]
+  const attr = (el: Element | undefined, name: string) => el && Array.from(el.attributes).find((a) => a.localName === name)?.value
+  const fonts = parts.find((el) => el.localName === 'rFonts')
+  const family = attr(fonts, 'ascii') ?? attr(fonts, 'hAnsi')
+  const size = Number(attr(parts.find((el) => el.localName === 'sz'), 'val'))
+  return { family, points: size > 0 ? size / 2 : undefined }
 }
 
 /**

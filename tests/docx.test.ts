@@ -1,6 +1,6 @@
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom'
 import { describe, expect, it } from 'vitest'
-import { blockParagraphs, cleanOwnerName, markParagraphs, ownerFileName, paragraphMark, paragraphText, setParagraphText } from '../shared/docx'
+import { answerFont, blockParagraphs, cleanOwnerName, markParagraphs, nearbyFont, ownerFileName, paragraphMark, paragraphText, setParagraphText } from '../shared/docx'
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 const parse = (body: string): Document => new DOMParser().parseFromString(`<w:document ${W}><w:body>${body}</w:body></w:document>`, 'text/xml') as unknown as Document
@@ -109,5 +109,32 @@ describe('owner name', () => {
     expect(cleanOwnerName(5)).toBe('')
     expect(cleanOwnerName('x'.repeat(80))).toHaveLength(60)
     expect(ownerFileName('Ada Lovelace', 'Worksheet 3.docx')).toBe('Ada Lovelace Worksheet 3.docx')
+  })
+})
+
+describe('an answer in an empty paragraph', () => {
+  const times = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:color w:val="FF0000"/><w:sz w:val="24"/></w:rPr>'
+  const body = `<w:tbl><w:tr><w:tc><w:p><w:r>${times}<w:t>Name the sculpture</w:t></w:r></w:p></w:tc><w:tc><w:p/></w:tc></w:tr></w:tbl>`
+
+  it('takes the font and size of the question before it, not its colour', () => {
+    const doc = parse(body)
+    const paragraphs = blockParagraphs(doc)
+    setParagraphText(paragraphs[1], 'rzeźba pełna', nearbyFont(paragraphs, 1))
+    const out = xml(doc)
+    expect(out).toContain('<w:tc><w:p><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">rzeźba pełna</w:t></w:r></w:p></w:tc>')
+    expect(out.match(/FF0000/g)).toHaveLength(1)
+  })
+
+  it('keeps a font the paragraph sets itself', () => {
+    const doc = parse(`<w:p><w:r>${times}<w:t>Q</w:t></w:r></w:p><w:p><w:pPr><w:rPr><w:rFonts w:ascii="Arial"/></w:rPr></w:pPr></w:p>`)
+    const paragraphs = blockParagraphs(doc)
+    expect(answerFont(paragraphs, 1)).toEqual({ family: 'Arial', points: 12 })
+    setParagraphText(paragraphs[1], 'A', nearbyFont(paragraphs, 1))
+    expect(xml(doc)).toContain('<w:rFonts w:ascii="Arial"/><w:sz w:val="24"/>')
+  })
+
+  it('shows on screen the font the file will get', () => {
+    const paragraphs = blockParagraphs(parse(body))
+    expect(answerFont(paragraphs, 1)).toEqual({ family: 'Times New Roman', points: 12 })
   })
 })

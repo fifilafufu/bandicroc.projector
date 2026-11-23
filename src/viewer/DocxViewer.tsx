@@ -128,7 +128,12 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           const el = pages.querySelector(`article [id="${paragraphMark(index)}"]`)?.closest('p')
           if (!el || found.some((s) => s.el === el)) return
           const text = shownText(el)
-          if (sameLetters(text) === sameLetters(inFile)) found.push({ index, el, inFile, shown: text })
+          if (sameLetters(text) !== sameLetters(inFile)) return
+          found.push({ index, el, inFile, shown: text })
+          // An empty one shows typing in the font and size the answer gets in the file: the question's, above it.
+          const font = marked.fonts[index]
+          if (font?.family) el.style.fontFamily = `"${font.family.replace(/["\\]/g, '')}"`
+          if (font?.points) el.style.fontSize = `${font.points}pt`
         })
         base.current = bytes
         spots.current = found
