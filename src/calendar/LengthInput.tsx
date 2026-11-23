@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DAY_MINUTES, parseLength } from '../../shared/blocks'
+import { OnPage } from '../components/OnPage'
 
 export const LENGTHS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 480]
 
@@ -33,6 +34,9 @@ export function LengthInput({
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState<{ left: number; top: number; width: number; up: boolean } | null>(null)
   const box = useRef<HTMLSpanElement>(null)
+  const list = useRef<HTMLSpanElement>(null)
+  /** In the box or its list (the list is drawn on the page, outside the box). */
+  const ours = (node: Node | null) => !!node && (!!box.current?.contains(node) || !!list.current?.contains(node))
   useEffect(() => setText(lengthLabel(value)), [value])
   const shown = choices.filter((m) => m <= max)
 
@@ -66,7 +70,7 @@ export function LengthInput({
   useEffect(() => {
     if (!open) return
     const close = (e: Event) => {
-      if (box.current?.contains(e.target as Node)) return
+      if (ours(e.target as Node)) return
       setOpen(false)
       // Focus may have left the box for the list; what was typed is taken now.
       if (document.activeElement !== input.current) takeRef.current()
@@ -100,7 +104,7 @@ export function LengthInput({
           setWrong(false)
         }}
         onBlur={(e) => {
-          if (!box.current?.contains(e.relatedTarget as Node)) take(text, false)
+          if (!ours(e.relatedTarget as Node)) take(text, false)
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' && (e.altKey || !open)) {
@@ -123,32 +127,35 @@ export function LengthInput({
         </svg>
       </button>
       {open && place && (
-        <span
-          className="length-list"
-          role="listbox"
-          aria-label={label}
-          style={{ left: place.left, width: place.width, ...(place.up ? { bottom: window.innerHeight - place.top } : { top: place.top }) }}
-        >
-          {shown.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="option"
-              aria-selected={m === value}
-              className={m === value ? 'selected' : ''}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  e.stopPropagation()
-                  setOpen(false)
-                }
-              }}
-              onClick={() => pick(m)}
-            >
-              {lengthLabel(m)}
-            </button>
-          ))}
-          <span className="length-list-hint">Or type your own, such as 1h 20m</span>
-        </span>
+        <OnPage>
+          <span
+            ref={list}
+            className="length-list"
+            role="listbox"
+            aria-label={label}
+            style={{ left: place.left, width: place.width, ...(place.up ? { bottom: window.innerHeight - place.top } : { top: place.top }) }}
+          >
+            {shown.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="option"
+                aria-selected={m === value}
+                className={m === value ? 'selected' : ''}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.stopPropagation()
+                    setOpen(false)
+                  }
+                }}
+                onClick={() => pick(m)}
+              >
+                {lengthLabel(m)}
+              </button>
+            ))}
+            <span className="length-list-hint">Or type your own, such as 1h 20m</span>
+          </span>
+        </OnPage>
       )}
     </span>
   )

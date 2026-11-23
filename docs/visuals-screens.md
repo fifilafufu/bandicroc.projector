@@ -65,3 +65,4 @@ Scene art itself is in `docs/zen-scenes.md`.
 - An icon beside a heading (the Calendar tile) gets the same glow as its letters, so both read as one colour
 - Dividers are the text colour at 26% (30% at night), see-through, so they show on glass and sky alike
 - Highlights are weaker in the night version. All of it is extra CSS only Aero's sheet gets, built from tokens (`shared/finish.ts`)
+- Glass panels blur what is behind them (backdrop-filter), which makes them place fixed elements from their own corner; anything that floats at window coordinates (lists that drop down, dragged chips, the Select box) is drawn on the page itself with `OnPage` (`src/components/OnPage.tsx`)

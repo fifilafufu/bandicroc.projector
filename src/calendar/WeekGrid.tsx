@@ -11,6 +11,7 @@ import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type Ti
 import { BackIcon, FileIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
 import { Toast, useToast } from '../components/Toast'
+import { OnPage } from '../components/OnPage'
 import { BlockDialog, WEEKDAYS } from './BlockDialog'
 import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
 import { calendarEdits, type Editing } from './calendarEdits'
@@ -645,15 +646,19 @@ export function WeekGrid({
         </div>
       </div>
       {drag?.kind === 'select' && drag.moved && (
-        <div
-          className="week-marquee"
-          style={{ left: Math.min(drag.x, drag.mouseX!), top: Math.min(drag.y, drag.mouseY!), width: Math.abs(drag.mouseX! - drag.x), height: Math.abs(drag.mouseY! - drag.y) }}
-        />
+        <OnPage>
+          <div
+            className="week-marquee"
+            style={{ left: Math.min(drag.x, drag.mouseX!), top: Math.min(drag.y, drag.mouseY!), width: Math.abs(drag.mouseX! - drag.x), height: Math.abs(drag.mouseY! - drag.y) }}
+          />
+        </OnPage>
       )}
       {drag?.kind === 'preset' && drag.moved && !drag.over && (
-        <span className="preset-chip preset-floating" style={{ left: drag.mouseX, top: drag.mouseY }}>
-          {drag.preset!.emoji} {drag.preset!.title}
-        </span>
+        <OnPage>
+          <span className="preset-chip preset-floating" style={{ left: drag.mouseX, top: drag.mouseY }}>
+            {drag.preset!.emoji} {drag.preset!.title}
+          </span>
+        </OnPage>
       )}
       {editMode && (
         <div className="week-foot">

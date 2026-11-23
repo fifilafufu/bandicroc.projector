@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { addToGroups, byFileName, chunk, fileName, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { dayLabel } from '../../shared/lessons'
 import { Dialog } from '../components/Dialog'
+import { OnPage } from '../components/OnPage'
 
 /**
  * Where a dragged file is dropped: before a file of a block, at the end of a block, as a block of its own at a
@@ -236,9 +237,11 @@ export function FolderFilesDialog({
         </button>
       </div>
       {dragging && pointer && (
-        <div className="folder-drag-ghost" style={{ left: pointer.x + 12, top: pointer.y + 8 }} aria-hidden="true">
-          {fileName(dragging)}
-        </div>
+        <OnPage>
+          <div className="folder-drag-ghost" style={{ left: pointer.x + 12, top: pointer.y + 8 }} aria-hidden="true">
+            {fileName(dragging)}
+          </div>
+        </OnPage>
       )}
     </Dialog>
   )
