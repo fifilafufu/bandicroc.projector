@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { countsAsLesson, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
-import { addDays, advanceClass, doneEarlyAt, classesInWeek, changeClass, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
+import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
+import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -23,7 +23,7 @@ import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
 import { shownTopic } from '../../shared/folders'
 import { blockName, classTitle } from './blockText'
-import { BreakBands, breaksText } from './BreakBands'
+import { BreakBands, breaksText, type InsideBlock } from './BreakBands'
 import { BlockTitle } from './BlockTitle'
 import { DoneEarlyTail } from './DoneEarlyTail'
 import { useNow } from '../app/dayClock'
@@ -126,9 +126,15 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
     ...allItems.map((c) => ({ id: c.key, day: c.shownOn, start: c.start, end: c.end, cancelled: c.cancelled })),
     ...allGoals.map((g) => ({ id: `goal:${g.goal.id}`, day: g.goal.date, start: g.start, end: g.end }))
   ])
-  const shown = (closeUp ? allItems.filter((c) => touchesWindow(inWindow(c, c.shownOn))) : items.filter(inRange)).filter((c) => !covered.has(c.key))
+  const onScreen = (closeUp ? allItems.filter((c) => touchesWindow(inWindow(c, c.shownOn))) : items.filter(inRange)).filter((c) => !covered.has(c.key))
+  // Blocks shown as a break inside a longer block are bands in it, not blocks beside it.
+  const breakHosts = breakBlocks(onScreen, (c) => showsAsBreak(c.block, presets))
+  const inside = insideKeys(breakHosts)
+  const shown = onScreen.filter((c) => !inside.has(c.key))
+  const bandsIn = (item: CalendarClass): InsideBlock[] =>
+    (breakHosts.get(item.key) ?? []).map((c) => ({ key: c.key, name: blockName(c.block), emoji: c.block.emoji, start: c.start, end: c.end, onOpen: () => setDetails(c) }))
   const shownGoals = closeUp ? allGoals.filter((g) => touchesWindow(inWindow(g, g.goal.date))) : dayGoals.filter(inRange)
-  const hidden = closeUp ? 0 : items.filter((c) => !covered.has(c.key)).length - shown.length + dayGoals.length - shownGoals.length
+  const hidden = closeUp ? 0 : items.filter((c) => !covered.has(c.key)).length - onScreen.length + dayGoals.length - shownGoals.length
   const goalKey = (id: string) => `goal:${id}`
   const lanes = layoutDay([
     ...shown.map((c) => ({ id: c.key, order: c.block.order, ...(closeUp ? inWindow(c, c.shownOn) : { start: c.start, end: c.end }) })),
@@ -184,7 +190,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
         onClick={() => setDetails(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
-        {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
+        {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} />}
         <DoneEarlyTail from={early} start={item.start} end={item.end} />
         <BlockBody>
           <BlockTitle block={block} topic={shownTopic(item)} />

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
-import { clamp, countsAsLesson, DAY_MINUTES, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, showsAsBreak, DAY_MINUTES, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
-import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
+import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
@@ -17,6 +17,7 @@ import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
 import { calendarEdits, type Editing } from './calendarEdits'
 import { ClassDetails } from './ClassDetails'
 import { ConfirmDelete } from './ConfirmDelete'
+import type { InsideBlock } from './BreakBands'
 import { DeleteBlocksDialog, type DeleteChoice } from './DeleteBlocksDialog'
 import { TimeDialog } from './TimeDialog'
 import { canDropWeekday, changeStart } from '../../shared/series'
@@ -129,6 +130,10 @@ export function WeekGrid({
   const selectedItems = useRef<CalendarClass[]>([])
   /** The blocks on screen, for Alt-dragging every time of a block together. */
   const shownNow = useRef<CalendarClass[]>([])
+  /** Every class of the week on screen, blocks shown as a break included. */
+  const weekNow = useRef<CalendarClass[]>([])
+  /** One time of a block that happens several times a day, being deleted: only it, or all its times that day. */
+  const [deletingTimes, setDeletingTimes] = useState<{ item: CalendarClass; mates: CalendarClass[] } | null>(null)
   /** An Alt-drag happened: letting go of Alt then mustn't open the window's menu bar. */
   const altDragged = useRef(false)
   useEffect(() => {
@@ -175,6 +180,10 @@ export function WeekGrid({
   )
 
   function askDelete(items: CalendarClass[]) {
+    // One time of a block that happens several times a day (Meal 2): first asks whether all its times go.
+    const one = items.length === 1 ? items[0] : null
+    const mates = one?.block.group ? weekNow.current.filter((c) => c.block.group === one.block.group && c.shownOn === one.shownOn) : []
+    if (one && mates.length > 1) return setDeletingTimes({ item: one, mates })
     if (items.length === 1) setDeleting(items[0])
     else setDeletingMany(items)
   }
@@ -374,12 +383,27 @@ export function WeekGrid({
     ...items.map((c) => ({ id: c.key, day: c.weekday, start: c.start, end: c.end, cancelled: c.cancelled })),
     ...weekGoals.map((g) => ({ id: goalKey(g.goal.id), day: g.weekday, start: g.start, end: g.end }))
   ])
-  const shown = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)) && columnDays.includes(c.weekday))
-  const hidden = items.filter((c) => !covered.has(c.key)).length - shown.filter((c) => !covered.has(c.key)).length + weekGoals.length - shownGoals.length
+  const onScreen = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)) && columnDays.includes(c.weekday))
+  const hidden = items.filter((c) => !covered.has(c.key)).length - onScreen.filter((c) => !covered.has(c.key)).length + weekGoals.length - shownGoals.length
+  // Blocks shown as a break inside a longer block are bands in it, not blocks beside it.
+  const breakHosts = breakBlocks(onScreen, (c) => showsAsBreak(c.block, presets))
+  const inside = insideKeys(breakHosts)
+  const shown = onScreen.filter((c) => !inside.has(c.key))
+  /** The bands of the blocks shown as a break inside `item`: a click opens them as a block of their own. */
+  const bandsIn = (item: CalendarClass): InsideBlock[] =>
+    (breakHosts.get(item.key) ?? []).map((c) => ({
+      key: c.key,
+      name: blockName(c.block),
+      emoji: c.block.emoji,
+      start: c.start,
+      end: c.end,
+      onOpen: () => (editMode ? setEditing({ draft: c.block, item: c }) : setDetails(c))
+    }))
   const coveredShown = editMode && shown.some((c) => covered.has(c.key))
   const chosenItems = shown.filter((c) => selected.includes(c.key))
   selectedItems.current = chosenItems
   shownNow.current = shown
+  weekNow.current = items
   // The buttons sit on the last one of the selected blocks.
   const chosen = chosenItems[chosenItems.length - 1]
   const ghost = drag?.moved && drag.kind === 'preset' && drag.over ? drag.span : null
@@ -609,6 +633,7 @@ export function WeekGrid({
                   onOpen={() => setDetails(item)}
                   onEdit={() => setEditing({ draft: item.block, item })}
                   onAdvance={() => edits.advance(item)}
+                  inside={bandsIn(item)}
                   onLate={(choice) => {
                     edits.late(item, choice)
                     setUndoNote(`${blockName(item.block)}: ${lateText(choice)}`)
@@ -709,7 +734,7 @@ export function WeekGrid({
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
-          draft={{ ...editing.draft, countsAsLesson: countsAsLesson(editing.draft, presets) }}
+          draft={{ ...editing.draft, countsAsLesson: countsAsLesson(editing.draft, presets), ...(showsAsBreak(editing.draft, presets) ? { asBreak: true } : {}) }}
           item={editing.item}
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
@@ -725,7 +750,7 @@ export function WeekGrid({
           blocks={data.blocks}
           records={classes}
           onDelete={() => {
-            setDeleting(editing.item!)
+            askDelete([editing.item!])
             setEditing(null)
           }}
           onCancelClass={(cancelled) => {
@@ -789,6 +814,23 @@ export function WeekGrid({
           onImport={edits.importGoals}
           onClearAll={edits.clearGoals}
           onClose={() => setSettingGoals(false)}
+        />
+      )}
+      {deletingTimes && (
+        <ConfirmDelete
+          title={`Delete “${blockName(deletingTimes.item.block)}”?`}
+          text={`${deletingTimes.item.block.title} happens ${deletingTimes.mates.length} times a day. Delete only this time, or all ${deletingTimes.mates.length}? Next you choose which days.`}
+          onlyLabel={`Only ${blockName(deletingTimes.item.block)}`}
+          deleteLabel={`All ${deletingTimes.mates.length} times`}
+          onClose={() => setDeletingTimes(null)}
+          onOnlyThis={() => {
+            setDeleting(deletingTimes.item)
+            setDeletingTimes(null)
+          }}
+          onDelete={() => {
+            setDeletingMany(deletingTimes.mates)
+            setDeletingTimes(null)
+          }}
         />
       )}
       {deleting &&

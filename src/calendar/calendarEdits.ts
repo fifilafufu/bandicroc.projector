@@ -100,7 +100,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       // The name and emoji belong to every block of that name.
       const blocks = draft.id ? followPreset(daily.blocks, editing.draft.title, block) : daily.blocks
       const same = data.presets.find((p) => p.title === block.title)
-      const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true }
+      const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true, ...(block.asBreak ? { asBreak: true } : {}) }
       change({ ...data, blocks, presets: asPreset ? withPreset(data.presets, preset) : data.presets })
       // A folder pinned, changed or unpinned: the files come off the classes from today on, and the new folder's go
       // on, as laid out in the Files dialog. Then the clicked class gets the files picked for it.

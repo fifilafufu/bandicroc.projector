@@ -8,11 +8,25 @@ export function breaksText(breaks: BlockBreak[] | undefined, start: number, end:
     .join('')
 }
 
-/** The breaks inside a block, as bands in a shade of its colour at their place in it, with their name and time when there's room. */
-export function BreakBands({ breaks, start, end }: { breaks?: BlockBreak[]; start: number; end: number }) {
+/** A block shown as a break inside this one (`asBreak`): its own name and emoji, and a click opens it. */
+export interface InsideBlock {
+  key: string
+  name: string
+  emoji: string
+  start: number
+  end: number
+  onOpen: () => void
+}
+
+/**
+ * The breaks inside a block, as bands in a shade of its colour at their place in it, with their name and time when
+ * there's room; blocks shown as a break inside it (`inside`) the same, with their emoji instead of the pause mark.
+ */
+export function BreakBands({ breaks, start, end, inside = [] }: { breaks?: BlockBreak[]; start: number; end: number; inside?: InsideBlock[] }) {
   const shown = breaksIn(breaks, start, end)
-  if (shown.length === 0) return null
+  if (shown.length === 0 && inside.length === 0) return null
   const length = end - start
+  const place = (from: number, to: number) => ({ top: `${((from - start) / length) * 100}%`, height: `calc(${((to - from) / length) * 100}% - 2px)` })
   return (
     <>
       {shown.map((b) => (
@@ -24,6 +38,36 @@ export function BreakBands({ breaks, start, end }: { breaks?: BlockBreak[]; star
         >
           <span className="block-break-label">
             <span className="block-break-name">{b.title || 'Break'}</span>{' '}
+            <span className="block-break-time">
+              {timeLabel(b.start)}–{timeLabel(b.end)}
+            </span>
+          </span>
+        </span>
+      ))}
+      {inside.map((b) => (
+        <span
+          key={b.key}
+          className="block-break block-break-block"
+          style={place(b.start, b.end)}
+          role="button"
+          tabIndex={0}
+          title={`${b.name}, ${timeLabel(b.start)}–${timeLabel(b.end)}. Click to open it.`}
+          // Its own block: a press here neither drags nor opens the block around it.
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            b.onOpen()
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return
+            e.stopPropagation()
+            b.onOpen()
+          }}
+        >
+          <span className="block-break-label">
+            {b.emoji && <span aria-hidden="true">{b.emoji}</span>}
+            <span className="block-break-name">{b.name}</span>{' '}
             <span className="block-break-time">
               {timeLabel(b.start)}–{timeLabel(b.end)}
             </span>

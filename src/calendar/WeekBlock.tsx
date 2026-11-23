@@ -4,7 +4,7 @@ import { shownTopic } from '../../shared/folders'
 import { LinkIcon } from '../components/icons'
 import { classTitle } from './blockText'
 import { BlockTitle } from './BlockTitle'
-import { BreakBands, breaksText } from './BreakBands'
+import { BreakBands, breaksText, type InsideBlock } from './BreakBands'
 import { DoneEarlyTail } from './DoneEarlyTail'
 import { ProgressCircle } from './ProgressCircle'
 import type { Drag } from './useWeekDrag'
@@ -24,7 +24,8 @@ export function WeekBlock({
   onOpen,
   onEdit,
   onAdvance,
-  onLate
+  onLate,
+  inside
 }: {
   item: CalendarClass
   /** Where it sits and its colours. */
@@ -43,6 +44,8 @@ export function WeekBlock({
   onAdvance: () => void
   /** The choice on the circle once the block is over. */
   onLate: (choice: LateChoice) => void
+  /** Blocks shown as a break inside this one. */
+  inside?: InsideBlock[]
 }) {
   const { block } = item
   const note = covered ? 'cancelled · hides after editing' : item.cancelled ? 'cancelled' : block.date ? 'once' : null
@@ -66,7 +69,7 @@ export function WeekBlock({
       onKeyDown={(e) => e.key === 'Enter' && (editMode ? onEdit() : onOpen())}
     >
       {resizable && <span className="block-edge block-edge-start" onPointerDown={(e) => onPress(e, 'resize-start')} />}
-      {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} />}
+      {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} inside={inside} />}
       <DoneEarlyTail from={early} start={item.start} end={item.end} />
       <BlockBody>
         <BlockTitle block={block} topic={topic} />

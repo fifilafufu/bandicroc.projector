@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { breaksIn, evenTimes, followPreset, parseLength, shownTitle, withDayTimes } from '../shared/blocks'
+import { breaksIn, evenTimes, followPreset, spreadFrom, parseLength, shownTitle, withDayTimes } from '../shared/blocks'
 import type { TimeBlock } from '../shared/types'
 
 describe('a length typed by hand', () => {
@@ -112,5 +112,26 @@ describe('breaks inside a block', () => {
     ])
     expect(breaksIn(breaks, 480, 590)).toEqual([])
     expect(breaksIn(undefined, 480, 960)).toEqual([])
+  })
+})
+
+describe('spreadFrom', () => {
+  const t = (start: number, id: string) => ({ id, start, end: start + 30 })
+  it('puts the others after this one', () => {
+    const own = t(510, 'own')
+    expect(spreadFrom([t(900, 'b'), own, t(700, 'a')], own, 210, 30, 'after').map((x) => [x.id, x.start])).toEqual([
+      ['own', 510],
+      ['a', 750],
+      ['b', 990]
+    ])
+  })
+  it('puts the others before this one, so it is the last: meals 4 hours apart up to 21:30', () => {
+    const own = t(21 * 60 + 30, 'own')
+    const list = [own, t(22 * 60, 'b'), t(22 * 60 + 30, 'c'), t(23 * 60, 'd'), t(23 * 60 + 30, 'e')]
+    expect(spreadFrom(list, own, 210, 30, 'before').map((x) => x.start / 60)).toEqual([5.5, 9.5, 13.5, 17.5, 21.5])
+  })
+  it('leaves out times before midnight, and keeps this one', () => {
+    const own = t(120, 'own')
+    expect(spreadFrom([t(0, 'a'), own], own, 210, 30, 'before').map((x) => x.id)).toEqual(['own'])
   })
 })

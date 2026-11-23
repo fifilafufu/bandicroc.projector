@@ -13,6 +13,7 @@ export function blockName(block: { emoji: string; title: string; part?: string }
 
 /** What a block placed from a preset starts with. */
 export function fromPreset({ title, emoji, color, countsAsLesson }: BlockPreset) {
+  // "Shows as a break" isn't copied: blocks follow their preset's, unless one is set on the block itself.
   return { title, emoji, color, countsAsLesson: countsAsLesson !== false }
 }
 

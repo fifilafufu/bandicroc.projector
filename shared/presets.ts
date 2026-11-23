@@ -261,5 +261,5 @@ export function readPresetsFile(text: string): BlockPreset[] | null {
   if (typeof file !== 'object' || file === null) return null
   const { kind, version, presets } = file as Record<string, unknown>
   if (kind !== KIND || version !== VERSION || !Array.isArray(presets) || !presets.every(isPreset)) return null
-  return presets.map((p) => ({ id: p.id, title: p.title.trim(), emoji: p.emoji ?? '', color: p.color, minutes: p.minutes, ...(p.countsAsLesson === false ? { countsAsLesson: false } : {}) }))
+  return presets.map((p) => ({ id: p.id, title: p.title.trim(), emoji: p.emoji ?? '', color: p.color, minutes: p.minutes, ...(p.countsAsLesson === false ? { countsAsLesson: false } : {}), ...(p.asBreak === true ? { asBreak: true } : {}) }))
 }

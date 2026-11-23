@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { DAY_MINUTES, evenTimes, firstCharacter, parseTime, THIS_TIME, timeBoxValue, type DayTime } from '../../shared/blocks'
+import { DAY_MINUTES, firstCharacter, spreadFrom, parseTime, THIS_TIME, timeBoxValue, type DayTime } from '../../shared/blocks'
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -176,15 +176,18 @@ export function BlockDialog({
   })
   const [fillLength, setFillLength] = useState(() => Math.max(1, Math.min(...times.map((t) => t.end - t.start))))
   const [fillNote, setFillNote] = useState('')
-  /** Spreads the times evenly from the first one, each `minutes` long with `gap` minutes between them. */
-  function spreadTimes(gap: number, minutes: number, list = times, note = '') {
-    const first = Math.min(...list.map((t) => t.start))
-    const even = evenTimes(first, list.length, gap, minutes)
-    const sorted = [...list].sort((a, b) => a.start - b.start)
-    // This block's own time stays on the list even if the day runs out before it.
-    setTimes(sorted.flatMap((t, i) => (even[i] ? [{ ...t, ...even[i] }] : t.id === THIS_TIME ? [{ ...t, start: first, end: first + minutes }] : [])))
-    const lost = list.length - Math.max(even.length, 1)
-    setFillNote(lost > 0 ? ` Only ${even.length} fit before midnight, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : note)
+  /** Whether Spread puts the other times after this one (this one first) or before it (this one last). */
+  const [spreadSide, setSpreadSide] = useState<'after' | 'before'>('after')
+  /**
+   * Spreads the times evenly from this one's start, each `minutes` long with `gap` minutes between them: the others
+   * after it, or before it so it is the last. Times that would leave the day are taken off; this one always stays.
+   */
+  function spreadTimes(gap: number, minutes: number, list = times, note = '', side = spreadSide) {
+    const own = list.find((t) => t.id === THIS_TIME) ?? [...list].sort((a, b) => a.start - b.start)[0]
+    const kept = spreadFrom(list, own, gap, minutes, side)
+    setTimes(kept)
+    const lost = list.length - kept.length
+    setFillNote(lost > 0 ? ` Only ${kept.length} fit ${side === 'after' ? 'before midnight' : 'after midnight'}, so ${lost === 1 ? '1 time was' : `${lost} times were`} taken off.` : note)
   }
   const breaks = block.breaks ?? []
   const setBreaks = (next: BlockBreak[]) => set({ breaks: next.length ? next : undefined })
@@ -360,7 +363,7 @@ export function BlockDialog({
   const { isOpen, toggle } = useSections({ day: true, time: true, details: false, links: false }, tourPending)
   const repeatLabel = allDays ? 'Every day' : workDays ? 'Mon–Fri' :(REPEATS.find((r) => r.value === repeat)?.label ?? '')
   const timeSummary = `${repeatLabel} · ${several ? `${times.length} times a day` : `${timeBoxValue(block.start)}–${timeBoxValue(block.end)}`}`
-  const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tick circle' : 'no tick circle', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
+  const detailsSummary = [block.note?.trim() && 'note', showDay && topic.trim() && 'topic', block.countsAsLesson ? 'tick circle' : 'no tick circle', block.asBreak && 'shows as a break', asPreset && 'saved as a preset'].filter(Boolean).join(', ')
   const linksSummary = [showDay && linkUrl.trim() && (linkEvery ? 'link on every block' : 'link'), block.folder && 'folder'].filter(Boolean).join(', ') || 'Nothing set'
 
   return (
@@ -623,7 +626,20 @@ export function BlockDialog({
                   }}
                   label="How long each takes"
                 />
-                <span>long</span>
+                <span>long,</span>
+                <select
+                  className="input day-time-side"
+                  value={spreadSide}
+                  aria-label="Where the other times go"
+                  onChange={(e) => {
+                    const side = e.target.value as 'after' | 'before'
+                    setSpreadSide(side)
+                    spreadTimes(fillEvery, fillLength, times, '', side)
+                  }}
+                >
+                  <option value="after">after this one</option>
+                  <option value="before">before this one</option>
+                </select>
               </div>
               <p className="helper">One block for each time, all on the same days. Leave a name empty for a numbered one{block.title.trim() ? ` (${block.title.trim()} 1, ${block.title.trim()} 2…)` : ''}.{fillNote}{timesOk ? '' : ' Each time must end after it starts, before midnight.'}</p>
             </div>
@@ -672,6 +688,11 @@ export function BlockDialog({
             <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
             Has a tick circle
           </label>
+          <label className="check-row">
+            <input type="checkbox" checked={block.asBreak === true} onChange={(e) => set({ asBreak: e.target.checked })} />
+            Shows as a break inside a longer block
+          </label>
+          {block.asBreak && <p className="helper">Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</p>}
           {!tagged && (
             <label className="check-row">
               <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />

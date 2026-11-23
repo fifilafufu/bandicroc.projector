@@ -1,5 +1,5 @@
-import { breaksIn, countsAsLesson } from './blocks'
-import { addDays, classesInWeek, type CalendarClass } from './classes'
+import { breaksIn, countsAsLesson, showsAsBreak } from './blocks'
+import { addDays, breakBlocks, classesInWeek, type CalendarClass } from './classes'
 import type { BlockPreset, ClassRecord, TimeBlock } from './types'
 import { weekdayOf } from './week'
 
@@ -64,7 +64,15 @@ export function actualMinutes(c: Pick<CalendarClass, 'block' | 'shownOn' | 'star
 export function timeSpent(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], presets: BlockPreset[], dates: string[]): TimeRow[] {
   if (dates.length === 0) return []
   const inPeriod = new Set(dates)
-  const classes = classesInWeek(blocks, records, daysOff, dates).filter((c) => inPeriod.has(c.shownOn) && !c.cancelled)
+  const found = classesInWeek(blocks, records, daysOff, dates).filter((c) => inPeriod.has(c.shownOn) && !c.cancelled)
+  // A block shown as a break inside a longer one counts as a break of it: the longer one leaves its time out.
+  const hosts = breakBlocks(found, (c) => showsAsBreak(c.block, presets))
+  const classes = found.map((c) => {
+    const inside = hosts.get(c.key)
+    if (!inside) return c
+    const breaks = [...(c.block.breaks ?? []), ...inside.map((i) => ({ title: i.block.title, start: i.start - c.start, minutes: i.end - i.start }))]
+    return { ...c, block: { ...c.block, breaks } }
+  })
   const rows = new Map<string, TimeRow>()
   for (const c of classes) {
     const preset = presets.find((p) => p.title === c.block.title)

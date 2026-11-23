@@ -14,6 +14,7 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
   const [color, setColor] = useState(preset?.color ?? DEFAULT_BLOCK_COLOR)
   const [minutes, setMinutes] = useState(preset?.minutes ?? 60)
   const [counts, setCounts] = useState(preset?.countsAsLesson !== false)
+  const [asBreak, setAsBreak] = useState(preset?.asBreak === true)
   const name = title.trim()
 
   return (
@@ -22,7 +23,7 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
         className="lesson-edit"
         onSubmit={(e) => {
           e.preventDefault()
-          if (name) onSave({ id: preset?.id ?? crypto.randomUUID(), title: name, emoji, color, minutes, countsAsLesson: counts })
+          if (name) onSave({ id: preset?.id ?? crypto.randomUUID(), title: name, emoji, color, minutes, countsAsLesson: counts, ...(asBreak ? { asBreak: true } : {}) })
         }}
       >
         <div className="block-fields">
@@ -45,8 +46,12 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
           <input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} />
           Has a tick circle
         </label>
+        <label className="check-row">
+          <input type="checkbox" checked={asBreak} onChange={(e) => setAsBreak(e.target.checked)} />
+          Shows as a break inside a longer block
+        </label>
         {preset && starter && <p className="helper">Only changes it here, before it is added. You can edit it again later in Presets.</p>}
-        {preset && !starter && <p className="helper">Blocks named {preset.title} change with it. The length and “Has a tick circle” only apply to blocks you place from now on.</p>}
+        {preset && !starter && <p className="helper">Blocks named {preset.title} change with it. The length and “Has a tick circle” only apply to blocks you place from now on; “Shows as a break” applies to all of them, except blocks where you set it yourself.</p>}
         <div className="dialog-actions">
           <button className="btn" type="button" onClick={onClose}>
             Cancel

@@ -50,6 +50,12 @@ export function countsAsLesson(block: { title: string; countsAsLesson?: boolean 
   return preset !== undefined && preset.countsAsLesson !== false
 }
 
+/** Whether a block shows as a break inside a longer block: its own setting, else its preset's. */
+export function showsAsBreak(block: { title: string; asBreak?: boolean }, presets: BlockPreset[]): boolean {
+  if (block.asBreak !== undefined) return block.asBreak
+  return presets.find((p) => p.title === block.title)?.asBreak === true
+}
+
 /** Blocks of one name share a tag, so they all follow its new name and emoji. Numbered names (Meal 2) follow too. */
 export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emoji }: { title: string; emoji: string }): TimeBlock[] {
   const renamed = (part?: string) => (part?.startsWith(`${oldTitle} `) ? `${title}${part.slice(oldTitle.length)}` : part)
@@ -86,8 +92,8 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
     for (const key of ['group', 'part', 'date', 'schedule'] as const) if (out[key] === undefined) delete out[key]
     return out
   }
-  const { title, emoji, color, countsAsLesson, note, link } = block
-  const look = { title, emoji, color, countsAsLesson, note, link }
+  const { title, emoji, color, countsAsLesson, asBreak, note, link } = block
+  const look = { title, emoji, color, countsAsLesson, asBreak, note, link }
   const when = { weekday: block.weekday, date: block.date, schedule: block.schedule }
   const { id: _id, series: _series, folder: _folder, folderStart: _start, perClass: _perClass, leftOut: _leftOut, breaks: _breaks, ...fresh } = block
   let blocks = all.filter((b) => !removed.includes(b.id))
@@ -146,6 +152,22 @@ export function evenTimes(first: number, count: number, gap: number, minutes: nu
   // `gap` is the free time between one ending and the next starting: 08:30–09:00, 3h 30 between → 12:30–13:00.
   const step = minutes + gap
   return Array.from({ length: count }, (_, i) => ({ start: first + i * step, end: first + i * step + minutes })).filter((t) => t.end <= DAY_MINUTES)
+}
+
+/**
+ * Times spread evenly from `own`'s start, each `minutes` long with `gap` free minutes between them: the others after it
+ * (`after`, it first) or before it (`before`, it last), in their order. Times that would leave the day are left out;
+ * `own` always stays.
+ */
+export function spreadFrom<T extends { start: number; end: number }>(list: T[], own: T, gap: number, minutes: number, side: 'after' | 'before'): T[] {
+  const others = list.filter((t) => t !== own).sort((a, b) => a.start - b.start)
+  const order = side === 'after' ? [own, ...others] : [...others, own]
+  const step = minutes + gap
+  const first = side === 'after' ? own.start : own.start - (order.length - 1) * step
+  return order
+    .map((t, i) => ({ t, at: { ...t, start: first + i * step, end: first + i * step + minutes } }))
+    .filter(({ t, at }) => t === own || (at.start >= 0 && at.end <= DAY_MINUTES))
+    .map(({ at }) => at)
 }
 
 /**

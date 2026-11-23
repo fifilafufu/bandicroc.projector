@@ -201,6 +201,26 @@ export function advanceClass(records: ClassRecord[], { block, date, startedAt, d
   return changeClass(records, block.id, block.date ? ONE_TIME_RECORD : date, { startedAt: next.startedAt, doneAt: next.doneAt })
 }
 
+/**
+ * Blocks that show as a break (`asBreak`) and lie wholly inside a longer block on the same day: each goes into the
+ * shortest such block as a band, instead of standing beside it. Cancelled blocks and blocks that show as a break
+ * themselves never hold one. Gives, for each block holding some, the blocks inside it.
+ */
+export function breakBlocks<C extends Pick<CalendarClass, 'key' | 'shownOn' | 'start' | 'end' | 'cancelled'>>(classes: C[], asBreak: (c: C) => boolean): Map<string, C[]> {
+  const out = new Map<string, C[]>()
+  for (const c of classes) {
+    if (c.cancelled || !asBreak(c)) continue
+    const host = classes
+      .filter((h) => h !== c && !h.cancelled && !asBreak(h) && h.shownOn === c.shownOn && h.start <= c.start && h.end >= c.end && h.end - h.start > c.end - c.start)
+      .sort((a, b) => a.end - a.start - (b.end - b.start))[0]
+    if (host) out.set(host.key, [...(out.get(host.key) ?? []), c].sort((a, b) => a.start - b.start))
+  }
+  return out
+}
+
+/** The keys of the blocks shown as a band inside another (`breakBlocks`). */
+export const insideKeys = (hosts: Map<string, { key: string }[]>): Set<string> => new Set([...hosts.values()].flat().map((c) => c.key))
+
 /** A time on a date in local time, as the started and done times are stored. */
 export function isoAt(date: string, minute: number): string {
   const [y, m, d] = date.split('-').map(Number)

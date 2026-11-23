@@ -1757,6 +1757,9 @@ button.home-calendar {
   font-size: 12.5px;
   color: var(--text-2);
 }
+.day-time-fill .day-time-side {
+  width: auto;
+}
 .day-time-fill .length-box {
   width: 128px;
 }
@@ -2797,6 +2800,20 @@ button.home-calendar {
 }
 .block-break-name {
   font-weight: 600;
+}
+/* A block shown as a break: its emoji instead of the pause mark, and a click opens it. */
+.block-break-block {
+  z-index: 1;
+  cursor: pointer;
+}
+.block-break-block .block-break-label::before {
+  display: none;
+}
+.block-break-block:hover,
+.block-break-block:focus-visible {
+  filter: brightness(1.05);
+  outline: 2px solid var(--block-edge, var(--block-ink));
+  outline-offset: -2px;
 }
 .block-break-time {
   font-variant-numeric: tabular-nums;

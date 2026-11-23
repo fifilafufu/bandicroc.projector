@@ -223,6 +223,8 @@ export interface TimeBlock extends BlockLook {
   end: number
   /** Its classes have a circle for started and done. Not set on older blocks, which follow their preset. */
   countsAsLesson?: boolean
+  /** Inside a longer block it shows as a break of that block, with its own name and emoji. Not set: as its preset. */
+  asBreak?: boolean
   /** Free text about the block, such as the room or the teacher. */
   note?: string
   /** A web link on every class from its date on ("Every block" in the block dialog); a class's own link wins. */
@@ -295,6 +297,8 @@ export interface BlockPreset extends BlockLook {
   minutes: number
   /** Whether blocks placed from it count as lessons. They do, unless this is false. */
   countsAsLesson?: boolean
+  /** Blocks placed from it show as a break inside a longer block. */
+  asBreak?: boolean
 }
 
 export interface CalendarBlocks {
