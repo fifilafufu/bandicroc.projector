@@ -115,7 +115,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light'):
     `html:root .dialog-backdrop{background:color-mix(in srgb, var(--accent) 18%, rgba(0,0,0,.4));backdrop-filter:blur(4px)}`,
     // One glass orb for buttons, pills, icon buttons (round, as in the Aero players) and the active segment.
     `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented button.active,html:root .icon-btn:not(:disabled){${orb(plain, plainRim)}}`,
-    `html:root .icon-btn,html:root .icon-btn:hover{border-radius:50%}`,
+    // Round orbs at the usual roundness, squarer as Corner roundness goes down, square glass tiles at 0.
+    `html:root .icon-btn,html:root .icon-btn:hover{border-radius:min(50%, calc(var(--radius) * 2))}`,
     `html:root .btn.btn-selected{${orb(picked, strongRim)};color:var(--text)}`,
     `html:root .btn-primary:not(.btn-ghost){${orb('var(--accent)', strongRim)};color:var(--accent-ink);text-shadow:0 1px 0 ${hi(dark ? 25 : 55)}}`,
     `html:root .icon-btn:hover:not(:disabled){filter:brightness(1.07) saturate(1.15);box-shadow:inset 0 0 0 1px ${hi(dark ? 12 : 55)},0 0 10px var(--aero-glow)}`,
