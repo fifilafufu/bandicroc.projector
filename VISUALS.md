@@ -53,4 +53,4 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 
 ## Layout
 - Main screen width grows with the window: 1100px up to 78% of it, at most 1680px; centred, 18px/22px padding; below 900px 10–12px. Rows of controls wrap on narrow windows
-- Top bar: 3 columns, title in the middle, settings gear on the right. the days-left pill sits beside the settings gear on every screen
+- Top bar: 3 columns, title in the middle, settings gear on the right. the days-left pill sits beside the settings gear on every screen but the Calendar

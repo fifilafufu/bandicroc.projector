@@ -8,7 +8,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 
 ## 2. Screens
 - First run: pick the main folder (picker or drag and drop); Calendar and the goal pill work without one
-- Home: one card per main folder with its subfolders as category tiles; add, change, remove folders; per tile a display name and an eye that hides the name; Calendar button; a days-left goal pill beside the settings gear on every screen
+- Home: one card per main folder with its subfolders as category tiles; add, change, remove folders; per tile a display name and an eye that hides the name; Calendar button; a days-left goal pill beside the settings gear on every screen but the Calendar
 - Category: one folder level at a time (folder tiles, then files as list or grid), path bar and Back/Esc; "notes" and "filled in" entries with export
 - Viewer: reopens on the file and place the app was closed on; Done at the end of a file ticks its block and goes back. PDF, PNG, JPG with zoom and the notes-mode toolbar (pen, text box, highlighter, eraser, edit marks, undo/redo, save); Word files as pages with Fill in, highlights and text colours, saved as "<my name> <file>.docx" in "My notes"
 - Calendar: read-only until Edit calendar; Week grid with time blocks, presets and starter sets, schedules (every day, weekdays, every few days or weeks, custom dates, one-time), times a day, breaks, move modes, cancelled blocks, topics and links with Repeat for, notes and pinned folders whose files go on the next blocks, tick circles and finished early, goals with countdown pills and files, Time per block (planned and actual, by day, week or month; also in Zen), undo/redo, plan, presets and goals files

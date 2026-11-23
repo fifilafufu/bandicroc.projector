@@ -378,8 +378,8 @@ export function App() {
               Save colours as theme
             </button>
           )}
-          {/* The days left to the nearest goal, beside the gear on every screen. */}
-          {goalPill}
+          {/* The days left to the nearest goal, beside the gear on every screen but the Calendar, which shows its goals itself. */}
+          {current.name !== 'calendar' && goalPill}
         </>
       }
       onOpenSettings={() => setSettingsOpen(true)}
