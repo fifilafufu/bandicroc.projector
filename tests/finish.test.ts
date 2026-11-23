@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { finishCss } from '../shared/finish'
-import { PRESET_THEMES, isTheme, themeCss, type Theme } from '../shared/theme'
+import { deriveTheme, PRESET_THEMES, isTheme, themeCss, type Theme } from '../shared/theme'
 
 const css = (themeId: string, saved: Theme[] = []) => themeCss({ themeId, saved, palette: 'Classic' })
 
@@ -29,6 +29,11 @@ describe('theme finish', () => {
   it('weaker highlights on a dark scheme', () => {
     expect(finishCss('gloss', 'light')).toContain('white 75%')
     expect(finishCss('gloss', 'dark')).toContain('white 18%')
+  })
+
+  it('Aero needs no colour adjusted, so Appearance looks the same in Light and Dark', () => {
+    const aero = PRESET_THEMES.find((t) => t.id === 'aero')!
+    expect(deriveTheme(aero).adjusted).toEqual([])
   })
 
   it('a theme file with a wrong finish is refused', () => {

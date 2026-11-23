@@ -274,7 +274,7 @@ export const PRESET_THEMES: Theme[] = [
   // Frutiger Aero: sky blue and aqua, glass and gloss (`shared/finish.ts`), Segoe UI through System.
   {
     id: 'aero', name: 'Aero', bg: '#d9eef9', panel: '#f6fbff', text: '#0e2a40', accent: '#3fb4ea',
-    accentInk: '#08263a', accentText: '#0b74b0', border: '#b9dcef',
+    accentInk: '#08263a', accentText: '#0b74b0', border: '#b9dcef', muted: '#5e7080',
     bodyFont: 'System', headingFont: 'System', radius: 12, overlay: 'auto', finish: 'gloss',
     night: { bg: '#061a2c', panel: '#0c2740', text: '#e2f2fc', accent: '#4cc3f2' }
   }
