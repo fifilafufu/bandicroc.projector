@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { DoneAtEnd, useScrollResume, type Resume } from './resume'
 import type { ShortcutId } from '../../shared/shortcuts'
 import type { FileEntry } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
@@ -37,13 +38,15 @@ interface Props {
   onSidebarChange: (shown: boolean) => void
   annotations: Annotations
   session: ViewerSession
+  /** Reopening at the same place, and Done at the end. */
+  resume?: Resume
 }
 
 /**
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
  * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, session }: Props) {
+export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, session, resume = {} }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -293,6 +296,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
 
   const percent = Math.round((zoom ?? 1) * 100)
   const ready = doc && zoom !== null
+  useScrollResume(scrollRef, !!ready, resume)
 
   return (
     <div className="stage stage-pdf" onPointerMove={wake}>
@@ -330,6 +334,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
               ))}
             </div>
           )}
+          {ready && <DoneAtEnd done={resume.done} />}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
         <SaveStatus copy={copy} />

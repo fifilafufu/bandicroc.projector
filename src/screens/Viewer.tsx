@@ -9,6 +9,7 @@ import { PdfViewer } from '../viewer/PdfViewer'
 import { imageColors, pdfColors } from '../viewer/docColors'
 import { openPdf } from '../viewer/pdf'
 import type { DocColors } from '../../shared/docTheme'
+import type { Resume } from '../viewer/resume'
 
 interface Props {
   file: FileEntry
@@ -27,6 +28,8 @@ interface Props {
   onOwnerName: (name: string) => Promise<unknown>
   /** Theme follows the document: given, the file's colours are read and reported (null when it has none). */
   onColors?: (colors: DocColors | null) => void
+  /** Reopening at the same place, and Done at the end of the file. */
+  resume?: Resume
 }
 
 export function Viewer(props: Props) {
@@ -34,7 +37,7 @@ export function Viewer(props: Props) {
   const key = `${props.file.path}|${props.notes}`
   useFileColors(props.file, props.onColors)
   // A Word file has no marks: it is filled in, as a copy.
-  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} />
+  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} resume={props.resume} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
 }
 
@@ -84,10 +87,11 @@ function FileViewer({
   initialMarks,
   leaveGuard,
   pdfSidebar,
-  onPdfSidebarChange
+  onPdfSidebarChange,
+  resume
 }: Props & { original: string; opened: ViewerSession['opened']; initialMarks?: PageMarks }) {
   const annotations = useAnnotations(initialMarks)
   const session = { opened, original, leaveGuard }
-  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} />
-  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} annotations={annotations} session={session} />
+  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} resume={resume} />
+  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} annotations={annotations} session={session} resume={resume} />
 }

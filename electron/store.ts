@@ -147,6 +147,8 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows
   if (typeof settings.devMode !== 'boolean') settings.devMode = DEFAULT_SETTINGS.devMode
   if (typeof settings.docTheme !== 'boolean') settings.docTheme = DEFAULT_SETTINGS.docTheme
+  const last = settings.lastOpen as Partial<NonNullable<Settings['lastOpen']>> | null | undefined
+  if (!last || typeof last.path !== 'string' || typeof last.notes !== 'boolean' || !['home', 'calendar', 'folder'].includes(last.from as string) || typeof last.at !== 'number') settings.lastOpen = null
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights

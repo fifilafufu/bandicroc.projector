@@ -1,3 +1,4 @@
+import type { Resume } from './resume'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ShortcutId } from '../../shared/shortcuts'
 import { fileUrl, type FileEntry } from '../../shared/types'
@@ -20,10 +21,12 @@ interface Props {
   file: FileEntry
   annotations: Annotations
   session: ViewerSession
+  /** Done (an image has no end to scroll to: it sits on the toolbar). */
+  resume?: Resume
 }
 
 /** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
-export function ImageViewer({ file, annotations: a, session }: Props) {
+export function ImageViewer({ file, annotations: a, session, resume = {} }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<Size | null>(null)
   const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
@@ -217,6 +220,14 @@ export function ImageViewer({ file, annotations: a, session }: Props) {
           <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title={tip('actualSize', 'Actual size')} data-tour="zoom">
             100%
           </button>
+          {resume.done && (
+            <>
+              <span className="overlay-sep" />
+              <button className="overlay-btn overlay-text-btn" onClick={resume.done.onDone} title={resume.done.note}>
+                Done
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

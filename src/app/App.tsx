@@ -10,6 +10,8 @@ import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { cleanThemeMode, nightSide, savedTheme, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
 import { documentTheme, type DocColors } from '../../shared/docTheme'
+import { classOfFile, markClassDone, type ClassRef } from '../../shared/fileDone'
+import { dayKey, dayLabel } from '../../shared/lessons'
 import { CalendarFiles } from '../calendar/files'
 import { categoryOf, isInsidePath } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
@@ -29,7 +31,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'calendar' }
   | { name: 'category'; category: Category; folder?: string }
-  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean; fromHome?: boolean; fill?: boolean }
+  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean; fromHome?: boolean; fill?: boolean; classOf?: ClassRef }
 
 /** The folder `path` is in. */
 const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
@@ -250,7 +252,7 @@ export function App() {
   /** Opens a file of a class in the viewer. False when it isn't there. */
   const mainFolders = settings?.mainFolders
   const openClassFile = useCallback(
-    async (path: string, options?: { fill?: boolean; fromHome?: boolean }): Promise<boolean> => {
+    async (path: string, options?: { fill?: boolean; fromHome?: boolean; from?: 'home' | 'calendar' | 'folder'; classOf?: ClassRef; notes?: boolean }): Promise<boolean> => {
       const found = mainFolders && categoryOf(mainFolders, path)
       if (!found) return false
       const category = { ...found, fileCount: 0 }
@@ -258,11 +260,73 @@ export function App() {
       const level = await window.api.listFolder(folder).catch(() => null)
       const file = level?.files.find((f) => f.path.toLowerCase() === path.toLowerCase())
       if (!file) return false
-      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: false, fromCalendar: !options?.fromHome, fromHome: options?.fromHome, fill: options?.fill })
+      const from = options?.from ?? (options?.fromHome ? 'home' : 'calendar')
+      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: !!options?.notes, fromCalendar: from === 'calendar', fromHome: from === 'home', fill: options?.fill, classOf: options?.classOf })
       return true
     },
     [mainFolders]
   )
+  // Reopening where the app was closed: the file in the viewer is remembered, with how far down it is, and
+  // forgotten when it is left (Back, Home) or marked Done. At start the remembered file opens again there.
+  const lastOpenNow = screen.name === 'viewer' ? { path: screen.file.path, notes: screen.notes, from: (screen.fromHome ? 'home' : screen.fromCalendar ? 'calendar' : 'folder') as 'home' | 'calendar' | 'folder', classOf: screen.classOf } : null
+  const lastKey = lastOpenNow ? `${lastOpenNow.path}|${lastOpenNow.notes}` : ''
+  const reopening = useRef<{ key: string; at: number } | null>(null)
+  const reopened = useRef(false)
+  useEffect(() => {
+    if (!settings || reopened.current || !mainFolders) return
+    reopened.current = true
+    const last = settings.lastOpen
+    if (!last) return
+    reopening.current = { key: `${last.path}|${last.notes}`, at: last.at }
+    void openClassFile(last.path, { from: last.from, classOf: last.classOf, notes: last.notes }).then((opened) => {
+      if (!opened) {
+        reopening.current = null
+        void saveSettings({ lastOpen: null })
+      }
+    })
+  }, [settings, mainFolders, openClassFile, saveSettings])
+  const savedKey = settings?.lastOpen ? `${settings.lastOpen.path}|${settings.lastOpen.notes}` : ''
+  useEffect(() => {
+    // Not before the remembered file has had its chance to open again.
+    if (!settings || !reopened.current) return
+    if (!lastOpenNow) {
+      if (savedKey) void saveSettings({ lastOpen: null })
+      return
+    }
+    if (lastKey !== savedKey) void saveSettings({ lastOpen: { ...lastOpenNow, at: reopening.current?.key === lastKey ? reopening.current.at : 0 } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastKey, savedKey, !!settings])
+  const onPosition = useCallback(
+    (at: number) => {
+      if (lastOpenNow) void saveSettings({ lastOpen: { ...lastOpenNow, at } })
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lastKey, saveSettings]
+  )
+
+  // Done at the end of a file: the day's block it belongs to is ticked done, the file is forgotten, and Back.
+  const [doneFor, setDoneFor] = useState<{ key: string; ref: ClassRef | null } | null>(null)
+  useEffect(() => {
+    if (!lastOpenNow) return setDoneFor(null)
+    if (lastOpenNow.classOf) return setDoneFor({ key: lastKey, ref: lastOpenNow.classOf })
+    let current = true
+    void Promise.all([window.api.getBlocks(), window.api.getClasses()]).then(([data, records]) => {
+      if (current) setDoneFor({ key: lastKey, ref: classOfFile(data.blocks, records, lastOpenNow.path, dayKey(new Date())) })
+    })
+    return () => void (current = false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastKey])
+  const doneRef = doneFor?.key === lastKey ? doneFor.ref : null
+  const onDone = useCallback(async () => {
+    if (doneRef) {
+      const records = await window.api.getClasses()
+      await window.api.saveClasses(markClassDone(records, doneRef, new Date().toISOString()))
+    }
+    await saveSettings({ lastOpen: null })
+    goBack()
+  }, [doneRef, saveSettings, goBack])
+  const resumeAt = reopening.current?.key === lastKey ? reopening.current.at : undefined
+
   const calendarFiles = useMemo(() => ({ mainFolders: mainFolders ?? [], openFile: openClassFile }), [mainFolders, openClassFile])
 
   function openFile(category: Category, folder: string | undefined, file: FileEntry, notes: boolean) {
@@ -312,7 +376,7 @@ export function App() {
       <div className="app">
         {topBar}
         {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} resume={{ startAt: resumeAt, onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, new Date())}) and goes back.` : 'Goes back. Next time, the app opens where it usually does instead of on this file.', onDone: () => void onDone() } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>

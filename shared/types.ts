@@ -24,6 +24,19 @@ export interface ResetFolders {
   settingsIo: boolean
 }
 
+/** The file the app was showing, to reopen it there next time. */
+export interface LastOpen {
+  path: string
+  /** Its notes version was open. */
+  notes: boolean
+  /** Where Back goes from it. */
+  from: 'home' | 'calendar' | 'folder'
+  /** The day's block it was opened from, which Done ticks. */
+  classOf?: { blockId: string; date: string }
+  /** How far down it was, 0 (top) to 1 (bottom). */
+  at: number
+}
+
 export interface Settings {
   /** The folders whose subfolders show on Home, in order. Empty until the first is picked. */
   mainFolders: string[]
@@ -40,6 +53,8 @@ export interface Settings {
   devMode: boolean
   /** Theme follows the document: in the viewer, the app wears colours taken from the open file. */
   docTheme: boolean
+  /** The file open in the viewer, so the app reopens on it at the same place; null once it was left or marked Done. */
+  lastOpen: LastOpen | null
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -110,6 +125,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fillGrows: false,
   devMode: false,
   docTheme: false,
+  lastOpen: null,
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,

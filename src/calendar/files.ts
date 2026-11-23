@@ -7,7 +7,7 @@ import type { ClassRecord, Goal, TimeBlock } from '../../shared/types'
 export const CalendarFiles = createContext<{
   mainFolders: string[]
   /** Opens a file (a full path) in the viewer. Resolves to false when it isn't there. `fill`: a Word worksheet opens ready to type in. */
-  openFile: (path: string, options?: { fill?: boolean }) => Promise<boolean>
+  openFile: (path: string, options?: { fill?: boolean; classOf?: { blockId: string; date: string } }) => Promise<boolean>
 }>({ mainFolders: [], openFile: async () => false })
 
 /** The PDF, PNG and JPG files of a pinned folder (full paths), in the order they go on classes. Null when the folder is gone. */

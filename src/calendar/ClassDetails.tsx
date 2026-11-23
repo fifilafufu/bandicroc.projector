@@ -51,7 +51,7 @@ export function ClassDetails({ item, title, marked, now, onClose }: { item: Cale
         {hasMaterials && (
           <div className="class-materials">
             {item.link && <ClassLinkButton link={item.link} />}
-            {item.files?.map((path) => <ClassFile key={path} path={path} onOpened={onClose} />)}
+            {item.files?.map((path) => <ClassFile key={path} path={path} classOf={{ blockId: block.id, date: item.date }} onOpened={onClose} />)}
           </div>
         )}
 
@@ -62,7 +62,8 @@ export function ClassDetails({ item, title, marked, now, onClose }: { item: Cale
 }
 
 /** One file of a class, with Open, or "File not found" when it was moved or deleted. */
-export function ClassFile({ path, onOpened }: { path: string; onOpened: () => void }) {
+/** `classOf`: the day's block it belongs to, which Done at the end of the file ticks. */
+export function ClassFile({ path, classOf, onOpened }: { path: string; classOf?: { blockId: string; date: string }; onOpened: () => void }) {
   const { openFile } = useContext(CalendarFiles)
   // Whether the file is still there: null while checking.
   const [found, setFound] = useState<boolean | null>(null)
@@ -84,7 +85,7 @@ export function ClassFile({ path, onOpened }: { path: string; onOpened: () => vo
           className="btn btn-small btn-primary"
           disabled={found === null}
           onClick={() => {
-            void openFile(path).then((opened) => (opened ? onOpened() : setFound(false)))
+            void openFile(path, { classOf }).then((opened) => (opened ? onOpened() : setFound(false)))
           }}
         >
           Open

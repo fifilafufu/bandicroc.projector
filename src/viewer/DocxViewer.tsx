@@ -13,6 +13,7 @@ import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './
 import { ZOOM_STEP } from './zoom'
 import { fitBox, hasRoomForLine, isSpare, isUsedUp, sizeSpare, splitBox } from './answerRoom'
 import { wordColors } from './docColors'
+import { DoneAtEnd, useScrollResume, type Resume } from './resume'
 import type { DocColors } from '../../shared/docTheme'
 import { errorText } from '../app/errorText'
 
@@ -49,6 +50,8 @@ interface Props {
   onGrowsChange: (grows: boolean) => void
   /** Theme follows the document: the file's colours, read once it is laid out. */
   onColors?: (colors: DocColors | null) => void
+  /** Reopening at the same place, and Done at the end. */
+  resume?: Resume
 }
 
 /** What a paragraph says now. A line break the browser leaves at the end of a typed-in paragraph isn't text. */
@@ -71,7 +74,7 @@ function answerOf(spot: Spot, now: string): string {
  * Word (.docx) viewer: the file's pages laid out close to Word. Ctrl+wheel or +/− to zoom (50–300%). Fill in makes its
  * paragraphs and table cells typable; Save writes them into a copy in "My notes", and the original is only read.
  */
-export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName, grows, onGrowsChange, onColors }: Props) {
+export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName, grows, onGrowsChange, onColors, resume = {} }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pagesRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -270,6 +273,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   }, [file.path])
 
   const zoomBy = useCallback((factor: number) => setZoom((z) => clamp(z * factor)), [])
+  useScrollResume(scrollRef, state === 'ready', resume)
 
   /** Fit: the page as wide as the window allows, with the same margin around it as at 100%. */
   const fit = useCallback(() => {
@@ -385,6 +389,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     <div className="stage stage-docx" onPointerMove={wake}>
       <div ref={scrollRef} className="docx-scroll">
         <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={onTyped} />
+        {state === 'ready' && <DoneAtEnd done={resume.done} />}
       </div>
       {state === 'loading' && <span className="spinner stage-spinner" role="status" aria-label="Opening" />}
       {toast && <Toast text={toast.text} error={toast.error} />}

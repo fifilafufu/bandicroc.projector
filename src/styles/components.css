@@ -1043,6 +1043,21 @@ button.card {
   transform-origin: 0 0;
 }
 
+/* Done at the end of a file: centred under the last page, clear of the floating toolbar. */
+.viewer-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 96px;
+  text-align: center;
+}
+.viewer-done .helper {
+  max-width: 420px;
+  color: var(--overlay-text);
+  opacity: 0.8;
+}
+
 /* Floating viewer controls */
 .overlay {
   background: var(--overlay-bg);
