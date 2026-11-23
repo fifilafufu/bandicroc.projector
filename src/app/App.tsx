@@ -99,7 +99,7 @@ export function App() {
   const zenOpen = screen.name === 'calendar' && settings?.calendarView === 'zen' && !appearanceOpen
   const themeId = settings && themes ? shownThemeId(settings.themeId, themes, settings.zenTheme, zenOpen, settings.zenScene) : undefined
   // The theme on screen has the gloss finish (Aero): the zen view draws its smooth glossy scenes.
-  const glossy = !!themeId && !!themes && savedTheme(themeId, themes)?.finish === 'gloss'
+  const glossy = !!settings?.aeroZen && (!!settings?.aeroGloss || (!!themeId && !!themes && savedTheme(themeId, themes)?.finish === 'gloss'))
   const palette = settings?.blockPalette
   const scene = settings?.zenScene
   const nights = settings?.zenNights
@@ -132,8 +132,8 @@ export function App() {
     }
     // In the viewer, with Theme follows the document on, the file's colours on the chosen theme's fonts and shape.
     const fixed = settings?.docTheme && viewing && docColors && !appearanceOpen ? documentTheme(themeFor(themeId, themes, 'light'), docColors) : null
-    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark, fixed })
-  }, [themeId, palette, themes, themeDraft, minute, scene, nights, mode, windowsDark, settings?.docTheme, viewing, docColors, appearanceOpen])
+    style.textContent = themeCss({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark, fixed, gloss: !!settings?.aeroGloss })
+  }, [themeId, palette, themes, themeDraft, minute, scene, nights, mode, windowsDark, settings?.docTheme, settings?.aeroGloss, viewing, docColors, appearanceOpen])
 
   useEffect(() => {
     window.api.getThemes().then(setThemes)
@@ -465,6 +465,10 @@ export function App() {
             onZenThemeChange={(zenTheme) => void saveSettings({ zenTheme })}
             docTheme={settings.docTheme}
             onDocThemeChange={(docTheme) => void saveSettings({ docTheme })}
+            aeroGloss={settings.aeroGloss}
+            onAeroGlossChange={(aeroGloss) => void saveSettings({ aeroGloss })}
+            aeroZen={settings.aeroZen}
+            onAeroZenChange={(aeroZen) => void saveSettings({ aeroZen })}
             onSaveThemes={saveThemes}
             // Appearance opens from Settings, so closing it goes back there.
             onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}

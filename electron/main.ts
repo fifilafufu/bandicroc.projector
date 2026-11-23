@@ -23,7 +23,7 @@ import { keepWindowState, restoreWindow } from './windowState'
 import appIcon from '../build/icon.ico?asset'
 
 // The theme, read when the window starts and after every change to it.
-let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false }
+let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false, gloss: false }
 // Whether the zen view is on screen (the renderer says so), for the theme that follows the zen scene.
 let zenOpen = false
 
@@ -40,7 +40,7 @@ const applyThemeSource = (): void => {
 
 async function loadTheme(): Promise<void> {
   const [settings, saved] = await Promise.all([loadSettings(), loadThemes()])
-  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude), zenTheme: settings.zenTheme }
+  theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude), zenTheme: settings.zenTheme, gloss: settings.aeroGloss }
   applyThemeSource()
 }
 
@@ -124,7 +124,7 @@ function registerFileProtocol(): void {
 function registerThemeProtocol(): void {
   protocol.handle('cmtheme', async () => {
     await loadTheme().catch(() => {})
-    const css = themeCss({ themeId: shownId(), saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights, mode: theme.mode, windowsDark: nativeTheme.shouldUseDarkColors })
+    const css = themeCss({ themeId: shownId(), saved: theme.saved, palette: theme.palette, minute: minuteNow(), scene: theme.scene, nights: theme.nights, mode: theme.mode, windowsDark: nativeTheme.shouldUseDarkColors, gloss: theme.gloss })
     return new Response(css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' } })
   })
 }

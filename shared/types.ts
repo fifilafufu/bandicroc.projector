@@ -53,6 +53,10 @@ export interface Settings {
   devMode: boolean
   /** Theme follows the document: in the viewer, the app wears colours taken from the open file. */
   docTheme: boolean
+  /** Aero glass on every theme: the gloss finish (shared/finish.ts) on whichever theme is picked. */
+  aeroGloss: boolean
+  /** On the Aero look, zen draws its smooth glossy scenes; off, the pixel-art scenes. */
+  aeroZen: boolean
   /** The file open in the viewer, so the app reopens on it at the same place; null once it was left or marked Done. */
   lastOpen: LastOpen | null
   /** First and last hour the weekly calendar shows. */
@@ -125,6 +129,8 @@ export const DEFAULT_SETTINGS: Settings = {
   fillGrows: false,
   devMode: false,
   docTheme: false,
+  aeroGloss: false,
+  aeroZen: true,
   lastOpen: null,
   calendarStart: 10,
   calendarEnd: 22,

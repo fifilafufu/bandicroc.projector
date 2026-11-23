@@ -68,6 +68,10 @@ export function AppearanceDialog({
   onZenThemeChange,
   docTheme,
   onDocThemeChange,
+  aeroGloss,
+  onAeroGlossChange,
+  aeroZen,
+  onAeroZenChange,
   onSaveThemes,
   onClose
 }: {
@@ -92,6 +96,12 @@ export function AppearanceDialog({
   /** Theme follows the document: in the viewer, the app takes the open file's colours. */
   docTheme: boolean
   onDocThemeChange: (on: boolean) => void
+  /** Aero glass on every theme. */
+  aeroGloss: boolean
+  onAeroGlossChange: (on: boolean) => void
+  /** Zen draws the glossy Aero scenes on the Aero look. */
+  aeroZen: boolean
+  onAeroZenChange: (on: boolean) => void
   /** Saves the themes, then picks `pick` if given. */
   onSaveThemes: (themes: Theme[], pick?: string) => Promise<void>
   onClose: () => void
@@ -349,6 +359,24 @@ export function AppearanceDialog({
           </div>
           <div className="setting-control">
             <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />
+          </div>
+        </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Aero glass on every theme</div>
+            <div className="helper">Puts the Aero look on whichever theme is picked: its blue sky with silk ribbons, glass panels and glossy buttons, in the theme's own colours.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={aeroGloss} onChange={(e) => onAeroGlossChange(e.target.checked)} />
+          </div>
+        </label>
+        <label className="setting-row">
+          <div className="setting-text">
+            <div className="field-label">Aero zen scenes</div>
+            <div className="helper">With the Aero look, zen shows its smooth glossy scenes. Off, it shows the pixel-art scenes as on every other theme.</div>
+          </div>
+          <div className="setting-control">
+            <input type="checkbox" checked={aeroZen} onChange={(e) => onAeroZenChange(e.target.checked)} />
           </div>
         </label>
       </section>

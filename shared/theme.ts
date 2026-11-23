@@ -403,7 +403,7 @@ const block = (tokens: Record<string, string>, scheme: string): string =>
  * The stylesheet of the chosen theme. Classic gives both versions, the light one in a media query, so it
  * follows prefers-color-scheme (which Mode drives). `draft` is an unsaved edit shown live in its place.
  */
-export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene, nights, mode = 'light', windowsDark = false, fixed }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene; nights?: ZenNights; mode?: ThemeMode; windowsDark?: boolean; fixed?: Theme | null }): string {
+export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene, nights, mode = 'light', windowsDark = false, fixed, gloss = false }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene; nights?: ZenNights; mode?: ThemeMode; windowsDark?: boolean; fixed?: Theme | null; gloss?: boolean }): string {
   const night = wantsNight(mode, windowsDark)
   const pick = (id: string) => {
     const theme = draft && draft.id === id ? draft : savedTheme(id, saved)!
@@ -412,7 +412,7 @@ export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene,
   }
   const css = (theme: Theme) => {
     const { scheme, tokens } = deriveTheme(withPaletteAccent(theme, palette))
-    return block(tokens, scheme) + finishCss(theme.finish, scheme)
+    return block(tokens, scheme) + finishCss(gloss ? 'gloss' : theme.finish, scheme)
   }
   // The document's theme (Theme follows the document) is shown as it is: it decides light or dark itself.
   if (fixed) return `${css(fixed)}
