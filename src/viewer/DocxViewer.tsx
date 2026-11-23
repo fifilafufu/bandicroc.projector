@@ -11,7 +11,7 @@ import { useIdle } from './useIdle'
 import { applyLook, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
 import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
 import { ZOOM_STEP } from './zoom'
-import { fitBox, hasRoomForLine, isSpare, isUsedUp, sizeSpare, splitBox } from './answerRoom'
+import { deleteLine, fitBox, hasRoomForLine, isDeleted, isSpare, isUsedUp, lineBeside, sizeSpare, splitBox } from './answerRoom'
 import { wordColors } from './docColors'
 import { DoneAtEnd, useScrollResume, type Resume } from './resume'
 import type { DocColors } from '../../shared/docTheme'
@@ -209,6 +209,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     if (state !== 'ready') return
     for (const { el } of spots.current) {
       // Empty lines left for an answer are its room, not places of their own (Shift+Enter makes one a box).
+      if (isDeleted(el)) continue
       if (fill && !isSpare(el)) {
         el.setAttribute('contenteditable', 'plaintext-only')
         el.classList.add('fill-spot')
@@ -223,7 +224,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   // Grow on shows every empty line again; off, each box gives up the ones its answer has taken.
   useEffect(() => {
     if (state !== 'ready') return
-    for (const { el } of spots.current) if (!isSpare(el)) fitBox(el, grows)
+    for (const { el } of spots.current) if (!isSpare(el) && !isDeleted(el)) fitBox(el, grows)
   }, [grows, state])
 
   /** After typing: the box's empty lines follow its answer, and the box shows whether it's empty. */
@@ -258,6 +259,56 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     split.focus()
   }
 
+  /**
+   * Backspace at the start of a box, or Delete at its end, takes out an empty line as Word does: the box itself when
+   * it is empty (the caret goes to the line beside it), else the empty line before or after it. Two lines with text
+   * are never joined. False when the key does what it does inside the text.
+   */
+  function removeLine(box: HTMLElement, side: 'before' | 'after'): boolean {
+    const selection = window.getSelection()
+    if (!selection || !selection.isCollapsed || !selection.anchorNode || !box.contains(selection.anchorNode)) return false
+    const range = document.createRange()
+    range.selectNodeContents(box)
+    if (side === 'before') range.setEnd(selection.anchorNode, selection.anchorOffset)
+    else range.setStart(selection.anchorNode, selection.anchorOffset)
+    const between = shownText(range.cloneContents())
+    // The browser can leave a line break at the end of a typed-in box; it isn't text.
+    if (between !== '' && !(side === 'after' && between === '\n')) return false
+    const isEmpty = (el: HTMLElement) => shownText(el).trim() === ''
+    const isLine = (el: HTMLElement | null): el is HTMLElement => !!el && spots.current.some((s) => s.el === el)
+    const beside = lineBeside(box, side)
+    // A table cell always keeps one line.
+    const kept = (el: HTMLElement) => !!lineBeside(el, 'before') || !!lineBeside(el, 'after')
+    let gone: HTMLElement | null = null
+    if (isEmpty(box) && kept(box)) gone = box
+    else if (isLine(beside) && isEmpty(beside)) gone = beside
+    if (!gone) {
+      if (beside) setToast({ text: 'Only empty lines can be taken out; lines with text stay apart.', error: false })
+      return true
+    }
+    // Where the caret goes when the box itself is taken out: the nearest line to type in, at its end or start.
+    let to: HTMLElement | null = null
+    if (gone === box) {
+      for (let at = lineBeside(box, side); at && !to; at = lineBeside(at, side)) if (at.isContentEditable) to = at
+      for (let at = lineBeside(box, side === 'before' ? 'after' : 'before'); at && !to; at = lineBeside(at, side === 'before' ? 'after' : 'before')) if (at.isContentEditable) to = at
+    }
+    const above = lineBeside(gone, 'before')
+    deleteLine(gone)
+    setDirty(true)
+    // The box above may now have more room, or less.
+    if (above && above.isContentEditable) fitBox(above, grows)
+    if (to) {
+      to.focus()
+      const caret = document.createRange()
+      caret.selectNodeContents(to)
+      // Backspace ends at the end of the line before; Delete at the start of the line after.
+      caret.collapse(side === 'after')
+      selection.removeAllRanges()
+      selection.addRange(caret)
+    }
+    return true
+  }
+
   function toggleFill() {
     // Filling in goes on from my copy, when there is one.
     if (!fill && copy && shown?.path !== copy && !dirty) setShown({ path: copy })
@@ -278,8 +329,8 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
       for (const spot of spots.current) {
         const now = textNow(spot)
         const textChanged = sameLetters(now) !== sameLetters(spot.shown)
-        // An empty line an answer above has used up is left out of the file.
-        if (isUsedUp(spot.el)) {
+        // An empty line an answer above has used up, or one taken out with Backspace or Delete, is left out of the file.
+        if (isUsedUp(spot.el) || isDeleted(spot.el)) {
           answers.push({ index: spot.index, looks: [], remove: true })
           continue
         }
@@ -347,6 +398,9 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           e.preventDefault()
           if (e.shiftKey) newBox(box)
           else newLine(box)
+        }
+        if ((e.key === 'Backspace' || e.key === 'Delete') && box && !e.shiftKey && removeLine(box, e.key === 'Backspace' ? 'before' : 'after')) {
+          e.preventDefault()
         }
         if (e.key === 'Escape') (e.target as HTMLElement).blur()
         return

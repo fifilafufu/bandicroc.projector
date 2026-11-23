@@ -6,13 +6,33 @@
 export const isSpare = (el: Element | null): boolean => el instanceof HTMLElement && el.dataset.spare === '1'
 /** A spare line an answer above has used up: hidden on screen, left out of the saved file. */
 export const isUsedUp = (el: HTMLElement): boolean => el.dataset.usedUp === '1'
+/** An empty line taken out with Backspace or Delete: hidden on screen, left out of the saved file. */
+export const isDeleted = (el: Element | null): boolean => el instanceof HTMLElement && el.dataset.deleted === '1'
+
+/** Takes an empty line out, as Backspace or Delete does in Word. */
+export function deleteLine(line: HTMLElement): void {
+  line.dataset.deleted = '1'
+  // No longer room under a box: the box above never shows it again.
+  delete line.dataset.spare
+  delete line.dataset.usedUp
+  line.style.display = 'none'
+  line.removeAttribute('contenteditable')
+  line.classList.remove('fill-spot', 'fill-empty')
+}
+
+/** The line shown right before or after `el` in its cell or page: hidden lines are skipped. */
+export function lineBeside(el: HTMLElement, side: 'before' | 'after'): HTMLElement | null {
+  let next = side === 'before' ? el.previousElementSibling : el.nextElementSibling
+  while (next instanceof HTMLElement && (isDeleted(next) || isUsedUp(next))) next = side === 'before' ? next.previousElementSibling : next.nextElementSibling
+  return next instanceof HTMLElement && next.tagName === 'P' ? next : null
+}
 
 /** The empty lines under a box, up to the next box or text. */
 export function sparesUnder(box: HTMLElement): HTMLElement[] {
   const out: HTMLElement[] = []
   let next = box.nextElementSibling
-  while (isSpare(next)) {
-    out.push(next as HTMLElement)
+  while (isSpare(next) || isDeleted(next)) {
+    if (isSpare(next)) out.push(next as HTMLElement)
     next = next!.nextElementSibling
   }
   return out
