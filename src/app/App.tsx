@@ -7,9 +7,10 @@ import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
 import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
+import { SaveDocThemeDialog } from '../dialogs/SaveDocThemeDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { cleanThemeMode, nightSide, savedTheme, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
-import { documentTheme, type DocColors } from '../../shared/docTheme'
+import { documentTheme, savedDocTheme, type DocColors } from '../../shared/docTheme'
 import { classOfFile, markClassDone, type ClassRef } from '../../shared/fileDone'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import { CalendarFiles } from '../calendar/files'
@@ -86,10 +87,12 @@ export function App() {
   // Unsaved edits from the Appearance dialog, shown live.
   const [themeDraft, setThemeDraft] = useState<Theme | null>(null)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
+  // The name dialog for keeping the open file's colours as a theme.
+  const [savingDocTheme, setSavingDocTheme] = useState(false)
   // Theme follows the document: the colours of the file in the viewer, once read (null: none, or not read yet).
   const [docColors, setDocColors] = useState<DocColors | null>(null)
   const viewing = screen.name === 'viewer' ? screen.file.path : null
-  useEffect(() => setDocColors(null), [viewing])
+  useEffect(() => (setDocColors(null), setSavingDocTheme(false)), [viewing])
 
   // The theme as a <style> after the cmtheme:// sheet (which covers the first paint), so changes show at once.
   // With "Theme follows the zen scene", the zen view wears its scene's theme; the Appearance dialog shows the chosen one to edit.
@@ -367,6 +370,14 @@ export function App() {
             ? { label: current.fromHome ? 'Home' : current.fromCalendar ? 'Calendar' : current.folder ? current.folder.split(/[\\/]/).pop()! : shownCategory(current.category).name, onClick: goBack }
             : undefined
       }
+      stat={
+        // While the open file's colours are on screen, they can be kept as a theme of my own.
+        current.name === 'viewer' && settings.docTheme && docColors ? (
+          <button className="btn btn-small" onClick={() => setSavingDocTheme(true)} title="Keep the colours of this file as one of your own themes" data-tour="save-doc-theme">
+            Save colours as theme
+          </button>
+        ) : undefined
+      }
       onOpenSettings={() => setSettingsOpen(true)}
     />
   )
@@ -423,6 +434,18 @@ export function App() {
           </div>
         )}
         {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} onClose={closeSettings} />}
+        {savingDocTheme && current.name === 'viewer' && docColors && themes && themeId && (
+          <SaveDocThemeDialog
+            colors={docColors}
+            fileName={current.file.name}
+            onSave={async (name) => {
+              const theme = savedDocTheme(themeFor(themeId, themes, 'light'), docColors, `custom-${Date.now()}`, name)
+              await saveThemes([...themes, theme], theme.id)
+              setSavingDocTheme(false)
+            }}
+            onClose={() => setSavingDocTheme(false)}
+          />
+        )}
         {appearanceOpen && themes && (
           <AppearanceDialog
             themeId={settings.themeId}

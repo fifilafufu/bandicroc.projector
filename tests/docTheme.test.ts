@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chroma, docColors, documentTheme, mainColors } from '../shared/docTheme'
+import { chroma, docColors, documentTheme, mainColors, savedDocTheme } from '../shared/docTheme'
 import { PRESET_THEMES, deriveTheme } from '../shared/theme'
 
 const sample = (color: string, weight: number) => ({ color, weight })
@@ -63,5 +63,17 @@ describe('the document theme', () => {
     expect(theme.followDay).toBe(false)
     expect(theme.night).toBeUndefined()
     expect(deriveTheme(theme).tokens['--surface']).toBe('#f7e8db')
+  })
+
+  it('saves as my own theme that keeps Aero’s gloss and no longer follows anything', () => {
+    const aero = PRESET_THEMES.find((t) => t.id === 'aero')!
+    const theme = savedDocTheme(aero, { bg: '#ffffff', panel: '#f7e8db', text: '#3a3a3a', accent: '#c87420' }, 'custom-1', '  Orange slides ')
+    expect(theme.id).toBe('custom-1')
+    expect(theme.name).toBe('Orange slides')
+    expect(theme.finish).toBe(aero.finish)
+    expect(theme.accent).toBe('#c87420')
+    expect(theme.followDay).toBe(false)
+    expect(theme.scene).toBeUndefined()
+    expect(savedDocTheme(aero, { bg: '#ffffff', panel: '#ffffff', text: '#000000', accent: '#000000' }, 'x', ' ').name).toBe('My theme')
   })
 })

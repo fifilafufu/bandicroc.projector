@@ -98,3 +98,13 @@ export function documentTheme(base: Theme, colors: DocColors): Theme {
   delete theme.night
   return { ...theme, followDay: false, followPalette: false }
 }
+
+/**
+ * The document's look kept as one of my own themes: the theme on screen in the viewer (`documentTheme`) with its
+ * own id and name, so it stays after the file is closed. Not a day theme: no zen scene to tint it.
+ */
+export function savedDocTheme(base: Theme, colors: DocColors, id: string, name: string): Theme {
+  const theme: Theme = { ...documentTheme(base, colors), id, name: name.trim() || 'My theme' }
+  delete theme.scene
+  return theme
+}
