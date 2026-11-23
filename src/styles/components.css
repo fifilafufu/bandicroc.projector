@@ -1146,6 +1146,29 @@ button.card {
   pointer-events: none;
   animation: toast-in 0.18s ease-out;
 }
+.toast-window {
+  position: fixed;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 1000;
+}
+.toast-action {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 12px;
+  border: 1px solid rgba(236, 236, 238, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.toast-action:hover,
+.toast-action:focus-visible {
+  background: rgba(236, 236, 238, 0.16);
+}
 .toast.error {
   background: rgba(120, 28, 28, 0.92);
 }
@@ -1955,6 +1978,12 @@ button.home-calendar {
   color: var(--text-2);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
+}
+.class-bring-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .class-did-change {
   margin-left: 8px;

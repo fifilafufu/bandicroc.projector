@@ -252,6 +252,14 @@ export function lateTimes(item: CalendarClass): { from: number; to: number; skip
 /** What was picked on the circle of a block that is over: done as planned, done at other times, or it didn't happen. */
 export type LateChoice = { kind: 'planned' } | { kind: 'times'; from: number; to: number } | { kind: 'skipped' }
 
+/** What a choice on the circle did, for the message with Undo: "done as planned", "done 19:20–20:50", "didn't happen". */
+export function lateText(choice: LateChoice): string {
+  const time = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  if (choice.kind === 'planned') return 'done as planned'
+  if (choice.kind === 'times') return `done ${time(choice.from)}–${time(choice.to)}`
+  return 'didn’t happen'
+}
+
 /** Records with the choice made on the circle of a class that is over. "Didn't happen" cancels it (a repeating block only). */
 export function lateClass(records: ClassRecord[], item: CalendarClass, choice: LateChoice): ClassRecord[] {
   if (choice.kind === 'planned') return setClassTimes(records, item, asPlanned(item))

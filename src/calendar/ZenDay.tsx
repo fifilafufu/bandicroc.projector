@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { countsAsLesson, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
-import { addDays, advanceClass, doneEarlyAt, classesInWeek, hasPassed, isoAt, lateClass, lateTimes, type CalendarClass } from '../../shared/classes'
+import { addDays, advanceClass, doneEarlyAt, classesInWeek, changeClass, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -12,7 +12,9 @@ import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBo
 import { useTestClock } from '../app/dayClock'
 import { BackIcon, FileIcon, FlipIcon, ForwardIcon, LinkIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
-import { Toast } from '../components/Toast'
+import { Toast, UndoToast, UNDO_TOAST_MS, useToast } from '../components/Toast'
+import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
+import { pressed } from '../app/shortcuts'
 import { ClassDetails } from './ClassDetails'
 import { PixelScene } from './PixelScene'
 import { AeroScene } from './AeroScene'
@@ -60,7 +62,18 @@ function dayTitle(date: string, daysFromToday: number): string {
 
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
 export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; /** The Aero theme is on: smooth glossy scenes instead of pixel art. */ glossy?: boolean; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
-  const { data, classes, changeClasses, goals, failed } = useBlocks(daysOff)
+  const { data, classes, changeClasses, goals, failed, undo, redo } = useBlocks(daysOff)
+  /** What a circle choice, a Did change or a Bring back just did, with Undo. */
+  const [undoNote, setUndoNote] = useToast<string>(null, UNDO_TOAST_MS)
+  // Ctrl+Z and Ctrl+Y take back and redo ticks here too, as on the Calendar.
+  useWindowKeys((e) => {
+    if (isTyping(e) || dialogOpen()) return
+    const back = pressed(e, 'undo')
+    if (!back && !pressed(e, 'redo')) return
+    e.preventDefault()
+    if (back) undo()
+    else redo()
+  })
   const goalFile = useGoalFile()
   const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
@@ -191,7 +204,10 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
             name={classTitle(shownTitle(block), shownTopic(item))}
             onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))}
             late={hasPassed(item.shownOn, item.end, today, minuteNow) ? lateTimes(item) : undefined}
-            onLate={(choice) => changeClasses(lateClass(classes, item, choice))}
+            onLate={(choice) => {
+              changeClasses(lateClass(classes, item, choice))
+              setUndoNote(`${blockName(item.block)}: ${lateText(choice)}`)
+            }}
           />
         )}
       </div>
@@ -366,11 +382,31 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
           onTimes={(from, to) => {
             changeClasses(lateClass(classes, details, { kind: 'times', from, to }))
             setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })
+            setUndoNote(`${blockName(details.block)}: ${lateText({ kind: 'times', from, to })}`)
           }}
+          onBringBack={
+            details.block.date
+              ? undefined
+              : () => {
+                  changeClasses(changeClass(classes, details.block.id, details.date, { cancelled: false }))
+                  setDetails({ ...details, cancelled: false })
+                  setUndoNote(`${blockName(details.block)}: brought back`)
+                }
+          }
         />
       )}
       {goalFile.missing && <Toast text={`File not found: ${goalFile.missing}`} error />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
+      {undoNote && (
+        <UndoToast
+          text={undoNote}
+          onUndo={() => {
+            undo()
+            setUndoNote(null)
+            setDetails(null)
+          }}
+        />
+      )}
     </section>
   )
 }

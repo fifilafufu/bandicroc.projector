@@ -3,14 +3,14 @@ import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { clamp, countsAsLesson, DAY_MINUTES, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
-import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, isoAt, sameSeries, type CalendarClass } from '../../shared/classes'
+import { classesFrom, classesInWeek, linkRun, topicRun, hasPassed, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type TimeRange } from '../../shared/week'
 import { BackIcon, FileIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
-import { Toast, useToast } from '../components/Toast'
+import { Toast, UndoToast, UNDO_TOAST_MS, useToast } from '../components/Toast'
 import { OnPage } from '../components/OnPage'
 import { BlockDialog, WEEKDAYS } from './BlockDialog'
 import { blockName, deleteManyText, deleteText, fromPreset } from './blockText'
@@ -111,6 +111,8 @@ export function WeekGrid({
   /** Presets read from a file, waiting for Replace or Add. */
   const [importingPresets, setImportingPresets] = useState<BlockPreset[] | null>(null)
   const [presetNote, setPresetNote] = useToast<{ text: string; error?: boolean }>()
+  /** What a circle choice, a Did change or a Bring back just did, with Undo. */
+  const [undoNote, setUndoNote] = useToast<string>(null, UNDO_TOAST_MS)
   const askedStarter = useRef(false)
   /** Off, the calendar is only to look at: everything that changes it is hidden. */
   const [editMode, setEditMode] = useState(false)
@@ -607,7 +609,10 @@ export function WeekGrid({
                   onOpen={() => setDetails(item)}
                   onEdit={() => setEditing({ draft: item.block, item })}
                   onAdvance={() => edits.advance(item)}
-                  onLate={(choice) => edits.late(item, choice)}
+                  onLate={(choice) => {
+                    edits.late(item, choice)
+                    setUndoNote(`${blockName(item.block)}: ${lateText(choice)}`)
+                  }}
                 />
               )
             })}
@@ -760,7 +765,17 @@ export function WeekGrid({
           onTimes={(from, to) => {
             edits?.setTimes(details, from, to)
             setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })
+            setUndoNote(`${blockName(details.block)}: ${lateText({ kind: 'times', from, to })}`)
           }}
+          onBringBack={
+            details.block.date
+              ? undefined
+              : () => {
+                  edits?.bringBack([details])
+                  setDetails({ ...details, cancelled: false })
+                  setUndoNote(`${blockName(details.block)}: brought back`)
+                }
+          }
         />
       )}
       {settingGoals && (
@@ -900,6 +915,16 @@ export function WeekGrid({
         />
       )}
       {presetNote && <Toast text={presetNote.text} error={presetNote.error} />}
+      {undoNote && (
+        <UndoToast
+          text={undoNote}
+          onUndo={() => {
+            undo()
+            setUndoNote(null)
+            setDetails(null)
+          }}
+        />
+      )}
       {goalFile.missing && !settingGoals && <Toast text={`File not found: ${goalFile.missing}`} error />}
       {failed && <Toast text="Couldn’t save your calendar" error />}
     </section>

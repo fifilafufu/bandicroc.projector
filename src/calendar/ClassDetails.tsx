@@ -26,7 +26,8 @@ export function ClassDetails({
   marked,
   now,
   onClose,
-  onTimes
+  onTimes,
+  onBringBack
 }: {
   item: CalendarClass
   title: string
@@ -35,6 +36,8 @@ export function ClassDetails({
   onClose: () => void
   /** Started and done times changed on the Did line. */
   onTimes?: (from: number, to: number) => void
+  /** Takes back the cancelling of a cancelled block. */
+  onBringBack?: () => void
 }) {
   const [changing, setChanging] = useState(false)
   const did = marked && !item.cancelled ? didTimes(item) : null
@@ -101,7 +104,17 @@ export function ClassDetails({
           </div>
         )}
 
-        {item.cancelled && <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>}
+        {item.cancelled &&
+          (onBringBack ? (
+            <div className="class-bring-back">
+              <button className="btn btn-small" type="button" onClick={onBringBack}>
+                Bring back
+              </button>
+              <span className="helper">It shows again as planned, not crossed out.</span>
+            </div>
+          ) : (
+            <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>
+          ))}
       </div>
     </Dialog>
   )

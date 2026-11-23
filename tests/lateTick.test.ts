@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asPlanned, classesInWeek, didTimes, isoAt, lateClass, lateTimes, type CalendarClass } from '../shared/classes'
+import { asPlanned, classesInWeek, didTimes, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../shared/classes'
 import { actualMinutes } from '../shared/timeSpent'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
@@ -53,5 +53,13 @@ describe('didTimes', () => {
   it('starts at the planned start when both ticks came at once, as Time per block counts', () => {
     const now = isoAt(DAY, 22 * 60 + 30)
     expect(didTimes({ ...classOf([]), startedAt: now, doneAt: now })).toEqual({ from: 19 * 60, to: 22 * 60 + 30 })
+  })
+})
+
+describe('lateText', () => {
+  it('says what the choice did, for the message with Undo', () => {
+    expect(lateText({ kind: 'planned' })).toBe('done as planned')
+    expect(lateText({ kind: 'times', from: 19 * 60 + 20, to: 20 * 60 + 50 })).toBe('done 19:20–20:50')
+    expect(lateText({ kind: 'skipped' })).toBe('didn’t happen')
   })
 })
