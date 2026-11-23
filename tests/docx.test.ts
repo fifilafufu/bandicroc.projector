@@ -138,3 +138,14 @@ describe('an answer in an empty paragraph', () => {
     expect(answerFont(paragraphs, 1)).toEqual({ family: 'Times New Roman', points: 12 })
   })
 })
+
+describe('an answer written in an empty line the teacher coloured', () => {
+  it('is black: the line’s colour is left out, its font and size stay', () => {
+    const doc = parse('<w:p><w:pPr><w:rPr><w:rFonts w:ascii="Montserrat"/><w:color w:val="E36C0A" w:themeColor="accent6"/><w:sz w:val="21"/></w:rPr></w:pPr></w:p>')
+    setParagraphText(blockParagraphs(doc)[0], 'rzeźba pełna')
+    const out = xml(doc)
+    expect(out).toContain('<w:r><w:rPr><w:rFonts w:ascii="Montserrat"/><w:sz w:val="21"/></w:rPr><w:t xml:space="preserve">rzeźba pełna</w:t></w:r>')
+    // The empty line's own mark keeps its colour: only the answer is black.
+    expect(out.match(/E36C0A/g)).toHaveLength(1)
+  })
+})

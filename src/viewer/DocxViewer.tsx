@@ -20,6 +20,9 @@ const IDLE_MS = 2000
 const MIN_ZOOM = 0.5
 const MAX_ZOOM = 3
 
+/** The space left and right of a page (the docx-wrapper padding in the styles), kept when fitting. */
+const PAGE_MARGIN = 24
+
 const clamp = (zoom: number): number => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
 
 /** A paragraph that can be typed in: where it is on screen and in the file, and its text when last saved. */
@@ -138,10 +141,12 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           const text = shownText(el)
           if (sameLetters(text) !== sameLetters(inFile)) return
           found.push({ index, el, inFile, shown: text })
-          // An empty one shows typing in the font and size the answer gets in the file: the question's, above it.
+          // An empty one shows typing in the font, size and colour the answer gets in the file: the question's font and size.
           const font = marked.fonts[index]
           if (font?.family) el.style.fontFamily = `"${font.family.replace(/["\\]/g, '')}"`
           if (font?.points) el.style.fontSize = `${font.points}pt`
+          // An answer typed there is black, as it is saved, whatever colour the teacher gave the empty line.
+          if (font) el.style.color = '#000000'
         })
         // Empty lines under an empty box are its room to write in, not boxes of their own.
         const empty = new Set(found.filter((s) => shownText(s.el).trim() === '').map((s) => s.el))
@@ -266,6 +271,14 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
 
   const zoomBy = useCallback((factor: number) => setZoom((z) => clamp(z * factor)), [])
 
+  /** Fit: the page as wide as the window allows, with the same margin around it as at 100%. */
+  const fit = useCallback(() => {
+    const page = pagesRef.current?.querySelector<HTMLElement>('section.docx')
+    const box = scrollRef.current
+    if (!page || !box) return
+    setZoom((z) => clamp((box.clientWidth - 2 * PAGE_MARGIN) / (page.getBoundingClientRect().width / z)))
+  }, [])
+
   // Ctrl+wheel zooms; the wheel alone scrolls. Needs a non-passive listener.
   useEffect(() => {
     const el = scrollRef.current
@@ -305,6 +318,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
       const keys: [ShortcutId, () => void][] = [
         ['zoomIn', () => zoomBy(ZOOM_STEP)],
         ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
+        ['fit', fit],
         ['actualSize', () => setZoom(1)]
       ]
       const action = keys.find(([id]) => pressed(e, id))?.[1]
@@ -315,7 +329,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [zoomBy, fill, save, grows])
+  }, [zoomBy, fit, fill, save, grows])
 
   // Leaving the file or closing the app with unsaved answers asks first.
   useEffect(() => {
@@ -430,6 +444,9 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
             <PlusIcon />
           </button>
           <span className="overlay-sep" />
+          <button className="overlay-btn overlay-text-btn" onClick={fit} title={tip('fit', 'Fit to window')}>
+            Fit
+          </button>
           <button className="overlay-btn overlay-text-btn" onClick={() => setZoom(1)} disabled={percent === 100} title={tip('actualSize', 'Actual size')}>
             100%
           </button>

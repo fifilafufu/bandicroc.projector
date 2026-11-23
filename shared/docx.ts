@@ -67,7 +67,8 @@ export const paragraphText = (paragraph: Element): string => pieces(paragraph).m
 /**
  * Changes a paragraph's text to `text`, touching only the part that differs: text before and after it keeps its runs
  * and their formatting. New text typed over old text (an answer over its ____ line) takes that text's formatting; added
- * text takes the formatting of the text it follows. In an empty paragraph it gets the paragraph's own text formatting,
+ * text takes the formatting of the text it follows. In an empty paragraph it gets the paragraph's own text formatting
+ * (in black, its colour left out),
  * with the font and size it doesn't set taken from `nearby` (`nearbyFont`), so an answer matches the question above it.
  */
 export function setParagraphText(paragraph: Element, text: string, nearby: Element[] = []): void {
@@ -152,6 +153,9 @@ export function setParagraphText(paragraph: Element, text: string, nearby: Eleme
     const copy = rPr ? (rPr.cloneNode(true) as Element) : make('rPr')
     // Marks of tracked changes belong to the paragraph mark, not to new text.
     for (const child of kids(copy)) if (['ins', 'del', 'moveFrom', 'moveTo', 'rPrChange'].includes(child.localName)) copy.removeChild(child)
+    // An answer is written in black (automatic), whatever colour the teacher gave the empty line: the Text swatches
+    // colour it on purpose.
+    for (const child of kids(copy)) if (child.localName === 'color') copy.removeChild(child)
     for (const part of nearby) if (!kids(copy).some((el) => el.localName === part.localName)) copy.appendChild(part.cloneNode(true))
     if (kids(copy).length > 0) run.appendChild(copy)
     for (const node of nodesFor(added)) run.appendChild(node)
