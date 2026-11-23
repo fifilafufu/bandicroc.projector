@@ -119,7 +119,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     // The zen day panel keeps its own fill (the scene must read through it) and gets the glass shine and edges.
     `html:root .zen-panel{background-image:linear-gradient(115deg, ${hi(dark ? 10 : 30)} 0%, ${hi(dark ? 3 : 8)} 36%, transparent 36.3%);border-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 50)},0 10px 30px rgba(0,0,0,.25)}`,
     // The zen bar across the top is the same glass: a shine streak, a bright top edge and a light line under it.
-    `html:root .zen-bar{background-image:linear-gradient(100deg, ${hi(dark ? 10 : 30)} 0%, ${hi(dark ? 3 : 8)} 30%, transparent 30.3%);border-bottom-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)}}`,
+    // The shine fades out softly: on a short bar a hard edge reads as a stray rectangle on the glass.
+    `html:root .zen-bar{background-image:linear-gradient(100deg, ${hi(dark ? 10 : 30)} 0, ${hi(dark ? 3 : 8)} 160px, transparent 340px);border-bottom-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)}}`,
     // The zen text plate keeps its fill (its text is checked at 7:1 on it) and gets the glass edge and shine.
     `html:root .zen-hero{background-image:linear-gradient(115deg, ${hi(dark ? 10 : 28)} 0%, ${hi(dark ? 3 : 8)} 40%, transparent 40.3%);backdrop-filter:blur(10px) saturate(1.4);border:1px solid ${hi(dark ? 22 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)},0 10px 28px rgba(0,0,0,.2)}`,
     // The breathing circle as a glass orb: a shine across its top, clear of its label.
