@@ -12,6 +12,8 @@ export interface Answer {
   text?: string
   /** Highlights and text colours, on letters of the new text. */
   looks: { from: number; to: number; look: TextLook }[]
+  /** An empty line an answer above has used up: it is left out of the file, so the answer takes its place. */
+  remove?: boolean
 }
 
 function parseXml(text: string): Document {
@@ -61,9 +63,17 @@ export async function withAnswers(bytes: Uint8Array, answers: Answer[], owner: s
   const paragraphs = blockParagraphs(doc)
   for (const answer of answers) {
     const paragraph = paragraphs[answer.index]
-    if (!paragraph) continue
+    if (!paragraph || answer.remove) continue
     if (answer.text !== undefined) setParagraphText(paragraph, answer.text, nearbyFont(paragraphs, answer.index))
     for (const { from, to, look } of answer.looks) setRangeLook(paragraph, from, to, look)
+  }
+  // Used-up empty lines go after the answers are in, so every place above still matches the screen; a table cell
+  // always keeps at least one paragraph, as Word needs.
+  for (const answer of answers) {
+    const paragraph = paragraphs[answer.index]
+    if (!answer.remove || !paragraph?.parentNode) continue
+    const siblings = Array.from(paragraph.parentNode.childNodes).filter((n) => (n as Element).localName === 'p')
+    if (siblings.length > 1) paragraph.parentNode.removeChild(paragraph)
   }
   // Last, so the places of the paragraphs above are still the ones on screen.
   setOwnerLine(doc, owner)
@@ -75,7 +85,14 @@ export function shownText(el: Node): string {
   if (el.nodeType === Node.TEXT_NODE) return (el as Text).data
   if (el.nodeName === 'BR') return '\n'
   let out = ''
-  for (const child of el.childNodes) out += shownText(child)
+  for (const child of el.childNodes) {
+    // A line typed with Enter can come as a block of its own (Chromium wraps it in a div): it starts on a new line,
+    // and an empty one holds just a line break.
+    if (child.nodeName === 'DIV') {
+      const line = shownText(child)
+      out += (out === '' ? '' : '\n') + (line === '\n' ? '' : line)
+    } else out += shownText(child)
+  }
   return out
 }
 

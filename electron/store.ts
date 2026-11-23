@@ -144,6 +144,7 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.folderNames !== 'object' || settings.folderNames === null || Array.isArray(settings.folderNames)) settings.folderNames = {}
   if (!Array.isArray(settings.hiddenNames)) settings.hiddenNames = []
   if (typeof settings.hideDaysOff !== 'boolean') settings.hideDaysOff = false
+  if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights

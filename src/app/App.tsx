@@ -301,7 +301,7 @@ export function App() {
       <div className="app">
         {topBar}
         {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>

@@ -11,6 +11,7 @@ import { useIdle } from './useIdle'
 import { applyLook, hasMarks, HIGHLIGHTS, INKS, looksOf } from './fillTools'
 import { forViewing, sameLetters, shownText, withAnswers, type Answer } from './worksheet'
 import { ZOOM_STEP } from './zoom'
+import { fitBox, hasRoomForLine, isSpare, isUsedUp, sizeSpare, splitBox } from './answerRoom'
 import { errorText } from '../app/errorText'
 
 const IDLE_MS = 2000
@@ -38,6 +39,9 @@ interface Props {
   leaveGuard: React.RefObject<LeaveGuard | null>
   ownerName: string
   onOwnerName: (name: string) => Promise<unknown>
+  /** Answer boxes grow with each new line; off, a new line uses up an empty line under the box. */
+  grows: boolean
+  onGrowsChange: (grows: boolean) => void
 }
 
 /** What a paragraph says now. A line break the browser leaves at the end of a typed-in paragraph isn't text. */
@@ -60,7 +64,7 @@ function answerOf(spot: Spot, now: string): string {
  * Word (.docx) viewer: the file's pages laid out close to Word. Ctrl+wheel or +/− to zoom (50–300%). Fill in makes its
  * paragraphs and table cells typable; Save writes them into a copy in "My notes", and the original is only read.
  */
-export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName }: Props) {
+export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName, grows, onGrowsChange }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pagesRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -135,6 +139,13 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           if (font?.family) el.style.fontFamily = `"${font.family.replace(/["\\]/g, '')}"`
           if (font?.points) el.style.fontSize = `${font.points}pt`
         })
+        // Empty lines under an empty box are its room to write in, not boxes of their own.
+        const empty = new Set(found.filter((s) => shownText(s.el).trim() === '').map((s) => s.el))
+        for (const { el } of found) {
+          if (!empty.has(el) || !empty.has(el.previousElementSibling as HTMLElement)) continue
+          el.dataset.spare = '1'
+          sizeSpare(el)
+        }
         base.current = bytes
         spots.current = found
         setDirty(false)
@@ -151,20 +162,56 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   // Fill in: the paragraphs take typing (plain text only, so nothing pasted brings its own look).
   useEffect(() => {
     if (state !== 'ready') return
-    const empty = new Set(spots.current.filter((s) => shownText(s.el).trim() === '').map((s) => s.el))
     for (const { el } of spots.current) {
-      // Empty lines left for an answer are one place to type, the first: it grows as the answer does.
-      const spare = empty.has(el) && empty.has(el.previousElementSibling as HTMLElement)
-      if (fill && !spare) {
+      // Empty lines left for an answer are its room, not places of their own (Shift+Enter makes one a box).
+      if (fill && !isSpare(el)) {
         el.setAttribute('contenteditable', 'plaintext-only')
         el.classList.add('fill-spot')
-        el.classList.toggle('fill-empty', empty.has(el))
+        el.classList.toggle('fill-empty', shownText(el).trim() === '')
       } else {
         el.removeAttribute('contenteditable')
         el.classList.remove('fill-spot', 'fill-empty')
       }
     }
   }, [fill, state])
+
+  // Grow on shows every empty line again; off, each box gives up the ones its answer has taken.
+  useEffect(() => {
+    if (state !== 'ready') return
+    for (const { el } of spots.current) if (!isSpare(el)) fitBox(el, grows)
+  }, [grows, state])
+
+  /** After typing: the box's empty lines follow its answer, and the box shows whether it's empty. */
+  function onTyped(e: React.FormEvent) {
+    const box = (e.target as HTMLElement).closest<HTMLElement>('.fill-spot')
+    if (!box) return
+    setDirty(true)
+    box.classList.toggle('fill-empty', shownText(box).trim() === '')
+    fitBox(box, grows)
+  }
+
+  /** Enter: a new line in this box only. With Grow off it needs an empty line under the box to take. */
+  function newLine(box: HTMLElement) {
+    if (!grows && !hasRoomForLine(box)) {
+      setToast({ text: 'No room left in this box. Turn on Grow to add more lines.', error: false })
+      return
+    }
+    document.execCommand('insertText', false, '\n')
+  }
+
+  /** Shift+Enter: the empty line right under this box becomes a new box, when it's free. */
+  function newBox(box: HTMLElement) {
+    const split = splitBox(box)
+    if (!split) {
+      setToast({ text: 'There’s no free line right under this box for a new one.', error: false })
+      return
+    }
+    split.setAttribute('contenteditable', 'plaintext-only')
+    split.classList.add('fill-spot', 'fill-empty')
+    fitBox(box, grows)
+    fitBox(split, grows)
+    split.focus()
+  }
 
   function toggleFill() {
     // Filling in goes on from my copy, when there is one.
@@ -186,6 +233,11 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
       for (const spot of spots.current) {
         const now = textNow(spot)
         const textChanged = sameLetters(now) !== sameLetters(spot.shown)
+        // An empty line an answer above has used up is left out of the file.
+        if (isUsedUp(spot.el)) {
+          answers.push({ index: spot.index, looks: [], remove: true })
+          continue
+        }
         if (!textChanged && !hasMarks(spot.el)) continue
         answers.push({ index: spot.index, text: textChanged ? answerOf(spot, now) : undefined, looks: looksOf(spot.el, now.length) })
       }
@@ -233,10 +285,16 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
       }
       const typing = (e.target as HTMLElement | null)?.isContentEditable
       if (typing && !e.ctrlKey && !e.altKey && !e.metaKey) {
-        // Typing never reaches the app's own keys. Esc and Enter finish the paragraph (it stays one paragraph).
+        // Typing never reaches the app's own keys. Enter: a new line in this box; Shift+Enter: a new box under it;
+        // Esc finishes.
         e.stopPropagation()
-        if (e.key === 'Enter') e.preventDefault()
-        if (e.key === 'Escape' || e.key === 'Enter') (e.target as HTMLElement).blur()
+        const box = (e.target as HTMLElement).closest<HTMLElement>('.fill-spot')
+        if (e.key === 'Enter' && box) {
+          e.preventDefault()
+          if (e.shiftKey) newBox(box)
+          else newLine(box)
+        }
+        if (e.key === 'Escape') (e.target as HTMLElement).blur()
         return
       }
       const keys: [ShortcutId, () => void][] = [
@@ -252,7 +310,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [zoomBy, fill, save])
+  }, [zoomBy, fill, save, grows])
 
   // Leaving the file or closing the app with unsaved answers asks first.
   useEffect(() => {
@@ -307,30 +365,31 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   return (
     <div className="stage stage-docx" onPointerMove={wake}>
       <div ref={scrollRef} className="docx-scroll">
-        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={() => setDirty(true)} />
+        <div ref={pagesRef} className={`docx-pages${fill ? ' filling' : ''}`} style={{ zoom }} onClickCapture={onPagesClick} onInput={onTyped} />
       </div>
       {state === 'loading' && <span className="spinner stage-spinner" role="status" aria-label="Opening" />}
       {toast && <Toast text={toast.text} error={toast.error} />}
-      {state === 'ready' && fill && (
-        // Clicking the toolbar must not take the selection or the place being typed in away.
-        <div className="test-toolbar overlay fill-toolbar" role="toolbar" aria-label="Fill in" onPointerDown={(e) => e.preventDefault()}>
-          <span className="test-toolbar-label">Highlight</span>
-          {HIGHLIGHTS.map((h) => (
-            <button key={h.value} className="overlay-btn swatch-btn" onClick={() => look({ hl: h.value })} title={h.value === 'none' ? 'Take the highlight off the selected text' : `Highlight the selected text: ${h.name.toLowerCase()}`} aria-label={h.name}>
-              <span className={`swatch${h.value === 'none' ? ' swatch-none' : ''}`} style={{ background: h.css }} />
-            </button>
-          ))}
-          <span className="overlay-sep" />
-          <span className="test-toolbar-label">Text</span>
-          {INKS.map((ink) => (
-            <button key={ink.value} className="overlay-btn swatch-btn" onClick={() => look({ ink: ink.value })} title={`Colour the selected text: ${ink.name.toLowerCase()}`} aria-label={`${ink.name} text`}>
-              <span className="swatch" style={{ background: ink.css }} />
-            </button>
-          ))}
-        </div>
-      )}
       {state === 'ready' && (
-        <div className={`viewer-toolbar overlay${idle && !fill ? ' idle' : ''}`} onPointerEnter={wake}>
+        // While filling in, clicking the toolbar must not take the selection or the place being typed in away.
+        <div className={`viewer-toolbar overlay${idle && !fill ? ' idle' : ''}`} onPointerEnter={wake} onPointerDown={fill ? (e) => e.preventDefault() : undefined} role="toolbar" aria-label="Word file">
+          {fill && (
+            <>
+              <span className="test-toolbar-label">Highlight</span>
+              {HIGHLIGHTS.map((h) => (
+                <button key={h.value} className="overlay-btn swatch-btn" onClick={() => look({ hl: h.value })} title={h.value === 'none' ? 'Take the highlight off the selected text' : `Highlight the selected text: ${h.name.toLowerCase()}`} aria-label={h.name}>
+                  <span className={`swatch${h.value === 'none' ? ' swatch-none' : ''}`} style={{ background: h.css }} />
+                </button>
+              ))}
+              <span className="overlay-sep" />
+              <span className="test-toolbar-label">Text</span>
+              {INKS.map((ink) => (
+                <button key={ink.value} className="overlay-btn swatch-btn" onClick={() => look({ ink: ink.value })} title={`Colour the selected text: ${ink.name.toLowerCase()}`} aria-label={`${ink.name} text`}>
+                  <span className="swatch" style={{ background: ink.css }} />
+                </button>
+              ))}
+              <span className="overlay-sep" />
+            </>
+          )}
           <button
             className={`overlay-btn overlay-text-btn${fill ? ' toggled' : ''}`}
             onClick={toggleFill}
@@ -343,6 +402,16 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
           {fill && (
             <button className="overlay-btn overlay-text-btn" onClick={() => void save()} disabled={!dirty || saving} title={tip('save', 'Save your copy in My notes')}>
               {saving ? 'Saving…' : 'Save'}
+            </button>
+          )}
+          {fill && (
+            <button
+              className={`overlay-btn overlay-text-btn${grows ? ' toggled' : ''}`}
+              onClick={() => onGrowsChange(!grows)}
+              aria-pressed={grows}
+              title={grows ? 'Grow is on: answer boxes get taller with each new line. Click to keep them their size' : 'Grow is off: a new line uses an empty line under the box, so the worksheet keeps its size. Click to let boxes grow'}
+            >
+              Grow
             </button>
           )}
           <span className="overlay-sep" />

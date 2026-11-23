@@ -16,6 +16,9 @@ interface Props {
   leaveGuard: React.RefObject<LeaveGuard | null>
   pdfSidebar: boolean
   onPdfSidebarChange: (shown: boolean) => void
+  /** Fill in: answer boxes grow with each new line. */
+  fillGrows: boolean
+  onFillGrowsChange: (grows: boolean) => void
   /** My name, at the start of the file name of a filled-in worksheet. */
   ownerName: string
   onOwnerName: (name: string) => Promise<unknown>
@@ -25,7 +28,7 @@ export function Viewer(props: Props) {
   // Keyed by file, so test mode and marks start fresh for each file.
   const key = `${props.file.path}|${props.notes}`
   // A Word file has no marks: it is filled in, as a copy.
-  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} />
+  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
 }
 

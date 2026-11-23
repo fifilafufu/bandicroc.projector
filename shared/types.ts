@@ -34,6 +34,8 @@ export interface Settings {
   categoryView: CategoryView
   /** Page thumbnails sidebar in the PDF viewer is shown. */
   pdfSidebar: boolean
+  /** Fill in: a worksheet's answer boxes grow with each new line; off, a new line uses the empty lines below instead. */
+  fillGrows: boolean
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -101,6 +103,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hiddenNames: [],
   categoryView: 'list',
   pdfSidebar: true,
+  fillGrows: false,
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,

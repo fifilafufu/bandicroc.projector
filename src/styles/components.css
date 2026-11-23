@@ -1012,8 +1012,8 @@ button.card {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-/* Fill in: the marks toolbar. */
-.fill-toolbar .test-toolbar-label {
+/* Fill in: the Highlight and Text swatches at the left of the bottom toolbar. */
+.viewer-toolbar .test-toolbar-label {
   padding: 0 4px 0 8px;
 }
 .swatch-none {
