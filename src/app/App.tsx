@@ -18,7 +18,7 @@ import { categoryLabel, Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import { cleanLatitude } from '../../shared/sun'
-import { useDayMinute } from './dayClock'
+import { setDevMode, useDayMinute } from './dayClock'
 import { pressed, setShortcutMap } from './shortcuts'
 import { dialogOpen, useWindowKeys } from './keys'
 
@@ -134,6 +134,10 @@ export function App() {
   useEffect(() => {
     window.api.getSettings().then(setSettings)
   }, [])
+
+  // Dev mode (the Test time and Test date panel) follows the setting typed in Settings.
+  const devMode = settings?.devMode ?? false
+  useEffect(() => setDevMode(devMode), [devMode])
 
   // Watched together; a folder that's missing is skipped by the watcher.
   const watched = settings?.mainFolders.join('\n') ?? ''
@@ -347,7 +351,7 @@ export function App() {
             </main>
           </div>
         )}
-        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} onClose={closeSettings} />}
         {appearanceOpen && themes && (
           <AppearanceDialog
             themeId={settings.themeId}

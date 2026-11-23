@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cleanOwnerName } from '../../shared/docx'
 import type { ShortcutMap } from '../../shared/shortcuts'
 import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
@@ -14,6 +14,11 @@ import { errorText } from '../app/errorText'
 type Page = 'calendar' | 'shortcuts' | 'reset' | 'backup'
 
 /** Settings: one row per part, each opened from its own button. */
+/** Typed in Settings, they turn dev mode (the Test time and Test date panel) on and off. */
+const DEV_ON = 'DEV.MODE.NOW'
+const DEV_OFF = 'DEV.MODE.GONE'
+const DEV_LONGEST = Math.max(DEV_ON.length, DEV_OFF.length)
+
 export function SettingsDialog({
   ownerName,
   onOwnerNameChange,
@@ -32,6 +37,7 @@ export function SettingsDialog({
   onOpenAppearance,
   toursSeen,
   onShowTours,
+  onDevModeChange,
   onClose
 }: {
   /** My name, at the start of the file name of a filled-in worksheet. */
@@ -53,9 +59,29 @@ export function SettingsDialog({
   /** Some tour was seen already, so there is something to show again. */
   toursSeen: boolean
   onShowTours: () => void
+  /** The hidden dev mode switch, typed in Settings. */
+  onDevModeChange: (on: boolean) => void
   onClose: () => void
 }) {
   const [page, setPage] = useState<Page | null>(null)
+  const [devNote, setDevNote] = useState<string | null>(null)
+  // A hidden switch: typing DEV.MODE.NOW anywhere in Settings turns dev mode on, DEV.MODE.GONE turns it off.
+  const devChange = useRef(onDevModeChange)
+  devChange.current = onDevModeChange
+  useEffect(() => {
+    let typed = ''
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.length !== 1) return
+      typed = (typed + e.key.toUpperCase()).slice(-DEV_LONGEST)
+      const on = typed.endsWith(DEV_ON) ? true : typed.endsWith(DEV_OFF) ? false : null
+      if (on === null) return
+      typed = ''
+      devChange.current(on)
+      setDevNote(on ? 'Dev mode is on: Test time and Test date show on the Calendar.' : 'Dev mode is off.')
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
   const back = () => setPage(null)
   const [nameText, setNameText] = useState(ownerName)
 
@@ -133,6 +159,11 @@ export function SettingsDialog({
           </button>
         </Row>
       </section>
+      {devNote && (
+        <p className="helper" role="status">
+          {devNote}
+        </p>
+      )}
     </Dialog>
   )
 }

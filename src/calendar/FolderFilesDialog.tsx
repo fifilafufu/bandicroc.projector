@@ -19,8 +19,8 @@ type Held = { file: string; x: number; y: number; startX: number; startY: number
 
 /**
  * The files of a pinned folder, block by block: untick to leave a file out, drag to reorder, to move it to
- * another block or to a block of its own, Files per block to regroup, Starts on for the block that gets the first
- * files. The drag follows the pointer by hand (not the browser's drag and drop), so the mouse wheel keeps
+ * another block or to a block of its own. Starts on and Files per block are set in the block dialog, under the
+ * folder. The drag follows the pointer by hand (not the browser's drag and drop), so the mouse wheel keeps
  * scrolling while a file is held.
  */
 export function FolderFilesDialog({
@@ -199,31 +199,6 @@ export function FolderFilesDialog({
       <p className="helper">
         📁 {folder}. Drag a file to change its place, move it to another block or between two blocks for a block of its own; the mouse wheel scrolls while you drag. Untick a file to leave it out. A block with a typed topic, such as a test, gets no files.
       </p>
-      <div className="block-fields">
-        <label className="lesson-field lesson-field-title">
-          <span className="field-label">Starts on</span>
-          <select className="input" value={start} onChange={(e) => set({ start: e.target.value })}>
-            {classes.map((c) => (
-              <option key={`${c.blockId}:${c.date}`} value={c.date}>
-                {dayLabel(c.date, now)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="lesson-field">
-          <span className="field-label">Files per block</span>
-          <input
-            className="input every-days"
-            type="number"
-            min={1}
-            value={perClass}
-            onChange={(e) => {
-              const size = Math.max(1, Math.floor(Number(e.target.value)) || 1)
-              set({ perClass: size, groups: chunk(groups.flat(), size) })
-            }}
-          />
-        </label>
-      </div>
       <div className="folder-panes">
         <div className="folder-groups" ref={list}>
           {groups.map((group, i) => [

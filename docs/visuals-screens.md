@@ -36,7 +36,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Breathing circle 96px, only while running: the plate a step further from the text colour, with a 2px ring in the text colour at 22%, its label in the plate's text colour (≥ 7:1 at every minute); a button beside Breathe shows the seconds (4-4-4-4)
 - Day panel: frosted glass, surface 72% over the scene blurred 6px (day column 55%), at most 420px or 46% of the card
 - Zen 2: 4 hours, now line in the middle, above it dimmed, sliding 1 second per minute, block text 15px
-- Test time and Test date sliders with that date's sunrise and sunset: dashed plate at the bottom (in Week view too), only when running from the project, shared by both views until the Calendar closes. The time moves the now line and passed time; the date moves only the sun clock, not the calendar
+- Test time and Test date sliders with that date's sunrise and sunset: dashed plate at the bottom (in Week view too), only in dev mode (type DEV.MODE.NOW anywhere in Settings to show it, DEV.MODE.GONE to hide it; remembered, off by default), shared by both views until the Calendar closes. The time moves the now line and passed time; the date moves only the sun clock, not the calendar
 - Below 760px: panel under the clock, clock 44px
 
 ## Viewer and notes mode

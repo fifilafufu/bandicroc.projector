@@ -36,6 +36,8 @@ export interface Settings {
   pdfSidebar: boolean
   /** Fill in: a worksheet's answer boxes grow with each new line; off, a new line uses the empty lines below instead. */
   fillGrows: boolean
+  /** Dev mode: the Test time and Test date panel. Typed in Settings: DEV.MODE.NOW turns it on, DEV.MODE.GONE off. */
+  devMode: boolean
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -104,6 +106,7 @@ export const DEFAULT_SETTINGS: Settings = {
   categoryView: 'list',
   pdfSidebar: true,
   fillGrows: false,
+  devMode: false,
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,

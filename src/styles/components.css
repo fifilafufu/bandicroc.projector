@@ -3063,6 +3063,18 @@ button.home-calendar {
   gap: 8px;
   align-items: flex-end;
 }
+/* Several times a day: From, To and How long keep their space, unseen, so Times a day stays where it was. */
+.lesson-field.times-hidden {
+  position: relative;
+  visibility: hidden;
+}
+.times-hidden > .times-below {
+  visibility: visible;
+  position: absolute;
+  left: 0;
+  bottom: 10px;
+  white-space: nowrap;
+}
 .block-emoji {
   width: 64px;
   flex-shrink: 0;

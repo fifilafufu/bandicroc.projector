@@ -8,7 +8,7 @@ import { weekdayOf } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour, TourContext } from '../tour/Tour'
 import { DialogSection, useSections } from './DialogSection'
-import { clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, withFolderFiles, type ClassSlot, type FolderLayout } from '../../shared/folders'
+import { chunk, clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, withFolderFiles, type ClassSlot, type FolderLayout } from '../../shared/folders'
 import { FolderFilesDialog } from './FolderFilesDialog'
 import { EmojiChooser } from './EmojiChooser'
 import { CalendarFiles, folderFiles } from './files'
@@ -108,6 +108,27 @@ export function BlockDialog({
   // The files of the clicked class, as changed here.
   const [classFiles, setClassFiles] = useState(item?.files ?? [])
   const classFilesChanged = classFiles.join('|') !== (item?.files ?? []).join('|')
+
+  /**
+   * The pinned folder's files as they go on the blocks now (set in Files… or here, else as they start), and the
+   * blocks they can start on: for Starts on and Files per block, shown right under the folder.
+   */
+  function folderPlan(): { shown: FolderLayout; classes: ClassSlot[] } | null {
+    if (!block.folder || !Array.isArray(folderList) || repeat === 'once') return null
+    const today = dayKey(new Date())
+    const now = { ...result(), id: draft.id ?? 'new' } as TimeBlock
+    const shown = layout ?? startingLayout(blocks, records, daysOff, now, folderList, today)
+    const classes = upcomingClasses(blocks, records, daysOff, now, today, folderList.length * 2 + 20).filter((c) => !c.topic)
+    return { shown, classes }
+  }
+
+  /** A change to Starts on or Files per block: kept as the layout the block is saved with. */
+  function changePlan(shown: FolderLayout, patch: Partial<FolderLayout>) {
+    const next = { ...shown, ...patch }
+    if (patch.perClass) next.groups = chunk(shown.groups.flat(), patch.perClass)
+    setLayout(next)
+    set({ folderStart: next.start, perClass: next.perClass, leftOut: next.leftOut })
+  }
 
   /** Opens the Files dialog for `folder` with the block as set now. `fresh`: a folder just picked, which starts clean. */
   async function arrange(folder: string, fresh: boolean) {
@@ -505,22 +526,21 @@ export function BlockDialog({
                 <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </label>
             )}
-            {!several && (
-              <>
-                <label className="lesson-field">
-                  <span className="field-label">From</span>
-                  <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
-                </label>
-                <label className="lesson-field">
-                  <span className="field-label">To</span>
-                  <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
-                </label>
-                <label className="lesson-field">
-                  <span className="field-label">How long</span>
-                  <LengthInput value={block.end - block.start} max={DAY_MINUTES - block.start} onChange={(minutes) => set({ end: block.start + minutes })} />
-                </label>
-              </>
-            )}
+            {/* With several times their rows below take From, To and How long: these stay as empty space with a note,
+                so Times a day keeps its place. */}
+            <label className={`lesson-field${several ? ' times-hidden' : ''}`} aria-hidden={several}>
+              <span className="field-label">From</span>
+              <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
+              {several && <span className="helper times-below">Each time has its own row below.</span>}
+            </label>
+            <label className={`lesson-field${several ? ' times-hidden' : ''}`} aria-hidden={several}>
+              <span className="field-label">To</span>
+              <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
+            </label>
+            <label className={`lesson-field${several ? ' times-hidden' : ''}`} aria-hidden={several}>
+              <span className="field-label">How long</span>
+              <LengthInput value={block.end - block.start} max={DAY_MINUTES - block.start} onChange={(minutes) => set({ end: block.start + minutes })} />
+            </label>
             {repeat !== 'once' && (
               <label className="lesson-field">
                 <span className="field-label">Times a day</span>
@@ -723,6 +743,35 @@ export function BlockDialog({
               )}
             </div>
           )}
+          {(() => {
+            const plan = folderPlan()
+            if (!plan) return null
+            const { shown, classes } = plan
+            return (
+              <div className="block-fields">
+                <label className="lesson-field lesson-field-title">
+                  <span className="field-label">Starts on</span>
+                  <select className="input" value={shown.start} onChange={(e) => changePlan(shown, { start: e.target.value })}>
+                    {classes.map((c) => (
+                      <option key={`${c.blockId}:${c.date}`} value={c.date}>
+                        {dayLabel(c.date, new Date())}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="lesson-field">
+                  <span className="field-label">Files per block</span>
+                  <input
+                    className="input every-days"
+                    type="number"
+                    min={1}
+                    value={shown.perClass}
+                    onChange={(e) => changePlan(shown, { perClass: Math.max(1, Math.floor(Number(e.target.value)) || 1) })}
+                  />
+                </label>
+              </div>
+            )
+          })()}
           {repeat !== 'once' && (
             <p className="helper">
               {folderNote ??
@@ -732,7 +781,7 @@ export function BlockDialog({
                     ? 'Its files go on the blocks one by one, in name order, as their topics.'
                     : folderList === 'missing'
                       ? 'This folder can’t be found. It may have been moved or renamed.'
-                      : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Files… picks which ones, their order and the first block. Files added later join at the end.`)}
+                      : `${folderList === null ? 'Its files go' : folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Starts on picks the first block; Files… picks which files and their order. Files added later join at the end.`)}
             </p>
           )}
           {item && showDay && (

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { sunClock } from '../../shared/sun'
 
 /**
- * Test time and Test date (dev only, never saved), shared by the Week and Zen views and the day themes.
+ * Test time and Test date (dev mode only, never saved), shared by the Week and Zen views and the day themes.
  * The time moves "now" in the calendar; the date moves only the sun (shared/sun.ts), not the calendar's days.
  * Both are cleared when the Calendar closes.
  */
@@ -10,6 +10,30 @@ let testMinute: number | null = null
 let testDate: Date | null = null
 const listeners = new Set<() => void>()
 const tell = () => listeners.forEach((listener) => listener())
+
+let devMode = false
+
+/** Dev mode on or off (from settings). Off also puts the clock back to the real time. */
+export function setDevMode(on: boolean): void {
+  if (on === devMode) return
+  devMode = on
+  if (!on) {
+    testMinute = null
+    testDate = null
+  }
+  tell()
+}
+
+/** Whether dev mode is on, kept up to date. */
+export function useDevMode(): boolean {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const update = () => setTick((n) => n + 1)
+    listeners.add(update)
+    return () => void listeners.delete(update)
+  }, [])
+  return devMode
+}
 
 export function setTestMinute(minute: number | null): void {
   if (minute === testMinute) return

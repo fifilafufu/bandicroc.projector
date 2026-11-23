@@ -92,7 +92,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'block-repeat', title: 'When it repeats', text: 'Every day in one click, weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or How long: pick one or type your own, such as 40 or 2h 40m. Times a day sets up several of the same block in one go, like five meals, each with its own time and length.' },
     { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click the block, its topic, and whether you can tick it off.', tryIt: 'Type a note to try it.' },
-    { target: 'block-folder', title: 'Pinned folder', text: 'Pin a folder from your materials and its files go on the next blocks, so a block opens its files with one click. Files… lets you leave files out, drag them into your own order, put several on one block and pick the first one.' },
+    { target: 'block-folder', title: 'Pinned folder', text: 'Pin a folder from your materials and its files go on the next blocks, so a block opens its files with one click. Starts on and Files per block are right under it; Files… lets you leave files out, drag them into your own order and put several on one block.' },
     { target: 'block-lesson', title: 'Has a tick circle', text: 'Gives the block a circle in the calendar, so you can tick it off: click once for started, again for done.' },
     { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block from every day it repeats on.' }
   ],
