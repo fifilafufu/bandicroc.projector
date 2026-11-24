@@ -3347,6 +3347,11 @@ button.home-calendar {
 .block-break-block {
   z-index: 1;
   cursor: pointer;
+  /* Bands of a block's own breaks let the mouse through to the block; a block shown as a break takes it itself. */
+  pointer-events: auto;
+}
+.week:not(.viewing) .block-break-block {
+  cursor: grab;
 }
 .block-break-block .block-break-label::before {
   display: none;
