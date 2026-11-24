@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { breaksIn, evenTimes, followPreset, spreadFrom, parseLength, shownTitle, withDayTimes } from '../shared/blocks'
+import { breaksIn, evenTimes, followPreset, spreadFrom, parseLength, shownTitle, timesOfDay, withDayTimes } from '../shared/blocks'
 import type { TimeBlock } from '../shared/types'
+import { rescheduleFrom } from '../shared/series'
+import { classesInWeek } from '../shared/classes'
 
 describe('a length typed by hand', () => {
   it('reads minutes, hours and both', () => {
@@ -133,5 +135,63 @@ describe('spreadFrom', () => {
   it('leaves out times before midnight, and keeps this one', () => {
     const own = t(120, 'own')
     expect(spreadFrom([t(0, 'a'), own], own, 210, 30, 'before').map((x) => x.id)).toEqual(['own'])
+  })
+})
+
+describe('several times a day, some moved "from now on"', () => {
+  // Meal 1 and Meal 2 were dragged earlier from the week of 23 Nov on: their earlier weeks are split off, sharing a series.
+  const look = { title: 'Meal', emoji: '🍎', color: 'red-mid', weekday: 1, group: 'g' }
+  const blocks: TimeBlock[] = [
+    { ...look, id: 'm1old', part: 'Meal 1', start: 570, end: 600, series: 'm1old', schedule: { kind: 'weekdays', weekdays: [1], until: '2026-11-21' } },
+    { ...look, id: 'm1', part: 'Meal 1', start: 540, end: 570, series: 'm1old', schedule: { kind: 'weekdays', weekdays: [1], from: '2026-11-22' } },
+    { ...look, id: 'm2old', part: 'Meal 2', start: 810, end: 840, series: 'm2old', schedule: { kind: 'weekdays', weekdays: [1], until: '2026-11-21' } },
+    { ...look, id: 'm2', part: 'Meal 2', start: 780, end: 840, series: 'm2old', schedule: { kind: 'weekdays', weekdays: [1], from: '2026-11-22' } },
+    { ...look, id: 'm3', part: 'Meal 3', start: 1050, end: 1080 },
+    { ...look, id: 'm4', part: 'Meal 4', start: 1290, end: 1320 }
+  ]
+
+  it('the dialog lists each time once, as it is on the clicked date', () => {
+    expect(timesOfDay(blocks, blocks[1], '2026-11-24').map((b) => b.id)).toEqual(['m1', 'm2', 'm3', 'm4'])
+    expect(timesOfDay(blocks, blocks[0], '2026-11-17').map((b) => b.id)).toEqual(['m1old', 'm2old', 'm3', 'm4'])
+  })
+
+  it('saving the four times keeps their earlier weeks and their names', () => {
+    const times = timesOfDay(blocks, blocks[1], '2026-11-24').map((b) => ({ id: b.id, part: '', start: b.start, end: b.end }))
+    const { blocks: out, removed } = withDayTimes(blocks, blocks[1], times, () => 'new')
+    expect(removed).toEqual([])
+    expect(out.map((b) => [b.id, shownTitle(b), b.start])).toEqual([
+      ['m1old', 'Meal 1', 570],
+      ['m1', 'Meal 1', 540],
+      ['m2old', 'Meal 2', 810],
+      ['m2', 'Meal 2', 780],
+      ['m3', 'Meal 3', 1050],
+      ['m4', 'Meal 4', 1290]
+    ])
+  })
+
+  it('taking a time off removes its earlier weeks too', () => {
+    const times = timesOfDay(blocks, blocks[1], '2026-11-24').filter((b) => b.id !== 'm2').map((b) => ({ id: b.id, part: '', start: b.start, end: b.end }))
+    expect(withDayTimes(blocks, blocks[1], times, () => 'new').removed).toEqual(['m2old', 'm2'])
+  })
+
+  it('Mon–Fri on Meal 1 puts every meal on Mon–Fri at its own time, under its own name', () => {
+    // As the block dialog saves it: the opened time, then the others, then the times themselves.
+    const workDays = { kind: 'weekdays' as const, weekdays: [0, 1, 2, 3, 4] }
+    const cut = '2026-11-23'
+    let n = 0
+    const newId = () => `x${++n}`
+    const edited = { ...blocks[1], schedule: workDays }
+    let base = rescheduleFrom(blocks, [], edited, cut, [], newId).blocks
+    const times = timesOfDay(blocks, blocks[1], '2026-11-24').map((b) => ({ id: b.id, part: '', start: b.start, end: b.end }))
+    for (const t of times.filter((t) => t.id !== edited.id)) {
+      const other = base.find((b) => b.id === t.id)!
+      base = rescheduleFrom(base, [], { ...other, weekday: 0, schedule: workDays }, cut, [], newId).blocks.map((b) => (b.id === other.id && !b.series ? { ...b, series: b.id } : b))
+    }
+    const own = base.find((b) => b.id === edited.id)!
+    const out = withDayTimes(base, own, times, newId).blocks
+    const shown = (date: string) => classesInWeek(out, [], [], [date]).map((c) => `${shownTitle(c.block)} ${c.start}`).sort()
+    expect(shown('2026-11-25')).toEqual(['Meal 1 540', 'Meal 2 780', 'Meal 3 1050', 'Meal 4 1290'])
+    expect(shown('2026-11-27')).toEqual(['Meal 1 540', 'Meal 2 780', 'Meal 3 1050', 'Meal 4 1290'])
+    expect(shown('2026-11-17')).toEqual(['Meal 1 570', 'Meal 2 810', 'Meal 3 1050', 'Meal 4 1290'])
   })
 })

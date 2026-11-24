@@ -86,8 +86,14 @@ export interface DayTime {
 export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[], newId: () => string): { blocks: TimeBlock[]; removed: string[] } {
   const several = times.length > 1
   const group = several ? (block.group ?? newId()) : undefined
-  const kept = new Set(times.map((t) => t.id))
-  const removed = block.group ? all.filter((b) => b.group === block.group && b.id !== block.id && !kept.has(b.id)).map((b) => b.id) : []
+  // A time of the day can be several blocks (its earlier weeks, split off by a "from now on" change): they share a series,
+  // and the whole time goes only when none of its blocks is kept.
+  const rootOf = (id?: string) => {
+    const b = all.find((x) => x.id === id)
+    return b ? (b.series ?? b.id) : id
+  }
+  const kept = new Set([...times.map((t) => rootOf(t.id)), block.series ?? block.id])
+  const removed = block.group ? all.filter((b) => b.group === block.group && !kept.has(b.series ?? b.id)).map((b) => b.id) : []
   const tidy = (b: TimeBlock): TimeBlock => {
     const out = { ...b }
     for (const key of ['group', 'part', 'date', 'schedule'] as const) if (out[key] === undefined) delete out[key]
@@ -105,6 +111,33 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
     else blocks = [...blocks, tidy({ ...fresh, ...own, id: newId() })]
   })
   return { blocks, removed }
+}
+
+/**
+ * The times of a block that happens several times a day, one block per time of the day: a time split into earlier and
+ * later weeks (a "from now on" change) gives the block that runs on `date`, else its latest one. `block` stands for its own time.
+ * In time order.
+ */
+export function timesOfDay(blocks: TimeBlock[], block: TimeBlock, date: string): TimeBlock[] {
+  if (!block.group) return [block]
+  const own = block.series ?? block.id
+  const range = (b: TimeBlock): [string, string] => {
+    const s = b.schedule
+    if (s?.kind === 'dates') return [s.dates[0] ?? '', s.dates[s.dates.length - 1] ?? '']
+    return [s?.from ?? '', s?.until ?? '9999-12-31']
+  }
+  const byTime = new Map<string, TimeBlock>()
+  for (const b of blocks) {
+    if (b.group !== block.group) continue
+    const root = b.series ?? b.id
+    if (root === own) continue
+    const had = byTime.get(root)
+    const [from, until] = range(b)
+    const runs = from <= date && date <= until
+    const hadRuns = had !== undefined && range(had)[0] <= date && date <= range(had)[1]
+    if (!had || (runs && !hadRuns) || (!runs && !hadRuns && from > range(had)[0])) byTime.set(root, b)
+  }
+  return [block, ...byTime.values()].sort((a, b) => a.start - b.start)
 }
 
 /**

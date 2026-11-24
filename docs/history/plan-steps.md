@@ -347,6 +347,9 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 ## To do / known issues
 
+- [x] **Mon–Fri on a meal renumbers and moves the meals.** After Meal 1 and Meal 2 were dragged "from now on", setting Mon–Fri on a meal gave Meal 2, 4, 5, 6 at last week's times.
+  *Fix:* a dragged time keeps its earlier weeks as a block of its own in the same group, and the block dialog listed those as extra times (6 instead of 4), numbered them and gave the new Repeats to the old ones too. The dialog now lists one block per time of the day, the one on the clicked date (`timesOfDay` in `shared/blocks.ts`), and `withDayTimes` keeps a time's earlier weeks unless the whole time is taken off (`tests/dayTimes.test.ts`).
+
 - [x] **Week card ignores the theme.** The Week card (`.week-frame`, `cleanAt` in `shared/theme.ts`) is pinned to the theme's fixed day/night colours, so it stays dark on light themes. It must use the same colours as the rest of the app at every time of day, with its panel still clearly set apart from its border and the page.
   *Check:* with Sage, Preppy pink, Classic light and a day theme (Test time 12:00 and 23:00), the Week card matches the app's panels and its edge is clearly visible.
   *Fix:* the Week card no longer gets its own colour rule (`cleanAt` and `WEEK_FRAME` removed from `shared/theme.ts`). That rule, from the theme sheet loaded at start, stayed in place after a theme change, so the card kept dark night colours on light themes. Its edge is the border 20% toward the text colour, at least 1.4:1 against both the card and the page for every theme at every minute (test in `tests/themeDay.test.ts`).

@@ -1,6 +1,6 @@
 import { ColorChooser } from './ColorChooser'
 import { useContext, useEffect, useState } from 'react'
-import { DAY_MINUTES, firstCharacter, spreadFrom, parseTime, THIS_TIME, timeBoxValue, type DayTime } from '../../shared/blocks'
+import { DAY_MINUTES, firstCharacter, spreadFrom, parseTime, THIS_TIME, timeBoxValue, timesOfDay, type DayTime } from '../../shared/blocks'
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -171,7 +171,8 @@ export function BlockDialog({
   const allDays = repeat === 'weekly' && weekdays.length === 7
   const workDays = repeat === 'weekly' && weekdays.length === 5 && WORK_DAYS.every((d) => weekdays.includes(d))
   // Several times a day: the blocks set up together with this one, this one marked THIS_TIME. A numbered name shows as empty.
-  const mates = draft.group ? blocks.filter((b) => b.group === draft.group).sort((a, b) => a.start - b.start) : []
+  // A time with earlier weeks split off counts once: its block on the clicked date.
+  const mates = draft.group ? timesOfDay(blocks, { ...draft, id: draft.id ?? 'new' } as TimeBlock, clickedDate) : []
   const ownName = (part: string | undefined) => (part && !(part.startsWith(`${draft.title} `) && /^\d+$/.test(part.slice(draft.title.length + 1))) ? part : '')
   const [times, setTimes] = useState<DayTime[]>(() =>
     mates.length > 1 ? mates.map((b) => ({ id: b.id === draft.id ? THIS_TIME : b.id, part: ownName(b.part), start: b.start, end: b.end })) : [{ id: THIS_TIME, part: '', start: draft.start, end: draft.end }]
