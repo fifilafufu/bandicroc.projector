@@ -345,12 +345,12 @@ function CalendarSettings({
       </div>
       <div className="setting-line">
         <span className="field-label">
-          Week starts<Help>The first day of the week in the Week view, the month calendars and Time per block. Your blocks keep their days.</Help>
+          Week starts<Help>The first day of the week in the Week, Month and Year views, the month calendars and Time per block. Any day can start it. Your blocks keep their days.</Help>
         </span>
-        <div className="segmented" role="group" aria-label="Week starts">
+        <div className="segmented week-start" role="group" aria-label="Week starts">
           {WEEK_STARTS.map((start) => (
-            <button key={start} type="button" className={clock.weekStart === start ? 'active' : ''} aria-pressed={clock.weekStart === start} onClick={() => onClockChange({ weekStart: start })}>
-              {start === 'monday' ? 'Monday' : 'Sunday'}
+            <button key={start} type="button" className={clock.weekStart === start ? 'active' : ''} aria-pressed={clock.weekStart === start} title={start[0].toUpperCase() + start.slice(1)} onClick={() => onClockChange({ weekStart: start })}>
+              {start[0].toUpperCase() + start.slice(1, 3)}
             </button>
           ))}
         </div>

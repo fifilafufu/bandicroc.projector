@@ -16,7 +16,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Year view: the whole year as month rows of day cells with each block as a coloured dash (done filled), key dates, today; a click opens that week; overview tiles under it (most active month and weekday, most-done block, hours planned and done, key dates)
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi; smooth glossy Aero scenes on the Aero theme) following the real time of day, with clock, what's next, a calm line and box breathing
 - Tours: a short spotlight tour on each screen's first open, only on a new install
-- Settings: Appearance, Calendar (12- or 24-hour time, my time zone, week starts Sunday or Monday, latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, App folder (open, Change… moves it), All settings (one file to export, and import whole or by part), Reset everything
+- Settings: Appearance, Calendar (12- or 24-hour time, my time zone, week starts on any day, latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name, Main folders, App folder (open, Change… moves it), All settings (one file to export, and import whole or by part), Reset everything
 - Appearance: theme cards, Mode (System, Light, Dark) for every theme that has a dark and a light look, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme follows the document (in the viewer, the open file's colours, which can be saved as my own theme), Aero glass and gloss on every theme (not its sky), Aero zen scenes on or off, theme import/export
 
 ## 3. Stored data
