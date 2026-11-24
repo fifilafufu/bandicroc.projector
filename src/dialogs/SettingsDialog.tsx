@@ -10,6 +10,8 @@ import { BackupDialog } from './BackupDialog'
 import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
 import { errorText } from '../app/errorText'
+import { clockNow, TIME_FORMATS, WEEK_STARTS, type ClockSettings } from '../../shared/clock'
+import { ZonePicker } from '../components/ZonePicker'
 
 /** A long path as its last two folders, so the part that tells folders apart shows: "…\lekcje\Maths". */
 export function shortPath(path: string): string {
@@ -45,6 +47,8 @@ export function SettingsDialog({
   toursSeen,
   onShowTours,
   onDevModeChange,
+  clock,
+  onClockChange,
   onClose
 }: {
   /** My name, at the start of the file name of a filled-in worksheet. */
@@ -70,6 +74,9 @@ export function SettingsDialog({
   onShowTours: () => void
   /** The hidden dev mode switch, typed in Settings. */
   onDevModeChange: (on: boolean) => void
+  /** 12/24-hour, time zone and first day of the week. */
+  clock: ClockSettings
+  onClockChange: (patch: Partial<ClockSettings>) => void
   onClose: () => void
 }) {
   const [page, setPage] = useState<Page | null>(null)
@@ -170,6 +177,8 @@ export function SettingsDialog({
             onNotificationsChange={onNotificationsChange}
             breakNotifications={breakNotifications}
             onBreakNotificationsChange={onBreakNotificationsChange}
+            clock={clock}
+            onClockChange={onClockChange}
           />
         </div>
         <div className="wide-col">
@@ -283,8 +292,10 @@ function AppFolderRow() {
   )
 }
 
-/** Latitude, zen nights and notifications. */
+/** Time format, time zone, first day of the week, latitude, zen nights and notifications. */
 function CalendarSettings({
+  clock,
+  onClockChange,
   latitude,
   onLatitudeChange,
   nights,
@@ -302,13 +313,48 @@ function CalendarSettings({
   breakNotifications: boolean
   onNotificationsChange: (on: boolean) => void
   onBreakNotificationsChange: (on: boolean) => void
+  clock: ClockSettings
+  onClockChange: (patch: Partial<ClockSettings>) => void
 }) {
   // Typed freely, saved when it's a whole number in range.
   const [latText, setLatText] = useState(String(latitude))
-  const sun = sunTimes(new Date(), latitude)
+  const sun = sunTimes(clockNow(), latitude)
   return (
     <section className="wide-section">
       <h3 className="wide-label">Calendar</h3>
+      <div className="setting-line">
+        <span className="field-label">
+          Time<Help>How every time in the app shows: the calendar, Zen, the block dialog, key dates and notifications.</Help>
+        </span>
+        <div className="segmented" role="group" aria-label="Time">
+          {TIME_FORMATS.map((format) => (
+            <button key={format} type="button" className={clock.timeFormat === format ? 'active' : ''} aria-pressed={clock.timeFormat === format} onClick={() => onClockChange({ timeFormat: format })}>
+              {timeLabel(13 * 60, format)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="setting-line">
+        <span className="field-label">
+          My time zone
+          <Help>
+            The clock the calendar lives on: now, today, the now line, Zen’s time of day and notifications. Blocks keep their times. Pick another zone to live on its time, such as Florida’s (America / New York) on a PC in Poland.
+          </Help>
+        </span>
+        <ZonePicker value={clock.timeZone} onChange={(timeZone) => onClockChange({ timeZone })} />
+      </div>
+      <div className="setting-line">
+        <span className="field-label">
+          Week starts<Help>The first day of the week in the Week view, the month calendars and Time per block. Your blocks keep their days.</Help>
+        </span>
+        <div className="segmented" role="group" aria-label="Week starts">
+          {WEEK_STARTS.map((start) => (
+            <button key={start} type="button" className={clock.weekStart === start ? 'active' : ''} aria-pressed={clock.weekStart === start} onClick={() => onClockChange({ weekStart: start })}>
+              {start === 'monday' ? 'Monday' : 'Sunday'}
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="setting-line">
         <span className="field-label">
           Latitude

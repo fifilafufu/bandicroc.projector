@@ -22,17 +22,9 @@ The UI never touches the disk directly: it asks the main process through a small
 - [x] **1.7b Page thumbnails sidebar** Drawn lazily, show/hide remembered.
 
 ## Phase 2 — Test mode (annotations)
-- [x] **2.1 Test-mode toolbar** Floats over the document and fades when the mouse is idle.
-- [x] **2.2 Pen** Colours and 3 sizes, strokes in page coordinates; Space + drag moves the page.
-- [x] **2.3 Highlighter** Snaps to selected PDF text, or freehand on images and scans, multiply blend.
-- [x] **2.4 Text box** Place, type, move, edit, with colours and 3 sizes.
+- [x] **2.1–2.6 Notes-mode tools** Fading toolbar; pen, highlighter (snaps to PDF text), text box and eraser with colours and sizes; undo/redo up to 200 steps.
 - [x] **2.4b Windows installer** `npm run dist` builds the NSIS installer (pause ESET first); unsigned.
-- [x] **2.5 Eraser** Removes whole marks by click or drag, 3 sizes.
-- [x] **2.6 Undo / redo** Ctrl+Z / Ctrl+Y and toolbar buttons, up to 200 steps per open file.
-- [x] **2.7 Save as copy in "My notes"** Next to the main folder (never inside it), mirroring its folders.
-- [x] **2.8 Notes index, "notes" entries** Marks stay editable; leaving with unsaved marks asks Save / Discard / Cancel.
-- [x] **2.9 Edit marks** Select a mark to recolour, move or delete it, with undo.
-- [x] **2.10 Notes as a light layer** `<file>.marks.json`; an export icon merges them into a copy, an eye hides them.
+- [x] **2.7–2.10 Notes saved** In "My notes" (never inside a main folder) as `<file>.marks.json`, editable; edit marks; export merges them into a copy; an eye hides them.
 
 ## Phase 3 — Calendar and goal
 - [x] **3.1–3.7 Calendar basics** Weekly grid, time blocks and presets, one-time blocks, schedules and days off, topics, started/done circles.
@@ -69,17 +61,9 @@ The UI never touches the disk directly: it asks the main process through a small
 
 ## Extras
 Not part of the MVP. Picked up only when asked for.
-- [x] **Zen view, pixel-art scenes, balmy nights, mirrored scenes, theme follows the zen scene, real moon** (`shared/zen.ts`, `src/calendar/pixel/`, `shared/moon.ts`).
-- [x] **Starter sets and a neater preset bar** First open asks "I'm…" and fills the PRESETS section; presets files; plan import offers the plan's new presets (`shared/presets.ts`).
-- [x] **Fuller starter sets, Select tool** (`BulkPresetDialog.tsx`).
-- [x] **Block details: note and pinned folder** A block's note, and a pinned folder whose files go on its next blocks (`shared/folders.ts`, `src/calendar/files.ts`).
-- [x] **Pinned folders: your files, your order, your classes** Files dialog to leave out, reorder, group and start files, Start over, and folder changes followed live (`FolderFilesDialog.tsx`, `shared/folders.ts`).
-- [x] **Custom dates** Repeats → Custom: dates picked in a month calendar (`{ kind: dates }` schedule, `DatesPicker`).
-- [x] **Folders inside a category as tiles** (`listFolder` in `electron/files.ts`).
-- [x] **Several main folders, with names and an eye on each tile** One section per main folder, tile names set in the app or hidden, files right in a main folder as one tile (`mainFolders`, `folderNames`, `hiddenNames`).
-- [x] **Links on classes (a Zoom meeting and the like)** What it says and Your link on a block, with Repeat for, opened in the browser from the Calendar and Zen (`link` in `classes.json`).
-- [x] **Search and sort in a folder** A search box (Ctrl+F) and Sort by name, date added or modified, type or size on the Category screen (`shared/fileSort.ts`).
-- [x] **App folder: notes and import/export in one place** One "Bandicroc Projector" folder, placed where I choose, holds My notes and the import/export folders.
+- [x] **Zen view and scenes; starter sets and presets** Pixel-art scenes, nights, mirroring, theme follows the scene, real moon (`shared/zen.ts`, `src/calendar/pixel/`); starter sets, presets files, Select tool (`shared/presets.ts`).
+- [x] **Block details and pinned folders** Note, pinned folder whose files go on the next blocks, Files dialog (`shared/folders.ts`, `FolderFilesDialog.tsx`); custom dates (`DatesPicker`); links with Repeat for (`link` in `classes.json`).
+- [x] **Folders** Folders inside a category as tiles, several main folders with names and eyes, search and sort (`shared/fileSort.ts`), one app folder for notes and import/export.
 - [x] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
 - [ ] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).
 - [ ] **Block parts: Repeats for the whole block, delete choices** Repeats, drags and deletes work on every part of a block (`shared/series.ts`).
@@ -89,6 +73,9 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **Reopen where I left off, Done ticks the block** The last file reopens where left; Done at its end ticks its block.
 - [ ] **Late ticks and a Did line; Select with Ctrl and Shift** Built; checks to do.
 - [ ] **Shows as a break, spread before, delete all times** Built; checks to do.
+- [ ] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`). Built; checks to do.
+- [ ] **My time zone** Live on a chosen time zone; now, today and ticks follow it, blocks keep their times (`timeZone`, `ZonePicker.tsx`). Built; checks to do.
+- [ ] **Week starts on Sunday or Monday** Week grid, month calendars, Time per block and moves from now on (`weekStart`). Built; checks to do.
 
 ## To do / known issues
 Reported, not fixed yet. Fix only when asked; each fix is its own commit, and a fixed item moves to `docs/history/plan-steps.md`.

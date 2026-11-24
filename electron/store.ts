@@ -8,6 +8,7 @@ import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type Settings } from '../shared/types'
 import { cleanWindowState } from '../shared/windowState'
+import { isTimeZone, TIME_FORMATS, WEEK_STARTS } from '../shared/clock'
 
 /** Running from the project, BANDICROC_DATA_DIR can point the app at a test data folder. */
 export const testDataDir = (): string | undefined => (!app.isPackaged && process.env.BANDICROC_DATA_DIR) || undefined
@@ -144,6 +145,9 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.folderNames !== 'object' || settings.folderNames === null || Array.isArray(settings.folderNames)) settings.folderNames = {}
   if (!Array.isArray(settings.hiddenNames)) settings.hiddenNames = []
   if (typeof settings.hideDaysOff !== 'boolean') settings.hideDaysOff = false
+  if (!TIME_FORMATS.includes(settings.timeFormat)) settings.timeFormat = DEFAULT_SETTINGS.timeFormat
+  if (!isTimeZone(settings.timeZone)) settings.timeZone = null
+  if (!WEEK_STARTS.includes(settings.weekStart)) settings.weekStart = DEFAULT_SETTINGS.weekStart
   const sort = settings.fileSort as Partial<Settings['fileSort']> | null
   if (!sort || !FILE_SORTS.includes(sort.by!) || typeof sort.desc !== 'boolean') settings.fileSort = DEFAULT_SETTINGS.fileSort
   if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows

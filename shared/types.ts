@@ -1,3 +1,4 @@
+import type { TimeFormat, WeekStart } from './clock'
 import type { WindowState } from './windowState'
 import type { TourId } from './tours'
 import type { ThemeMode } from './theme'
@@ -109,6 +110,12 @@ export interface Settings {
   ownerName: string
   /** The Week view leaves out the days off. */
   hideDaysOff: boolean
+  /** Times shown as 13:00 or 1:00 PM (shared/clock.ts). */
+  timeFormat: TimeFormat
+  /** The IANA time zone the calendar lives on, such as "America/New_York"; null is the PC's own. */
+  timeZone: string | null
+  /** The day the week starts on in the Week view, month pickers and Time per block. Stored weekdays always count from Monday. */
+  weekStart: WeekStart
   /** Per kind of file, the folder one was last saved to; missing until then (its own folder in Import-export settings). */
   exportFolders: Partial<Record<ExportKind, string>>
   /** Where the last filled-in worksheet was sent on; null until then (Import-export notes in the app folder). */
@@ -165,6 +172,9 @@ export const DEFAULT_SETTINGS: Settings = {
   toursSeen: [],
   ownerName: '',
   hideDaysOff: false,
+  timeFormat: '24h',
+  timeZone: null,
+  weekStart: 'monday',
   exportFolders: {},
   notesExportFolder: null,
   appFolder: null,

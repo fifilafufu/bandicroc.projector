@@ -7,7 +7,7 @@ import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, 
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
-import { addWeeks, hourLabel, hourMarks, weekDays, weekLabel, weekTitle, type TimeRange } from '../../shared/week'
+import { addWeeks, hourLabel, hourMarks, weekDays, weekdayAt, weekLabel, weekPlace, weekTitle, type TimeRange } from '../../shared/week'
 import { BackIcon, FileIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
 import { Toast, UndoToast, UNDO_TOAST_MS, useToast } from '../components/Toast'
@@ -222,8 +222,11 @@ export function WeekGrid({
   const last = range.end * 60
   const { testMinute } = useTestClock()
   const minuteNow = testMinute ?? now.getHours() * 60 + now.getMinutes()
-  /** The weekdays shown as columns, left to right: all seven, or without the days off (never none). */
-  const columnDays = hideDaysOff && daysOff.length < 7 ? WEEKDAYS.map((_, d) => d).filter((d) => !daysOff.includes(d)) : WEEKDAYS.map((_, d) => d)
+  // In the grid a "weekday" is the day's place in the week as shown (0 is the first day, Sunday when weeks start on
+  // Sunday); stored weekdays (blocks, days off) count from Monday and go through weekPlace and weekdayAt.
+  const isOff = (place: number) => daysOff.includes(weekdayAt(place))
+  /** The days shown as columns, left to right: all seven, or without the days off (never none). */
+  const columnDays = hideDaysOff && daysOff.length < 7 ? WEEKDAYS.map((_, d) => d).filter((d) => !isOff(d)) : WEEKDAYS.map((_, d) => d)
   const columnOf = (weekday: number) => Math.max(0, columnDays.indexOf(weekday))
   const todayShown = weekDates.includes(today) && columnDays.includes(weekDates.indexOf(today))
   /** How many shown columns are wholly in the past. */
@@ -341,7 +344,7 @@ export function WeekGrid({
 
   function dropPreset({ preset, moved, over, span }: Drag) {
     skipClick.current = moved
-    if (moved && over) edits!.add({ ...fromPreset(preset!), ...span })
+    if (moved && over) edits!.add({ ...fromPreset(preset!), ...span, weekday: weekdayAt(span.weekday) })
   }
 
   /** A click on empty time makes a block of the usual length. */
@@ -351,7 +354,7 @@ export function WeekGrid({
     if (selected.length && !picked) return
     const length = picked?.minutes ?? NEW_BLOCK_MINUTES
     const start = clamp(span.start, first, last - length)
-    const at = { weekday: span.weekday, start, end: Math.min(start + length, last) }
+    const at = { weekday: weekdayAt(span.weekday), start, end: Math.min(start + length, last) }
     if (picked) edits!.add({ ...fromPreset(picked), ...at })
     else setEditing({ draft: { title: '', emoji: '', color: DEFAULT_BLOCK_COLOR, ...at } })
   }
@@ -396,12 +399,13 @@ export function WeekGrid({
   const beingDragged = (c: CalendarClass) =>
     drag?.moved === true && drag.kind !== 'select' && (drag.group ?? (drag.item ? [drag.item] : [])).some((d) => d.key === c.key || (mode === 'all' && !c.block.date && sameSeries(d.block, c.block) && c.date >= moveStart(d)))
   const items = classesInWeek(data.blocks, classes, daysOff, weekDates).filter((c) => !beginsOn || c.shownOn >= beginsOn).map((c) => {
+    c = { ...c, weekday: weekPlace(c.weekday) }
     if (!beingDragged(c)) return c
     return { ...c, ...(drag!.group ? shifted(c, drag!) : { start: drag!.span.start, end: drag!.span.end }) }
   })
   const inRange = (b: Span) => b.start < last && b.end > first
   const goalKey = (id: string) => `goal:${id}`
-  const weekGoals = goalsInWeek(goals, weekDates).filter((g) => !beginsOn || g.goal.date >= beginsOn)
+  const weekGoals = goalsInWeek(goals, weekDates).filter((g) => !beginsOn || g.goal.date >= beginsOn).map((g) => ({ ...g, weekday: weekPlace(g.weekday) }))
   const shownGoals = weekGoals.filter((g) => inRange(g) && columnDays.includes(g.weekday))
   // A cancelled class with another block over it hides outside Edit calendar; in Edit calendar it shows faint.
   const covered = coveredCancelled([
@@ -633,7 +637,7 @@ export function WeekGrid({
             ))}
           </div>
           {columnDays.map((weekday) => [days[weekday], weekday] as const).map(([day, weekday]) => (
-            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${daysOff.includes(weekday) ? ' off' : ''}`} style={{ gridColumn: columnOf(weekday) + 2 }} onPointerDown={editMode && weekday >= blankDays ? (e) => pressColumn(e, weekday) : undefined} />
+            <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${isOff(weekday) ? ' off' : ''}`} style={{ gridColumn: columnOf(weekday) + 2 }} onPointerDown={editMode && weekday >= blankDays ? (e) => pressColumn(e, weekday) : undefined} />
           ))}
           <div className="week-blocks">
             {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}

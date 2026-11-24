@@ -3,6 +3,7 @@ import { addToGroups, byFileName, chunk, fileName, type ClassSlot, type FolderLa
 import { dayLabel } from '../../shared/lessons'
 import { Dialog } from '../components/Dialog'
 import { OnPage } from '../components/OnPage'
+import { clockNow } from '../../shared/clock'
 
 /**
  * Where a dragged file is dropped: before a file of a block, at the end of a block, as a block of its own at a
@@ -48,7 +49,7 @@ export function FolderFilesDialog({
   spots.current.clear()
   const { groups, leftOut, perClass, start } = layout
   const fromStart = classes.filter((c) => c.date >= start)
-  const now = new Date()
+  const now = clockNow()
   const set = (patch: Partial<FolderLayout>) => setLayout((l) => ({ ...l, ...patch }))
   const withoutEmpty = (next: string[][]) => next.filter((g) => g.length > 0)
 

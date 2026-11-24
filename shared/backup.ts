@@ -10,7 +10,7 @@ const VERSION = 1
 export type BackupPart = 'appearance' | 'shortcuts' | 'calendar' | 'goals' | 'folders' | 'other'
 
 export const BACKUP_PARTS: { part: BackupPart; name: string; holds: string }[] = [
-  { part: 'appearance', name: 'Appearance', holds: 'theme, your own themes, interface size, zen, latitude and views' },
+  { part: 'appearance', name: 'Appearance', holds: 'theme, your own themes, interface size, zen, latitude, time format, time zone, first day of the week and views' },
   { part: 'shortcuts', name: 'Keyboard shortcuts', holds: 'your own keys' },
   { part: 'calendar', name: 'Calendar', holds: 'blocks, presets, topics, links, done marks, colours, days off and time range' },
   { part: 'goals', name: 'Key dates', holds: 'every key date with its date and file' },
@@ -20,7 +20,7 @@ export const BACKUP_PARTS: { part: BackupPart; name: string; holds: string }[] =
 
 /** The settings each part carries. The calendar's own settings travel in its plan. */
 const PART_SETTINGS: Record<Exclude<BackupPart, 'calendar' | 'goals'>, (keyof Settings)[]> = {
-  appearance: ['themeMode', 'themeId', 'uiScale', 'categoryView', 'fileSort', 'pdfSidebar', 'fillGrows', 'calendarView', 'zenScene', 'zenZoom', 'zenNights', 'zenFlip', 'zenTheme', 'docTheme', 'aeroGloss', 'aeroZen', 'breath', 'latitude', 'hideDaysOff'],
+  appearance: ['themeMode', 'themeId', 'uiScale', 'categoryView', 'fileSort', 'pdfSidebar', 'fillGrows', 'calendarView', 'zenScene', 'zenZoom', 'zenNights', 'zenFlip', 'zenTheme', 'docTheme', 'aeroGloss', 'aeroZen', 'breath', 'latitude', 'hideDaysOff', 'timeFormat', 'timeZone', 'weekStart'],
   shortcuts: ['shortcuts'],
   folders: ['mainFolders', 'folderNames', 'hiddenNames', 'appFolder', 'notesNames'],
   other: ['ownerName', 'notifications', 'breakNotifications', 'toursSeen']

@@ -1,16 +1,17 @@
 import { breaksIn, countsAsLesson, showsAsBreak } from './blocks'
 import { addDays, breakBlocks, classesInWeek, type CalendarClass } from './classes'
 import type { BlockPreset, ClassRecord, TimeBlock } from './types'
-import { weekdayOf } from './week'
+import { weekStartOf } from './series'
+import { instantAt } from './clock'
 
 export type TimePeriod = 'day' | 'week' | 'month'
 
-/** The dates of the day, week (Monday first) or month that `anchor` is in. */
+/** The dates of the day, week (from the day weeks start on) or month that `anchor` is in. */
 export function periodDates(period: TimePeriod, anchor: string): string[] {
   if (period === 'day') return [anchor]
   if (period === 'week') {
-    const monday = addDays(anchor, -weekdayOf(anchor))
-    return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+    const first = weekStartOf(anchor)
+    return Array.from({ length: 7 }, (_, i) => addDays(first, i))
   }
   const first = `${anchor.slice(0, 8)}01`
   const dates: string[] = []
@@ -43,10 +44,8 @@ export interface TimeRow {
   done: number
 }
 
-const at = (date: string, minute: number): number => {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d, 0, minute).getTime()
-}
+/** The instant of a minute of a date, on the app's clock (its time zone). */
+const at = instantAt
 const MINUTE = 60_000
 
 /** Minutes of a class ticked done: from started (or the planned start when both ticks came within a minute) to done, without its breaks. */

@@ -5,6 +5,7 @@
  * evening comes earlier and its twilight lasts longer, as it does outside. Offline: only the latitude is used,
  * and the clock time of noon comes from the time zone and summer time.
  */
+import { clockNow } from './clock'
 
 export const REF_SUNRISE = 6 * 60
 export const REF_SUNSET = 20 * 60
@@ -58,6 +59,6 @@ export function sceneMinute(minute: number, { sunrise, sunset }: SunTimes): numb
 }
 
 /** The scene minute right now (or at `minute` today) at `latitude`. */
-export function sunClock(latitude: number, minute?: number, date = new Date()): number {
+export function sunClock(latitude: number, minute?: number, date = clockNow()): number {
   return sceneMinute(minute ?? date.getHours() * 60 + date.getMinutes(), sunTimes(date, latitude))
 }

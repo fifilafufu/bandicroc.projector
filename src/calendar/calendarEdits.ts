@@ -10,6 +10,7 @@ import { applyChange, type PresetChange } from './BulkPresetDialog'
 import { fillPinnedFolders } from './files'
 import type { ColorTag } from './PaletteDialog'
 import { changeStart, deleteFrom, rescheduleFrom, sameRepeats } from '../../shared/series'
+import { clockNow } from '../../shared/clock'
 
 /** What useBlocks gives, once the calendar is read. */
 export interface CalendarStore {
@@ -69,7 +70,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       const withTopics = topics.reduce((records, topic) => setTopics(records, saved, daysOff, editing.item!.date, topic, data.blocks), classes)
       const gapped = gap === undefined ? { block: saved, records: withTopics } : withLongGap(saved, withTopics, editing.item!.date, gap)
       let { block, records } = gapped
-      const today = dayKey(new Date())
+      const today = dayKey(clockNow())
       // A new Repeats goes for the whole block, every part of it, from the start of this week on; earlier weeks stay.
       let base = data.blocks
       if (draft.id && gap === undefined && !block.date && !editing.draft.date && !sameRepeats(editing.draft, block)) {

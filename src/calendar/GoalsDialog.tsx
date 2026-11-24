@@ -7,6 +7,8 @@ import { Dialog } from '../components/Dialog'
 import { Help } from '../components/Help'
 import { CloseIcon, FileIcon, PencilIcon, TrashIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
+import { TimeInput } from '../components/TimeInput'
+import { clockNow } from '../../shared/clock'
 
 /** The goals with their days left. Unless `readOnly`, adds, changes and deletes them, which applies straight away. */
 export function GoalsDialog({
@@ -103,7 +105,7 @@ export function GoalsDialog({
                   {goal.title}
                 </span>
                 <span className="helper">
-                  {dayLabel(goal.date, new Date())}
+                  {dayLabel(goal.date, clockNow())}
                   {goal.start !== undefined && ` · ${goalTimeText(goal)}`}
                   {goal.highPriority && ' · High priority'}
                 </span>
@@ -128,7 +130,7 @@ export function GoalsDialog({
       </Dialog>
     )
   }
-  const clock = new Date()
+  const clock = clockNow()
   const minuteNow = clock.getHours() * 60 + clock.getMinutes()
   const upcoming = upcomingGoals(goals, today, minuteNow)
   const passed = passedGoals(goals, today, minuteNow)
@@ -168,7 +170,7 @@ export function GoalsDialog({
           {goal.title}
         </span>
         <span className="helper">
-          {dayLabel(goal.date, new Date())}
+          {dayLabel(goal.date, clockNow())}
           {goal.start !== undefined && ` · ${goalTimeText(goal)}`}
           {goal.highPriority && ' · High priority'}
         </span>
@@ -309,11 +311,11 @@ function GoalForm({ goal, onCancel, onSave }: { goal: Goal | null; onCancel: () 
           <span className="field-label">
             From<Help>Optional. With a start and an end, it shows on the calendar at that time, as an alert, and its pill counts down to the minute on the day.</Help>
           </span>
-          <input className="input" type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <TimeInput value={from} onChange={setFrom} />
         </label>
         <label className="lesson-field">
           <span className="field-label">To</span>
-          <input className="input" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+          <TimeInput value={to} onChange={setTo} />
         </label>
         <div className="lesson-field goal-priority">
           <span className="field-label">

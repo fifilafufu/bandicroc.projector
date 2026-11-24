@@ -5,7 +5,7 @@ import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type Calen
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import type { BlockBreak, BlockLink, BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
-import { weekdayOf } from '../../shared/week'
+import { weekdayOf, weekPlace } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour } from '../tour/Tour'
 import { chunk, clearFiles, fileName, ownerOf, shownPath, startingLayout, upcomingClasses, withFolderFiles, type ClassSlot, type FolderLayout } from '../../shared/folders'
@@ -16,6 +16,8 @@ import { LengthInput, lengthLabel } from './LengthInput'
 import { WeekdayPicker } from './WeekdayPicker'
 import { DatesPicker } from './DatesPicker'
 import { Help } from '../components/Help'
+import { TimeInput } from '../components/TimeInput'
+import { clockNow, timeLabel } from '../../shared/clock'
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -118,7 +120,7 @@ export function BlockDialog({
    */
   function folderPlan(): { shown: FolderLayout; classes: ClassSlot[] } | null {
     if (!block.folder || !Array.isArray(folderList) || repeat === 'once') return null
-    const today = dayKey(new Date())
+    const today = dayKey(clockNow())
     const now = { ...result(), id: draft.id ?? 'new' } as TimeBlock
     const shown = layout ?? startingLayout(blocks, records, daysOff, now, folderList, today)
     const classes = upcomingClasses(blocks, records, daysOff, now, today, folderList.length * 2 + 20).filter((c) => !c.topic)
@@ -137,7 +139,7 @@ export function BlockDialog({
   async function arrange(folder: string, fresh: boolean) {
     const files = await folderFiles(folder)
     if (!files) return setFolderNote('This folder can’t be read.')
-    const today = dayKey(new Date())
+    const today = dayKey(clockNow())
     const now = { ...result(), id: draft.id ?? 'new', folder, ...(fresh && { folderStart: undefined, leftOut: undefined }) } as TimeBlock
     // The files on classes from today on are the old folder's.
     const current = fresh ? clearFiles(blocks, records, now, today) : records
@@ -157,7 +159,7 @@ export function BlockDialog({
   }
 
   const saved = draft.schedule
-  const clickedDate = item?.shownOn ?? weekDates[draft.weekday]
+  const clickedDate = item?.shownOn ?? weekDates[weekPlace(draft.weekday)]
   const [repeat, setRepeat] = useState<Repeat>(draft.date ? 'once' : saved?.kind === 'every' || saved?.kind === 'weeks' || saved?.kind === 'dates' ? saved.kind : 'weekly')
   const [date, setDate] = useState(draft.date ?? clickedDate)
   const [weekdays, setWeekdays] = useState(saved?.kind === 'weekdays' ? saved.weekdays : [draft.weekday])
@@ -259,7 +261,7 @@ export function BlockDialog({
   const [until, setUntil] = useState(saved?.until ?? '')
   const [endGoal, setEndGoal] = useState(saved?.untilGoal ?? '')
   // A goal that has passed stays on the list for the block already ending at it.
-  const goalChoices = goals.filter((g) => g.id === endGoal || upcomingGoals(goals, dayKey(new Date())).includes(g))
+  const goalChoices = goals.filter((g) => g.id === endGoal || upcomingGoals(goals, dayKey(clockNow())).includes(g))
 
   const startDate = from || clickedDate
   /** These need a start to count from. */
@@ -318,7 +320,7 @@ export function BlockDialog({
   /** "X on 4 blocks, up to Friday…", for a topic or link put on this block and `count` more, `before` having had it. */
   function spreadText(what: (shown: number) => string, count: number, before: number): string {
     const dates = reach(count + 1)
-    const last = dayLabel(dates[dates.length - 1], new Date())
+    const last = dayLabel(dates[dates.length - 1], clockNow())
     const left = dates.length <= count ? ` That’s all that’s left of this block.` : ''
     const dropped = before > count ? (before - count === 1 ? ' The block after that loses it.' : ` The ${before - count} blocks after that lose it.`) : ''
     return `${what(dates.length)} on ${dates.length === 1 ? '1 block' : `${dates.length} blocks`}, up to ${last}.${left}${dropped}`.replace(/^./, (c) => c.toUpperCase())
@@ -330,7 +332,7 @@ export function BlockDialog({
   /** What "Every block" does to the link, said under it; empty when it has nothing to say. */
   function everyLinkText(): string {
     const name = (link: { label: string; url: string }) => `“${link.label || link.url}”`
-    if (linkEvery && repeat !== 'once') return linkNow ? `${name(linkNow)} shows on every block from ${dayLabel(item!.date, new Date())} on, with no end. A block with a link of its own keeps it.` : 'Type a link to put on every block.'
+    if (linkEvery && repeat !== 'once') return linkNow ? `${name(linkNow)} shows on every block from ${dayLabel(item!.date, clockNow())} on, with no end. A block with a link of its own keeps it.` : 'Type a link to put on every block.'
     if (!item?.linkFromBlock || !item.link) return ''
     if (!linkNow) return `${name(item.link)} comes off every block.`
     if (linkOverride) return `Only this block gets this link${linkFollowing > 0 ? ` (and ${linkFollowing} more)` : ''}; the others keep ${name(item.link)}.`
@@ -358,7 +360,7 @@ export function BlockDialog({
     if (repeat === 'once') return 'Shows on this date only.'
     if (!whenOk) return 'Pick at least one day.'
     if (!periodOk) return 'The end must be after the start.'
-    return schedule ? scheduleText(schedule, daysOff, dayKey(new Date()), block.end) : ''
+    return schedule ? scheduleText(schedule, daysOff, dayKey(clockNow()), block.end) : ''
   }
 
   const showDay = item && !item.block.date ? item : null
@@ -439,7 +441,7 @@ export function BlockDialog({
             {item && showDay && (
               <section className="wide-section" data-tour="block-class">
                 <h3 className="wide-label">
-                  This block · {dayLabel(item.shownOn, new Date())}
+                  This block · {dayLabel(item.shownOn, clockNow())}
                   {item.cancelled ? ' (cancelled)' : ''}
                   <Help>{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</Help>
                 </h3>
@@ -452,7 +454,7 @@ export function BlockDialog({
                   </button>
                   {item.moved && (
                     <button className="btn btn-small" type="button" onClick={onPutBack}>
-                      Put back on {dayLabel(item.date, new Date())}
+                      Put back on {dayLabel(item.date, clockNow())}
                     </button>
                   )}
                 </div>
@@ -478,7 +480,7 @@ export function BlockDialog({
                     </label>
                     {gap > 0 && (
                       <p className="helper">
-                        {everyWeeks + gap} weeks until the next block, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), new Date())}. Every block after that moves along.
+                        {everyWeeks + gap} weeks until the next block, on {dayLabel(addDays(item.date, 7 * (everyWeeks + gap)), clockNow())}. Every block after that moves along.
                       </p>
                     )}
                   </>
@@ -547,11 +549,11 @@ export function BlockDialog({
                   <>
                     <label className="lesson-field">
                       <span className="field-label">From</span>
-                      <input className="input" type="time" value={timeBoxValue(block.start)} onChange={(e) => set({ start: parseTime(e.target.value) ?? block.start })} />
+                      <TimeInput value={timeBoxValue(block.start)} onChange={(v) => set({ start: parseTime(v) ?? block.start })} />
                     </label>
                     <label className="lesson-field">
                       <span className="field-label">To</span>
-                      <input className="input" type="time" value={timeBoxValue(block.end)} onChange={(e) => set({ end: parseTime(e.target.value) || DAY_MINUTES })} />
+                      <TimeInput value={timeBoxValue(block.end)} onChange={(v) => set({ end: parseTime(v) || DAY_MINUTES })} />
                     </label>
                     <label className="lesson-field">
                       <span className="field-label">How long</span>
@@ -617,13 +619,11 @@ export function BlockDialog({
                   {breaks.map((b, i) => (
                     <div key={i} className="day-time">
                       <input className="input day-time-name" value={b.title} onChange={(e) => changeBreak(i, { title: e.target.value })} placeholder="Such as Lunch" aria-label={`Name of break ${i + 1}`} />
-                      <input
-                        className="input"
-                        type="time"
+                      <TimeInput
                         value={timeBoxValue(block.start + b.start)}
                         aria-label={`Break ${i + 1} starts`}
-                        onChange={(e) => {
-                          const at = parseTime(e.target.value)
+                        onChange={(v) => {
+                          const at = parseTime(v)
                           if (at !== null) changeBreak(i, { start: at - block.start })
                         }}
                       />
@@ -640,7 +640,7 @@ export function BlockDialog({
                     {breaks.length > 0 && <Help>Breaks move and resize with the block, and show as darker or lighter bands inside it.</Help>}
                     {untilButton}
                   </div>
-                  {!breaksOk && <p className="helper error">{'Each break must be inside the block, from ' + timeBoxValue(block.start) + ' to ' + timeBoxValue(block.end) + '.'}</p>}
+                  {!breaksOk && <p className="helper error">{'Each break must be inside the block, from ' + timeLabel(block.start) + ' to ' + timeLabel(block.end) + '.'}</p>}
                 </div>
               )}
               {several && (
@@ -648,13 +648,11 @@ export function BlockDialog({
                   {times.map((time, i) => (
                     <div key={time.id ?? `new-${i}`} className="day-time">
                       <input className="input day-time-name" value={time.part} onChange={(e) => changeTime(i, { part: e.target.value })} placeholder={`${block.title.trim() || 'Block'} ${i + 1}`} aria-label={`Name of time ${i + 1}`} />
-                      <input
-                        className="input"
-                        type="time"
+                      <TimeInput
                         value={timeBoxValue(time.start)}
                         aria-label={`Time ${i + 1} starts`}
-                        onChange={(e) => {
-                          const start = parseTime(e.target.value)
+                        onChange={(v) => {
+                          const start = parseTime(v)
                           if (start !== null) changeTime(i, { start, end: Math.min(start + (time.end - time.start), DAY_MINUTES) })
                         }}
                       />
@@ -842,7 +840,7 @@ export function BlockDialog({
                         <select className="input" value={shown.start} onChange={(e) => changePlan(shown, { start: e.target.value })}>
                           {classes.map((c) => (
                             <option key={`${c.blockId}:${c.date}`} value={c.date}>
-                              {dayLabel(c.date, new Date())}
+                              {dayLabel(c.date, clockNow())}
                             </option>
                           ))}
                         </select>

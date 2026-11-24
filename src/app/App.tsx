@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TourId } from '../../shared/tours'
+import { applyClock, clockNow } from '../../shared/clock'
 import { TourContext } from '../tour/Tour'
 import type { Category, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
@@ -57,6 +58,8 @@ function useWindowsDark(): boolean {
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  // 12/24-hour, time zone and first day of the week (Settings → Calendar), set before anything below renders.
+  if (settings) applyClock(settings)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   // Goes up with each imported plan, so the calendar reads it from the start.
   const [plansImported, setPlansImported] = useState(0)
@@ -314,7 +317,7 @@ export function App() {
     if (lastOpenNow.classOf) return setDoneFor({ key: lastKey, ref: lastOpenNow.classOf })
     let current = true
     void Promise.all([window.api.getBlocks(), window.api.getClasses()]).then(([data, records]) => {
-      if (current) setDoneFor({ key: lastKey, ref: classOfFile(data.blocks, records, lastOpenNow.path, dayKey(new Date())) })
+      if (current) setDoneFor({ key: lastKey, ref: classOfFile(data.blocks, records, lastOpenNow.path, dayKey(clockNow())) })
     })
     return () => void (current = false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -391,7 +394,7 @@ export function App() {
       <div className="app">
         {topBar}
         {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} resume={{ startAt: resumeAt, onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, new Date())}) and goes back.` : 'Goes back. Next time, the app opens where it usually does instead of on this file.', onDone: () => void onDone() } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} resume={{ startAt: resumeAt, onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}) and goes back.` : 'Goes back. Next time, the app opens where it usually does instead of on this file.', onDone: () => void onDone() } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
@@ -402,7 +405,7 @@ export function App() {
                 </>
               ) : current.name === 'calendar' ? (
                 <CalendarFiles.Provider value={calendarFiles}>
-                <CalendarScreen key={plansImported} glossy={glossy} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
+                <CalendarScreen key={`${plansImported}:${settings.timeFormat}:${settings.timeZone}:${settings.weekStart}`} glossy={glossy} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
                 </CalendarFiles.Provider>
               ) : current.name === 'category' ? (
                 <CategoryScreen
@@ -439,7 +442,7 @@ export function App() {
             </main>
           </div>
         )}
-        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} clock={{ timeFormat: settings.timeFormat, timeZone: settings.timeZone, weekStart: settings.weekStart }} onClockChange={(patch) => void saveSettings(patch)} onClose={closeSettings} />}
         {savingDocTheme && current.name === 'viewer' && docColors && themes && themeId && (
           <SaveDocThemeDialog
             colors={docColors}

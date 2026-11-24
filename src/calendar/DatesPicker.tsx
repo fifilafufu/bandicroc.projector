@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { addDays } from '../../shared/classes'
 import { dayKey } from '../../shared/lessons'
 import { BackIcon, CloseIcon, ForwardIcon } from '../components/icons'
+import { clockNow, weekdayOrder } from '../../shared/clock'
+import { weekPlace } from '../../shared/week'
 
 const DAY_NAMES = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
@@ -12,17 +14,17 @@ const toDate = (key: string) => {
   return new Date(y, m - 1, d)
 }
 
-/** A month calendar (Monday first) where clicking a day adds or removes it, with the picked dates as chips under it. */
+/** A month calendar (from the day weeks start on) where clicking a day adds or removes it, with the picked dates as chips under it. */
 export function DatesPicker({ picked, onChange }: { picked: string[]; onChange: (picked: string[]) => void }) {
-  const today = dayKey(new Date())
+  const today = dayKey(clockNow())
   // The month on screen: the first picked date's, else this one.
   const [month, setMonth] = useState(() => {
     const d = toDate(picked[0] ?? today)
     return new Date(d.getFullYear(), d.getMonth(), 1)
   })
   const first = dayKey(month)
-  // Monday on or before the 1st, then six weeks.
-  const lead = (month.getDay() + 6) % 7
+  // The first day of the week (Monday or Sunday) on or before the 1st, then six weeks.
+  const lead = weekPlace((month.getDay() + 6) % 7)
   const days = Array.from({ length: 42 }, (_, i) => addDays(first, i - lead))
   const inMonth = (key: string) => toDate(key).getMonth() === month.getMonth()
   const toggle = (key: string) => onChange(picked.includes(key) ? picked.filter((d) => d !== key) : [...picked, key].sort())
@@ -41,7 +43,7 @@ export function DatesPicker({ picked, onChange }: { picked: string[]; onChange: 
           </button>
         </div>
         <div className="month-grid" role="grid">
-          {DAY_NAMES.map((name) => (
+          {weekdayOrder().map((day) => DAY_NAMES[day]).map((name) => (
             <span key={name} className="month-dayname">
               {name}
             </span>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { DAY_MINUTES, parseTime, timeLabel, shownTitle } from '../../shared/blocks'
+import { DAY_MINUTES, parseTime, timeBoxValue, shownTitle } from '../../shared/blocks'
 import type { CalendarClass } from '../../shared/classes'
 import type { MovedClass } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { TimeInput } from '../components/TimeInput'
 
 /** Puts one class on another date and time. The rest of the series stays. */
 export function MoveClassDialog({ item, onClose, onMove }: { item: CalendarClass; onClose: () => void; onMove: (to: MovedClass) => void }) {
@@ -25,11 +26,11 @@ export function MoveClassDialog({ item, onClose, onMove }: { item: CalendarClass
           </label>
           <label className="lesson-field">
             <span className="field-label">From</span>
-            <input className="input" type="time" value={timeLabel(to.start % DAY_MINUTES)} onChange={(e) => setTo({ ...to, start: parseTime(e.target.value) ?? to.start })} />
+            <TimeInput value={timeBoxValue(to.start)} onChange={(v) => setTo({ ...to, start: parseTime(v) ?? to.start })} />
           </label>
           <label className="lesson-field">
             <span className="field-label">To</span>
-            <input className="input" type="time" value={timeLabel(to.end % DAY_MINUTES)} onChange={(e) => setTo({ ...to, end: parseTime(e.target.value) || DAY_MINUTES })} />
+            <TimeInput value={timeBoxValue(to.end)} onChange={(v) => setTo({ ...to, end: parseTime(v) || DAY_MINUTES })} />
           </label>
         </div>
         <p className="helper">The other blocks stay where they are.{to.end <= to.start ? ' The end must be after the start.' : ''}</p>

@@ -21,6 +21,7 @@ import { watchMainFolders } from './watch'
 import { keepWindowState, restoreWindow } from './windowState'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
 import appIcon from '../build/icon.ico?asset'
+import { applyClock } from '../shared/clock'
 
 // The theme, read when the window starts and after every change to it.
 let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false, gloss: false }
@@ -40,6 +41,7 @@ const applyThemeSource = (): void => {
 
 async function loadTheme(): Promise<void> {
   const [settings, saved] = await Promise.all([loadSettings(), loadThemes()])
+  applyClock(settings)
   theme = { id: settings.themeId, saved, palette: settings.blockPalette, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), latitude: cleanLatitude(settings.latitude), zenTheme: settings.zenTheme, gloss: settings.aeroGloss }
   applyThemeSource()
 }
@@ -192,7 +194,7 @@ async function updateTheme(sender: Electron.WebContents): Promise<void> {
 const windowOf = (e: Electron.IpcMainInvokeEvent): BrowserWindow => BrowserWindow.fromWebContents(e.sender)!
 
 /** Settings the theme on screen depends on. */
-const THEME_SETTINGS: (keyof Settings)[] = ['themeId', 'themeMode', 'blockPalette', 'zenScene', 'zenNights', 'latitude', 'zenTheme']
+const THEME_SETTINGS: (keyof Settings)[] = ['themeId', 'themeMode', 'blockPalette', 'zenScene', 'zenNights', 'latitude', 'zenTheme', 'timeZone']
 
 function registerIpc(): void {
   ipcMain.handle('app:is-dev', () => !app.isPackaged)

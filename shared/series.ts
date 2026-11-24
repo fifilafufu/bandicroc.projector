@@ -1,3 +1,4 @@
+import { firstWeekday, type WeekStart } from './clock'
 import { addDays, classDates, sameSeries } from './classes'
 import type { BlockSchedule, ClassRecord, TimeBlock } from './types'
 import { weekdayOf } from './week'
@@ -5,8 +6,8 @@ import { weekdayOf } from './week'
 /** How far ahead to look for the first class of a part from a date on. */
 const LOOK_AHEAD_DAYS = 4000
 
-/** The Monday of the week `date` is in. */
-export const weekStartOf = (date: string): string => addDays(date, -weekdayOf(date))
+/** The first day of the week `date` is in: its Monday, or its Sunday when weeks start on Sunday. */
+export const weekStartOf = (date: string, start?: WeekStart): string => addDays(date, -((weekdayOf(date) - firstWeekday(start) + 7) % 7))
 
 /** From where a "from now on" change starts: the start of this week, or of the week in hand when that one is earlier. */
 export const changeStart = (today: string, date?: string): string => {

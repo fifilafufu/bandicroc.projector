@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DAY_MINUTES, parseTime, timeBoxValue } from '../../shared/blocks'
+import { TimeInput } from '../components/TimeInput'
 
 /**
  * Two times, started and done, for what a block really took, with Save. Done after started, on the block's day (done
@@ -19,9 +20,9 @@ export function DidTimes({ from, to, onSave, onCancel }: { from: number; to: num
   return (
     <span className="did-times">
       <span className="did-times-row">
-        <input className="input" type="time" value={start} aria-label="Started at" autoFocus onChange={(e) => (setStart(e.target.value), setWrong(false))} onKeyDown={(e) => e.key === 'Enter' && save()} />
+        <TimeInput value={start} aria-label="Started at" autoFocus onChange={(v) => (setStart(v), setWrong(false))} onKeyDown={(e) => e.key === 'Enter' && save()} />
         –
-        <input className="input" type="time" value={end} aria-label="Done at" onChange={(e) => (setEnd(e.target.value), setWrong(false))} onKeyDown={(e) => e.key === 'Enter' && save()} />
+        <TimeInput value={end} aria-label="Done at" onChange={(v) => (setEnd(v), setWrong(false))} onKeyDown={(e) => e.key === 'Enter' && save()} />
         <button className="btn btn-small btn-primary" type="button" onClick={save}>
           Save
         </button>

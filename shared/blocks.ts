@@ -1,3 +1,4 @@
+import { clockValue } from './clock'
 import type { BlockBreak, BlockPreset, CalendarBlocks, TimeBlock } from './types'
 
 /** Blocks snap to this many minutes. */
@@ -231,13 +232,11 @@ export function magnetEdge(at: number, edges: number[], reach = MAGNET_MINUTES):
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), Math.max(min, max))
 
-/** 13:05, and 24:00 for the end of the day. */
-export function timeLabel(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
+/** 13:05 or 1:05 PM, as Settings → Calendar → Time says (`shared/clock.ts`). */
+export { timeLabel } from './clock'
 
 /** The value of a time box: it has no 24:00, so the end of the day is 00:00, and no time is empty. */
-export const timeBoxValue = (minutes?: number): string => (minutes === undefined ? '' : timeLabel(minutes % DAY_MINUTES))
+export const timeBoxValue = (minutes?: number): string => (minutes === undefined ? '' : clockValue(minutes % DAY_MINUTES))
 
 /** How long something takes: 45 min, 1h, 2,5h, and 1h 40 min when quarters of an hour don't fit. */
 export function durationLabel(minutes: number): string {

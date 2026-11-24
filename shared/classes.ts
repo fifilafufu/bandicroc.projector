@@ -1,3 +1,4 @@
+import { instantAt, timeLabel, wallDate, weekdayOrder } from './clock'
 import { dayKey, nextProgress } from './lessons'
 import type { BlockSchedule, ClassLink, ClassRecord, MovedClass, TimeBlock } from './types'
 import { weekdayOf } from './week'
@@ -124,7 +125,7 @@ export function hasPassed(date: string, end: number, today: string, minuteNow: n
  */
 export function doneEarlyAt({ shownOn, start, end, doneAt }: Pick<CalendarClass, 'shownOn' | 'start' | 'end' | 'doneAt'>): number | null {
   if (!doneAt) return null
-  const done = new Date(doneAt)
+  const done = wallDate(doneAt)
   if (Number.isNaN(done.getTime())) return null
   const day = dayKey(done)
   if (day > shownOn) return null
@@ -221,16 +222,17 @@ export function breakBlocks<C extends Pick<CalendarClass, 'key' | 'shownOn' | 's
 /** The keys of the blocks shown as a band inside another (`breakBlocks`). */
 export const insideKeys = (hosts: Map<string, { key: string }[]>): Set<string> => new Set([...hosts.values()].flat().map((c) => c.key))
 
-/** A time on a date in local time, as the started and done times are stored. */
+/** A time on a date on the app's clock (its time zone), as the started and done times are stored. */
 export function isoAt(date: string, minute: number): string {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d, 0, minute).toISOString()
+  return new Date(instantAt(date, minute)).toISOString()
 }
 
-/** The minute of `date` an ISO time falls on, kept within the day. */
+/** The minute of `date` an ISO time falls on, on the app's clock, kept within the day. */
 function minuteOf(date: string, iso: string): number {
+  const wall = wallDate(iso)
   const [y, m, d] = date.split('-').map(Number)
-  const minutes = Math.round((Date.parse(iso) - new Date(y, m - 1, d).getTime()) / 60_000)
+  const days = Math.round((Date.UTC(wall.getFullYear(), wall.getMonth(), wall.getDate()) - Date.UTC(y, m - 1, d)) / 86_400_000)
+  const minutes = days * 24 * 60 + wall.getHours() * 60 + wall.getMinutes() + Math.round(wall.getSeconds() / 60)
   return Math.min(24 * 60, Math.max(0, minutes))
 }
 
@@ -274,7 +276,7 @@ export type LateChoice = { kind: 'planned' } | { kind: 'times'; from: number; to
 
 /** What a choice on the circle did, for the message with Undo: "done as planned", "done 19:20–20:50", "didn't happen". */
 export function lateText(choice: LateChoice): string {
-  const time = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  const time = (m: number) => timeLabel(m)
   if (choice.kind === 'planned') return 'done as planned'
   if (choice.kind === 'times') return `done ${time(choice.from)}–${time(choice.to)}`
   return 'didn’t happen'
@@ -539,7 +541,7 @@ export function scheduleText(schedule: BlockSchedule, daysOff: number[], today: 
       ? `${schedule.weeks === 1 ? 'Every week' : `Every ${schedule.weeks} weeks`} from ${longDate(schedule.from)}`
       : schedule.kind === 'every'
       ? `${schedule.days === 1 ? 'Every working day' : `Every ${schedule.days} working days`} from ${longDate(schedule.from)}`
-      : `Every ${joined([...(schedule as { weekdays: number[] }).weekdays].sort().map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
+      : `Every ${joined(weekdayOrder().filter((day) => (schedule as { weekdays: number[] }).weekdays.includes(day)).map((day) => WEEKDAY_NAMES[day]))}${schedule.from ? ` from ${longDate(schedule.from)}` : ''}`
   if (!schedule.until) return `${repeats}.`
   const block = { schedule, weekday: 0, end: blockEnd } as TimeBlock
   const count = classDates(block, daysOff, schedule.from ?? today, schedule.until).length

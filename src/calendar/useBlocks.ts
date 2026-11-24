@@ -5,6 +5,7 @@ import { dayKey } from '../../shared/lessons'
 import type { CalendarBlocks, ClassRecord, Goal } from '../../shared/types'
 import { emptyHistory, recordChange, redoStep, undoStep, type UndoHistory } from '../../shared/undo'
 import { CalendarFiles, fillPinnedFolders } from './files'
+import { clockNow } from '../../shared/clock'
 
 /** Everything Ctrl+Z can take back. */
 interface Snapshot {
@@ -48,7 +49,7 @@ export function useBlocks(daysOff: number[]) {
         setData({ ...blocks, blocks: followed })
         current.current = { ...current.current, data: { ...blocks, blocks: followed } }
       }
-      fillPinnedFolders(full.blocks, full.records, daysOff, dayKey(new Date()))
+      fillPinnedFolders(full.blocks, full.records, daysOff, dayKey(clockNow()))
         .then((filled) => {
           if (filled !== full.records) changeClasses(filled)
         })
@@ -65,7 +66,7 @@ export function useBlocks(daysOff: number[]) {
       pending = setTimeout(() => {
         const { data: now, classes: before } = current.current
         if (!now || !recording.current) return
-        fillPinnedFolders(now.blocks, before, daysOff, dayKey(new Date())).then((filled) => {
+        fillPinnedFolders(now.blocks, before, daysOff, dayKey(clockNow())).then((filled) => {
           // Skipped if the calendar was changed by hand while the folders were read.
           if (filled === before || current.current.classes !== before) return
           current.current = { ...current.current, classes: filled }

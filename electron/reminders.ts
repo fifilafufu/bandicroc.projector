@@ -1,4 +1,5 @@
 import { BrowserWindow, Notification } from 'electron'
+import { applyClock, clockNow } from '../shared/clock'
 import { followGoal } from '../shared/goals'
 import { dueBreakReminders, dueReminders } from '../shared/reminders'
 import { loadBlocks, loadClasses, loadGoals, loadSettings } from './store'
@@ -26,11 +27,13 @@ function show(title: string, body: string): void {
 }
 
 async function check(): Promise<void> {
-  const { notifications, breakNotifications, daysOff, calendarBeginsOn } = await loadSettings()
+  const settings = await loadSettings()
+  const { notifications, breakNotifications, daysOff, calendarBeginsOn } = settings
+  applyClock(settings)
   if ((!notifications && !breakNotifications) || !Notification.isSupported()) return
   const [{ blocks, presets }, classes, goals] = await Promise.all([loadBlocks(), loadClasses(), loadGoals()])
   const all = goals.reduce(followGoal, blocks)
-  const now = new Date()
+  const now = clockNow()
   const due = [
     ...(notifications ? dueReminders(all, presets, classes, daysOff, now, calendarBeginsOn) : []),
     ...(breakNotifications ? dueBreakReminders(all, classes, daysOff, now, calendarBeginsOn) : [])

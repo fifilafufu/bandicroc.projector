@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { sunClock } from '../../shared/sun'
+import { clockNow } from '../../shared/clock'
 
 /**
  * Test time and Test date (dev mode only, never saved), shared by the Week and Zen views and the day themes.
@@ -48,7 +49,7 @@ export function setTestDate(date: Date | null): void {
 }
 
 const realMinute = (): number => {
-  const now = new Date()
+  const now = clockNow()
   return now.getHours() * 60 + now.getMinutes()
 }
 
@@ -70,17 +71,17 @@ export function useTestClock(): { testMinute: number | null; testDate: Date | nu
 /** The minute day themes follow: on the sun clock of the (test) date at `latitude`. */
 export function useDayMinute(latitude: number): number {
   const { testMinute: minute, testDate: date } = useTestClock()
-  return sunClock(latitude, minute ?? realMinute(), date ?? new Date())
+  return sunClock(latitude, minute ?? realMinute(), date ?? clockNow())
 }
 
-/** The time, updated as each minute starts. */
+/** The time on the app's clock (its time zone, as a wall date), updated as each minute starts. */
 export function useNow(): Date {
-  const [now, setNow] = useState(() => new Date())
+  const [now, setNow] = useState(clockNow)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const wait = () => {
       timer = setTimeout(() => {
-        setNow(new Date())
+        setNow(clockNow())
         wait()
       }, 60000 - (Date.now() % 60000))
     }
