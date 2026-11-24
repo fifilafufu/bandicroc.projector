@@ -140,12 +140,41 @@ export const pcTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().
  * The zones to pick from: UTC−12 to UTC+12 in whole hours, west to east. They are the fixed "Etc/GMT" zones, whose
  * sign is the other way round (Etc/GMT+5 is UTC−5), so they never shift for summer time.
  */
-export function offsetZones(): { zone: string; label: string }[] {
+export function offsetZones(): { zone: string; label: string; places: string }[] {
   return Array.from({ length: 25 }, (_, i) => {
     const hours = i - 12
-    return { zone: hours === 0 ? 'UTC' : `Etc/GMT${hours < 0 ? '+' : '-'}${Math.abs(hours)}`, label: hours === 0 ? 'UTC' : `UTC${hours < 0 ? '−' : '+'}${Math.abs(hours)}` }
+    return { zone: hours === 0 ? 'UTC' : `Etc/GMT${hours < 0 ? '+' : '-'}${Math.abs(hours)}`, label: hours === 0 ? 'UTC' : `UTC${hours < 0 ? '−' : '+'}${Math.abs(hours)}`, places: ZONE_PLACES[i] }
   })
 }
+
+/** Well-known places on each offset from UTC−12 to UTC+12, on their winter (standard) time. */
+const ZONE_PLACES = [
+  'Baker Island',
+  'Pago Pago, Niue',
+  'Honolulu, Tahiti',
+  'Anchorage, Juneau',
+  'Los Angeles, Vancouver, Tijuana',
+  'Denver, Phoenix, Calgary',
+  'Chicago, Mexico City, Guatemala',
+  'New York, Toronto, Bogotá, Lima',
+  'Halifax, Caracas, La Paz, Santo Domingo',
+  'São Paulo, Buenos Aires, Montevideo',
+  'Fernando de Noronha, South Georgia',
+  'Azores, Cape Verde',
+  'London, Lisbon, Dublin, Accra',
+  'Berlin, Paris, Warsaw, Rome, Lagos',
+  'Athens, Kyiv, Cairo, Johannesburg',
+  'Moscow, Istanbul, Riyadh, Nairobi',
+  'Dubai, Baku, Tbilisi',
+  'Karachi, Tashkent',
+  'Dhaka, Bishkek',
+  'Bangkok, Jakarta, Hanoi',
+  'Beijing, Singapore, Perth, Manila',
+  'Tokyo, Seoul',
+  'Brisbane, Sydney, Vladivostok',
+  'Nouméa, Solomon Islands, Magadan',
+  'Auckland, Fiji, Kamchatka'
+]
 
 /** A zone's offset from UTC right now: "UTC−5", "UTC+1", "UTC+5:30". */
 export function zoneOffsetLabel(zone: string, at = Date.now()): string {

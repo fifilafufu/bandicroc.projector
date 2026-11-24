@@ -23,7 +23,7 @@ export function ZonePicker({ value, onChange }: { value: string | null; onChange
       )}
       {zones.map((z) => (
         <option key={z.zone} value={z.zone}>
-          {z.label}
+          {z.label} · {z.places}
         </option>
       ))}
     </select>
