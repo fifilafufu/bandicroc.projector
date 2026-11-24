@@ -1,5 +1,5 @@
 import { breaksIn, timeLabel } from '../../shared/blocks'
-import { didTimes, minutesLeft, type CalendarClass } from '../../shared/classes'
+import { didTimes, minutesLeft, minutesUntil, untilText, type CalendarClass } from '../../shared/classes'
 import { actualMinutes } from '../../shared/timeSpent'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
 import { useContext, useEffect, useState } from 'react'
@@ -47,6 +47,7 @@ export function ClassDetails({
   const { block } = item
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
   const topic = shownTopic(item)
+  const until = item.cancelled ? null : minutesUntil(item.shownOn, item.start, now)
   const state = item.cancelled ? 'cancelled' : marked ? progressState(item) : null
   const hasMaterials = item.link !== undefined || (item.files?.length ?? 0) > 0
   const paused = item.cancelled ? 0 : [...breaksIn(block.breaks, item.start, item.end), ...inside].reduce((sum, b) => sum + b.end - b.start, 0)
@@ -69,6 +70,7 @@ export function ClassDetails({
               {timeLabel(item.start)}–{timeLabel(item.end)} · {lengthLabel(Math.max(0, item.end - item.start - paused)) || '0 min'}
               {paused > 0 && ` (${lengthLabel(paused)} of breaks left out)`}
               {left !== null && <strong> · {lengthLabel(left)} left</strong>}
+              {until !== null && <strong> · starts in {untilText(until)}</strong>}
             </span>
           </dd>
           {did && (

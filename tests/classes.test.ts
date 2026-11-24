@@ -299,3 +299,16 @@ describe('blocks finished early', () => {
     expect(doneEarlyAt({ ...art, doneAt: local('2026-11-15', 20, 0) })).toBe(18 * 60)
   })
 })
+
+describe('time until a block starts', () => {
+  it('counts from now however far, and stops once it has started', async () => {
+    const { minutesUntil, untilText } = await import('../shared/classes')
+    const now = new Date(2026, 10, 24, 15, 40)
+    expect(minutesUntil('2026-11-24', 16 * 60, now)).toBe(20)
+    expect(minutesUntil('2026-11-24', 15 * 60, now)).toBeNull()
+    expect(untilText(minutesUntil('2026-12-28', 9 * 60, now)!)).toBe('33 days')
+    expect(untilText(25)).toBe('25 min')
+    expect(untilText(200)).toBe('3h 20 min')
+    expect(untilText(2 * 1440 + 300)).toBe('2 days 5h')
+  })
+})

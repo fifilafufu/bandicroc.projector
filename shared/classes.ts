@@ -138,6 +138,25 @@ export function minutesLeft(date: string, start: number, end: number, today: str
   return date === today && minuteNow >= start && minuteNow < end ? end - minuteNow : null
 }
 
+/** Minutes from `now` (a wall date) to the start of a block at `start` on `date`; null once it has started. */
+export function minutesUntil(date: string, start: number, now: Date): number | null {
+  const [y, m, d] = date.split('-').map(Number)
+  const minutes = Math.floor((new Date(y, m - 1, d, 0, start).getTime() - now.getTime()) / 60_000)
+  return minutes > 0 ? minutes : null
+}
+
+/** How long until a start, however far: "25 min", "3h 20 min", "2 days 5h", "34 days". */
+export function untilText(minutes: number): string {
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const mins = minutes % 60
+  const dayText = `${days} ${days === 1 ? 'day' : 'days'}`
+  if (days >= 7) return dayText
+  if (days > 0) return hours > 0 ? `${dayText} ${hours}h` : dayText
+  if (hours > 0) return mins > 0 ? `${hours}h ${mins} min` : `${hours}h`
+  return `${Math.max(1, mins)} min`
+}
+
 /** The block's "Every block" link, if the class on `date` has it. */
 export function blockLinkOn(block: TimeBlock, date: string): ClassLink | undefined {
   return block.link && date >= block.link.from ? { label: block.link.label, url: block.link.url } : undefined
