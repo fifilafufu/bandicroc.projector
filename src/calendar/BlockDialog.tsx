@@ -486,35 +486,53 @@ export function BlockDialog({
             )}
             <section className="wide-section">
               <h3 className="wide-label">{pendingMove ? 'Time · every other day' : 'Time'}</h3>
-              <label className="lesson-field" data-tour="block-repeat">
+              <div className="lesson-field" data-tour="block-repeat">
                 <span className="field-label">
                   Repeats{repeatsText() && <Help>{repeatsText()}</Help>}
                 </span>
-                <select
-                  className="input"
-                  value={allDays ? 'daily' : workDays ? 'workdays' : repeat}
-                  onChange={(e) => {
-                    const value = e.target.value
-                    takeMovedTime()
-                    // Every day and Mon–Fri are Weekly with those days ticked: Weekly from there goes back to the block's own day.
-                    if (value === 'daily' || value === 'workdays') {
-                      setRepeat('weekly')
-                      setWeekdays([...(value === 'daily' ? ALL_DAYS : WORK_DAYS)])
-                      return
-                    }
-                    if (value === 'weekly' && (allDays || workDays)) setWeekdays([pendingMove ? movedDay : ownDay])
-                    setRepeat(value as Repeat)
-                  }}
-                >
-                  <option value="daily">Every day</option>
-                  <option value="workdays">Mon–Fri</option>
-                  {REPEATS.map(({ value, label }) => (
-                    <option key={value} value={value}>
+                {/* Buttons, not a list: how a block repeats matters, so every choice stays in sight. */}
+                <div className="segmented repeat-choices" role="group" aria-label="Repeats">
+                  {(
+                    [
+                      ['Every day', ALL_DAYS, allDays],
+                      ['Mon–Fri', WORK_DAYS, workDays]
+                    ] as const
+                  ).map(([label, days, active]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className={active ? 'active' : ''}
+                      aria-pressed={active}
+                      onClick={() => {
+                        takeMovedTime()
+                        setRepeat('weekly')
+                        setWeekdays([...days])
+                      }}
+                    >
                       {label}
-                    </option>
+                    </button>
                   ))}
-                </select>
-              </label>
+                  {REPEATS.map(({ value, label }) => {
+                    const active = repeat === value && !(value === 'weekly' && (allDays || workDays))
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        className={active ? 'active' : ''}
+                        aria-pressed={active}
+                        onClick={() => {
+                          // Every day and Mon–Fri are Weekly with those days ticked: Weekly from there goes back to the block's own day.
+                          takeMovedTime()
+                          if (value === 'weekly' && (allDays || workDays)) setWeekdays([pendingMove ? movedDay : ownDay])
+                          setRepeat(value)
+                        }}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
               {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
               {repeat === 'dates' && <DatesPicker picked={pickedDates} onChange={setPickedDates} />}
               {(repeat === 'weeks' || repeat === 'every') && (

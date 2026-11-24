@@ -1714,9 +1714,23 @@ button.home-calendar {
 .wide-col {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   min-width: 0;
   padding: 18px 24px;
+}
+/* A line between the sections of a column, with the same 18px on both sides of it. */
+.wide-section + .wide-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--divider);
+}
+/* How a block repeats, as buttons filling the column: every choice in sight. */
+.dialog-wide .repeat-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+.dialog-wide .repeat-choices button {
+  justify-content: center;
+  padding: 6px 8px;
 }
 .wide-col + .wide-col {
   border-left: 1px solid var(--divider);
@@ -1748,6 +1762,8 @@ button.home-calendar {
 /* A section's name: above the field names inside it (12.5px/600), so it reads as their heading. */
 .wide-label {
   margin: 0;
+  /* The body font, as the field names: a theme's heading font (a serif) is hard to read this small. */
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
