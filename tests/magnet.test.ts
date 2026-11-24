@@ -31,3 +31,15 @@ describe('magnetEdge', () => {
     expect(magnetEdge(at(14, 10), [at(14, 30)])).toBe(at(14, 10))
   })
 })
+
+describe('a whole quarter hour stays put', () => {
+  // Blocks ending at 18:55 and starting at 21:10: the gym dropped at 19:00–21:00 stays there.
+  const edges = [at(18, 55), at(21, 10)]
+  it('a move or a dropped preset starting or ending on a quarter hour is not pulled', () => {
+    expect(magnetShift(at(19), at(21), edges)).toBe(0)
+    expect(magnetShift(at(18, 50), at(21), edges)).toBe(0)
+  })
+  it('a resized edge on a quarter hour is not pulled', () => {
+    expect(magnetEdge(at(19), edges)).toBe(at(19))
+  })
+})

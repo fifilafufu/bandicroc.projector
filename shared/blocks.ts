@@ -203,12 +203,15 @@ export const snapMinutes = (minutes: number, step = SNAP_MINUTES): number => Mat
 export const DRAG_STEP = 5
 /** A dragged block's start or end this close to another block's start or end snaps to it, so no small gap is left. */
 export const MAGNET_MINUTES = 10
+/** A start or end on a whole quarter hour (19:00, 19:15…) is where it was meant to go: the magnet leaves it there. */
+const onQuarter = (minutes: number): boolean => minutes % SNAP_MINUTES === 0
 
 /**
  * How far to shift a span (start to end) so its start or end touches the nearest of `edges` (other blocks' starts and
  * ends that day) within `reach` minutes; 0 when none is that close.
  */
 export function magnetShift(start: number, end: number, edges: number[], reach = MAGNET_MINUTES): number {
+  if (onQuarter(start) || onQuarter(end)) return 0
   let best = 0
   let bestDistance = reach + 1
   for (const edge of edges) {
@@ -226,6 +229,7 @@ export function magnetShift(start: number, end: number, edges: number[], reach =
 
 /** Where one edge goes when it is dragged (a resize): the nearest of `edges` within `reach`, else itself. */
 export function magnetEdge(at: number, edges: number[], reach = MAGNET_MINUTES): number {
+  if (onQuarter(at)) return at
   const near = edges.filter((e) => Math.abs(e - at) <= reach).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0]
   return near ?? at
 }

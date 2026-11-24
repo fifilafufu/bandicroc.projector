@@ -752,7 +752,12 @@ export function WeekGrid({
             {ghost && (
               <div className="block block-ghost" style={{ ...position(ghost), ...(ghostColor ? colored(ghostColor) : { '--block-color': 'var(--accent)', '--block-ink': 'var(--accent-ink)' }) } as React.CSSProperties}>
                 {drag?.preset && (
-                  <span className="block-title">{blockName(drag.preset)}</span>
+                  <BlockBody>
+                    <span className="block-title">{blockName(drag.preset)}</span>
+                    <span className="block-time">
+                      {timeLabel(ghost.start)}–{timeLabel(ghost.end)}
+                    </span>
+                  </BlockBody>
                 )}
               </div>
             )}
