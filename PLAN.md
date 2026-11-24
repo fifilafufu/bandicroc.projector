@@ -76,7 +76,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Pinned folders: your files, your order, your classes** Files dialog to leave out, reorder, group and start files, Start over, and folder changes followed live (`FolderFilesDialog.tsx`, `shared/folders.ts`).
 - [x] **Custom dates** Repeats → Custom: dates picked in a month calendar (`{ kind: dates }` schedule, `DatesPicker`).
 - [x] **Folders inside a category as tiles** (`listFolder` in `electron/files.ts`).
-- [ ] **Several main folders, with names and an eye on each tile** Built; checks to do.
+- [x] **Several main folders, with names and an eye on each tile** One section per main folder, tile names set in the app or hidden, files right in a main folder as one tile (`mainFolders`, `folderNames`, `hiddenNames`).
 - [ ] **Links on classes (a Zoom meeting and the like)** Built; checks to do.
 - [ ] **App folder: notes and import/export in one place** One "Bandicroc Projector" folder, placed where I choose, holds My notes and the import/export folders.
 - [ ] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
