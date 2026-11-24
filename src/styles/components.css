@@ -1763,15 +1763,30 @@ button.home-calendar {
   max-width: 980px;
 }
 .setting-line {
-  display: flex;
+  /* The name and its control side by side, as one unit on a light row: no gap to cross from the word to its button.
+     The controls of a section line up, a fixed step after the names. */
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   min-height: 32px;
+  padding: 4px 6px 4px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.setting-line > :last-child {
+  justify-self: start;
+}
+/* A switch in Settings sits on the same light row, so every setting reads the same way. */
+.dialog-settings-bands .wide-section > .check-row {
+  min-height: 32px;
+  padding: 4px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
 }
 .setting-line-input {
-  width: 220px;
-  max-width: 60%;
+  width: 100%;
+  max-width: 260px;
 }
 .setting-unit-box {
   display: inline-flex;
