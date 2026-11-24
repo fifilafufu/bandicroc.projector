@@ -65,7 +65,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Block details and pinned folders** Note, pinned folder whose files go on the next blocks, Files dialog (`shared/folders.ts`, `FolderFilesDialog.tsx`); custom dates (`DatesPicker`); links with Repeat for (`link` in `classes.json`).
 - [x] **Folders** Folders inside a category as tiles, several main folders with names and eyes, search and sort (`shared/fileSort.ts`), one app folder for notes and import/export.
 - [x] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
-- [ ] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).
+- [x] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).
 - [ ] **Block parts: Repeats for the whole block, delete choices** Repeats, drags and deletes work on every part of a block (`shared/series.ts`).
 - [ ] **All settings in one file** Export everything, import it whole or by part (`shared/backup.ts`).
 - [ ] **Reset everything: pick which app folders go** Tick boxes for the three app folders (`resetFoldersToRemove`).
