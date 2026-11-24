@@ -32,6 +32,11 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 - Hide days off is a button that shows the selected state while on (`.btn-selected`); the week then has fewer, wider columns (`--week-days`).
 - Time dialog: a segmented Day/Week/Month and icon-button arrows around the period name; rows of surface-2 (radius-sm) with a colour dot of the block's tag, its emoji and name, then Planned and Actual in tabular figures with muted 11.5px lines below (daily average, "N of M done"); headers 10.5px uppercase muted; the total row bold with a border
 
+## Month view
+- Weekday names 10.5px/600 uppercase muted; then rows of seven day cells sharing the card's height (96px at least, scrolling below that or under 640px wide); a day's blocks never stretch its row (`contain: size`)
+- Day cell: surface-2, 1px border, radius-sm, padding 5px, hover = muted border; date 12.5px/600 tabular in a pill, today's on the accent with accent-ink and the cell on surface with 5% accent and an accent border; other months' days on surface with a muted date; off days surface-2 45% over surface; before the start date 40% opacity
+- Block chip: 11px, one line, radius-xs, a 3px left edge one value deeper, block colour with its ink; outlined (1.5px block colour, text colour on the cell) for a tickable block not done; time tabular at 85%; name cut with an ellipsis. Key date chip: key date colour, 600. "+N more" 11px text-2
+
 ## Year view
 - Twelve month rows filling the card's height (52px at least, scrolling below that or under 760px wide): a 4.2em column with the short month name (12.5px/600) and, on the first row and January, the year (10.5px muted); then 37 columns of day cells lined up by weekday
 - Day cell: surface-2, 1px border, radius-xs, hover = muted border; date 11.5px/600 tabular and weekday letter 10.5px muted on one line; the first day of each week has a 2px divider-coloured edge on its left. Off days: surface-2 45% over surface; today: surface with 5% accent, a 2px accent frame; before the start date: 40% opacity

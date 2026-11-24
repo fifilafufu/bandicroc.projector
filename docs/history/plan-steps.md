@@ -334,6 +334,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   Under the Year view, a row of stat tiles (the stat tile primitive: number 26px, label 10.5px uppercase) for the year shown: Most active month (most planned hours), Most active weekday, Most-done block (most blocks of one name ticked done, with how many), Hours planned and Hours done (tickable blocks, as Time per block counts them), Key dates this year (how many, and the next one). Each tile is a plain fact; no progress line, percentage behind or list of things to tick (SPEC "What we don't do"). Uses `timeSpent` over the year's dates (`shared/timeSpent.ts`). Nothing new is stored.
   *Done when:* the tiles match what Time per block's Month shows for the same months; a year with no blocks shows dashes instead of numbers; ticking a block done in the Week view raises Hours done and the most-done block when going back to the Year view.
 
+- [x] **Month view**
+  A fourth Calendar view laid out as in Google, Outlook and Apple Calendar: weekday names, the weeks the month touches (following the week start setting), each day with its date, key dates and blocks as one-line chips (time, emoji, name; filled when done or not tickable, outlined while tickable and not done), as many as fit and "+N more". ‹ › a month, Today; a click opens that week. Read-only, built on `yearDashes` (`shared/year.ts`); `calendarView` takes `'month'`.
+  *Done when:* the month shows every day of its weeks with their blocks in palette colours, done ones ticked; a key date shows its chip; today's date is circled; "+N more" appears only when a day's blocks don't fit; clicking a day opens its week; it reads well on a dark, a light and a day theme and on Aero.
+
 ## To do / known issues
 
 - [x] **Week card ignores the theme.** The Week card (`.week-frame`, `cleanAt` in `shared/theme.ts`) is pinned to the theme's fixed day/night colours, so it stays dark on light themes. It must use the same colours as the rest of the app at every time of day, with its panel still clearly set apart from its border and the page.

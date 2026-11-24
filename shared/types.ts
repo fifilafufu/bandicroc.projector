@@ -12,7 +12,7 @@ export interface FileSort {
   /** Z to A, newest or biggest first. */
   desc: boolean
 }
-export type CalendarView = 'week' | 'zen' | 'year'
+export type CalendarView = 'week' | 'zen' | 'year' | 'month'
 /** What fills the zen view: the forest lake, the mountain ridges or the koi pond seen from above. */
 export type ZenScene = 'forest' | 'mountain' | 'koi'
 export const ZEN_SCENES: ZenScene[] = ['forest', 'mountain', 'koi']

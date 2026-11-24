@@ -6,8 +6,9 @@ import { WeekGrid } from '../calendar/WeekGrid'
 import type { TimeRange } from '../../shared/week'
 import { ZenDay, type ZenSettings } from '../calendar/ZenDay'
 import { YearView } from '../calendar/YearView'
+import { MonthView } from '../calendar/MonthView'
 
-/** The calendar: the whole week, the zen view or the whole year. */
+/** The calendar: the whole week, the zen view, a month or the whole year. */
 export function CalendarScreen({
   view,
   onViewChange,
@@ -42,7 +43,8 @@ export function CalendarScreen({
     setWeekOf(date ?? null)
     onViewChange('week')
   }
-  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => showWeek()} onShowYear={() => onViewChange('year')} />
-  if (view === 'year') return <YearView beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={showWeek} onShowZen={() => onViewChange('zen')} />
-  return <WeekGrid {...props} openOn={weekOf} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} onShowYear={() => onViewChange('year')} />
+  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => showWeek()} onShowYear={() => onViewChange('year')} onShowMonth={() => onViewChange('month')} />
+  if (view === 'year') return <YearView beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={showWeek} onShowMonth={() => onViewChange('month')} onShowZen={() => onViewChange('zen')} />
+  if (view === 'month') return <MonthView beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={showWeek} onShowYear={() => onViewChange('year')} onShowZen={() => onViewChange('zen')} />
+  return <WeekGrid {...props} openOn={weekOf} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} onShowYear={() => onViewChange('year')} onShowMonth={() => onViewChange('month')} />
 }

@@ -75,6 +75,7 @@ export function WeekGrid({
   onPlanImported,
   onShowZen,
   onShowYear,
+  onShowMonth,
   openOn = null,
   latitude
 }: {
@@ -92,6 +93,7 @@ export function WeekGrid({
   onPlanImported: (settings: Settings) => void
   onShowZen: () => void
   onShowYear: () => void
+  onShowMonth: () => void
   /** The week to open on (a day clicked in the Year view); null for this week. */
   openOn?: string | null
   /** For the Test date's sunrise and sunset (dev only). */
@@ -594,6 +596,11 @@ export function WeekGrid({
           {!editMode && (
             <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene" data-tour="zen-button">
               Zen
+            </button>
+          )}
+          {!editMode && (
+            <button className="btn week-days-off" onClick={onShowMonth} title="The month, day by day">
+              Month
             </button>
           )}
           {!editMode && (

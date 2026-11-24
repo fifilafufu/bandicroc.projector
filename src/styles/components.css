@@ -4645,3 +4645,120 @@ button.home-calendar {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* Calendar: Month view (src/calendar/MonthView.tsx). Weeks of days, each listing its key dates and blocks. */
+.month-scroll {
+  flex: 1 1 0;
+  min-height: 300px;
+  overflow: auto;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--month-weeks), minmax(96px, 1fr));
+  gap: 4px;
+  min-width: 640px;
+  height: 100%;
+}
+.month-weekday {
+  padding: 0 6px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.month-day {
+  /* Its blocks never stretch the row: the rows share the height and a day shows as many as fit. */
+  contain: size;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 5px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.month-day:hover {
+  border-color: var(--muted);
+}
+.month-day.off {
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+}
+.month-day.other {
+  background: var(--surface);
+}
+.month-day.other .month-date {
+  color: var(--muted);
+}
+.month-day.blank {
+  opacity: 0.4;
+}
+.month-day.today {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-color: var(--accent);
+}
+.month-date {
+  align-self: flex-start;
+  min-width: 22px;
+  padding: 2px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+}
+.month-day.today .month-date {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.month-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--block-ink);
+  background: var(--block-color);
+  border-left: 3px solid var(--block-edge);
+  border-radius: var(--radius-xs);
+}
+.month-chip.hollow {
+  color: var(--text);
+  background: transparent;
+  border: 1.5px solid var(--block-color);
+  border-left-width: 3px;
+}
+.month-chip.key {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.month-chip-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.month-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.month-more {
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--text-2);
+}

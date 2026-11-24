@@ -29,7 +29,7 @@ const monthName = (month: string, options: Intl.DateTimeFormatOptions) => asDate
  * dashes in their colours (filled when ticked done, hollow while a tickable one isn't). Read-only; a click on a day
  * opens its week.
  */
-export function YearView({ beginsOn, daysOff, palette, onShowWeek, onShowZen }: { beginsOn: string | null; daysOff: number[]; palette: string; onShowWeek: (date?: string) => void; onShowZen: () => void }) {
+export function YearView({ beginsOn, daysOff, palette, onShowWeek, onShowMonth, onShowZen }: { beginsOn: string | null; daysOff: number[]; palette: string; onShowWeek: (date?: string) => void; onShowMonth: () => void; onShowZen: () => void }) {
   const { data, classes, goals, failed } = useBlocks(daysOff)
   const now = useNow()
   const today = dayKey(now)
@@ -81,6 +81,9 @@ export function YearView({ beginsOn, daysOff, palette, onShowWeek, onShowZen }: 
           </button>
           <button className="btn week-days-off" onClick={() => onShowWeek()} title="The week, hour by hour">
             Week
+          </button>
+          <button className="btn week-days-off" onClick={onShowMonth} title="The month, day by day">
+            Month
           </button>
           <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene">
             Zen
