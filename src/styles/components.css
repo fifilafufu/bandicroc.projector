@@ -2151,6 +2151,22 @@ button.home-calendar {
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
+.moved-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.moved-day-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.moved-day-text strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
 .class-bring-back {
   display: flex;
   align-items: center;

@@ -432,6 +432,17 @@ export function BlockDialog({
                   )}
                   <Help>{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</Help>
                 </div>
+                {/* A day dragged to its own time keeps it: the Time below is the block's, for its other days. */}
+                {pendingMove && (
+                  <div className="moved-day">
+                    <p className="moved-day-text">
+                      This day is moved to <strong>{timeBoxValue(pendingMove.start)}–{timeBoxValue(pendingMove.end)}</strong> ({lengthLabel(pendingMove.end - pendingMove.start)}). Time below is for the other days: {timeBoxValue(block.start)}–{timeBoxValue(block.end)} ({lengthLabel(block.end - block.start)}).
+                    </p>
+                    <button className="btn btn-small" type="button" onClick={takeMovedTime}>
+                      Use this day’s time for all
+                    </button>
+                  </div>
+                )}
                 {gapShown && (
                   <>
                     <hr className="section-divider" />
