@@ -4484,50 +4484,8 @@ button.home-calendar {
   text-align: center;
 }
 
-/* Settings → Calendar → My time zone (src/components/ZonePicker.tsx): a search box with a popover list. */
-.zone-picker > .input {
+/* Settings → Calendar → My time zone (src/components/ZonePicker.tsx): a list of UTC offsets filling the row. */
+.zone-picker {
   width: 100%;
-}
-.zone-list {
-  position: fixed;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  max-height: 260px;
-  overflow-y: auto;
-  padding: 4px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-.zone-list > button {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font: inherit;
-  font-size: 12.5px;
-  text-align: left;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.zone-list > button.active {
-  background: var(--surface-2);
-}
-.zone-list > button.picked {
-  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
-  color: var(--accent-text);
-}
-.zone-list .zone-offset {
-  flex: none;
-  color: var(--muted);
   font-variant-numeric: tabular-nums;
-}
-.zone-list > .helper {
-  margin: 4px 8px;
 }

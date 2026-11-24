@@ -136,10 +136,15 @@ export function instantAt(date: string, minute: number): number {
 /** The PC's own time zone. */
 export const pcTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** Every time zone the engine knows, A–Z. */
-export function allTimeZones(): string[] {
-  const list = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? []
-  return list.includes('UTC') ? list : [...list, 'UTC']
+/**
+ * The zones to pick from: UTC−12 to UTC+12 in whole hours, west to east. They are the fixed "Etc/GMT" zones, whose
+ * sign is the other way round (Etc/GMT+5 is UTC−5), so they never shift for summer time.
+ */
+export function offsetZones(): { zone: string; label: string }[] {
+  return Array.from({ length: 25 }, (_, i) => {
+    const hours = i - 12
+    return { zone: hours === 0 ? 'UTC' : `Etc/GMT${hours < 0 ? '+' : '-'}${Math.abs(hours)}`, label: hours === 0 ? 'UTC' : `UTC${hours < 0 ? '−' : '+'}${Math.abs(hours)}` }
+  })
 }
 
 /** A zone's offset from UTC right now: "UTC−5", "UTC+1", "UTC+5:30". */

@@ -143,3 +143,15 @@ describe('the week starts on Monday or Sunday', () => {
     expect(scheduleText(block.schedule!, [], '2026-11-24', block.end)).toContain('Sun, Mon and Wed')
   })
 })
+
+describe('zones to pick from', () => {
+  it('go from UTC−12 to UTC+12, west to east, with the Etc sign the other way round', async () => {
+    const { offsetZones } = await import('../shared/clock')
+    const zones = offsetZones()
+    expect(zones).toHaveLength(25)
+    expect(zones[0]).toEqual({ zone: 'Etc/GMT+12', label: 'UTC−12' })
+    expect(zones[12]).toEqual({ zone: 'UTC', label: 'UTC' })
+    expect(zones[24]).toEqual({ zone: 'Etc/GMT-12', label: 'UTC+12' })
+    for (const z of zones) expect(zoneOffsetLabel(z.zone, Date.UTC(2026, 6, 1))).toBe(z.label)
+  })
+})

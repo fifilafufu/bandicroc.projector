@@ -338,7 +338,7 @@ function CalendarSettings({
         <span className="field-label">
           My time zone
           <Help>
-            The clock the calendar lives on: now, today, the now line, Zen’s time of day and notifications. Blocks keep their times. Pick another zone to live on its time, such as Florida’s (America / New York) on a PC in Poland.
+            The clock the calendar lives on: now, today, the now line, Zen’s time of day and notifications. Blocks keep their times. Pick another to live on its time, such as UTC−5 for New York in winter on a PC in Poland. The zones go from UTC−12 to UTC+12 and don’t change for summer time.
           </Help>
         </span>
         <ZonePicker value={clock.timeZone} onChange={(timeZone) => onClockChange({ timeZone })} />
