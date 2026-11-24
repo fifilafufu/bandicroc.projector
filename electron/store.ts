@@ -6,7 +6,7 @@ import { withFileLists } from '../shared/folders'
 import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
-import { DEFAULT_SETTINGS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type Settings } from '../shared/types'
 import { cleanWindowState } from '../shared/windowState'
 
 /** Running from the project, BANDICROC_DATA_DIR can point the app at a test data folder. */
@@ -144,6 +144,8 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.folderNames !== 'object' || settings.folderNames === null || Array.isArray(settings.folderNames)) settings.folderNames = {}
   if (!Array.isArray(settings.hiddenNames)) settings.hiddenNames = []
   if (typeof settings.hideDaysOff !== 'boolean') settings.hideDaysOff = false
+  const sort = settings.fileSort as Partial<Settings['fileSort']> | null
+  if (!sort || !FILE_SORTS.includes(sort.by!) || typeof sort.desc !== 'boolean') settings.fileSort = DEFAULT_SETTINGS.fileSort
   if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows
   if (typeof settings.devMode !== 'boolean') settings.devMode = DEFAULT_SETTINGS.devMode
   if (typeof settings.docTheme !== 'boolean') settings.docTheme = DEFAULT_SETTINGS.docTheme

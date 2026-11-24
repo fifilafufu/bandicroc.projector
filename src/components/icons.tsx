@@ -48,6 +48,25 @@ export function ListIcon() {
   )
 }
 
+export function SearchIcon() {
+  return (
+    <Icon>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </Icon>
+  )
+}
+
+/** Sort order: the arrow points the way the list runs (down: A to Z, oldest or smallest first). */
+export function SortIcon({ desc }: { desc: boolean }) {
+  return (
+    <Icon>
+      {desc ? <path d="M7 19V5M3.5 8.5L7 5l3.5 3.5" /> : <path d="M7 5v14M3.5 15.5L7 19l3.5-3.5" />}
+      <path d="M13 7h8M13 12h6M13 17h4" />
+    </Icon>
+  )
+}
+
 export function GridIcon() {
   return (
     <Icon>

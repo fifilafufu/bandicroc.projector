@@ -1,14 +1,29 @@
-import { useLayoutEffect, useState } from 'react'
-import { fileUrl, type Category, type CategoryView, type FileEntry, type NotesEntry } from '../../shared/types'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { fileUrl, type Category, type CategoryView, type FileEntry, type FileSort, type FileSortBy, type NotesEntry } from '../../shared/types'
+import { matchesSearch, sortFiles } from '../../shared/fileSort'
+import { dialogOpen, useWindowKeys } from '../app/keys'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { exportNotes } from '../annotate/exportNotes'
-import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon, TrashIcon, WordIcon } from '../components/icons'
+import { BackIcon, ExportIcon, FileIcon, FolderIcon, GridIcon, ImageIcon, ListIcon, SearchIcon, SortIcon, TrashIcon, WordIcon } from '../components/icons'
 import { ConfirmDelete } from '../calendar/ConfirmDelete'
 import { Toast, useToast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 import { errorText } from '../app/errorText'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+
+const SORT_NAMES: Record<FileSortBy, string> = { name: 'Name', added: 'Date added', modified: 'Date modified', type: 'Type', size: 'Size' }
+/** What the order button says for each way round. */
+const SORT_WAYS: Record<FileSortBy, [string, string]> = {
+  name: ['A to Z', 'Z to A'],
+  added: ['Oldest first', 'Newest first'],
+  modified: ['Oldest first', 'Newest first'],
+  type: ['A to Z', 'Z to A'],
+  size: ['Smallest first', 'Biggest first']
+}
+
+// The search of the folder last on screen: kept when coming back to it from the viewer, empty in any other folder.
+let lastSearch = { folder: '', text: '' }
 
 function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -17,6 +32,8 @@ function formatSize(bytes: number): string {
 
 interface EntryProps {
   file: FileEntry
+  /** The list shows when files were added instead of last changed. */
+  showAdded?: boolean
   /** Show the file's notes version instead of the original. */
   notes?: NotesEntry
   onOpen: () => void
@@ -24,8 +41,9 @@ interface EntryProps {
   tour?: string
 }
 
-function FileRow({ file, notes, onOpen, tour }: EntryProps) {
+function FileRow({ file, notes, onOpen, tour, showAdded }: EntryProps) {
   const { modified, size } = notes ?? file
+  const added = showAdded && !notes
   return (
     <button className="file-row" onClick={onOpen} data-tour={tour}>
       <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : file.type === 'word' ? <WordIcon /> : <ImageIcon />}</span>
@@ -33,7 +51,9 @@ function FileRow({ file, notes, onOpen, tour }: EntryProps) {
         <span className="file-name">{file.name}</span>
         {notes && <span className="notes-label">{file.type === 'word' ? 'filled in' : 'notes'}</span>}
       </span>
-      <span className="file-meta">{dateFormat.format(modified)}</span>
+      <span className="file-meta" title={added ? 'Date added' : 'Date modified'}>
+        {dateFormat.format(added ? file.added : modified)}
+      </span>
       <span className="file-meta file-size">{formatSize(size)}</span>
     </button>
   )
@@ -83,6 +103,8 @@ export function CategoryScreen({
   onOpenFolder,
   view,
   onViewChange,
+  sort,
+  onSortChange,
   onOpenFile,
   scrollRef,
   initialScroll,
@@ -100,6 +122,8 @@ export function CategoryScreen({
   onOpenFolder: (path: string) => void
   view: CategoryView
   onViewChange: (view: CategoryView) => void
+  sort: FileSort
+  onSortChange: (sort: FileSort) => void
   /** `notes`: open the file's notes version instead of the original. */
   onOpenFile: (file: FileEntry, notes: boolean) => void
   scrollRef: React.RefObject<HTMLElement | null>
@@ -114,6 +138,26 @@ export function CategoryScreen({
   const [toast, setToast] = useToast<{ text: string; error: boolean }>()
   // The worksheet whose filled-in copy is about to be deleted (asks first).
   const [deleting, setDeleting] = useState<FileEntry | null>(null)
+  const [search, setSearch] = useState(() => (lastSearch.folder === folder ? lastSearch.text : ''))
+  const searchRef = useRef<HTMLInputElement>(null)
+  lastSearch = { folder, text: search }
+
+  // Ctrl+F, as in Explorer, goes to the search box.
+  useWindowKeys((e) => {
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f' && !dialogOpen()) {
+      e.preventDefault()
+      searchRef.current?.focus()
+      searchRef.current?.select()
+    }
+  })
+
+  // Esc in the search box empties it first, then leaves the box; only the next Esc goes back.
+  function onSearchKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== 'Escape') return
+    e.nativeEvent.stopPropagation()
+    if (search) setSearch('')
+    else e.currentTarget.blur()
+  }
 
   async function onDelete(file: FileEntry) {
     setDeleting(null)
@@ -163,8 +207,14 @@ export function CategoryScreen({
   }, [level !== null])
 
   if (!level) return null
-  const { files } = level
-  const folders = filesOnly ? [] : level.folders
+  const allFolders = filesOnly ? [] : level.folders
+  const searching = search.trim() !== ''
+  const folders = allFolders.filter((f) => matchesSearch(f.name, search))
+  const files = sortFiles(
+    level.files.filter((f) => matchesSearch(f.name, search)),
+    sort
+  )
+  const total = allFolders.length + level.files.length
   // The first file, and the first one with notes, are what the tour points at.
   const firstFile = files[0]?.path
   const firstNotes = files.find((f) => f.notes)?.path
@@ -204,11 +254,33 @@ export function CategoryScreen({
             </li>
           ))}
         </ol>
+        {total > 0 && (
+          <label className="search-box" title="Search this folder (Ctrl+F)">
+            <SearchIcon />
+            <input
+              ref={searchRef}
+              className="search-input"
+              type="search"
+              placeholder="Search this folder"
+              aria-label="Search this folder"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={onSearchKey}
+              spellCheck={false}
+            />
+          </label>
+        )}
       </nav>
 
-      {folders.length === 0 && files.length === 0 && (
+      {total === 0 && (
         <section className="card">
           <p className="helper">No PDF, PNG, JPG or Word files in this folder yet. Add files to it in Explorer and they will show up here.</p>
+        </section>
+      )}
+
+      {total > 0 && folders.length === 0 && files.length === 0 && (
+        <section className="card">
+          <p className="helper">Nothing in this folder has “{search.trim()}” in its name.</p>
         </section>
       )}
 
@@ -216,7 +288,7 @@ export function CategoryScreen({
         <section className="card file-section">
           <div className="section-head">
             <h3 className="section-title">
-              Folders <span className="section-count">{folders.length}</span>
+              Folders <span className="section-count">{searching ? `${folders.length} of ${allFolders.length}` : folders.length}</span>
             </h3>
           </div>
         <div className="tile-grid folder-tiles">
@@ -239,8 +311,32 @@ export function CategoryScreen({
         <section className="card file-section">
           <div className="section-head">
             <h3 className="section-title">
-              Files <span className="section-count">{files.length}</span>
+              Files <span className="section-count">{searching ? `${files.length} of ${level.files.length}` : files.length}</span>
             </h3>
+            <div className="file-tools">
+            <label className="sort-box">
+              <span className="sort-label">Sort by</span>
+              <select
+                className="input sort-select"
+                value={sort.by}
+                // Dates start newest first, as in Explorer; the rest A to Z or smallest first.
+                onChange={(e) => onSortChange({ by: e.target.value as FileSortBy, desc: e.target.value === 'added' || e.target.value === 'modified' })}
+              >
+                {(Object.keys(SORT_NAMES) as FileSortBy[]).map((by) => (
+                  <option key={by} value={by}>
+                    {SORT_NAMES[by]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="btn btn-small sort-way"
+              onClick={() => onSortChange({ ...sort, desc: !sort.desc })}
+              title={`Click for ${SORT_WAYS[sort.by][sort.desc ? 0 : 1].toLowerCase()}`}
+            >
+              <SortIcon desc={sort.desc} />
+              {SORT_WAYS[sort.by][sort.desc ? 1 : 0]}
+            </button>
             <div className="segmented" role="group" aria-label="View" data-tour="file-view">
               <button className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} onClick={() => onViewChange('list')} title="List">
                 <ListIcon /> List
@@ -249,11 +345,12 @@ export function CategoryScreen({
                 <GridIcon /> Grid
               </button>
             </div>
+            </div>
           </div>
           <div className={view === 'list' ? 'file-list' : 'file-grid'}>
             {files.map((f) => {
               const Entry = view === 'list' ? FileRow : FileCard
-              const original = <Entry key={f.path} file={f} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} />
+              const original = <Entry key={f.path} file={f} showAdded={sort.by === 'added'} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} />
               if (!f.notes) return original
               return (
                 <div key={f.path} className={f.type === 'word' ? 'file-pair with-delete' : 'file-pair'}>

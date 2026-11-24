@@ -24,11 +24,11 @@ export async function checkFolder(path: string): Promise<FolderCheck> {
   }
 }
 
-/** A shown file with its size and last change. */
+/** A shown file with its size, last change and when it came into the folder. */
 async function fileEntry(dir: string, name: string): Promise<FileEntry> {
   const path = join(dir, name)
   const stat = await fs.stat(path)
-  return { name, path, type: typeOf(name), size: stat.size, modified: stat.mtimeMs }
+  return { name, path, type: typeOf(name), size: stat.size, modified: stat.mtimeMs, added: stat.birthtimeMs || stat.mtimeMs }
 }
 
 /** The shown entries of a folder: its folders and its PDF, PNG, JPG and Word (.docx) files, by name. */

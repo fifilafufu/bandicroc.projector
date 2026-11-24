@@ -413,6 +413,8 @@ export function App() {
                   onOpenFolder={(path) => openFolder(current.category, path)}
                   view={settings.categoryView}
                   onViewChange={(categoryView) => void saveSettings({ categoryView })}
+                  sort={settings.fileSort}
+                  onSortChange={(fileSort) => void saveSettings({ fileSort })}
                   onOpenFile={(file, notes) => openFile(current.category, current.folder, file, notes)}
                   scrollRef={scrollRef}
                   initialScroll={categoryScroll.current}

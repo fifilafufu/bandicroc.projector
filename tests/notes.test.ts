@@ -84,7 +84,7 @@ describe('notes on disk', () => {
   beforeEach(async () => {
     dir = await fs.mkdtemp(join(tmpdir(), 'notes-'))
     materials = join(dir, 'Materials')
-    file = { name: 'a.pdf', path: join(materials, 'TESTY', 'a.pdf'), type: 'pdf', size: 1000, modified: 0 }
+    file = { name: 'a.pdf', path: join(materials, 'TESTY', 'a.pdf'), type: 'pdf', size: 1000, modified: 0, added: 0 }
   })
   afterEach(() => fs.rm(dir, { recursive: true, force: true }))
 

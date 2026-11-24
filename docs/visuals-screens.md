@@ -8,6 +8,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 
 ## Home, first run, tours
 - Home: each main folder is a card; its tiles are on surface-2, name in the body font 15.5px/600 (at most 2 lines), count in stat-tile style; the Empty row is a folding-section head with a muted count and tiles with a muted 0
+- Category: the search box sits at the right end of the path strip (up to 260px, input look at 32px high, 12.5px, a muted 15px search icon inside on the left); the Files card head holds "Sort by" (12.5px text-2) with a 32px select, a small button with the order icon and its words, and the List/Grid segmented control, wrapping under the title on narrow windows
 - Dropzone: as wide as the Calendar button, fills the rest of the window, a folder icon in an accent circle and the content centred; 1.5px dashed border; drag-over = bg 80% with a 2px dashed accent box
 - Tour: the screen dims (rgba(0,0,0,.5)) except the highlighted part, which gets a 2px accent ring; a popover-style bubble (at most 320px) beside it with a step count (stat label style), a 16px/650 title, text-2 text, and Skip tour, Back and Next/Done (primary). A try-it step adds a 600-weight accent line and lets clicks through to the spot. The spot moves in 0.25s (none with reduced motion); faded toolbars stay shown during a tour
 

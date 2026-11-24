@@ -3,6 +3,14 @@ import type { TourId } from './tours'
 import type { ThemeMode } from './theme'
 
 export type CategoryView = 'list' | 'grid'
+/** How the files of a folder are ordered, as in Explorer. */
+export const FILE_SORTS = ['name', 'added', 'modified', 'type', 'size'] as const
+export type FileSortBy = (typeof FILE_SORTS)[number]
+export interface FileSort {
+  by: FileSortBy
+  /** Z to A, newest or biggest first. */
+  desc: boolean
+}
 export type CalendarView = 'week' | 'zen'
 /** What fills the zen view: the forest lake, the mountain ridges or the koi pond seen from above. */
 export type ZenScene = 'forest' | 'mountain' | 'koi'
@@ -45,6 +53,8 @@ export interface Settings {
   /** Category folders whose names show as dots, by path. */
   hiddenNames: string[]
   categoryView: CategoryView
+  /** The order of the files on the Category screen. */
+  fileSort: FileSort
   /** Page thumbnails sidebar in the PDF viewer is shown. */
   pdfSidebar: boolean
   /** Fill in: a worksheet's answer boxes grow with each new line; off, a new line uses the empty lines below instead. */
@@ -125,6 +135,7 @@ export const DEFAULT_SETTINGS: Settings = {
   folderNames: {},
   hiddenNames: [],
   categoryView: 'list',
+  fileSort: { by: 'name', desc: false },
   pdfSidebar: true,
   fillGrows: false,
   devMode: false,
@@ -325,6 +336,8 @@ export interface FileEntry {
   size: number
   /** Last modified, ms since epoch. */
   modified: number
+  /** When the file came into its folder (created there: a copy or download is new), ms since epoch. */
+  added: number
   /** The annotated copy of this file in "My notes", if there is one. */
   notes?: NotesEntry
 }
