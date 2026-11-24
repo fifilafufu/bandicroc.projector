@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
-import { clamp, countsAsLesson, showsAsBreak, DAY_MINUTES, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, showsAsBreak, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -171,6 +171,11 @@ export function WeekGrid({
       const items = selectedItems.current
       if (!items.length || isTyping(e) || dialogOpen()) return
       if (e.key === 'Delete') askDelete(items)
+      // Up and Down nudge the selected blocks by 5 minutes (15 with Shift), as the right-click mode says.
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault()
+        nudge(items, (e.key === 'ArrowUp' ? -1 : 1) * (e.shiftKey ? 15 : DRAG_STEP))
+      }
       if (e.key === 'Escape') {
         e.stopPropagation()
         setSelected([])
@@ -178,6 +183,16 @@ export function WeekGrid({
     },
     { capture: true }
   )
+
+  /** Moves the selected blocks by `minutes`, keeping them selected. */
+  function nudge(items: CalendarClass[], minutes: number) {
+    const moving = items.filter((c) => !c.cancelled)
+    if (!edits || moving.length === 0) return
+    if (moving.some((c) => c.start + minutes < 0 || c.end + minutes > DAY_MINUTES)) return
+    const keys = edits.move(mode, moving.map((item) => ({ item, to: { date: weekDates[item.weekday], start: item.start + minutes, end: item.end + minutes } })), moveStart)
+    if (!keys) return setPresetNote({ text: 'That move would have lost the block, so nothing was changed. Details were saved for fixing it.', error: true })
+    setSelected(items.map((c) => keys.get(c.key) ?? c.key))
+  }
 
   function askDelete(items: CalendarClass[]) {
     // One time of a block that happens several times a day (Meal 2): first asks whether all its times go.
@@ -219,7 +234,17 @@ export function WeekGrid({
   const nowShown = todayShown && minuteNow >= first && minuteNow <= last
 
 
-  const { drag, press, pointAt } = useWeekDrag({ week, first, last, blankDays, columnDays, onSelect: setSelected, onEnd: endDrag })
+  const { drag, press, pointAt } = useWeekDrag({
+    week,
+    first,
+    last,
+    blankDays,
+    columnDays,
+    onSelect: setSelected,
+    onEnd: endDrag,
+    // What a drag snaps to: the starts and ends of the other blocks that day.
+    edgesOn: (weekday, except) => weekNow.current.filter((c) => c.weekday === weekday && !c.cancelled && !except.includes(c.key)).flatMap((c) => [c.start, c.end])
+  })
 
   function endDrag(drag: Drag) {
     if (drag.kind === 'preset') dropPreset(drag)

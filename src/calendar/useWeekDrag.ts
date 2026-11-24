@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { clamp, shiftInside, SNAP_MINUTES, snapMinutes } from '../../shared/blocks'
+import { clamp, DRAG_STEP, magnetEdge, magnetShift, shiftInside, snapMinutes } from '../../shared/blocks'
 import type { CalendarClass } from '../../shared/classes'
 import type { BlockPreset } from '../../shared/types'
 
 /** Further than this and a press is a drag, not a click. */
 const DRAG_PIXELS = 4
-/** Up or down less than this, a moved block keeps its time. */
+/** Up or down less than this on a drag that goes mostly sideways, a moved block keeps its time. */
 const SIDEWAYS_PIXELS = 10
 /** Up and down a drag may wander for each pixel it goes sideways and still count as sideways. */
 const SIDEWAYS_SLOPE = 0.7
@@ -64,6 +64,8 @@ interface Options {
   onSelect: (keys: string[]) => void
   /** The press or drag is over. */
   onEnd: (drag: Drag) => void
+  /** The starts and ends of the blocks on a weekday, leaving out these keys (the ones being dragged): a drag snaps to them. */
+  edgesOn: (weekday: number, except: string[]) => number[]
 }
 
 /**
@@ -129,18 +131,31 @@ export function useWeekDrag(options: Options) {
           // the further sideways it goes the more wobble is let through, so swapping sides with narrow blocks works by hand.
           const across = Math.abs(e.clientX - drag.x)
           const wobble = weekday === drag.item!.weekday ? Math.max(SIDEWAYS_PIXELS, across * SIDEWAYS_SLOPE) : SIDEWAYS_PIXELS
-          const wanted = Math.abs(e.clientY - drag.y) < wobble ? 0 : snapMinutes(minute - anchor) - drag.item!.start
-          const { days, minutes } = shiftInside(drag.group!, weekday - drag.item!.weekday, wanted, first, last, blankDays)
-          return { weekday: drag.item!.weekday + days, start: drag.item!.start + minutes, end: drag.item!.end + minutes }
+          const down = Math.abs(e.clientY - drag.y)
+          // Only a drag that goes mostly sideways keeps its time through a small wobble; straight up or down, every
+          // few pixels count, in 5-minute steps, so a block can be moved by just 5 minutes.
+          const item = drag.item!
+          let wanted = down < wobble && across > down ? 0 : snapMinutes(minute - anchor, DRAG_STEP) - item.start
+          if (wanted !== 0) {
+            // Close to another block's start or end, it snaps to touch it.
+            wanted += magnetShift(item.start + wanted, item.end + wanted, latest.current.edgesOn(weekday, (drag.group ?? [item]).map((c) => c.key)))
+          }
+          const { days, minutes } = shiftInside(drag.group!, weekday - item.weekday, wanted, first, last, blankDays)
+          return { weekday: item.weekday + days, start: item.start + minutes, end: item.end + minutes }
         }
-        case 'resize-start':
-          return { ...span, start: clamp(snapMinutes(minute), first, span.end - SNAP_MINUTES) }
-        case 'resize-end':
-          return { ...span, end: clamp(snapMinutes(minute), span.start + SNAP_MINUTES, last) }
+        case 'resize-start': {
+          const edges = latest.current.edgesOn(span.weekday, [drag.item!.key])
+          return { ...span, start: clamp(magnetEdge(snapMinutes(minute, DRAG_STEP), edges), first, span.end - DRAG_STEP) }
+        }
+        case 'resize-end': {
+          const edges = latest.current.edgesOn(span.weekday, [drag.item!.key])
+          return { ...span, end: clamp(magnetEdge(snapMinutes(minute, DRAG_STEP), edges), span.start + DRAG_STEP, last) }
+        }
         case 'preset': {
           // The block hangs from the mouse by its middle.
           const minutes = drag.preset!.minutes
-          const start = clamp(snapMinutes(minute - minutes / 2), first, last - minutes)
+          const snapped = snapMinutes(minute - minutes / 2, DRAG_STEP)
+          const start = clamp(snapped + magnetShift(snapped, snapped + minutes, latest.current.edgesOn(weekday, [])), first, last - minutes)
           return { weekday, start, end: Math.min(start + minutes, last) }
         }
       }

@@ -196,7 +196,38 @@ export function parseLength(text: string): number | null {
   return minutes >= 1 && minutes <= DAY_MINUTES ? minutes : null
 }
 
-export const snapMinutes = (minutes: number): number => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES
+export const snapMinutes = (minutes: number, step = SNAP_MINUTES): number => Math.round(minutes / step) * step
+
+/** A dragged block moves in steps this small, so it can be put anywhere a few minutes away. */
+export const DRAG_STEP = 5
+/** A dragged block's start or end this close to another block's start or end snaps to it, so no small gap is left. */
+export const MAGNET_MINUTES = 10
+
+/**
+ * How far to shift a span (start to end) so its start or end touches the nearest of `edges` (other blocks' starts and
+ * ends that day) within `reach` minutes; 0 when none is that close.
+ */
+export function magnetShift(start: number, end: number, edges: number[], reach = MAGNET_MINUTES): number {
+  let best = 0
+  let bestDistance = reach + 1
+  for (const edge of edges) {
+    for (const side of [start, end]) {
+      const distance = Math.abs(edge - side)
+      if (distance > 0 && distance <= reach && distance < bestDistance) {
+        best = edge - side
+        bestDistance = distance
+      }
+      if (distance === 0) return 0
+    }
+  }
+  return best
+}
+
+/** Where one edge goes when it is dragged (a resize): the nearest of `edges` within `reach`, else itself. */
+export function magnetEdge(at: number, edges: number[], reach = MAGNET_MINUTES): number {
+  const near = edges.filter((e) => Math.abs(e - at) <= reach).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0]
+  return near ?? at
+}
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), Math.max(min, max))
 
