@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DAY_MINUTES, parseLength } from '../../shared/blocks'
 import { OnPage } from '../components/OnPage'
 
-export const LENGTHS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 480]
+export const LENGTHS = [15, 20, 30, 45, 60, 90, 120, 135, 150, 180, 240, 480]
 
 export function lengthLabel(minutes: number): string {
   const hours = Math.floor(minutes / 60)
