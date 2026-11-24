@@ -2860,10 +2860,13 @@ button.home-calendar {
 .week-nav > .btn {
   flex-shrink: 0;
 }
+/* Always on the right, also when it wraps under the title on a narrow window, as Zen's buttons are. */
 .week-range {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  margin-left: auto;
 }
 .week-days-off {
   align-self: flex-end;
