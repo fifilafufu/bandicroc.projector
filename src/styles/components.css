@@ -1697,6 +1697,23 @@ button.home-calendar {
   padding: 18px 24px;
   border-bottom: 1px solid var(--divider);
 }
+/* In the block dialog's header the colours fill the right half and come out about as tall as the name and emojis. */
+.wide-name .shade-grid {
+  gap: 8px;
+}
+.wide-name .shade-row {
+  gap: 8px;
+}
+.wide-name .shade-name {
+  width: 44px;
+  flex: none;
+}
+.wide-name .color-btn {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border-radius: var(--radius-sm);
+}
 /* Name and emoji on the left, the colours on the right, lined up with the two columns below. */
 .wide-name-col {
   display: flex;
