@@ -436,7 +436,9 @@ export function BlockDialog({
                 {pendingMove && (
                   <div className="moved-day">
                     <p className="moved-day-text">
-                      This day is moved to <strong>{timeBoxValue(pendingMove.start)}–{timeBoxValue(pendingMove.end)}</strong> ({lengthLabel(pendingMove.end - pendingMove.start)}). Time below is for the other days: {timeBoxValue(block.start)}–{timeBoxValue(block.end)} ({lengthLabel(block.end - block.start)}).
+                      This day only: <strong>{timeBoxValue(pendingMove.start)}–{timeBoxValue(pendingMove.end)}</strong>, {lengthLabel(pendingMove.end - pendingMove.start)}.
+                      <br />
+                      Every other day (Time below): <strong>{timeBoxValue(block.start)}–{timeBoxValue(block.end)}</strong>, {lengthLabel(block.end - block.start)}.
                     </p>
                     <button className="btn btn-small" type="button" onClick={takeMovedTime}>
                       Use this day’s time for all
@@ -460,7 +462,7 @@ export function BlockDialog({
               </section>
             )}
             <section className="wide-section">
-              <h3 className="wide-label">Time</h3>
+              <h3 className="wide-label">{pendingMove ? 'Time · every other day' : 'Time'}</h3>
               <label className="lesson-field" data-tour="block-repeat">
                 <span className="field-label">
                   Repeats{repeatsText() && <Help>{repeatsText()}</Help>}
