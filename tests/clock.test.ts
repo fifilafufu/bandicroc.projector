@@ -105,13 +105,25 @@ describe('my time zone', () => {
   })
 })
 
-describe('the week starts on Monday or Sunday', () => {
+describe('the week starts on any day', () => {
   const tuesday = new Date(2026, 10, 24)
 
   it('starts on Monday by default', () => {
     expect(weekDays(tuesday).map(dayKey)[0]).toBe('2026-11-23')
     expect(weekdayOrder()).toEqual([0, 1, 2, 3, 4, 5, 6])
     expect(weekStartOf('2026-11-29')).toBe('2026-11-23')
+  })
+
+  it('starts on Wednesday when set, keeping each day its weekday', () => {
+    applyClock({ weekStart: 'wednesday' })
+    expect(weekDays(tuesday).map(dayKey)[0]).toBe('2026-11-18')
+    expect(weekDays(new Date(2026, 10, 25)).map(dayKey)[0]).toBe('2026-11-25')
+    expect(weekdayOrder()).toEqual([2, 3, 4, 5, 6, 0, 1])
+    expect(weekStartOf('2026-11-24')).toBe('2026-11-18')
+    expect(weekPlace(2)).toBe(0)
+    expect(weekdayAt(5)).toBe(0)
+    applyClock({ weekStart: 'nonsense' as never })
+    expect(weekdayOrder()[0]).toBe(0)
   })
 
   it('starts on Sunday when set, with Sunday the day before Monday', () => {

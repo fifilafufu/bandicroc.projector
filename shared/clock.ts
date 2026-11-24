@@ -8,7 +8,8 @@
  * (ISO) and turned into wall dates when read.
  */
 export type TimeFormat = '24h' | '12h'
-export type WeekStart = 'monday' | 'sunday'
+/** The day the week starts on: any of the seven. */
+export type WeekStart = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
 
 export interface ClockSettings {
   timeFormat: TimeFormat
@@ -18,7 +19,8 @@ export interface ClockSettings {
 }
 
 export const TIME_FORMATS: TimeFormat[] = ['24h', '12h']
-export const WEEK_STARTS: WeekStart[] = ['monday', 'sunday']
+/** In weekday order, Monday first: a start's place here is its weekday (0 for Monday). */
+export const WEEK_STARTS: WeekStart[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
 let clock: ClockSettings = { timeFormat: '24h', timeZone: null, weekStart: 'monday' }
 
@@ -38,7 +40,7 @@ export function applyClock(settings: Partial<ClockSettings>): void {
   clock = {
     timeFormat: settings.timeFormat === '12h' ? '12h' : '24h',
     timeZone: isTimeZone(settings.timeZone) ? settings.timeZone : null,
-    weekStart: settings.weekStart === 'sunday' ? 'sunday' : 'monday'
+    weekStart: settings.weekStart && WEEK_STARTS.includes(settings.weekStart) ? settings.weekStart : 'monday'
   }
 }
 
@@ -187,7 +189,7 @@ export function zoneOffsetLabel(zone: string, at = Date.now()): string {
 // ---- The week ----
 
 /** The weekday (0 for Monday) the week starts on. */
-export const firstWeekday = (start: WeekStart = clock.weekStart): number => (start === 'sunday' ? 6 : 0)
+export const firstWeekday = (start: WeekStart = clock.weekStart): number => Math.max(0, WEEK_STARTS.indexOf(start))
 
 /** The weekdays (0 for Monday) in the order the week shows them. */
 export const weekdayOrder = (start: WeekStart = clock.weekStart): number[] => Array.from({ length: 7 }, (_, i) => (i + firstWeekday(start)) % 7)

@@ -1903,6 +1903,14 @@ button.home-calendar {
 .setting-line .segmented button.active {
   background: color-mix(in srgb, var(--accent) 24%, var(--surface));
 }
+/* Week starts: seven days share the row, so each button may be narrower than its usual padding. */
+.setting-line .segmented.week-start {
+  min-width: 0;
+}
+.setting-line .segmented.week-start button {
+  min-width: 0;
+  padding-inline: 2px;
+}
 .setting-line-input {
   width: 100%;
 }
