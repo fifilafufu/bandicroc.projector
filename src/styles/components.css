@@ -1763,25 +1763,63 @@ button.home-calendar {
   max-width: 980px;
 }
 .setting-line {
-  /* The name and its control side by side, as one unit on a light row: no gap to cross from the word to its button.
-     The controls of a section line up, a fixed step after the names. */
+  /* The name and its control side by side, as one unit on its own row: no gap to cross from the word to its button.
+     The controls of a section start a fixed step after the names and reach the row's right end. The row is darker
+     than the panel (its background, a little deeper), and the controls on it are light, so they stand out. */
   display: grid;
   grid-template-columns: 11.5rem minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 32px;
-  padding: 4px 6px 4px 12px;
-  background: var(--surface-2);
+  padding: 4px 4px 4px 12px;
+  background: var(--setting-row);
   border-radius: var(--radius-sm);
 }
+.dialog-settings-bands {
+  --setting-row: color-mix(in srgb, var(--bg), black 7%);
+}
 .setting-line > :last-child {
-  justify-self: start;
+  justify-self: stretch;
+}
+.setting-line .btn,
+.setting-line .input,
+.setting-line .segmented {
+  background: var(--surface);
+}
+.setting-line > .btn,
+.setting-line .setting-buttons .btn {
+  justify-content: center;
+}
+.setting-line > .btn {
+  width: 100%;
+}
+.setting-line .setting-buttons {
+  flex-wrap: nowrap;
+}
+.setting-line .setting-buttons .btn {
+  flex: 1 1 0;
+}
+.setting-line .segmented {
+  display: flex;
+}
+.setting-line .segmented button {
+  flex: 1 1 0;
+  justify-content: center;
+}
+.setting-line .segmented button.active {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+.setting-line-input {
+  width: 100%;
+}
+.setting-line .setting-unit-box .input {
+  flex: 1;
 }
 /* A switch in Settings sits on the same light row, so every setting reads the same way. */
 .dialog-settings-bands .wide-section > .check-row {
   min-height: 32px;
   padding: 4px 12px;
-  background: var(--surface-2);
+  background: var(--setting-row);
   border-radius: var(--radius-sm);
 }
 .setting-line-input {
@@ -1805,6 +1843,13 @@ button.home-calendar {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+}
+.dialog-settings-bands .setting-folder {
+  background: var(--setting-row);
+  border-color: transparent;
+}
+.dialog-settings-bands .setting-folder .btn:not(.btn-ghost) {
+  background: var(--surface);
 }
 .setting-folder .path {
   flex: 1;
