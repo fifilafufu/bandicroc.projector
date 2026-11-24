@@ -3603,8 +3603,11 @@ button.home-calendar {
   left: 0;
   right: 0;
   top: calc(var(--block-top) * var(--week-row-height) - 1px);
-  border-top: 2px solid var(--accent);
-  z-index: 1;
+  /* The text colour, never the accent: it is darker (light themes) or lighter (dark themes) than every block colour,
+     so it never melts into a block of the accent's colour. A thin line of the panel colour on each side sets it off. */
+  border-top: 2px solid var(--text);
+  box-shadow: 0 -1px 0 var(--surface), 0 1px 0 var(--surface);
+  z-index: 2;
 }
 .week-now-dot {
   position: absolute;
@@ -3612,7 +3615,8 @@ button.home-calendar {
   top: -5px;
   width: 8px;
   height: 8px;
-  background: var(--accent);
+  background: var(--text);
+  box-shadow: 0 0 0 1.5px var(--surface);
   border-radius: 999px;
 }
 .week-now-time {
@@ -3626,8 +3630,8 @@ button.home-calendar {
   line-height: 1.5;
   /* "12:45 PM" stays on one line, reaching a little into the card's padding. */
   white-space: nowrap;
-  color: var(--accent-ink);
-  background: var(--accent);
+  color: var(--surface);
+  background: var(--text);
   border-radius: var(--radius-xs);
   font-variant-numeric: tabular-nums;
 }

@@ -47,7 +47,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Themed scrollbars: muted at 60%
 
 ## Screens in short
-- Calendar: blocks in full palette colour with a deeper left edge and ink text ≥ 4.5:1; 8 hues × 5 values per hue (`shared/colors.ts`), only the middle three pickable; passed time hatched, today lightest, now line in accent; nothing on a block grey except text
+- Calendar: blocks in full palette colour with a deeper left edge and ink text ≥ 4.5:1; 8 hues × 5 values per hue (`shared/colors.ts`), only the middle three pickable; passed time hatched, today lightest, now line (and its time pill) in the text colour with a 1px panel-colour edge, so it is darker or lighter than every block; nothing on a block grey except text
 - Zen: pixel scenes coloured by time of day, not by theme (on Aero only: smooth glossy scenes, `docs/zen-scenes.md`); text on a plate kept ≥ 7:1
 - Viewer: floating toolbar that fades when idle; pages white, rounded, framed (Aero: glass pane)
 - Reduced motion in Windows stops every animation and crossfade
