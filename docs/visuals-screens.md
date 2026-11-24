@@ -32,6 +32,12 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 - Hide days off is a button that shows the selected state while on (`.btn-selected`); the week then has fewer, wider columns (`--week-days`).
 - Time dialog: a segmented Day/Week/Month and icon-button arrows around the period name; rows of surface-2 (radius-sm) with a colour dot of the block's tag, its emoji and name, then Planned and Actual in tabular figures with muted 11.5px lines below (daily average, "N of M done"); headers 10.5px uppercase muted; the total row bold with a border
 
+## Year view
+- Twelve month rows filling the card's height (52px at least, scrolling below that or under 760px wide): a 4.2em column with the short month name (12.5px/600) and, on the first row and January, the year (10.5px muted); then 37 columns of day cells lined up by weekday
+- Day cell: surface-2, 1px border, radius-xs, hover = muted border; date 11.5px/600 tabular and weekday letter 10.5px muted on one line; the first day of each week has a 2px divider-coloured edge on its left. Off days: surface-2 45% over surface; today: surface with 5% accent, a 2px accent frame; before the start date: 40% opacity
+- Dashes: 9×5px, radius 2px, the block's colour with a 1px edge one value deeper; hollow (tickable, not done): a 1.5px ring in the block's colour; "+N" 10px muted. Key date: an 11px round "!" in the key date colour with its ink
+- Overview tiles: a row of stat tiles (surface-2, 1px border, radius-sm, padding 10px 12px; number 26px/650 tabular, label 10.5px uppercase .06em muted, a note 11.5px text-2 on one line), wrapping at 150px
+
 ## Zen view
 Scene art itself is in `docs/zen-scenes.md`.
 - Scenes in pixel art (Forest, Mountains, Koi; on the Aero theme smooth glossy scenes instead, see `docs/zen-scenes.md`, with the text plate as glass: a shine streak and light edge over its fill), colours from the time of day and Zen nights (Crisp or Balmy), not the theme; mirrored left to right by a toggle button beside the scene picker (selected state when on; not for Koi). With reduced motion on in Windows, everything stands still

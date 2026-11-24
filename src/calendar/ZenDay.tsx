@@ -61,7 +61,7 @@ function dayTitle(date: string, daysFromToday: number): string {
 }
 
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
-export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false, onZenChange, onShowWeek }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; /** The Aero theme is on: smooth glossy scenes instead of pixel art. */ glossy?: boolean; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void }) {
+export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false, onZenChange, onShowWeek, onShowYear }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; /** The Aero theme is on: smooth glossy scenes instead of pixel art. */ glossy?: boolean; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void; onShowYear: () => void }) {
   const { data, classes, changeClasses, goals, failed, undo, redo } = useBlocks(daysOff)
   /** What a circle choice, a Did change or a Bring back just did, with Undo. */
   const [undoNote, setUndoNote] = useToast<string>(null, UNDO_TOAST_MS)
@@ -255,6 +255,9 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
         <div className="zen-top">
           <button className="btn btn-small" onClick={onShowWeek} data-tour="week-button">
             Week
+          </button>
+          <button className="btn btn-small" onClick={onShowYear} title="The whole year at a glance">
+            Year
           </button>
           <button className="btn btn-small" onClick={() => setShowingTime(true)} title="How much time each block takes, planned and actual">
             Time

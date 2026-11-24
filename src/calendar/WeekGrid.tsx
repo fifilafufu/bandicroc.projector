@@ -34,6 +34,7 @@ import { useBlocks } from './useBlocks'
 import { shifted, useWeekDrag, type Drag, type Span } from './useWeekDrag'
 import { WeekBlock } from './WeekBlock'
 import { useNow, useTestClock } from '../app/dayClock'
+import { clockNow } from '../../shared/clock'
 import { TestClock } from './TestClock'
 import { Tour } from '../tour/Tour'
 import { BlockBody } from './BlockBody'
@@ -47,6 +48,14 @@ const MOVE_MODES = [
   { mode: 'weekday', name: 'This day from now on', text: 'This weekday moves for this whole week and every week after. Other weekdays and past weeks stay.' },
   { mode: 'all', name: 'All days from now on', text: 'Every day of the block gets this time, for this whole week and every week after. Past weeks stay.' }
 ] as const
+
+/** How many weeks from this week to the week a date like 2026-11-04 is in. */
+function weeksUntil(date: string): number {
+  const [y, m, d] = date.split('-').map(Number)
+  const from = weekDays(clockNow())[0]
+  const to = weekDays(new Date(y, m - 1, d))[0]
+  return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / (7 * 86_400_000))
+}
 
 /** Minutes either side of the now time where its pill would cover an hour label, so that label steps aside. */
 const NOW_LABEL_ROOM = 15
@@ -65,6 +74,8 @@ export function WeekGrid({
   onPaletteChange,
   onPlanImported,
   onShowZen,
+  onShowYear,
+  openOn = null,
   latitude
 }: {
   range: TimeRange
@@ -80,6 +91,9 @@ export function WeekGrid({
   onPaletteChange: (palette: string) => void
   onPlanImported: (settings: Settings) => void
   onShowZen: () => void
+  onShowYear: () => void
+  /** The week to open on (a day clicked in the Year view); null for this week. */
+  openOn?: string | null
   /** For the Test date's sunrise and sunset (dev only). */
   latitude: number
 }) {
@@ -95,7 +109,7 @@ export function WeekGrid({
   // Every change to the calendar, on the calendar as it is now.
   const edits = data ? calendarEdits({ data, change, classes, changeClasses, goals, changeGoals }, daysOff) : null
   const [picked, setPicked] = useState<BlockPreset | null>(null)
-  const [weeksFromNow, setWeeksFromNow] = useState(0)
+  const [weeksFromNow, setWeeksFromNow] = useState(() => (openOn ? weeksUntil(openOn) : 0))
   const [editing, setEditing] = useState<Editing | null>(null)
   const [moving, setMoving] = useState<CalendarClass | null>(null)
   const [settingDaysOff, setSettingDaysOff] = useState(false)
@@ -580,6 +594,11 @@ export function WeekGrid({
           {!editMode && (
             <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene" data-tour="zen-button">
               Zen
+            </button>
+          )}
+          {!editMode && (
+            <button className="btn week-days-off" onClick={onShowYear} title="The whole year at a glance">
+              Year
             </button>
           )}
           <button className={`btn week-days-off${editMode ? ' btn-primary' : ''}`} onClick={toggleEditMode} data-tour="edit-calendar">

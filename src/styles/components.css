@@ -4493,3 +4493,155 @@ button.home-calendar {
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
+
+/* Calendar: Year view (src/calendar/YearView.tsx). Twelve rows of months, the days lined up by weekday. */
+.year-scroll {
+  flex: 1 1 0;
+  min-height: 240px;
+  overflow: auto;
+}
+.year-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 760px;
+  height: 100%;
+}
+.year-row {
+  flex: 1 0 52px;
+  display: grid;
+  grid-template-columns: 4.2em repeat(var(--year-columns), minmax(0, 1fr));
+  gap: 2px;
+}
+.year-month {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.year-month-year {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.year-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 3px 3px 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+.year-day:hover {
+  border-color: var(--muted);
+}
+.year-day.week-first {
+  box-shadow: -2px 0 0 0 var(--divider);
+}
+.year-day.off {
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+}
+.year-day.today {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.year-day.blank {
+  opacity: 0.4;
+}
+.year-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1;
+}
+.year-day-number {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.year-day-letter {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.year-key {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 11px;
+  height: 11px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--block-ink);
+  background: var(--block-color);
+  border-radius: 999px;
+}
+.year-dashes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.year-dash {
+  width: 9px;
+  height: 5px;
+  background: var(--block-color);
+  border: 1px solid var(--block-edge);
+  border-radius: 2px;
+}
+.year-dash.hollow {
+  background: transparent;
+  border: 1.5px solid var(--block-color);
+}
+.year-more {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* Year view: overview tiles, one stat tile per plain fact (VISUALS.md stat tiles). */
+.year-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.stat-number {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.stat-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.stat-note {
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

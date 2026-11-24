@@ -1,12 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { cleanLatitude } from '../../shared/sun'
 import type { CalendarView, Settings } from '../../shared/types'
 import { setTestDate, setTestMinute } from '../app/dayClock'
 import { WeekGrid } from '../calendar/WeekGrid'
 import type { TimeRange } from '../../shared/week'
 import { ZenDay, type ZenSettings } from '../calendar/ZenDay'
+import { YearView } from '../calendar/YearView'
 
-/** The calendar: the whole week, or the zen view. */
+/** The calendar: the whole week, the zen view or the whole year. */
 export function CalendarScreen({
   view,
   onViewChange,
@@ -35,6 +36,13 @@ export function CalendarScreen({
 }) {
   // Test time and Test date last until the Calendar closes.
   useEffect(() => () => (setTestMinute(null), setTestDate(null)), [])
-  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => onViewChange('week')} />
-  return <WeekGrid {...props} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} />
+  /** A day clicked in the Year view: the Week view opens on its week. */
+  const [weekOf, setWeekOf] = useState<string | null>(null)
+  const showWeek = (date?: string) => {
+    setWeekOf(date ?? null)
+    onViewChange('week')
+  }
+  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => showWeek()} onShowYear={() => onViewChange('year')} />
+  if (view === 'year') return <YearView beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={showWeek} onShowZen={() => onViewChange('zen')} />
+  return <WeekGrid {...props} openOn={weekOf} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} onShowYear={() => onViewChange('year')} />
 }

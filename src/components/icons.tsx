@@ -294,3 +294,19 @@ export function LinkIcon() {
     </Icon>
   )
 }
+
+export function BackTwiceIcon() {
+  return (
+    <Icon>
+      <path d="M12 18l-6-6 6-6M19 18l-6-6 6-6" />
+    </Icon>
+  )
+}
+
+export function ForwardTwiceIcon() {
+  return (
+    <Icon>
+      <path d="M5 18l6-6-6-6M12 18l6-6-6-6" />
+    </Icon>
+  )
+}
