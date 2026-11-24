@@ -76,6 +76,8 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`). Built; checks to do.
 - [ ] **My time zone** Live on a chosen time zone; now, today and ticks follow it, blocks keep their times (`timeZone`, `ZonePicker.tsx`). Built; checks to do.
 - [ ] **Week starts on Sunday or Monday** Week grid, month calendars, Time per block and moves from now on (`weekStart`). Built; checks to do.
+- [ ] **Year view** A third view: the whole year as rows of months, each day a cell with its blocks as colour dashes and done ticks; click a day for its week.
+- [ ] **Overview tiles** Stat tiles under the Year view: most active month and weekday, most-done block, hours planned and done, key dates in the year.
 
 ## To do / known issues
 Reported, not fixed yet. Fix only when asked; each fix is its own commit, and a fixed item moves to `docs/history/plan-steps.md`.
