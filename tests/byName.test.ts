@@ -57,15 +57,15 @@ describe('same note, link and folder for every block of a name', () => {
   })
 
   it('the folder’s files go on all of them as one run, in time order', () => {
-    const shared = [mon, wed, fri].map((b) => ({ ...b, folder: 'D:\G', byName: true }))
+    const shared = [mon, wed, fri].map((b) => ({ ...b, folder: 'D:/G', byName: true }))
     expect(pinnedBlocks(shared)).toHaveLength(1)
-    const files = ['D:\G\1.pdf', 'D:\G\2.pdf', 'D:\G\3.pdf', 'D:\G\4.pdf']
+    const files = ['D:/G/1.pdf', 'D:/G/2.pdf', 'D:/G/3.pdf', 'D:/G/4.pdf']
     const records = assignFiles(shared, [], [], shared[0], files, '2026-11-23')
     expect(records.map((r) => [r.blockId, r.date, r.files])).toEqual([
-      ['mon', '2026-11-23', ['D:\G\1.pdf']],
-      ['wed', '2026-11-25', ['D:\G\2.pdf']],
-      ['fri', '2026-11-27', ['D:\G\3.pdf']],
-      ['mon', '2026-11-30', ['D:\G\4.pdf']]
+      ['mon', '2026-11-23', ['D:/G/1.pdf']],
+      ['wed', '2026-11-25', ['D:/G/2.pdf']],
+      ['fri', '2026-11-27', ['D:/G/3.pdf']],
+      ['mon', '2026-11-30', ['D:/G/4.pdf']]
     ])
   })
 })

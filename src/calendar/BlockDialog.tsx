@@ -381,8 +381,7 @@ export function BlockDialog({
       </button>
     ) : null
 
-  // Other blocks of this name, separately made: they can share this one's note, link and pinned folder.
-  const sameName = blocks.some((b) => b.title === block.title && b.id !== draft.id && !(draft.id && (b.series ?? b.id) === (draft.series ?? draft.id)))
+  // Blocks of this name made separately, now or later, can share this one's note, link and pinned folder.
   const namedShare = blocks.some((b) => b.byName && b.title === block.title && b.id !== draft.id)
 
   // Options sit at the bottom of the right column, so Time (which grows with custom dates or several times) has the left one to itself.
@@ -398,13 +397,11 @@ export function BlockDialog({
         Shows as a break inside a longer block
         <Help>Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</Help>
       </label>
-      {(sameName || block.byName) && (
-        <label className="check-row">
-          <input type="checkbox" checked={block.byName ?? (!draft.id && namedShare)} onChange={(e) => set({ byName: e.target.checked })} />
-          Same note, link and folder for every {block.title || 'block'} block
-          <Help>This block’s note, “Every block” link and pinned folder go to every block with this name, also ones added later. The folder’s files go on all of them as one run, in time order. Times and repeats stay each block’s own.</Help>
-        </label>
-      )}
+      <label className="check-row">
+        <input type="checkbox" checked={block.byName ?? (!draft.id && namedShare)} onChange={(e) => set({ byName: e.target.checked })} />
+        Same note, link and folder for every {block.title.trim() || 'block'} block
+        <Help>This block’s note, “Every block” link and pinned folder go to every block with this name, also ones added later. The folder’s files go on all of them as one run, in time order. Times and repeats stay each block’s own. The days of one block already share them.</Help>
+      </label>
       {!tagged && (
         <label className="check-row">
           <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
