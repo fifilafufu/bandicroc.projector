@@ -961,7 +961,7 @@ export function WeekGrid({
       )}
       {choosingStarter && (
         <StarterDialog
-          hasPresets={data.presets.length > 0}
+          mine={data.presets}
           palette={palette}
           onApply={(chosen, replaceOrAdd) => {
             applyPresets(chosen, replaceOrAdd)

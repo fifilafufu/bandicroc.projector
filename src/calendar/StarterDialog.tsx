@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addedByAdd, STARTER_SETS, type StarterSet } from '../../shared/presets'
+import { addedByAdd, sameName, STARTER_SETS, type StarterSet } from '../../shared/presets'
 import type { BlockPreset } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { Help } from '../components/Help'
@@ -23,14 +23,17 @@ const OWN_GROUP = 'Your own'
 /**
  * "I'm…": pick who you are, then tick the presets to start with, from that set and any other (the sets are listed on
  * the left; ticks stay as you switch), changing any of them, or making your own, before they are all added. Only the
- * set picked first comes with its suggested ones ticked.
+ * set picked first comes with its suggested ones ticked, and only while I have no presets yet: once I have some, mine
+ * are what is ticked (a set's preset with my name for it shows as mine, the rest under Your own).
  */
-export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPresets: boolean; palette: string; onApply: (presets: BlockPreset[], mode: Mode) => void; onClose: () => void }) {
+export function StarterDialog({ mine, palette, onApply, onClose }: { mine: BlockPreset[]; palette: string; onApply: (presets: BlockPreset[], mode: Mode) => void; onClose: () => void }) {
+  const hasPresets = mine.length > 0
+  const [start0] = useState(() => fromMine(mine))
   const [set, setSet] = useState<StarterSet | null>(null)
   // Presets as changed here, by id (the same preset in two sets is one), and the ones made here.
-  const [changed, setChanged] = useState<Map<string, BlockPreset>>(new Map())
-  const [own, setOwn] = useState<BlockPreset[]>([])
-  const [ticked, setTicked] = useState<Set<string>>(new Set())
+  const [changed, setChanged] = useState<Map<string, BlockPreset>>(start0.changed)
+  const [own, setOwn] = useState<BlockPreset[]>(start0.own)
+  const [ticked, setTicked] = useState<Set<string>>(start0.ticked)
   // With Select on, a click selects a chip instead of ticking it.
   const [selecting, setSelecting] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -38,10 +41,10 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
   const [making, setMaking] = useState(false)
   const [changingMany, setChangingMany] = useState(false)
 
-  /** The first set picked brings its suggested ones ticked; later switches keep the ticks as they are. */
+  /** The first set picked brings its suggested ones ticked (not when I have presets); later switches keep the ticks as they are. */
   function start(first: StarterSet) {
     setSet(first)
-    setTicked(new Set(first.choices.filter((c) => c.ticked).map((c) => c.preset.id)))
+    if (!hasPresets) setTicked(new Set(first.choices.filter((c) => c.ticked).map((c) => c.preset.id)))
   }
   function show(next: StarterSet) {
     setSet(next)
@@ -93,7 +96,12 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
   }
 
   const all = everyPreset()
-  const chosen = all.filter((p) => ticked.has(p.id))
+  // Mine stay in my order, the newly ticked come after them.
+  const myPlace = (p: BlockPreset) => {
+    const i = mine.findIndex((m) => sameName(m.title, p.title))
+    return i < 0 ? mine.length : i
+  }
+  const chosen = all.filter((p) => ticked.has(p.id)).sort((a, b) => myPlace(a) - myPlace(b))
   const count = chosen.length === 1 ? '1 preset' : `${chosen.length} presets`
   const choices = [...set.choices.map((c) => ({ ...c, preset: asChanged(c.preset) })), ...own.map((preset) => ({ preset, ticked: false, group: OWN_GROUP }))]
   const groups = [...new Set([...choices.map((c) => c.group), OWN_GROUP])]
@@ -186,25 +194,14 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
         <div className="dialog-actions" data-tour="starter-apply">
           <span className="dialog-action-left starter-chosen">
             {chosen.length === 0 ? 'Nothing ticked yet' : `${count} ticked, from every set`}
-            {hasPresets && <Help>Replace swaps your presets for the ones ticked here; Add keeps yours and adds the ones you don’t have. Blocks on the calendar stay either way.</Help>}
+            {hasPresets && <Help>Your presets come ticked. What is ticked when you save becomes your presets: tick more to add them, untick one to take it off. Blocks on the calendar stay either way.</Help>}
           </span>
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          {hasPresets ? (
-            <>
-              <button className="btn" onClick={() => onApply(chosen, 'replace')}>
-                Replace mine
-              </button>
-              <button className="btn btn-primary" onClick={() => onApply(chosen, 'add')} disabled={chosen.length === 0}>
-                Add to mine
-              </button>
-            </>
-          ) : (
-            <button className="btn btn-primary" onClick={() => onApply(chosen, 'replace')}>
-              {chosen.length === 0 ? 'Start empty' : `Use ${count}`}
-            </button>
-          )}
+          <button className="btn btn-primary" onClick={() => onApply(chosen, 'replace')}>
+            {chosen.length === 0 ? (hasPresets ? 'Remove all presets' : 'Start empty') : hasPresets ? `Save ${count}` : `Use ${count}`}
+          </button>
         </div>
         <Tour id="starter" inDialog />
       </Dialog>
@@ -246,6 +243,29 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
       )}
     </>
   )
+}
+
+/**
+ * What the dialog starts with when I have presets: a set's preset I have by name is ticked and shows as mine (my
+ * length, colour and emoji, under the set's id); my other presets are "Your own", ticked.
+ */
+function fromMine(mine: BlockPreset[]): { changed: Map<string, BlockPreset>; own: BlockPreset[]; ticked: Set<string> } {
+  const changed = new Map<string, BlockPreset>()
+  const own: BlockPreset[] = []
+  const ticked = new Set<string>()
+  const offered = new Map<string, BlockPreset>()
+  for (const s of STARTER_SETS) for (const c of s.choices) if (!offered.has(c.preset.id)) offered.set(c.preset.id, c.preset)
+  for (const m of mine) {
+    const match = [...offered.values()].find((p) => sameName(p.title, m.title))
+    if (match && !changed.has(match.id)) {
+      changed.set(match.id, { ...m, id: match.id })
+      ticked.add(match.id)
+    } else if (!match) {
+      own.push(m)
+      ticked.add(m.id)
+    }
+  }
+  return { changed, own, ticked }
 }
 
 /** Presets read from a file, put in place of yours or added to them. */
