@@ -368,8 +368,8 @@ export function BlockDialog({
       </button>
     ) : null
 
-  // Options sit under Time, or, when a moved day's note makes the left column taller, at the bottom of the right one,
-  // so the two columns come out about as tall.
+  // Options sit under Time, or, when the block was opened on a moved day (whose note makes the left column taller), at
+  // the bottom of the right one, so the two columns come out about as tall. It stays put while the dialog is open.
   const options = (
     <section className="wide-section">
       <h3 className="wide-label">Options</h3>
@@ -395,7 +395,7 @@ export function BlockDialog({
     <Dialog
       title={draft.id ? 'Edit block' : 'New block'}
       onClose={onClose}
-      className="dialog-wide"
+      className="dialog-bands"
       head={
         tagged ? (
           <div data-tour="block-name">
@@ -535,23 +535,7 @@ export function BlockDialog({
               </div>
               {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
               {repeat === 'dates' && <DatesPicker picked={pickedDates} onChange={setPickedDates} />}
-              {(repeat === 'weeks' || repeat === 'every') && (
-                <div className="wide-two">
-                  {repeat === 'weeks' && (
-                    <label className="lesson-field">
-                      <span className="field-label">Every how many weeks</span>
-                      <input className="input every-days" type="number" min={1} value={everyWeeks} onChange={(e) => setEveryWeeks(Math.floor(Number(e.target.value)))} />
-                    </label>
-                  )}
-                  {repeat === 'every' && (
-                    <label className="lesson-field">
-                      <span className="field-label">Every how many days</span>
-                      <input className="input every-days" type="number" min={1} value={everyDays} onChange={(e) => setEveryDays(Math.floor(Number(e.target.value)))} />
-                    </label>
-                  )}
-                </div>
-              )}
-              <div className="wide-two" data-tour="block-time">
+              <div className="wide-four" data-tour="block-time">
                 {repeat === 'once' && (
                   <label className="lesson-field wide-full">
                     <span className="field-label">Date</span>
@@ -582,7 +566,19 @@ export function BlockDialog({
                 )}
               </div>
               {periodShown && (
-                <div className="wide-two">
+                <div className="wide-four">
+                  {repeat === 'weeks' && (
+                    <label className="lesson-field">
+                      <span className="field-label">Every how many weeks</span>
+                      <input className="input every-days" type="number" min={1} value={everyWeeks} onChange={(e) => setEveryWeeks(Math.floor(Number(e.target.value)))} />
+                    </label>
+                  )}
+                  {repeat === 'every' && (
+                    <label className="lesson-field">
+                      <span className="field-label">Every how many days</span>
+                      <input className="input every-days" type="number" min={1} value={everyDays} onChange={(e) => setEveryDays(Math.floor(Number(e.target.value)))} />
+                    </label>
+                  )}
                   <label className="lesson-field">
                     <span className="field-label">{counted ? 'Starts' : 'Starts (optional)'}</span>
                     <input className="input" type="date" value={counted ? startDate : from} onChange={(e) => setFrom(e.target.value)} />
@@ -722,7 +718,7 @@ export function BlockDialog({
               {several && <div className="wide-row">{untilButton}</div>}
               {block.end <= block.start && <p className="helper error">The block must end after it starts.</p>}
             </section>
-            {!pendingMove && options}
+            {!movedTime && options}
           </div>
           <div className="wide-col">
             <section className="wide-section">
@@ -918,7 +914,7 @@ export function BlockDialog({
                 )}
               </section>
             )}
-            {pendingMove && options}
+            {movedTime && options}
           </div>
         </div>
         <div className="dialog-actions" data-tour="block-save">

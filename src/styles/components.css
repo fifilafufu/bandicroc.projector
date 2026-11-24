@@ -1670,13 +1670,13 @@ button.home-calendar {
 /* A wide dialog in bands (Edit block): a header and a footer set off by full-width lines, with the same 18px above and
    below their contents and 24px at the sides; two columns between them, split by a line that meets both. Only the
    columns scroll, so the rounded corners stay whole. */
-.dialog.dialog-wide {
-  max-width: 900px;
+.dialog.dialog-bands {
+  max-width: 1180px;
   padding: 0;
   gap: 0;
   overflow: hidden;
 }
-.dialog-wide > .dialog-head {
+.dialog-bands > .dialog-head {
   align-items: flex-start;
   padding: 18px 24px;
   border-bottom: 1px solid var(--divider);
@@ -1687,7 +1687,7 @@ button.home-calendar {
   gap: 6px;
   min-width: 0;
 }
-.dialog-wide .block-tag {
+.dialog-bands .block-tag {
   margin: 0;
 }
 .lesson-edit.wide-form {
@@ -1717,20 +1717,52 @@ button.home-calendar {
   gap: 18px;
   min-width: 0;
   padding: 18px 24px;
+  container-type: inline-size;
 }
 /* A line between the sections of a column, with the same 18px on both sides of it. */
 .wide-section + .wide-section {
   padding-top: 18px;
   border-top: 1px solid var(--divider);
 }
-/* How a block repeats, as buttons filling the column: every choice in sight. */
-.dialog-wide .repeat-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+/* How a block repeats, as buttons filling the column: every choice in sight. Each is as wide as its name (never
+   cut or sticking out), and the rows share out what is left. */
+.dialog-bands .lesson-edit .repeat-choices {
+  display: flex;
+  flex-wrap: wrap;
 }
-.dialog-wide .repeat-choices button {
+.dialog-bands .repeat-choices button {
+  flex: 1 1 auto;
   justify-content: center;
-  padding: 6px 8px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+/* A wide dialog stays put at the top: what opens or closes inside it grows it downwards, so nothing jumps. */
+.dialog-backdrop:has(> .dialog-bands) {
+  align-items: start;
+  padding-top: max(16px, 5vh);
+}
+.dialog-bands {
+  max-height: calc(100vh - max(16px, 5vh) - 16px);
+}
+/* Four fields in a row (From, To, How long, Times a day; or Starts, Ends, a goal). */
+.wide-four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.wide-four .wide-full {
+  grid-column: 1 / -1;
+}
+/* In a narrow column (a smaller window), two to a row, so times and dates are never cut. */
+@container (max-width: 500px) {
+  .wide-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.wide-four .input:not(.every-days),
+.wide-four .length-box,
+.wide-four .every-days {
+  width: 100%;
 }
 .wide-col + .wide-col {
   border-left: 1px solid var(--divider);
@@ -1742,17 +1774,17 @@ button.home-calendar {
   min-width: 0;
 }
 /* The weekdays on one line, as wide as the column. */
-.dialog-wide .weekday-row {
+.dialog-bands .weekday-row {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
-.dialog-wide .weekday-chip {
+.dialog-bands .weekday-chip {
   min-width: 0;
   padding-inline: 0;
 }
 /* Inside a section, a group's name reads as a field label, not as a section of its own. */
-.dialog-wide .wide-section .section-label {
+.dialog-bands .wide-section .section-label {
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0;
@@ -1793,16 +1825,16 @@ button.home-calendar {
   flex-wrap: wrap;
 }
 /* One height for every box and button, so the rows line up across the columns. */
-.dialog-wide input.input:not([type='checkbox']),
-.dialog-wide select.input,
-.dialog-wide .wide-section .btn-small {
+.dialog-bands input.input:not([type='checkbox']),
+.dialog-bands select.input,
+.dialog-bands .wide-section .btn-small {
   height: 32px;
   box-sizing: border-box;
 }
-.dialog-wide .section-divider {
+.dialog-bands .section-divider {
   display: none;
 }
-.dialog-wide .dialog-actions {
+.dialog-bands .dialog-actions {
   margin: 0;
   padding: 18px 24px;
   border-top: 1px solid var(--divider);
@@ -1814,6 +1846,9 @@ button.home-calendar {
   .wide-col + .wide-col {
     border-left: 0;
     border-top: 1px solid var(--divider);
+  }
+  .wide-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
