@@ -347,6 +347,9 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 ## To do / known issues
 
+- [x] **A break at the very top hides both blocks' text.** A meal shown as a break at the start of a longer block covered that block's name, time and circle, and its own label hid because of them, so neither showed any text.
+  *Fix:* the block's name, time and circle now go in its first free line, below a break (or run of breaks) that starts at the very top (`--text-top`, set in `BlockBody.tsx`), so the band keeps its own label.
+
 - [x] **Mon–Fri on a meal renumbers and moves the meals.** After Meal 1 and Meal 2 were dragged "from now on", setting Mon–Fri on a meal gave Meal 2, 4, 5, 6 at last week's times.
   *Fix:* a dragged time keeps its earlier weeks as a block of its own in the same group, and the block dialog listed those as extra times (6 instead of 4), numbered them and gave the new Repeats to the old ones too. The dialog now lists one block per time of the day, the one on the clicked date (`timesOfDay` in `shared/blocks.ts`), and `withDayTimes` keeps a time's earlier weeks unless the whole time is taken off (`tests/dayTimes.test.ts`).
 

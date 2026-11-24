@@ -26,10 +26,21 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
     if (now === measured.current) return
     measured.current = now
     const box = block.getBoundingClientRect()
-    // The name and time stay above the first break, so they never run into its band. A break at the very top leaves
-    // no room for a line there: then they use the whole block and the bands they cross keep their own text quiet.
-    const firstBreak = Math.min(...breaks.map((b) => b.getBoundingClientRect().top))
-    const bottom = firstBreak - box.top >= LINE ? firstBreak : box.bottom
+    // The name and time go in the first free space of the block: above the first break, or, when a break starts at the
+    // very top (a meal shown as a break), below it and any break right after it, so a band never sits on them.
+    // With no free line anywhere, they use the whole block and the bands they cross keep their own text quiet.
+    const bands = breaks.map((b) => b.getBoundingClientRect()).sort((a, b) => a.top - b.top)
+    let from = box.top
+    for (const b of bands) {
+      if (b.top - from >= LINE) break
+      from = Math.max(from, b.bottom)
+    }
+    const nextBreak = Math.min(box.bottom, ...bands.filter((b) => b.top >= from - 1).map((b) => b.top))
+    const free = nextBreak - from >= LINE
+    const shift = free ? Math.round(from - box.top) : 0
+    if (shift > 0) block.style.setProperty('--text-top', `${shift}px`)
+    else block.style.removeProperty('--text-top')
+    const bottom = free ? nextBreak : box.bottom
     const fits = () => {
       const inside = (part: Element | null) => {
         if (!part) return true

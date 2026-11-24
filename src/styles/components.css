@@ -3674,7 +3674,8 @@ button.home-calendar {
   position: relative;
   z-index: 1;
   height: 100%;
-  padding: 2px 5px;
+  /* --text-top: below a break that starts at the very top of the block (set in BlockBody.tsx). */
+  padding: calc(2px + var(--text-top, 0px)) 5px 2px;
   display: flex;
   flex-direction: column;
   /* What doesn't fit whole moves to a next column, out of sight, instead of showing half. */
@@ -3755,7 +3756,7 @@ button.home-calendar {
   position: absolute;
   z-index: 1;
   left: 3px;
-  top: 2px;
+  top: calc(2px + var(--text-top, 0px));
   width: min(15px, 100cqh);
   height: min(15px, 100cqh);
 }
