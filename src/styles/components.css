@@ -1691,11 +1691,18 @@ button.home-calendar {
   gap: 0;
 }
 .wide-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 48px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--divider);
+}
+/* Name and emoji on the left, the colours on the right, lined up with the two columns below. */
+.wide-name-col {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px 24px;
-  border-bottom: 1px solid var(--divider);
+  min-width: 0;
 }
 .wide-body {
   flex: 1;
@@ -1961,6 +1968,7 @@ button.home-calendar {
   border-top: 1px solid var(--divider);
 }
 @media (max-width: 760px) {
+  .wide-name,
   .wide-body {
     grid-template-columns: minmax(0, 1fr);
   }

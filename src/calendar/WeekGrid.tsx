@@ -774,6 +774,7 @@ export function WeekGrid({
           }}
           blocks={data.blocks}
           records={classes}
+          palette={palette}
           onDelete={() => {
             askDelete([editing.item!])
             setEditing(null)

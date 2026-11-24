@@ -1,3 +1,4 @@
+import { ColorChooser } from './ColorChooser'
 import { useContext, useEffect, useState } from 'react'
 import { DAY_MINUTES, firstCharacter, spreadFrom, parseTime, THIS_TIME, timeBoxValue, type DayTime } from '../../shared/blocks'
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
@@ -50,7 +51,8 @@ export function BlockDialog({
   onMoveClass,
   onPutBack,
   blocks,
-  records
+  records,
+  palette
 }: {
   draft: BlockDraft
   /** The class that was clicked to get here. */
@@ -77,6 +79,8 @@ export function BlockDialog({
   /** All blocks and class records, to show which classes get which files. */
   blocks: TimeBlock[]
   records: ClassRecord[]
+  /** The block palette in use, for the colour chooser. */
+  palette: string
 }) {
   const [block, setBlock] = useState(draft)
   const [asPreset, setAsPreset] = useState(false)
@@ -421,6 +425,7 @@ export function BlockDialog({
       >
         {!tagged && (
           <div className="wide-name">
+            <div className="wide-name-col">
             <div className="block-fields" data-tour="block-name">
               <label className="lesson-field block-emoji">
                 <span className="field-label">Emoji</span>
@@ -428,12 +433,16 @@ export function BlockDialog({
               </label>
               <label className="lesson-field lesson-field-title">
                 <span className="field-label">
-                  Name{draft.id && <Help>Changing the emoji or name changes every block named {draft.title}.</Help>}
+                  Name{draft.id && <Help>Changing the emoji, name or colour changes every block named {draft.title}.</Help>}
                 </span>
                 <input className="input" value={block.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!draft.id} />
               </label>
             </div>
             <EmojiChooser value={block.emoji} onChange={(emoji) => set({ emoji })} />
+            </div>
+            <div className="wide-name-col">
+              <ColorChooser value={block.color} palette={palette} onChange={(color) => set({ color })} />
+            </div>
           </div>
         )}
         <div className="wide-body">

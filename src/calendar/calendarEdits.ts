@@ -97,8 +97,8 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
         : [...data.blocks, block]
       // Several times a day: one block per time, set up together.
       const daily = times ? withDayTimes(changed, block, times.map((t) => (t.id === THIS_TIME ? { ...t, id: block.id } : t)), () => crypto.randomUUID()) : { blocks: changed, removed: [] }
-      // The name and emoji belong to every block of that name.
-      const blocks = draft.id ? followPreset(daily.blocks, editing.draft.title, block) : daily.blocks
+      // The name, emoji and colour belong to every block of that name.
+      const blocks = draft.id ? followPreset(daily.blocks, editing.draft.title, block).map((b) => (b.title === block.title && b.color !== block.color ? { ...b, color: block.color } : b)) : daily.blocks
       const same = data.presets.find((p) => p.title === block.title)
       const preset = { id: same?.id ?? crypto.randomUUID(), title: block.title, emoji: block.emoji, color: same?.color ?? block.color, minutes: block.end - block.start, countsAsLesson: block.countsAsLesson === true, ...(block.asBreak ? { asBreak: true } : {}) }
       change({ ...data, blocks, presets: asPreset ? withPreset(data.presets, preset) : data.presets })
