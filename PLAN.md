@@ -77,7 +77,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Custom dates** Repeats → Custom: dates picked in a month calendar (`{ kind: dates }` schedule, `DatesPicker`).
 - [x] **Folders inside a category as tiles** (`listFolder` in `electron/files.ts`).
 - [x] **Several main folders, with names and an eye on each tile** One section per main folder, tile names set in the app or hidden, files right in a main folder as one tile (`mainFolders`, `folderNames`, `hiddenNames`).
-- [ ] **Links on classes (a Zoom meeting and the like)** Built; checks to do.
+- [x] **Links on classes (a Zoom meeting and the like)** What it says and Your link on a block, with Repeat for, opened in the browser from the Calendar and Zen (`link` in `classes.json`).
 - [ ] **App folder: notes and import/export in one place** One "Bandicroc Projector" folder, placed where I choose, holds My notes and the import/export folders.
 - [ ] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
 - [ ] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).

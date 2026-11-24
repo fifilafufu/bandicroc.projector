@@ -311,6 +311,11 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   *Done when:* adding a second folder shows its tiles in a section of its own, and after a restart both are there; a file in the second folder opens, takes notes and exports into its own folder in the app folder's My notes; the eye on a tile turns its name to dots and back, and it stays after a restart; Rename… "Maths" on a tile shows Maths on the tile and in the category title while the folder in Explorer keeps its name; Remove takes the folder off Home and nothing on disk changes; a folder of the second main folder can be pinned to a block and its classes open their files.
   *Checked:* a second and a third main folder showed in sections of their own and stayed after a restart; files lying right in a main folder showed as one tile and opened; rename and the eye worked on tiles while the folders on disk kept their names; Remove changed nothing on disk.
 
+- [x] **Links on classes (a Zoom meeting and the like)**
+  Under "Topic of this class" the block dialog gets two fields: "What it says" (such as "Join Zoom") and "Your link" (must start with http:// or https://). The "Repeat for" count works for them as it does for the topic: the link goes on this class and the next N. A class with a link shows a small link mark on its block; clicking the class (read-only Calendar and zen) shows a button with the "What it says" text (the address when empty), which opens the link in the default browser. Nothing opens without that click. Stored as `link?: { label, url }` on the class in `classes.json`, and carried in plan files like topics.
+  *Done when:* "Join Zoom" + a https link with Repeat for = 3 puts the link on 4 classes and on no others; clicking one of them in the read-only Calendar and pressing Join Zoom opens the meeting in the browser; the same works in zen; a link without http(s):// can't be saved; links survive a restart and a plan export/import.
+  *Checked:* checked by the user in the app.
+
 ## To do / known issues
 
 - [x] **Week card ignores the theme.** The Week card (`.week-frame`, `cleanAt` in `shared/theme.ts`) is pinned to the theme's fixed day/night colours, so it stays dark on light themes. It must use the same colours as the rest of the app at every time of day, with its panel still clearly set apart from its border and the page.
