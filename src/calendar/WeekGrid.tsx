@@ -553,7 +553,7 @@ export function WeekGrid({
                 Days off
               </button>
               <button className="btn week-days-off" onClick={() => setSettingGoals(true)} data-tour="calendar-tools">
-                Goals
+                Key dates
               </button>
             </>
           )}
@@ -885,7 +885,7 @@ export function WeekGrid({
       {clearing && (
         <ConfirmDelete
           title="Clear the whole calendar?"
-          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved blocks. Your presets and goals stay. This can’t be undone.`}
+          text={`All ${data.blocks.length === 1 ? '1 block' : `${data.blocks.length} blocks`} will be removed from every week, with their cancelled and moved blocks. Your presets and key dates stay. This can’t be undone.`}
           deleteLabel="Clear calendar"
           onClose={() => setClearing(false)}
           onDelete={() => {

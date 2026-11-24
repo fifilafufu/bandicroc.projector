@@ -7,7 +7,7 @@ const WORD = 'RESET'
 const FOLDERS: { key: keyof ResetFolders; name: string; holds: string }[] = [
   { key: 'notes', name: 'My notes', holds: 'your marks and filled-in worksheets' },
   { key: 'notesIo', name: 'Import-export notes', holds: 'exported copies with their notes' },
-  { key: 'settingsIo', name: 'Import-export settings', holds: 'plan, presets, goals and theme files you exported' },
+  { key: 'settingsIo', name: 'Import-export settings', holds: 'plan, presets, key dates and theme files you exported' },
 ]
 
 /** Says what a hard reset deletes, lets me tick which app folders go, and only does it after RESET is typed. The app then restarts as a new install. */
@@ -27,7 +27,7 @@ export function ResetDialog({ onClose }: { onClose: () => void }) {
       // The app restarts from here, so this only comes back when something went wrong.
       await window.api.hardReset(remove)
     } catch {
-      setProblem('Couldn’t move a folder to the Recycle Bin: a file in it may be open in another program. Close it and try again. Your settings, calendar and goals were not deleted.')
+      setProblem('Couldn’t move a folder to the Recycle Bin: a file in it may be open in another program. Close it and try again. Your settings, calendar and key dates were not deleted.')
       setWorking(false)
     }
   }
@@ -37,7 +37,7 @@ export function ResetDialog({ onClose }: { onClose: () => void }) {
       <p className="helper">This deletes:</p>
       <ul className="reset-list">
         <li>your settings, themes and keyboard shortcuts</li>
-        <li>your calendar: blocks, presets, topics, done marks and goals</li>
+        <li>your calendar: blocks, presets, topics, done marks and key dates</li>
       </ul>
       <p className="helper">And these folders in the Bandicroc Projector folder, as ticked (they go to the Recycle Bin, so you can still get them back from there):</p>
       <div className="reset-folders">

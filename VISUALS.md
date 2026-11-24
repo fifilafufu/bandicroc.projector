@@ -17,7 +17,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Contrast auto-fix on panel: text ≥ 7:1, text-2 ≥ 4.5:1, muted ≥ 4.4:1, accent-ink on accent ≥ 4.5:1, accent-text and danger ≥ 3:1. Nudge toward black or white in 5% steps; list what was adjusted
 - Radius R (0–24, default 10): xs R-4, sm R-2, lg R+4. Cards lg, buttons and inputs sm, chips xs
 - Selected state: accent 24% over surface-2, accent border, accent-text
-- Marked (a high-priority goal pill, a new preset on import): accent 14% over surface-2, edge accent 65% toward border, text colour; never a bare thin line
+- Marked (a high-priority key date pill, a new preset on import): accent 14% over surface-2, edge accent 65% toward border, text colour; never a bare thin line
 - Applied before first paint (`cmtheme://local/theme.css`), so there's no flash of default colours; the live sheet then replaces it
 - Follows the time of day: light themes can fade to a night version on the sun clock (`shared/sun.ts`), text always ≥ 7:1 (timings in `docs/visuals-screens.md`)
 - Fonts, bundled as woff2 (400/600/700): System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display

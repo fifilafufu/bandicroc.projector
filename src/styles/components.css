@@ -2566,6 +2566,21 @@ button.home-calendar {
 .goal-form-end .check-row {
   flex: 1;
 }
+/* Key dates in bands: the buttons of the form at its right, the date being changed marked in the list, and in view
+   mode (no form) the list across the whole width. */
+.dialog-goals .goal-form-end {
+  justify-content: flex-end;
+}
+.dialog-goals .goal-priority .check-row {
+  height: 32px;
+}
+.goal-row.editing {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.wide-body.wide-body-one {
+  grid-template-columns: minmax(0, 1fr);
+}
 .goal-list {
   display: flex;
   flex-direction: column;

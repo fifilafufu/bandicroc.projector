@@ -17,12 +17,12 @@ export interface TourStep {
 export const TOURS: Record<TourId, TourStep[]> = {
   firstRun: [
     { target: 'pick-folder', title: 'Your main folder', text: 'Pick the folder that holds your PDFs and images, or drag it here from Explorer. Each folder inside it becomes a category. Your files are only read, never changed.' },
-    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even before you pick a folder.' },
+    { target: 'calendar-button', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your key dates (exams, meetings, homework, birthdays). It works even before you pick a folder.' },
     { target: 'settings', title: 'Settings', text: 'Appearance (themes, colours, interface size), calendar settings, keyboard shortcuts, your main folders, and these tours again.' }
   ],
   home: [
-    { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your goals. It works even without a main folder.' },
-    { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest goal. Click it to jump to the Calendar.' },
+    { target: 'calendar-button', skipAfter: 'firstRun', title: 'Your calendar', text: 'Plan your week in time blocks, tick blocks off as started and done, and count down to your key dates (exams, meetings, homework, birthdays). It works even without a main folder.' },
+    { target: 'days-left', title: 'Days left', text: 'Counts down to your nearest key date. Click it to jump to the Calendar.' },
     { target: 'first-tile', title: 'Your categories', text: 'Each subfolder of your main folder is a tile, with how many files it holds. Folders with no files wait folded under Empty. Files you add in Explorer show up here by themselves.' },
     { target: 'main-folder', title: 'Main folders', text: 'The eye shows where it is. Add a folder… at the bottom adds another, in a card of its own. Your original files are only read, never changed.' },
     { target: 'folder-edit', title: 'Edit', text: 'Edit shows Change… and Remove for the folder, and a pencil and an eye on each tile: the pencil sets the name the app shows (the folder on disk keeps its own), the eye turns the name into dots, handy when you share your screen.' },
@@ -53,7 +53,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
   ],
   calendar: [
     { target: 'week-nav', title: 'Weeks', text: 'Step through the weeks. The now line and the dimmed past show where you are today.' },
-    { target: 'goal-pills', title: 'Goal countdowns', text: 'Days left to your nearest and your high-priority goals. Click one to see all your goals.' },
+    { target: 'goal-pills', title: 'Key date countdowns', text: 'Days left to your nearest and your high-priority key dates. Click one to see them all.' },
     { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block with a tick circle can be ticked off: click the circle once for started, again for done.' },
     { target: 'zen-button', title: 'Zen', text: 'One quiet day beside a pixel-art scene that follows the real time of day, with a clock, what’s next and a breathing circle.' },
     { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
@@ -64,7 +64,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'week-grid', title: 'Add and move blocks', text: 'Click empty time to add a block, drag across empty time to select several, or Ctrl+click blocks to pick them one by one, even on different days. Drag a block to move it. Two blocks at the same time sit side by side: drag one sideways to swap their places.' },
     { target: 'move-mode', title: 'What a drag changes', text: 'Right-click switches between only this block, this weekday from now on, and all days from now on.' },
     { target: 'calendar-tools', title: 'No need to plan your sleep', text: 'Set the hours to show so your day starts when you get up and ends when you go to bed. It looks cleaner than Sleep blocks, and with the calendar open all day you can see when your day ends.' },
-    { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and goals with their countdowns. Clear empties the calendar (presets stay).' },
+    { target: 'calendar-tools', title: 'Shape your calendar', text: 'A start date, the hours to show, colours, days off, and key dates with their countdowns. Clear empties the calendar (presets stay).' },
     { target: 'plan-file', title: 'Plan file', text: 'Saves the whole calendar as one file, to carry to another PC and open there.' },
     { target: 'edit-calendar', title: 'Done editing', text: 'Back to the read-only calendar.' }
   ],
@@ -89,7 +89,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'block-class-files', title: 'Files of this block', text: 'The files from the pinned folder that go with this block. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other blocks stay as they are.' },
     { target: 'block-link', title: 'A link for this block', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Repeat for copies it to the next few blocks (separately from the topic); Every block from now on puts it on all later ones. It opens only when you click its button in the block’s details.' },
     { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
-    { target: 'block-repeat', title: 'When it repeats', text: 'Every day in one click, weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your goals.' },
+    { target: 'block-repeat', title: 'When it repeats', text: 'Every day in one click, weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your key dates.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or How long: pick one or type your own, such as 40 or 2h 40m. Times a day sets up several of the same block in one go, like five meals, each with its own time and length.' },
     { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click the block, its topic, and whether you can tick it off.', tryIt: 'Type a note to try it.' },
     { target: 'block-folder', title: 'Pinned folder', text: 'Pin a folder from your materials and its files go on the next blocks, so a block opens its files with one click. Starts on and Files per block are right under it; Files… lets you leave files out, drag them into your own order and put several on one block.' },

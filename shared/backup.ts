@@ -13,7 +13,7 @@ export const BACKUP_PARTS: { part: BackupPart; name: string; holds: string }[] =
   { part: 'appearance', name: 'Appearance', holds: 'theme, your own themes, interface size, zen, latitude and views' },
   { part: 'shortcuts', name: 'Keyboard shortcuts', holds: 'your own keys' },
   { part: 'calendar', name: 'Calendar', holds: 'blocks, presets, topics, links, done marks, colours, days off and time range' },
-  { part: 'goals', name: 'Goals', holds: 'every goal with its date and file' },
+  { part: 'goals', name: 'Key dates', holds: 'every key date with its date and file' },
   { part: 'folders', name: 'Folders', holds: 'main folders, tile names and eyes, where the app folder is' },
   { part: 'other', name: 'Other', holds: 'my name, notifications and the tours already seen' }
 ]

@@ -8,13 +8,14 @@ import { Dialog } from '../components/Dialog'
 type PresetsMode = 'all' | 'none' | 'pick'
 
 const count = (n: number, name: string): string => (n === 1 ? `1 ${name}` : `${n} ${name}s`)
+const KEY_DATE = 'key date'
 
 /** What the chosen goals option does, with the counts. */
 function goalsText(mode: PlanGoalsMode, mine: Goal[], plan: PlanFile): string {
-  if (mode === 'keep') return `Your ${count(mine.length, 'goal')} stay as they are; the plan’s goals are left out.`
-  if (mode === 'replace') return `Your ${count(mine.length, 'goal')} go and the plan’s ${count(plan.goals.length, 'goal')} come in.`
+  if (mode === 'keep') return `Your ${count(mine.length, KEY_DATE)} stay as they are; the plan’s key dates are left out.`
+  if (mode === 'replace') return `Your ${count(mine.length, KEY_DATE)} go and the plan’s ${count(plan.goals.length, KEY_DATE)} come in.`
   const added = planGoals([], plan.goals, mine, 'merge').goals.length - mine.length
-  return `Your ${count(mine.length, 'goal')} stay and the plan adds ${count(added, 'goal')} you don’t have. A goal with the same name and date counts once.`
+  return `Your ${count(mine.length, KEY_DATE)} stay and the plan adds ${count(added, KEY_DATE)} you don’t have. A key date with the same name and date counts once.`
 }
 
 /** Takes the whole calendar to another PC, as a file. */
@@ -69,11 +70,11 @@ export function PlanDialog({ presets, goals, onImported, onClose }: { presets: B
     return (
       <Dialog title="Replace your calendar?" onClose={onClose}>
         <p className="helper">
-          This plan has {count(plan.calendar.blocks.length, 'block')} and {count(plan.goals.length, 'goal')}. It replaces the blocks on this calendar, with their topics and done marks, and its colours, days off, time range and start date. Your presets stay{fresh.length > 0 ? `; below you choose whether to add the plan’s ${count(fresh.length, 'preset')} you don’t have` : ''}. This can’t be undone: to keep what’s here, cancel and export it first.
+          This plan has {count(plan.calendar.blocks.length, 'block')} and {count(plan.goals.length, KEY_DATE)}. It replaces the blocks on this calendar, with their topics and done marks, and its colours, days off, time range and start date. Your presets stay{fresh.length > 0 ? `; below you choose whether to add the plan’s ${count(fresh.length, 'preset')} you don’t have` : ''}. This can’t be undone: to keep what’s here, cancel and export it first.
         </p>
         <div className="lesson-field">
-          <span className="field-label">Goals</span>
-          <div className="segmented" role="group" aria-label="Goals">
+          <span className="field-label">Key dates</span>
+          <div className="segmented" role="group" aria-label="Key dates">
             {(
               [
                 ['keep', 'Keep mine'],

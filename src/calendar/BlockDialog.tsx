@@ -593,7 +593,7 @@ export function BlockDialog({
                   </label>
                   {goalChoices.length > 0 && (
                     <label className="lesson-field">
-                      <span className="field-label">Or end at a goal</span>
+                      <span className="field-label">Or end at a key date</span>
                       <select
                         className="input"
                         value={endGoal}
@@ -603,7 +603,7 @@ export function BlockDialog({
                           if (goal) setUntil(goal.date)
                         }}
                       >
-                        <option value="">No goal</option>
+                        <option value="">No key date</option>
                         {goalChoices.map((goal) => (
                           <option key={goal.id} value={goal.id}>
                             {goal.title}

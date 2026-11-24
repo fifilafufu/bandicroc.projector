@@ -9,7 +9,7 @@ import { loadBlocks, loadClasses, loadGoals, loadSettings, saveBlocks, saveClass
 
 const PLAN_FILTERS = [{ name: 'Bandicroc plan', extensions: ['json'] }]
 const PRESET_FILTERS = [{ name: 'Bandicroc presets', extensions: ['json'] }]
-const GOAL_FILTERS = [{ name: 'Bandicroc goals', extensions: ['json'] }]
+const GOAL_FILTERS = [{ name: 'Bandicroc key dates', extensions: ['json'] }]
 
 const nameOf = (path: string | null) => path && basename(path)
 
@@ -42,10 +42,10 @@ export function pickPresets(win: BrowserWindow): Promise<BlockPreset[] | 'unread
 
 /** Saves the goals as a file the user picks. Resolves to its name, or null if cancelled. */
 export async function exportGoals(win: BrowserWindow, goals: Goal[]): Promise<string | null> {
-  return nameOf(await saveJsonFile(win, 'goals', 'Export your goals', await numberedPath('goals', 'Bandicroc goals'), GOAL_FILTERS, makeGoalsFile(goals)))
+  return nameOf(await saveJsonFile(win, 'goals', 'Export your key dates', await numberedPath('goals', 'Bandicroc key dates'), GOAL_FILTERS, makeGoalsFile(goals)))
 }
 
 /** Reads a goals file the user picks, without changing anything. Null if cancelled. */
 export function pickGoals(win: BrowserWindow): Promise<Goal[] | 'unreadable' | null> {
-  return pickJsonFile(win, 'goals', 'Import goals', GOAL_FILTERS, readGoalsFile)
+  return pickJsonFile(win, 'goals', 'Import key dates', GOAL_FILTERS, readGoalsFile)
 }

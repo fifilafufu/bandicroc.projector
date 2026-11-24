@@ -143,7 +143,7 @@ export function SettingsDialog({
           <span>Files</span>
         </div>
         <AppFolderRow />
-        <Row title="All settings" text="Everything the app keeps in one file, to back it up or bring it to another PC: appearance, shortcuts, calendar, goals, folders and more.">
+        <Row title="All settings" text="Everything the app keeps in one file, to back it up or bring it to another PC: appearance, shortcuts, calendar, key dates, folders and more.">
           <button className="btn btn-small" onClick={() => setPage('backup')}>
             Open…
           </button>
@@ -153,7 +153,7 @@ export function SettingsDialog({
         <div className="section-title">
           <span>Reset</span>
         </div>
-        <Row title="Reset everything" text="Deletes all settings, themes, the calendar and goals, and the app folders you tick, and starts again like a new install. Your original files stay.">
+        <Row title="Reset everything" text="Deletes all settings, themes, the calendar and key dates, and the app folders you tick, and starts again like a new install. Your original files stay.">
           <button className="btn btn-small btn-danger" onClick={() => setPage('reset')}>
             Reset…
           </button>
