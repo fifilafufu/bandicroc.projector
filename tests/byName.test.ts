@@ -23,10 +23,10 @@ function store(blocks: TimeBlock[]) {
 describe('same note, link and folder for every block of a name', () => {
   it('ticked on one Geography block, every Geography block gets its note, link and folder; times stay their own', () => {
     const { out, edits } = store([mon, wed, fri, art])
-    edits.saveBlock({ draft: mon }, { ...mon, note: 'Room 12', link, folder: 'D:\School\Geography', byName: true }, false, [])
+    edits.saveBlock({ draft: mon }, { ...mon, note: 'Room 12', link, folder: 'D:/School/Geography', byName: true }, false, [])
     const byId = (id: string) => out.data.blocks.find((b) => b.id === id)!
     for (const id of ['mon', 'wed', 'fri']) {
-      expect(byId(id)).toMatchObject({ note: 'Room 12', link, folder: 'D:\School\Geography', byName: true })
+      expect(byId(id)).toMatchObject({ note: 'Room 12', link, folder: 'D:/School/Geography', byName: true })
     }
     expect([byId('wed').weekday, byId('wed').start]).toEqual([2, 840])
     expect(byId('art').link).toBeUndefined()
@@ -42,11 +42,11 @@ describe('same note, link and folder for every block of a name', () => {
   })
 
   it('a Geography block added later joins them', () => {
-    const shared = [mon, wed].map((b) => ({ ...b, link, folder: 'D:\School\Geography', byName: true }))
+    const shared = [mon, wed].map((b) => ({ ...b, link, folder: 'D:/School/Geography', byName: true }))
     const { out, edits } = store(shared)
     edits.add({ ...geo('x', 3, 600) })
     const added = out.data.blocks[2]
-    expect(added).toMatchObject({ link, folder: 'D:\School\Geography', byName: true })
+    expect(added).toMatchObject({ link, folder: 'D:/School/Geography', byName: true })
   })
 
   it('unticked, they stop sharing and each keeps what it has', () => {
