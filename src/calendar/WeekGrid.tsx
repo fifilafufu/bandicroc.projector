@@ -422,12 +422,16 @@ export function WeekGrid({
       emoji: c.block.emoji,
       start: c.start,
       end: c.end,
-      onOpen: () => (editMode ? setEditing({ draft: c.block, item: c }) : setDetails(c))
+      onOpen: () => (editMode ? setEditing({ draft: c.block, item: c }) : setDetails(c)),
+      ...(editMode && { onPress: (e: React.PointerEvent) => pressBlock(e, c, 'move'), selected: selected.includes(c.key) })
     }))
+  /** The block a band sits in, for the band's key: the buttons of a selected band sit in that block's lane. */
+  const hostOf = new Map([...breakHosts].flatMap(([host, bands]) => bands.map((c) => [c.key, host] as const)))
   const coveredShown = editMode && shown.some((c) => covered.has(c.key))
-  const chosenItems = shown.filter((c) => selected.includes(c.key))
+  // Bands of blocks shown as a break can be selected too.
+  const chosenItems = onScreen.filter((c) => selected.includes(c.key))
   selectedItems.current = chosenItems
-  shownNow.current = shown
+  shownNow.current = onScreen
   weekNow.current = items
   // The buttons sit on the last one of the selected blocks.
   const chosen = chosenItems[chosenItems.length - 1]
@@ -694,7 +698,7 @@ export function WeekGrid({
               </div>
             )}
             {chosen && !drag?.moved && (
-              <div className="block-actions" style={position(chosen, lanes[chosen.weekday].get(chosen.key)?.lane, lanes[chosen.weekday].get(chosen.key)?.lanes, lanes[chosen.weekday].get(chosen.key)?.span)}>
+              <div className="block-actions" style={(() => { const lane = lanes[chosen.weekday].get(hostOf.get(chosen.key) ?? chosen.key); return position(chosen, lane?.lane, lane?.lanes, lane?.span) })()}>
                 {chosenItems.length === 1 && (
                   <button className="icon-btn icon-btn-small" onClick={() => setEditing({ draft: chosen.block, item: chosen })} title="Edit" aria-label={`Edit ${chosen.block.title}`}>
                     <PencilIcon />
@@ -809,6 +813,7 @@ export function WeekGrid({
       {details && (
         <ClassDetails
           item={details}
+          inside={breakHosts.get(details.key)}
           title={blockName(details.block)}
           marked={countsAsLesson(details.block, presets)}
           now={now}

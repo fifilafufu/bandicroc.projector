@@ -97,7 +97,7 @@ export function useWeekDrag(options: Options) {
 
   /** The keys of the blocks that touch the box between two points of the screen. */
   function blocksIn(x1: number, y1: number, x2: number, y2: number): string[] {
-    const blocks = [...latest.current.week.current!.querySelectorAll<HTMLElement>('.block[data-key]')]
+    const blocks = [...latest.current.week.current!.querySelectorAll<HTMLElement>('.block[data-key], .block-break-block[data-key]')]
     return blocks
       .filter((block) => {
         const r = block.getBoundingClientRect()

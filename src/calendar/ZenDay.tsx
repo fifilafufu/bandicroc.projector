@@ -381,6 +381,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
       {details && (
         <ClassDetails
           item={details}
+          inside={breakHosts.get(details.key)}
           title={blockName(details.block)}
           marked={countsAsLesson(details.block, presets)}
           now={now}

@@ -16,6 +16,9 @@ export interface InsideBlock {
   start: number
   end: number
   onOpen: () => void
+  /** Edit calendar: a press here moves or selects it like any block, and a double-click opens it. */
+  onPress?: (e: React.PointerEvent) => void
+  selected?: boolean
 }
 
 /**
@@ -47,17 +50,24 @@ export function BreakBands({ breaks, start, end, inside = [] }: { breaks?: Block
       {inside.map((b) => (
         <span
           key={b.key}
-          className="block-break block-break-block"
+          className={`block-break block-break-block${b.selected ? ' selected' : ''}`}
           style={place(b.start, b.end)}
+          data-key={b.key}
           role="button"
           tabIndex={0}
-          title={`${b.name}, ${timeLabel(b.start)}–${timeLabel(b.end)}. Click to open it.`}
-          // Its own block: a press here neither drags nor opens the block around it.
-          onPointerDown={(e) => e.stopPropagation()}
-          onDoubleClick={(e) => e.stopPropagation()}
+          title={`${b.name}, ${timeLabel(b.start)}–${timeLabel(b.end)}. ${b.onPress ? 'Drag to move it, double-click to edit it.' : 'Click to open it.'}`}
+          // Its own block: a press here never drags or opens the block around it, only this one.
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            b.onPress?.(e)
+          }}
+          onDoubleClick={(e) => {
+            e.stopPropagation()
+            if (b.onPress) b.onOpen()
+          }}
           onClick={(e) => {
             e.stopPropagation()
-            b.onOpen()
+            if (!b.onPress) b.onOpen()
           }}
           onKeyDown={(e) => {
             if (e.key !== 'Enter') return

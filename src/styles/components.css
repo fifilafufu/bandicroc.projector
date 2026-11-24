@@ -3353,6 +3353,11 @@ button.home-calendar {
   outline: 2px solid var(--block-edge, var(--block-ink));
   outline-offset: -2px;
 }
+.block-break-block.selected {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  z-index: 2;
+}
 .block-break-time {
   font-variant-numeric: tabular-nums;
 }
