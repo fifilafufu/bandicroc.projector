@@ -400,16 +400,6 @@ export function BlockDialog({
       onClose={onClose}
       className="dialog-bands"
       steady
-      head={
-        tagged ? (
-          <div data-tour="block-name">
-            <p className="block-tag">
-              {block.emoji} {block.title}
-              <Help>Double-click this preset above the calendar to change its name, emoji or colour.</Help>
-            </p>
-          </div>
-        ) : undefined
-      }
     >
       <form
         className="lesson-edit wide-form"
@@ -423,9 +413,8 @@ export function BlockDialog({
           onSave(draftNow, asPreset, topicEdits(), gapShown ? gap : undefined, { layout, classFiles: classFilesChanged ? classFiles : undefined }, dayTimes, tookMovedTime)
         }}
       >
-        {!tagged && (
-          <div className="wide-name">
-            <div className="wide-name-col">
+        <div className="wide-name">
+          <div className="wide-name-col">
             <div className="block-fields" data-tour="block-name">
               <label className="lesson-field block-emoji">
                 <span className="field-label">Emoji</span>
@@ -433,18 +422,18 @@ export function BlockDialog({
               </label>
               <label className="lesson-field lesson-field-title">
                 <span className="field-label">
-                  Name{draft.id && <Help>Changing the emoji, name or colour changes every block named {draft.title}.</Help>}
+                  Name
+                  {(draft.id || tagged) && <Help>{tagged ? `${draft.title} is a preset: changing the emoji, name or colour changes the preset and every block named ${draft.title}.` : `Changing the emoji, name or colour changes every block named ${draft.title}.`}</Help>}
                 </span>
                 <input className="input" value={block.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!draft.id} />
               </label>
             </div>
             <EmojiChooser value={block.emoji} onChange={(emoji) => set({ emoji })} />
-            </div>
-            <div className="wide-name-col">
-              <ColorChooser value={block.color} palette={palette} onChange={(color) => set({ color })} />
-            </div>
           </div>
-        )}
+          <div className="wide-name-col">
+            <ColorChooser value={block.color} palette={palette} onChange={(color) => set({ color })} />
+          </div>
+        </div>
         <div className="wide-body">
           <div className="wide-col">
             {item && showDay && (

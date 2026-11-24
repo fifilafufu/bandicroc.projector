@@ -1682,9 +1682,6 @@ button.home-calendar {
   gap: 6px;
   min-width: 0;
 }
-.dialog-bands .block-tag {
-  margin: 0;
-}
 .lesson-edit.wide-form {
   flex: 1;
   min-height: 0;
@@ -3699,10 +3696,6 @@ button.home-calendar {
 .emoji-more {
   align-self: center;
   margin-left: 4px;
-}
-.block-tag {
-  font-size: 16px;
-  font-weight: 600;
 }
 .emoji-panel {
   display: flex;

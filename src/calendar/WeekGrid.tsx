@@ -759,7 +759,7 @@ export function WeekGrid({
       {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
-          draft={{ ...editing.draft, countsAsLesson: countsAsLesson(editing.draft, presets), ...(showsAsBreak(editing.draft, presets) ? { asBreak: true } : {}) }}
+          draft={{ ...editing.draft, color: presetColors.get(editing.draft.title) ?? editing.draft.color, countsAsLesson: countsAsLesson(editing.draft, presets), ...(showsAsBreak(editing.draft, presets) ? { asBreak: true } : {}) }}
           item={editing.item}
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
