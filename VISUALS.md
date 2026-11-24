@@ -38,7 +38,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Chips and pills: 999px, a 2px border edge (`--pill-edge`, every pill and chip alike), 4px 11px; selected chip = solid accent
 - Segmented control: surface-2 track, 3px padding; active = surface, shadow 0 1px 2px rgba(0,0,0,.25), 600
 - Icon buttons 34×34 (46×46 large); 18px line icons, stroke 1.7, round caps
-- Popovers: surface, border, radius, shadow 0 8px 24px rgba(0,0,0,.25). Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560–760px (900px for the banded wide dialog, see docs/visuals-screens.md); drawn on the page itself (`OnPage`), so they always fit the window
+- Popovers: surface, border, radius, shadow 0 8px 24px rgba(0,0,0,.25). Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560–760px (1180px for the banded dialog `dialog-bands`, see docs/visuals-screens.md); drawn on the page itself (`OnPage`), so they always fit the window
 - Folding sections: border line above, heading with chevron, muted summary when folded; groups inside split by a dashed line
 - Spinner 16px ring, accent top, 0.8s. Tooltip inverted, radius-xs, 12px
 - Help: explanations are a small ? (18px round, `Help`) that shows the text in a popover on hover or click; only warnings and errors stay as text on the page
