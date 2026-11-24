@@ -368,8 +368,7 @@ export function BlockDialog({
       </button>
     ) : null
 
-  // Options sit under Time, or, when the block was opened on a moved day (whose note makes the left column taller), at
-  // the bottom of the right one, so the two columns come out about as tall. It stays put while the dialog is open.
+  // Options sit at the bottom of the right column, so Time (which grows with custom dates or several times) has the left one to itself.
   const options = (
     <section className="wide-section">
       <h3 className="wide-label">Options</h3>
@@ -722,7 +721,6 @@ export function BlockDialog({
               {several && <div className="wide-row">{untilButton}</div>}
               {block.end <= block.start && <p className="helper error">The block must end after it starts.</p>}
             </section>
-            {!movedTime && options}
           </div>
           <div className="wide-col">
             <section className="wide-section">
@@ -918,7 +916,7 @@ export function BlockDialog({
                 )}
               </section>
             )}
-            {movedTime && options}
+            {options}
           </div>
         </div>
         <div className="dialog-actions" data-tour="block-save">
