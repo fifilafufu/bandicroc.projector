@@ -1812,6 +1812,10 @@ button.home-calendar {
 .setting-line-input {
   width: 100%;
 }
+/* Typed values sit in the middle of their box, as the names of the buttons above and below them do. */
+.setting-line .input {
+  text-align: center;
+}
 .setting-line .setting-unit-box .input {
   flex: 1;
 }
@@ -1847,9 +1851,6 @@ button.home-calendar {
 .dialog-settings-bands .setting-folder {
   background: var(--setting-row);
   border-color: transparent;
-}
-.dialog-settings-bands .setting-folder .btn:not(.btn-ghost) {
-  background: var(--surface);
 }
 .setting-folder .path {
   flex: 1;

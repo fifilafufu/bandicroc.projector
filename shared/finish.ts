@@ -123,6 +123,9 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .zen-bar{background-image:linear-gradient(100deg, ${hi(dark ? 10 : 30)} 0, ${hi(dark ? 3 : 8)} 160px, transparent 340px);border-bottom-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)}}`,
     // The zen text plate keeps its fill (its text is checked at 7:1 on it) and gets the glass edge and shine.
     `html:root .zen-hero{background-image:linear-gradient(115deg, ${hi(dark ? 10 : 28)} 0%, ${hi(dark ? 3 : 8)} 40%, transparent 40.3%);backdrop-filter:blur(10px) saturate(1.4);border:1px solid ${hi(dark ? 22 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)},0 10px 28px rgba(0,0,0,.2)}`,
+    // Settings rows as clear glass, not a grey slab: a light tint with a bright top edge and a thin light rim.
+    `html:root .dialog-settings-bands{--setting-row:${dark ? 'rgba(0,0,0,.22)' : tint('var(--text)', 6)}}`,
+    `html:root .setting-line,html:root .dialog-settings-bands .wide-section>.check-row,html:root .dialog-settings-bands .setting-folder{box-shadow:inset 0 1px 0 ${hi(dark ? 14 : 75)},inset 0 0 0 1px ${hi(dark ? 8 : 45)}}`,
     // The breathing circle as a glass orb: a shine across its top, clear of its label.
     `html:root .zen-orb{background-image:radial-gradient(ellipse 58% 30% at 50% 10%, ${hi(dark ? 35 : 75)}, transparent);box-shadow:inset 0 0 0 2px ${tint('var(--accent)', 45)},inset 0 -10px 18px -8px ${tint(aqua, dark ? 45 : 55)},0 4px 14px rgba(0,0,0,.2)}`,
     // The calendar: see-through glass columns under a frosted day row; today glows; the now line is lit.
