@@ -3368,6 +3368,26 @@ button.home-calendar {
   outline-offset: -2px;
   z-index: 3;
 }
+/* In the block dialog: a block shown as a break inside this one, read only, among the breaks. */
+.break-inside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.break-inside-time {
+  font-variant-numeric: tabular-nums;
+}
+.break-inside-note {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
 .block-break-time {
   font-variant-numeric: tabular-nums;
 }

@@ -54,9 +54,12 @@ export function BlockDialog({
   onPutBack,
   blocks,
   records,
-  palette
+  palette,
+  inside = []
 }: {
   draft: BlockDraft
+  /** Blocks shown as a break inside this one on the day it was opened from: listed with the breaks, and left out of its time. */
+  inside?: { key: string; name: string; emoji: string; start: number; end: number }[]
   /** The class that was clicked to get here. */
   item?: CalendarClass
   /** The block has a preset, which holds its name and emoji. */
@@ -198,6 +201,9 @@ export function BlockDialog({
   const setBreaks = (next: BlockBreak[]) => set({ breaks: next.length ? next : undefined })
   const changeBreak = (i: number, patch: Partial<BlockBreak>) => setBreaks(breaks.map((b, j) => (j === i ? { ...b, ...patch } : b)))
   const blockLength = block.end - block.start
+  // Blocks shown as a break inside this one, as long as they are still inside it with the times set here.
+  const insideNow = inside.filter((b) => b.start >= block.start && b.end <= block.end && b.end - b.start < blockLength)
+  const pausedMinutes = breaks.reduce((sum, b) => sum + b.minutes, 0) + insideNow.reduce((sum, b) => sum + b.end - b.start, 0)
   const breaksOk = breaks.every((b) => b.start >= 0 && b.minutes > 0 && b.start + b.minutes <= blockLength)
   /** A new break: in the middle of what's free after the last one, 30 minutes or less. */
   function addBreak() {
@@ -615,7 +621,7 @@ export function BlockDialog({
               )}
               {!several && (
                 <div className="day-times" data-tour="block-breaks">
-                  {breaks.length > 0 && <span className="section-label">Breaks</span>}
+                  {(breaks.length > 0 || insideNow.length > 0) && <span className="section-label">Breaks</span>}
                   {breaks.map((b, i) => (
                     <div key={i} className="day-time">
                       <input className="input day-time-name" value={b.title} onChange={(e) => changeBreak(i, { title: e.target.value })} placeholder="Such as Lunch" aria-label={`Name of break ${i + 1}`} />
@@ -633,6 +639,21 @@ export function BlockDialog({
                       </button>
                     </div>
                   ))}
+                  {insideNow.map((b) => (
+                    <div key={b.key} className="break-inside" title="A block of its own that shows as a break inside this one. Open it from the calendar to change it.">
+                      {b.emoji && <span aria-hidden="true">{b.emoji}</span>}
+                      <strong>{b.name}</strong>
+                      <span className="break-inside-time">
+                        {timeLabel(b.start)}–{timeLabel(b.end)} · {lengthLabel(b.end - b.start)}
+                      </span>
+                      <span className="break-inside-note">its own block, shown as a break</span>
+                    </div>
+                  ))}
+                  {pausedMinutes > 0 && breaksOk && (
+                    <p className="helper">
+                      Without breaks: <strong>{lengthLabel(Math.max(0, blockLength - pausedMinutes))}</strong> of {lengthLabel(blockLength)}
+                    </p>
+                  )}
                   <div className="wide-row">
                     <button className="btn btn-small" type="button" onClick={addBreak} disabled={blockLength < 10}>
                       Add a break

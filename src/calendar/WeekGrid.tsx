@@ -769,6 +769,7 @@ export function WeekGrid({
         <BlockDialog
           draft={{ ...editing.draft, color: presetColors.get(editing.draft.title) ?? editing.draft.color, countsAsLesson: countsAsLesson(editing.draft, presets), ...(showsAsBreak(editing.draft, presets) ? { asBreak: true } : {}) }}
           item={editing.item}
+          inside={editing.item ? bandsIn(editing.item) : []}
           tagged={presetColors.has(editing.draft.title)}
           weekDates={weekDates}
           daysOff={daysOff}
