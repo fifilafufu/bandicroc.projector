@@ -44,4 +44,11 @@ describe('Time per block with a block shown as a break', () => {
     expect(rows.find((r) => r.title === 'Work')?.planned).toBe(7 * 60 + 30)
     expect(rows.find((r) => r.title === 'Meal')?.planned).toBe(60)
   })
+  it('works the same when the meal came first and only the block (no preset) is set to show as a break', () => {
+    const own = { ...lunch, asBreak: true, order: 0 }
+    const later = { ...work, order: 1 }
+    const rows = timeSpent([own, later], [], [], [], [DAY])
+    expect(rows.find((r) => r.title === 'Work')?.planned).toBe(7 * 60 + 30)
+    expect([...insideKeys(breakBlocks(classes([own, later]), (c) => showsAsBreak(c.block, [])))]).toEqual([`m1:${DAY}`])
+  })
 })
