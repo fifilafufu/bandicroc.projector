@@ -396,6 +396,7 @@ export function BlockDialog({
       title={draft.id ? 'Edit block' : 'New block'}
       onClose={onClose}
       className="dialog-bands"
+      steady
       head={
         tagged ? (
           <div data-tour="block-name">
@@ -440,7 +441,11 @@ export function BlockDialog({
           <div className="wide-col">
             {item && showDay && (
               <section className="wide-section" data-tour="block-class">
-                <h3 className="wide-label">This block · {dayLabel(item.shownOn, new Date())}{item.cancelled ? ' (cancelled)' : ''}</h3>
+                <h3 className="wide-label">
+                  This block · {dayLabel(item.shownOn, new Date())}
+                  {item.cancelled ? ' (cancelled)' : ''}
+                  <Help>{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</Help>
+                </h3>
                 <div className="class-actions-row">
                   <button className="btn btn-small" type="button" onClick={() => onCancelClass(!item.cancelled)}>
                     {item.cancelled ? 'Bring back' : 'Cancel this block'}
@@ -453,7 +458,6 @@ export function BlockDialog({
                       Put back on {dayLabel(item.date, new Date())}
                     </button>
                   )}
-                  <Help>{item.cancelled ? 'This block is cancelled and shows crossed out. If another block covers it, it only shows in Edit calendar.' : 'Cancel keeps the block on the calendar, crossed out. To do something else at that time, put another block on top: the cancelled one then hides.'}</Help>
                 </div>
                 {/* A day dragged to its own time keeps it: the Time below is the block's, for its other days. */}
                 {pendingMove && (

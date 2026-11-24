@@ -20,6 +20,7 @@ import {
 } from '../../shared/theme'
 import { UI_SCALES, type ZenNights, type ZenScene } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { Help } from '../components/Help'
 import { Tour } from '../tour/Tour'
 
 const MODES: { mode: ThemeMode; label: string }[] = [
@@ -228,226 +229,197 @@ export function AppearanceDialog({
   }
 
   return (
-    <Dialog title="Appearance" onClose={close} className="dialog-wide dialog-appearance">
+    <Dialog title="Appearance" onClose={close} className="dialog-bands dialog-appearance" steady>
       <Tour id="appearance" inDialog />
-      <section className="settings-section">
-        <label className="setting-row" data-tour="ui-scale">
-          <div className="setting-text">
-            <div className="field-label">Interface size</div>
-            <div className="helper">Makes everything in the app bigger or smaller.</div>
-          </div>
-          <div className="setting-control">
-            <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
-              {UI_SCALES.map((scale) => (
-                <option key={scale} value={scale}>
-                  {Math.round(scale * 100)}%
-                </option>
-              ))}
-            </select>
-          </div>
-        </label>
-      </section>
-      <section className="settings-section">
-        <div className="section-title">
-          <span>Theme</span>
-          <span className="section-actions" data-tour="theme-files">
-            <button className="btn btn-small btn-ghost" onClick={() => leave(() => void importFile())}>
-              Import…
-            </button>
-            <button className="btn btn-small btn-ghost" onClick={() => void exportCurrent()} title={`Save ${current.name} as a file`}>
-              Export…
-            </button>
-          </span>
-        </div>
-        <div className="theme-grid" role="listbox" aria-label="Themes" data-tour="theme-grid">
-          {themeCards(themes).map((card) => {
-            const shown = themeFor(card.id, themes, scheme)
-            const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
-            const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
-            return (
-              <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
-                <button
-                  className="theme-card-pick"
-                  role="option"
-                  aria-selected={picked}
-                  onClick={() => !picked && leave(() => onPick(card.id))}
-                  style={{ background: look['--bg'], borderRadius: look['--radius-sm'] }}
-                >
-                  <span className="theme-card-panel" style={{ background: look['--surface'], color: look['--text'], borderColor: look['--border'], borderRadius: look['--radius-xs'], fontFamily: look['--font-heading'] }}>
-                    Aa
-                  </span>
-                  <span className="theme-card-accent" style={{ background: look['--accent'] }} />
+      <div className="wide-body">
+        <div className="wide-col">
+          <section className="wide-section">
+            <h3 className="wide-label wide-label-row">
+              <span>Theme</span>
+              <span className="section-actions" data-tour="theme-files">
+                <button className="btn btn-small btn-ghost" onClick={() => leave(() => void importFile())}>
+                  Import…
                 </button>
-                <div className="theme-card-name">
-                  <span>{card.name}</span>
-                  {card.custom && (
-                    <button className="icon-btn icon-btn-small" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
-                      ×
+                <button className="btn btn-small btn-ghost" onClick={() => void exportCurrent()} title={`Save ${current.name} as a file`}>
+                  Export…
+                </button>
+              </span>
+            </h3>
+            <div className="theme-grid" role="listbox" aria-label="Themes" data-tour="theme-grid">
+              {themeCards(themes).map((card) => {
+                const shown = themeFor(card.id, themes, scheme)
+                const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
+                const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
+                return (
+                  <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
+                    <button
+                      className="theme-card-pick"
+                      role="option"
+                      aria-selected={picked}
+                      onClick={() => !picked && leave(() => onPick(card.id))}
+                      style={{ background: look['--bg'], borderRadius: look['--radius-sm'] }}
+                    >
+                      <span className="theme-card-panel" style={{ background: look['--surface'], color: look['--text'], borderColor: look['--border'], borderRadius: look['--radius-xs'], fontFamily: look['--font-heading'] }}>
+                        Aa
+                      </span>
+                      <span className="theme-card-accent" style={{ background: look['--accent'] }} />
                     </button>
-                  )}
+                    <div className="theme-card-name">
+                      <span>{card.name}</span>
+                      {card.custom && (
+                        <button className="icon-btn icon-btn-small" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            {status && (
+              <p className="helper theme-status" role="status">
+                {status}
+              </p>
+            )}
+            {!builtIn && (
+              <label className="lesson-field">
+                <span className="field-label">Name</span>
+                <input className="input" value={current.name} maxLength={40} onChange={(e) => edit({ name: e.target.value })} />
+              </label>
+            )}
+            <div className="wide-two">
+              <div className="lesson-field" data-tour="theme-mode">
+                <span className="field-label">
+                  Mode
+                  <Help>
+                    {isClassic
+                      ? 'Classic has a dark and a light version. System follows Windows.'
+                      : lightTheme
+                        ? 'Dark shows its night version, Light its day colours. System follows Windows.'
+                        : `${current.name} is always dark.`}
+                  </Help>
+                </span>
+                <div className="segmented segmented-fill" role="group" aria-label="Mode">
+                  {MODES.map(({ mode: m, label }) => (
+                    <button key={m} className={mode === m ? 'active' : ''} disabled={!hasMode} onClick={() => leave(() => onModeChange(m))}>
+                      {label}
+                    </button>
+                  ))}
                 </div>
               </div>
-            )
-          })}
-        </div>
-        {status && (
-          <p className="helper theme-status" role="status">
-            {status}
-          </p>
-        )}
-        {!builtIn && (
-          <label className="setting-row">
-            <div className="setting-text">
-              <div className="field-label">Name</div>
-            </div>
-            <div className="setting-control setting-control-wide">
-              <input className="input" value={current.name} maxLength={40} onChange={(e) => edit({ name: e.target.value })} />
-            </div>
-          </label>
-        )}
-        <div className="setting-row" data-tour="theme-mode">
-          <div className="setting-text">
-            <div className="field-label">Mode</div>
-            <div className="helper">
-              {isClassic
-                ? 'Classic has a dark and a light version. System follows Windows.'
-                : lightTheme
-                  ? 'Dark shows its night version, Light its day colours. System follows Windows.'
-                  : `${current.name} is always dark.`}
-            </div>
-          </div>
-          <div className="segmented" role="group" aria-label="Mode">
-            {MODES.map(({ mode: m, label }) => (
-              <button key={m} className={mode === m ? 'active' : ''} disabled={!hasMode} onClick={() => leave(() => onModeChange(m))}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="setting-row" data-tour="theme-follow">
-          <div className="setting-text">
-            <div className="field-label">Follows the time of day</div>
-            <div className="helper">
-              {canFollowDay
-                ? mode === 'system'
-                  ? 'Dims in the evening and fades to dark around sunset, back around sunrise. With Mode on System, only while Windows is set to light.'
-                  : 'Dims in the evening and fades to dark around sunset, back around sunrise.'
-                : isClassic
-                  ? 'Only for light themes like Sage or Koi. Classic uses Mode instead.'
-                  : lightTheme
-                    ? 'Mode is Dark: the night version shows all day.'
-                    : `Only for light themes like Sage or Koi. ${current.name} is always dark.`}
-            </div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" disabled={!canFollowDay} checked={canFollowDay && current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
-          </div>
-        </label>
-        <label className="setting-row" data-tour="theme-follow">
-          <div className="setting-text">
-            <div className="field-label">Theme follows the zen scene</div>
-            <div className="helper">In zen, the app wears the Koi, Forest or Mountains theme of the scene. Everywhere else it goes back to the theme picked above.</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={zenTheme} onChange={(e) => onZenThemeChange(e.target.checked)} />
-          </div>
-        </label>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Theme follows the document</div>
-            <div className="helper">While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme's fonts and shape. A black-and-white file gives a black-and-white look. Everywhere else it goes back to the theme picked above.</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />
-          </div>
-        </label>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Aero glass and gloss on every theme</div>
-            <div className="helper">Gives whichever theme is picked the Aero glass panels and glossy buttons, in its own colours and over its own background. The blue sky stays Aero's own.</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={aeroGloss} onChange={(e) => onAeroGlossChange(e.target.checked)} />
-          </div>
-        </label>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Aero zen scenes</div>
-            <div className="helper">With the Aero look, zen shows its smooth glossy scenes. Off, it shows the pixel-art scenes as on every other theme.</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={aeroZen} onChange={(e) => onAeroZenChange(e.target.checked)} />
-          </div>
-        </label>
-      </section>
-
-      <section className="settings-section">
-        <div className="section-title">
-          <span>{lightTheme && wantsNight(mode, scheme === 'dark') ? 'Colours (day version, shown on Light)' : current.followDay ? 'Colours (daytime)' : 'Colours'}</span>
-        </div>
-        <div className="theme-fields theme-fields-4" data-tour="theme-colours">
-          {COLOR_FIELDS.map(({ key, label }) => {
-            const value = key === 'accent' ? withPaletteAccent(current, palette).accent : current[key]
-            return (
-              <label key={key} className="theme-field">
-                <span className="field-label">{label}</span>
-                <span className="color-field">
-                  <input type="color" value={value} onChange={(e) => edit({ [key]: e.target.value })} />
-                  <code>{value}</code>
+              <label className="lesson-field" data-tour="ui-scale">
+                <span className="field-label">
+                  Interface size<Help>Makes everything in the app bigger or smaller.</Help>
                 </span>
+                <select className="input" value={uiScale} onChange={(e) => onUiScaleChange(Number(e.target.value))}>
+                  {UI_SCALES.map((scale) => (
+                    <option key={scale} value={scale}>
+                      {Math.round(scale * 100)}%
+                    </option>
+                  ))}
+                </select>
               </label>
-            )
-          })}
-        </div>
-        <label className="setting-row" data-tour="theme-colours">
-          <div className="setting-text">
-            <div className="field-label">Accent follows the calendar palette</div>
-            <div className="helper">Your calendar palette now is “{palette}” (Calendar → Edit calendar → Colours).</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={current.followPalette === true} onChange={(e) => onDraftChange({ ...current, followPalette: e.target.checked })} />
-          </div>
-        </label>
-      </section>
-
-      <section className="settings-section">
-        <div className="section-title">
-          <span>Text and shape</span>
-        </div>
-        <div className="theme-fields theme-fields-3" data-tour="theme-shape">
-          <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
-          <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
-          <label className="theme-field">
-            <span className="field-label">Corner roundness: {current.radius === 0 ? 'square' : `${current.radius} px`}</span>
-            <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
-          </label>
-        </div>
-        <div className="setting-row" data-tour="theme-shape">
-          <div className="setting-text">
-            <div className="field-label">Document viewer</div>
-            <div className="helper">The toolbar over an open PDF, image or Word file, and the background around its pages. Only the viewer changes, whatever the Mode. Auto is light by day and dark at night.</div>
-          </div>
-          <div className="segmented" role="group" aria-label="Document viewer">
-            {(['auto', 'dark', 'light'] as const).map((o) => (
-              <button key={o} className={current.overlay === o ? 'active' : ''} onClick={() => edit({ overlay: o })}>
-                {o === 'auto' ? 'Auto' : o === 'dark' ? 'Dark' : 'Light'}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {adjusted.length > 0 && (
-        <div className="theme-adjusted" data-tour="theme-adjusted">
-          <div className="field-label">Adjusted so text stays readable</div>
-          {adjusted.map((a) => (
-            <div key={a.token} className="helper theme-adjusted-row">
-              <span className="theme-dot" style={{ background: a.from }} /> → <span className="theme-dot" style={{ background: a.to }} />
-              {a.label}: {a.from} → {a.to} ({a.ratio.toFixed(1)}:1{a.reached ? '' : `, ${a.target}:1 can't be reached`})
             </div>
-          ))}
+          </section>
+          <section className="wide-section">
+            <h3 className="wide-label">{lightTheme && wantsNight(mode, scheme === 'dark') ? 'Colours · day version, shown on Light' : current.followDay ? 'Colours · daytime' : 'Colours'}</h3>
+            <div className="wide-four" data-tour="theme-colours">
+              {COLOR_FIELDS.map(({ key, label }) => {
+                const value = key === 'accent' ? withPaletteAccent(current, palette).accent : current[key]
+                return (
+                  <label key={key} className="lesson-field">
+                    <span className="field-label">{label}</span>
+                    <span className="color-field">
+                      <input type="color" value={value} onChange={(e) => edit({ [key]: e.target.value })} />
+                      <code>{value}</code>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+            <label className="check-row" data-tour="theme-colours">
+              <input type="checkbox" checked={current.followPalette === true} onChange={(e) => onDraftChange({ ...current, followPalette: e.target.checked })} />
+              Accent follows the calendar palette
+              <Help>Your calendar palette now is “{palette}” (Calendar → Edit calendar → Colours).</Help>
+            </label>
+          </section>
         </div>
-      )}
+        <div className="wide-col">
+          <section className="wide-section">
+            <h3 className="wide-label">Text and shape</h3>
+            <div className="wide-two" data-tour="theme-shape">
+              <FontField label="Body font" value={current.bodyFont} onChange={(bodyFont) => edit({ bodyFont })} />
+              <FontField label="Heading font" value={current.headingFont} onChange={(headingFont) => edit({ headingFont })} />
+              <label className="lesson-field">
+                <span className="field-label">Corner roundness: {current.radius === 0 ? 'square' : `${current.radius} px`}</span>
+                <input type="range" min={RADIUS_MIN} max={RADIUS_MAX} value={current.radius} onChange={(e) => edit({ radius: Number(e.target.value) })} />
+              </label>
+              <div className="lesson-field">
+                <span className="field-label">
+                  Document viewer
+                  <Help>The toolbar over an open PDF, image or Word file, and the background around its pages. Only the viewer changes, whatever the Mode. Auto is light by day and dark at night.</Help>
+                </span>
+                <div className="segmented segmented-fill" role="group" aria-label="Document viewer">
+                  {(['auto', 'dark', 'light'] as const).map((o) => (
+                    <button key={o} className={current.overlay === o ? 'active' : ''} onClick={() => edit({ overlay: o })}>
+                      {o === 'auto' ? 'Auto' : o === 'dark' ? 'Dark' : 'Light'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+          <section className="wide-section" data-tour="theme-follow">
+            <h3 className="wide-label">Follows</h3>
+            <label className="check-row">
+              <input type="checkbox" disabled={!canFollowDay} checked={canFollowDay && current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
+              Follows the time of day
+              <Help>
+                {canFollowDay
+                  ? mode === 'system'
+                    ? 'Dims in the evening and fades to dark around sunset, back around sunrise. With Mode on System, only while Windows is set to light.'
+                    : 'Dims in the evening and fades to dark around sunset, back around sunrise.'
+                  : isClassic
+                    ? 'Only for light themes like Sage or Koi. Classic uses Mode instead.'
+                    : lightTheme
+                      ? 'Mode is Dark: the night version shows all day.'
+                      : `Only for light themes like Sage or Koi. ${current.name} is always dark.`}
+              </Help>
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={zenTheme} onChange={(e) => onZenThemeChange(e.target.checked)} />
+              Theme follows the zen scene
+              <Help>In zen, the app wears the Koi, Forest or Mountains theme of the scene. Everywhere else it goes back to the theme picked above.</Help>
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />
+              Theme follows the document
+              <Help>While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme’s fonts and shape. A black-and-white file gives a black-and-white look. Everywhere else it goes back to the theme picked above.</Help>
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={aeroGloss} onChange={(e) => onAeroGlossChange(e.target.checked)} />
+              Aero glass and gloss on every theme
+              <Help>Gives whichever theme is picked the Aero glass panels and glossy buttons, in its own colours and over its own background. The blue sky stays Aero’s own.</Help>
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={aeroZen} onChange={(e) => onAeroZenChange(e.target.checked)} />
+              Aero zen scenes
+              <Help>With the Aero look, zen shows its smooth glossy scenes. Off, it shows the pixel-art scenes as on every other theme.</Help>
+            </label>
+          </section>
+          {adjusted.length > 0 && (
+            <div className="theme-adjusted" data-tour="theme-adjusted">
+              <div className="field-label">Adjusted so text stays readable</div>
+              {adjusted.map((a) => (
+                <div key={a.token} className="helper theme-adjusted-row">
+                  <span className="theme-dot" style={{ background: a.from }} /> → <span className="theme-dot" style={{ background: a.to }} />
+                  {a.label}: {a.from} → {a.to} ({a.ratio.toFixed(1)}:1{a.reached ? '' : `, ${a.target}:1 can't be reached`})
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
       {newName !== null ? (
         <form

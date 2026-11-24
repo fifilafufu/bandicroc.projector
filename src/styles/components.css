@@ -319,11 +319,6 @@
   padding: 16px;
   z-index: 100;
 }
-/* Appearance changes its own content height as themes are clicked (fonts, the Adjusted list): a fixed frame,
-   as tall as the window allows, keeps it from jumping; its content scrolls inside. */
-.dialog.dialog-appearance {
-  height: min(1080px, calc(100vh - 32px));
-}
 .dialog {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1736,13 +1731,36 @@ button.home-calendar {
   padding: 6px 10px;
   white-space: nowrap;
 }
-/* A wide dialog stays put at the top: what opens or closes inside it grows it downwards, so nothing jumps. */
-.dialog-backdrop:has(> .dialog-bands) {
-  align-items: start;
-  padding-top: max(16px, 5vh);
+/* A section name with buttons of its own on the right (Theme: Import…, Export…). */
+.wide-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.dialog-bands {
-  max-height: calc(100vh - max(16px, 5vh) - 16px);
+.wide-label-row .btn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+/* A segmented choice as wide as its field (Mode, Document viewer). */
+.segmented.segmented-fill {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+.segmented.segmented-fill button {
+  flex: 1 1 0;
+  justify-content: center;
+}
+.dialog-appearance .theme-grid {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  padding: 0;
+}
+/* A steady dialog (Dialog `steady`) is centred as it opens and then held there by its top (set from code), so what
+   opens or closes inside it grows it downwards and nothing jumps. */
+.dialog-backdrop.steady {
+  align-items: start;
 }
 /* Four fields in a row (From, To, How long, Times a day; or Starts, Ends, a goal). */
 .wide-four {
@@ -3739,10 +3757,7 @@ button.home-calendar {
   border-radius: var(--radius-xs);
 }
 
-/* Appearance dialog */
-.dialog.dialog-wide {
-  max-width: 760px;
-}
+/* Appearance dialog: banded (dialog-bands) and steady, so clicking themes never moves it. */
 .dialog.dialog-settings {
   max-width: 600px;
 }
