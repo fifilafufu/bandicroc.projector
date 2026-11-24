@@ -14,7 +14,7 @@ import { documentTheme, savedDocTheme, type DocColors } from '../../shared/docTh
 import { classOfFile, markClassDone, type ClassRef } from '../../shared/fileDone'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import { CalendarFiles } from '../calendar/files'
-import { categoryOf, isInsidePath } from '../../shared/folders'
+import { categoryOf, isInsidePath, isMainFolder } from '../../shared/folders'
 import { CalendarScreen } from '../screens/CalendarScreen'
 import { CategoryScreen } from '../screens/CategoryScreen'
 import { FirstRun } from '../screens/FirstRun'
@@ -408,6 +408,7 @@ export function App() {
                 <CategoryScreen
                   key={current.folder ?? current.category.path}
                   category={shownCategory(current.category)}
+                  filesOnly={isMainFolder(settings.mainFolders, current.category.path)}
                   folder={current.folder ?? current.category.path}
                   onOpenFolder={(path) => openFolder(current.category, path)}
                   view={settings.categoryView}

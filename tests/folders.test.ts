@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addToGroups, applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFolderFiles, withFullPaths } from '../shared/folders'
+import { addToGroups, applyLayout, assignFiles, byFileName, categoryOf, chunk, clearFiles, isMainFolder, ownerOf, pinnedBlocks, shownPath, shownTopic, startingLayout, withFileLists, withFolderFiles, withFullPaths } from '../shared/folders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 const WEEKENDS = [5, 6]
@@ -208,6 +208,9 @@ describe('helpers', () => {
     expect(ownerOf(mains, 'D:\\School')).toBeNull()
     expect(shownPath(mains, 'E:\\Work\\Slides\\1.pdf')).toBe('Slides\\1.pdf')
     expect(categoryOf(mains, 'E:\\Work\\Slides\\Week 2\\1.pdf')).toEqual({ name: 'Slides', path: 'E:\\Work\\Slides' })
+    expect(categoryOf(mains, 'E:\\Work\\photo.png')).toEqual({ name: 'Work', path: 'E:\\Work' })
+    expect(isMainFolder(mains, 'e:\\work')).toBe(true)
+    expect(isMainFolder(mains, 'E:\\Work\\Slides')).toBe(false)
   })
   it('turns pinned paths from the main folder on into full paths, once', () => {
     const b = block({ folder: 'Geo', leftOut: ['Geo\\2.pdf'] })

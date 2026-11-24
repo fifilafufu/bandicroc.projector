@@ -38,12 +38,22 @@ export function shownPath(mainFolders: string[], path: string): string {
   return owner ? path.slice(trimmed(owner).length + 1) : path
 }
 
-/** The category folder (a folder right inside a main folder) that `path` is in, or null. */
+/**
+ * The category a file is in: the folder right inside a main folder that holds it, or, for a file lying
+ * right in a main folder, that main folder itself (its "loose files" tile on Home). Null when in none.
+ */
 export function categoryOf(mainFolders: string[], path: string): { name: string; path: string } | null {
   const owner = ownerOf(mainFolders, path)
   if (!owner) return null
-  const name = shownPath(mainFolders, path).split(/[\\/]/)[0]
-  return { name, path: `${trimmed(owner)}\\${name}` }
+  const parts = shownPath(mainFolders, path).split(/[\\/]/)
+  if (parts.length === 1) return { name: fileName(trimmed(owner)), path: trimmed(owner) }
+  return { name: parts[0], path: `${trimmed(owner)}\\${parts[0]}` }
+}
+
+/** Whether `path` is one of the main folders itself (case and trailing slash don't matter). */
+export function isMainFolder(mainFolders: string[], path: string): boolean {
+  const key = trimmed(path).toLowerCase().replace(/\//g, '\\')
+  return mainFolders.some((m) => trimmed(m).toLowerCase().replace(/\//g, '\\') === key)
 }
 
 const isFull = (path: string): boolean => /^[a-zA-Z]:[\\/]|^\\\\/.test(path)

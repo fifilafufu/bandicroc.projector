@@ -90,14 +90,16 @@ export function Home({
         <button className="btn btn-small" onClick={() => void add()}>
           Add a folder…
         </button>
-        <span className="helper">{message ?? 'Or drag one here from Explorer. Its subfolders show as tiles of their own.'}</span>
+        <span className="helper">{message ?? 'Or drag one here from Explorer. Its subfolders show as tiles of their own, and files right in it as one tile.'}</span>
       </div>
       {renaming && (
         <RenameDialog
           shown={folderNames[renaming.path] ?? ''}
+          realName={renaming.name}
           onClose={() => setRenaming(null)}
           onSave={(name) => {
-            onRename(renaming.path, name)
+            // The real name typed back in is the same as no name of its own.
+            onRename(renaming.path, name === renaming.name ? '' : name)
             setRenaming(null)
           }}
         />
@@ -139,10 +141,12 @@ function FolderSection({
   const [editing, setEditing] = useState(false)
   const [emptyOpen, setEmptyOpen] = useState(false)
 
+  // Its subfolders are tiles; files lying right in it get one tile of their own, named after the main folder.
   useFolderRefresh(() => {
-    window.api.listCategories(folder).then(
-      (found) => {
-        setCategories(found)
+    window.api.listFolder(folder).then(
+      ({ folders, files }) => {
+        const loose: Category[] = files.length > 0 ? [{ name: folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!, path: folder, fileCount: files.length }] : []
+        setCategories([...loose, ...folders])
         setMissing(false)
       },
       () => setMissing(true)
@@ -205,7 +209,7 @@ function FolderSection({
       {missing ? (
         <p className="notice">Folder not found. It may have been moved or renamed: pick it again with Edit → Change…, or Remove it.</p>
       ) : categories && categories.length === 0 ? (
-        <p className="helper">This folder has no subfolders. Add a folder for each subject or type of material, and it will show up here.</p>
+        <p className="helper">No PDF, PNG, JPG or Word files in this folder yet, and no subfolders. Add files or a folder for each subject in Explorer, and they will show up here.</p>
       ) : (
         <>
           {filled.length > 0 && <div className="tile-grid">{filled.map((c, i) => tile(c, first && i === 0))}</div>}
@@ -229,8 +233,9 @@ function FolderSection({
 }
 
 /** Sets the name a category shows in the app. The real folder keeps its name. */
-function RenameDialog({ shown, onClose, onSave }: { shown: string; onClose: () => void; onSave: (name: string) => void }) {
-  const [name, setName] = useState(shown)
+function RenameDialog({ shown, realName, onClose, onSave }: { shown: string; realName: string; onClose: () => void; onSave: (name: string) => void }) {
+  // Starts with the name the tile shows now, so it can be changed a little instead of typed again.
+  const [name, setName] = useState(shown || realName)
   return (
     <Dialog title="Name in the app" onClose={onClose}>
       <form
@@ -242,9 +247,13 @@ function RenameDialog({ shown, onClose, onSave }: { shown: string; onClose: () =
       >
         <label className="lesson-field">
           <span className="field-label">Shown as</span>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Such as Maths" maxLength={60} autoFocus />
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)} placeholder={realName} maxLength={200} autoFocus />
         </label>
-        <p className="helper">Only the app shows this name; the folder on disk keeps its own. Leave it empty to show the real name again.</p>
+        <p className="helper">
+          Real name: <strong className="rename-real">{realName}</strong>
+          <br />
+          Only the app shows this name; the folder on disk keeps its own. Leave it empty to show the real name again.
+        </p>
         <div className="dialog-actions">
           {shown && (
             <button className="btn dialog-action-left" type="button" onClick={() => onSave('')}>

@@ -88,8 +88,11 @@ export function CategoryScreen({
   initialScroll,
   onCategoryGone,
   onBack,
-  onHome
+  onHome,
+  filesOnly
 }: {
+  /** The loose-files tile of a main folder: its subfolders are tiles on Home already, so only its files show. */
+  filesOnly?: boolean
   category: Category
   /** The folder on screen: the category itself or a folder somewhere inside it. */
   folder: string
@@ -160,7 +163,8 @@ export function CategoryScreen({
   }, [level !== null])
 
   if (!level) return null
-  const { folders, files } = level
+  const { files } = level
+  const folders = filesOnly ? [] : level.folders
   // The first file, and the first one with notes, are what the tour points at.
   const firstFile = files[0]?.path
   const firstNotes = files.find((f) => f.notes)?.path
