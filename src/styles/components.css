@@ -2906,6 +2906,71 @@ button.home-calendar {
 }
 
 /* Starter sets: "I'm a…" cards, then a grid of presets to tick */
+/* Picking presets: banded, the sets listed on the left to switch between (with how many are ticked from each), the
+   chips of the one shown on the right; only the columns scroll. */
+.wide-body.wide-body-side {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.starter-side {
+  gap: 6px;
+}
+.starter-side-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.starter-side-item:hover {
+  background: var(--surface-2);
+}
+.starter-side-item.active {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.starter-side-emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+.starter-side-name {
+  flex: 1;
+  min-width: 0;
+}
+.starter-side-name::first-letter {
+  text-transform: uppercase;
+}
+.starter-side-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface);
+  border: var(--pill-edge, 2px) solid var(--border);
+  border-radius: 999px;
+}
+.starter-bands .starter-groups {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+.starter-chosen {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
 .starter-dialog {
   max-width: 680px;
 }

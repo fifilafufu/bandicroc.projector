@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { addedByAdd, STARTER_SETS, type StarterChoice, type StarterSet } from '../../shared/presets'
+import { addedByAdd, STARTER_SETS, type StarterSet } from '../../shared/presets'
 import type { BlockPreset } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { Help } from '../components/Help'
 import { Tour } from '../tour/Tour'
 import { applyChange, BulkPresetDialog } from './BulkPresetDialog'
 import { PresetDialog } from './PresetDialog'
@@ -16,23 +17,34 @@ export function shortLength(minutes: number): string {
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`
 }
 
-/** "I'm…": pick who you are, then tick the presets to start with, changing any of them before they are added. */
+/** A preset made here, not from a set: shown in every set under "Your own". */
+const OWN_GROUP = 'Your own'
+
+/**
+ * "I'm…": pick who you are, then tick the presets to start with, from that set and any other (the sets are listed on
+ * the left; ticks stay as you switch), changing any of them, or making your own, before they are all added. Only the
+ * set picked first comes with its suggested ones ticked.
+ */
 export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPresets: boolean; palette: string; onApply: (presets: BlockPreset[], mode: Mode) => void; onClose: () => void }) {
   const [set, setSet] = useState<StarterSet | null>(null)
-  // The set's presets as changed here so far.
-  const [choices, setChoices] = useState<StarterChoice[]>([])
+  // Presets as changed here, by id (the same preset in two sets is one), and the ones made here.
+  const [changed, setChanged] = useState<Map<string, BlockPreset>>(new Map())
+  const [own, setOwn] = useState<BlockPreset[]>([])
   const [ticked, setTicked] = useState<Set<string>>(new Set())
   // With Select on, a click selects a chip instead of ticking it.
   const [selecting, setSelecting] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<BlockPreset | null>(null)
+  const [making, setMaking] = useState(false)
   const [changingMany, setChangingMany] = useState(false)
 
-  function open(next: StarterSet) {
+  /** The first set picked brings its suggested ones ticked; later switches keep the ticks as they are. */
+  function start(first: StarterSet) {
+    setSet(first)
+    setTicked(new Set(first.choices.filter((c) => c.ticked).map((c) => c.preset.id)))
+  }
+  function show(next: StarterSet) {
     setSet(next)
-    setChoices(next.choices)
-    setTicked(new Set(next.choices.filter((c) => c.ticked).map((c) => c.preset.id)))
-    setSelecting(false)
     setSelected(new Set())
   }
 
@@ -43,15 +55,31 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
     return next
   }
 
-  const update = (change: (preset: BlockPreset) => BlockPreset, ids: Set<string>) => setChoices((before) => before.map((c) => (ids.has(c.preset.id) ? { ...c, preset: change(c.preset) } : c)))
+  /** Every preset on offer, as changed here: each set's (once each) and my own. */
+  const asChanged = (preset: BlockPreset) => changed.get(preset.id) ?? preset
+  const everyPreset = (): BlockPreset[] => {
+    const seen = new Map<string, BlockPreset>()
+    for (const s of STARTER_SETS) for (const c of s.choices) if (!seen.has(c.preset.id)) seen.set(c.preset.id, asChanged(c.preset))
+    for (const p of own) seen.set(p.id, p)
+    return [...seen.values()]
+  }
+  const update = (change: (preset: BlockPreset) => BlockPreset, ids: Set<string>) => {
+    const all = everyPreset()
+    setChanged((before) => {
+      const next = new Map(before)
+      for (const p of all) if (ids.has(p.id) && !own.some((o) => o.id === p.id)) next.set(p.id, change(p))
+      return next
+    })
+    setOwn((before) => before.map((p) => (ids.has(p.id) ? change(p) : p)))
+  }
 
   if (!set) {
     return (
       <Dialog title="I’m…" onClose={onClose} className="starter-dialog">
-        <p className="helper">Pick what fits you best to get ready-made presets. You can change, delete or add presets any time, and come back here with Starter sets.</p>
+        <p className="helper">Pick what fits you best to get ready-made presets. Next to it you can add presets from the other sets too, and make your own. You can change, delete or add presets any time, and come back here with Starter sets.</p>
         <div className="starter-kinds">
           {STARTER_SETS.map((s) => (
-            <button key={s.kind} className="starter-kind" onClick={() => open(s)}>
+            <button key={s.kind} className="starter-kind" onClick={() => start(s)}>
               <span className="starter-kind-emoji" aria-hidden="true">
                 {s.emoji}
               </span>
@@ -64,89 +92,121 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
     )
   }
 
-  const chosen = choices.filter((c) => ticked.has(c.preset.id)).map((c) => c.preset)
+  const all = everyPreset()
+  const chosen = all.filter((p) => ticked.has(p.id))
   const count = chosen.length === 1 ? '1 preset' : `${chosen.length} presets`
-  const groups = [...new Set(choices.map((c) => c.group))]
-  const selectedPresets = choices.filter((c) => selected.has(c.preset.id)).map((c) => c.preset)
+  const choices = [...set.choices.map((c) => ({ ...c, preset: asChanged(c.preset) })), ...own.map((preset) => ({ preset, ticked: false, group: OWN_GROUP }))]
+  const groups = [...new Set([...choices.map((c) => c.group), OWN_GROUP])]
+  const selectedPresets = all.filter((p) => selected.has(p.id))
+  const tickedIn = (s: StarterSet) => new Set(s.choices.filter((c) => ticked.has(c.preset.id)).map((c) => c.preset.id)).size
 
   return (
     <>
-      <Dialog title={`${set.emoji} I’m ${set.title}`} onClose={onClose} onBack={() => setSet(null)} className="starter-dialog">
-      <p className="helper">
-        {set.text} {selecting ? 'Click chips to select them, then Change… gives them all the same settings.' : 'Click a chip to tick or untick it; double-click it to change it first.'}
-      </p>
-      <div className="starter-tools" data-tour="starter-select">
-        <button className="btn btn-small" aria-pressed={selecting} onClick={() => setSelecting(!selecting)}>
-          {selecting ? 'Done selecting' : 'Select'}
-        </button>
-        {selecting && (
-          <>
-            <button className="btn btn-small" onClick={() => setSelected(new Set(chosen.map((p) => p.id)))} disabled={chosen.length === 0}>
-              Select ticked
-            </button>
-            <button className="btn btn-small" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>
-              Clear
-            </button>
-            <button className="btn btn-small btn-primary" onClick={() => setChangingMany(true)} disabled={selected.size === 0}>
-              Change {selected.size || ''} selected…
-            </button>
-          </>
-        )}
-      </div>
-      <div className={`starter-groups${selecting ? ' selecting' : ''}`} data-tour="starter-grid">
-        {groups.map((name) => (
-          <section key={name} className="starter-group">
-            {groups.length > 1 && <h4 className="starter-group-name">{name}</h4>}
-            <div className="starter-grid">
-              {choices
-                .filter((c) => c.group === name)
-                .map(({ preset }) => {
-                  const on = selecting ? selected.has(preset.id) : ticked.has(preset.id)
-                  return (
-                    <button
-                      key={preset.id}
-                      className={`preset-chip${selecting && ticked.has(preset.id) ? ' ticked' : ''}`}
-                      aria-pressed={on}
-                      title={selecting ? 'Click to select' : 'Double-click to change'}
-                      onClick={() => (selecting ? setSelected((before) => flip(before, preset.id)) : setTicked((before) => flip(before, preset.id)))}
-                      onDoubleClick={() => !selecting && setEditing(preset)}
-                    >
-                      {on && (
-                        <span className="starter-tick" aria-hidden="true">
-                          ✓
-                        </span>
+      <Dialog title="Starter sets" onClose={onClose} onBack={() => setSet(null)} className="dialog-bands starter-bands" steady>
+        <div className="wide-body wide-body-side">
+          <nav className="wide-col starter-side" aria-label="Sets">
+            <h3 className="wide-label">I’m…</h3>
+            {STARTER_SETS.map((s) => (
+              <button key={s.kind} type="button" className={`starter-side-item${s.kind === set.kind ? ' active' : ''}`} aria-current={s.kind === set.kind} onClick={() => show(s)}>
+                <span className="starter-side-emoji" aria-hidden="true">
+                  {s.emoji}
+                </span>
+                <span className="starter-side-name">{s.title}</span>
+                {tickedIn(s) > 0 && <span className="starter-side-count">{tickedIn(s)}</span>}
+              </button>
+            ))}
+            {own.length > 0 && <p className="helper">{own.length === 1 ? '1 preset of your own' : `${own.length} presets of your own`}, in every set under Your own.</p>}
+          </nav>
+          <div className="wide-col">
+            <section className="wide-section">
+              <h3 className="wide-label wide-label-row">
+                <span>
+                  {set.emoji} {set.title}
+                  <Help>
+                    {set.text} {selecting ? 'Click chips to select them, then Change… gives them all the same settings.' : 'Click a chip to tick or untick it; double-click it to change it first. Ticks stay when you switch sets on the left, and everything ticked is added together.'}
+                  </Help>
+                </span>
+                <span className="section-actions" data-tour="starter-select">
+                  {selecting && (
+                    <>
+                      <button className="btn btn-small" onClick={() => setSelected(new Set(chosen.map((p) => p.id)))} disabled={chosen.length === 0}>
+                        Select ticked
+                      </button>
+                      <button className="btn btn-small btn-primary" onClick={() => setChangingMany(true)} disabled={selected.size === 0}>
+                        Change {selected.size || ''} selected…
+                      </button>
+                    </>
+                  )}
+                  <button className="btn btn-small" aria-pressed={selecting} onClick={() => (setSelecting(!selecting), setSelected(new Set()))}>
+                    {selecting ? 'Done selecting' : 'Select'}
+                  </button>
+                </span>
+              </h3>
+              <div className={`starter-groups${selecting ? ' selecting' : ''}`} data-tour="starter-grid">
+                {groups.map((name) => (
+                  <section key={name} className="starter-group">
+                    <h4 className="starter-group-name">{name}</h4>
+                    <div className="starter-grid">
+                      {choices
+                        .filter((c) => c.group === name)
+                        .map(({ preset }) => {
+                          const on = selecting ? selected.has(preset.id) : ticked.has(preset.id)
+                          return (
+                            <button
+                              key={preset.id}
+                              className={`preset-chip${selecting && ticked.has(preset.id) ? ' ticked' : ''}`}
+                              aria-pressed={on}
+                              title={selecting ? 'Click to select' : 'Double-click to change'}
+                              onClick={() => (selecting ? setSelected((before) => flip(before, preset.id)) : setTicked((before) => flip(before, preset.id)))}
+                              onDoubleClick={() => !selecting && setEditing(preset)}
+                            >
+                              {on && (
+                                <span className="starter-tick" aria-hidden="true">
+                                  ✓
+                                </span>
+                              )}
+                              {preset.emoji && <span aria-hidden="true">{preset.emoji}</span>}
+                              {preset.title}
+                              <span className="preset-length">{shortLength(preset.minutes)}</span>
+                            </button>
+                          )
+                        })}
+                      {name === OWN_GROUP && !selecting && (
+                        <button className="preset-chip preset-add" onClick={() => setMaking(true)}>
+                          + New preset
+                        </button>
                       )}
-                      {preset.emoji && <span aria-hidden="true">{preset.emoji}</span>}
-                      {preset.title}
-                      <span className="preset-length">{shortLength(preset.minutes)}</span>
-                    </button>
-                  )
-                })}
-            </div>
-          </section>
-        ))}
-      </div>
-      {hasPresets && <p className="helper">Replace swaps your presets for these {chosen.length}; Add keeps yours and adds the ones you don’t have. Blocks on the calendar stay either way.</p>}
-      <div className="dialog-actions" data-tour="starter-apply">
-        <button className="btn" onClick={() => setSet(null)}>
-          Back
-        </button>
-        {hasPresets ? (
-          <>
-            <button className="btn" onClick={() => onApply(chosen, 'replace')}>
-              Replace mine
-            </button>
-            <button className="btn btn-primary" onClick={() => onApply(chosen, 'add')} disabled={chosen.length === 0}>
-              Add to mine
-            </button>
-          </>
-        ) : (
-          <button className="btn btn-primary" onClick={() => onApply(chosen, 'replace')}>
-            {chosen.length === 0 ? 'Start empty' : `Use ${count}`}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+        <div className="dialog-actions" data-tour="starter-apply">
+          <span className="dialog-action-left starter-chosen">
+            {chosen.length === 0 ? 'Nothing ticked yet' : `${count} ticked, from every set`}
+            {hasPresets && <Help>Replace swaps your presets for the ones ticked here; Add keeps yours and adds the ones you don’t have. Blocks on the calendar stay either way.</Help>}
+          </span>
+          <button className="btn" onClick={onClose}>
+            Cancel
           </button>
-        )}
-      </div>
-      <Tour id="starter" inDialog />
+          {hasPresets ? (
+            <>
+              <button className="btn" onClick={() => onApply(chosen, 'replace')}>
+                Replace mine
+              </button>
+              <button className="btn btn-primary" onClick={() => onApply(chosen, 'add')} disabled={chosen.length === 0}>
+                Add to mine
+              </button>
+            </>
+          ) : (
+            <button className="btn btn-primary" onClick={() => onApply(chosen, 'replace')}>
+              {chosen.length === 0 ? 'Start empty' : `Use ${count}`}
+            </button>
+          )}
+        </div>
+        <Tour id="starter" inDialog />
       </Dialog>
       {editing && (
         <PresetDialog
@@ -158,6 +218,17 @@ export function StarterDialog({ hasPresets, palette, onApply, onClose }: { hasPr
             update(() => saved, new Set([saved.id]))
             setTicked((before) => new Set(before).add(saved.id))
             setEditing(null)
+          }}
+        />
+      )}
+      {making && (
+        <PresetDialog
+          palette={palette}
+          onClose={() => setMaking(false)}
+          onSave={(made) => {
+            setOwn((before) => [...before, made])
+            setTicked((before) => new Set(before).add(made.id))
+            setMaking(false)
           }}
         />
       )}
