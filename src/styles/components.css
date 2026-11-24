@@ -1708,32 +1708,24 @@ button.home-calendar {
   overflow-y: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  /* Each column's sections take the next free row on their side, so the pairs (This block and Details, Time and
-     Options) start on the same line. */
-  grid-auto-flow: row dense;
 }
+/* Each column flows on its own, so a short section never leaves a hole beside a tall one; the sections are spread
+   so both columns come out about as tall. The line between them runs the whole height. */
 .wide-col {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 18px 24px;
+}
+.wide-col + .wide-col {
+  border-left: 1px solid var(--divider);
 }
 .wide-section {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding: 24px 24px 0;
-}
-.wide-col:first-child > .wide-section {
-  grid-column: 1;
-}
-.wide-col:last-child > .wide-section {
-  grid-column: 2;
-  border-left: 1px solid var(--divider);
-}
-.wide-section:first-child {
-  padding-top: 18px;
-}
-.wide-section:last-child {
-  padding-bottom: 18px;
 }
 /* The weekdays on one line, as wide as the column. */
 .dialog-wide .weekday-row {
@@ -1753,13 +1745,18 @@ button.home-calendar {
   text-transform: none;
   color: var(--text);
 }
+/* A section's name: above the field names inside it (12.5px/600), so it reads as their heading. */
 .wide-label {
   margin: 0;
-  font-size: 10.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text);
+}
+/* The title and the name of what is open share the text colour, as one header. */
+.dialog-head-text h2 {
+  color: var(--text);
 }
 .wide-two {
   display: grid;
@@ -1798,9 +1795,9 @@ button.home-calendar {
   .wide-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .wide-body .wide-col > .wide-section {
-    grid-column: auto;
+  .wide-col + .wide-col {
     border-left: 0;
+    border-top: 1px solid var(--divider);
   }
 }
 

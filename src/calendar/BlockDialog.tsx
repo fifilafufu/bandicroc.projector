@@ -368,6 +368,29 @@ export function BlockDialog({
       </button>
     ) : null
 
+  // Options sit under Time, or, when a moved day's note makes the left column taller, at the bottom of the right one,
+  // so the two columns come out about as tall.
+  const options = (
+    <section className="wide-section">
+      <h3 className="wide-label">Options</h3>
+      <label className="check-row" data-tour="block-lesson">
+        <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
+        Has a tick circle
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={block.asBreak === true} onChange={(e) => set({ asBreak: e.target.checked })} />
+        Shows as a break inside a longer block
+        <Help>Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</Help>
+      </label>
+      {!tagged && (
+        <label className="check-row">
+          <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
+          Also save as a preset
+        </label>
+      )}
+    </section>
+  )
+
   return (
     <Dialog
       title={draft.id ? 'Edit block' : 'New block'}
@@ -681,11 +704,16 @@ export function BlockDialog({
               {several && <div className="wide-row">{untilButton}</div>}
               {block.end <= block.start && <p className="helper error">The block must end after it starts.</p>}
             </section>
+            {!pendingMove && options}
           </div>
           <div className="wide-col">
-            {showDay && (
-              <section className="wide-section">
-                <h3 className="wide-label">Details</h3>
+            <section className="wide-section">
+              <h3 className="wide-label">Details</h3>
+              <label className="lesson-field" data-tour="block-details">
+                <span className="field-label">Note</span>
+                <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Such as the room or the teacher" />
+              </label>
+              {showDay && (
                 <div className="wide-two">
                   <label className="lesson-field">
                     <span className="field-label">Topic of this block</span>
@@ -699,198 +727,180 @@ export function BlockDialog({
                     </span>
                   </label>
                 </div>
-                {(following > 0 || run.following > 0) && (
+              )}
+              {showDay && (following > 0 || run.following > 0) && (
+                <label className="check-row">
+                  <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
+                  Number them
+                  <Help>{topicText()}</Help>
+                </label>
+              )}
+            </section>
+            {(showDay || repeat !== 'once') && (
+              <section className="wide-section">
+                <h3 className="wide-label">Links and files</h3>
+                {showDay && (
                   <>
-                    <label className="check-row">
-                      <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
-                      Number them
-                      <Help>{topicText()}</Help>
-                    </label>
+                    <span className="section-label">
+                      Web link
+                      {!linkProblem && (everyLinkText() || (!linkEvery && (linkFollowing > 0 || run.link > 0))) && (
+                        <Help>
+                          {everyLinkText()}
+                          {!linkEvery && (linkFollowing > 0 || run.link > 0) ? ` ${linkText()}` : ''}
+                        </Help>
+                      )}
+                    </span>
+                    <div className="wide-two" data-tour="block-link">
+                      <label className="lesson-field">
+                        <span className="field-label">What it says</span>
+                        <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
+                      </label>
+                      <label className="lesson-field">
+                        <span className="field-label">Your link</span>
+                        <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
+                      </label>
+                      <label className="lesson-field">
+                        <span className="field-label">Repeat for</span>
+                        <span className="inline-count">
+                          <input className="input every-days" type="number" min={0} value={linkEvery && repeat !== 'once' ? '' : linkFollowing} disabled={linkEvery && repeat !== 'once'} onChange={(e) => setLinkFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this link" />
+                          more
+                        </span>
+                      </label>
+                    </div>
+                    {repeat !== 'once' && (
+                      <label className="check-row">
+                        <input type="checkbox" checked={linkEvery} onChange={(e) => setLinkEvery(e.target.checked)} />
+                        Every block from now on
+                      </label>
+                    )}
+                    {linkProblem && <p className="helper error">{linkProblem}</p>}
+                  </>
+                )}
+                {repeat !== 'once' && (
+                  <>
+                    {showDay && <hr className="section-divider" />}
+                    <span className="section-label" data-tour="block-folder">
+                      Pinned folder
+                      {hasFolders && (
+                        <Help>
+                          {!block.folder || !Array.isArray(folderList)
+                            ? 'Its files go on the blocks one by one, in name order, as their topics.'
+                            : `${folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Starts on picks the first block; Files… picks which files and their order. Files added later join at the end.`}
+                        </Help>
+                      )}
+                    </span>
+                  </>
+                )}
+                {repeat !== 'once' && (
+                  <div className="block-folder">
+                    <span className="block-folder-name">{block.folder ? `📁 ${shownPath(mainFolders, block.folder)}` : 'No folder pinned'}</span>
+                    {block.folder && (
+                      <button className="btn btn-small" type="button" onClick={() => void arrange(block.folder!, false)} disabled={!Array.isArray(folderList)}>
+                        Files…
+                      </button>
+                    )}
+                    <button className="btn btn-small" type="button" onClick={() => void pinFolder()} disabled={!hasFolders}>
+                      {block.folder ? 'Change…' : 'Pin a folder…'}
+                    </button>
+                    {block.folder && (
+                      <button
+                        className="btn btn-small btn-ghost"
+                        type="button"
+                        onClick={() => {
+                          set({ folder: undefined, folderStart: undefined, perClass: undefined, leftOut: undefined })
+                          setLayout(undefined)
+                          setClassFiles(item?.files ?? [])
+                        }}
+                      >
+                        Unpin
+                      </button>
+                    )}
+                  </div>
+                )}
+                {(() => {
+                  const plan = folderPlan()
+                  if (!plan) return null
+                  const { shown, classes } = plan
+                  return (
+                    <div className="block-fields">
+                      <label className="lesson-field lesson-field-title">
+                        <span className="field-label">Starts on</span>
+                        <select className="input" value={shown.start} onChange={(e) => changePlan(shown, { start: e.target.value })}>
+                          {classes.map((c) => (
+                            <option key={`${c.blockId}:${c.date}`} value={c.date}>
+                              {dayLabel(c.date, new Date())}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="lesson-field">
+                        <span className="field-label">Files per block</span>
+                        <input
+                          className="input every-days"
+                          type="number"
+                          min={1}
+                          value={shown.perClass}
+                          onChange={(e) => changePlan(shown, { perClass: Math.max(1, Math.floor(Number(e.target.value)) || 1) })}
+                        />
+                      </label>
+                    </div>
+                  )
+                })()}
+                {repeat !== 'once' && (folderNote || !hasFolders || folderList === 'missing') && (
+                  <p className={`helper${hasFolders || folderNote ? ' error' : ''}`}>{folderNote ?? (!hasFolders ? 'Pick a main folder first to pin one of its folders here.' : 'This folder can’t be found. It may have been moved or renamed.')}</p>
+                )}
+                {item && showDay && (
+                  <>
+                    {block.folder && Array.isArray(folderList) && (
+                      <div className="lesson-field" data-tour="block-class-files">
+                        <span className="field-label">Files of this block</span>
+                        {classFiles.map((file) => (
+                          <div key={file} className="block-folder">
+                            <span className="block-folder-name" title={file}>
+                              📄 {fileName(file)}
+                            </span>
+                            <button
+                              className="icon-btn icon-btn-small"
+                              type="button"
+                              title="Take it off this block"
+                              aria-label={`Take ${fileName(file)} off this block`}
+                              onClick={() => {
+                                setClassFiles(classFiles.filter((f) => f !== file))
+                                // Taken off by hand, it doesn't come back by itself.
+                                set({ leftOut: [...new Set([...(block.leftOut ?? []), file])] })
+                              }}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        <select
+                          className="input"
+                          value=""
+                          onChange={(e) => {
+                            const file = e.target.value
+                            if (!file) return
+                            setClassFiles([...classFiles, file])
+                            set({ leftOut: (block.leftOut ?? []).filter((f) => f !== file) })
+                          }}
+                          aria-label="Add a file from the folder"
+                        >
+                          <option value="">Add from the folder…</option>
+                          {folderList
+                            .filter((f) => !classFiles.includes(f))
+                            .map((f) => (
+                              <option key={f} value={f}>
+                                {fileName(f)}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
                   </>
                 )}
               </section>
             )}
-            <section className="wide-section">
-              <h3 className="wide-label">Options</h3>
-              <label className="lesson-field" data-tour="block-details">
-                <span className="field-label">Note</span>
-                <textarea className="input block-note" rows={2} value={block.note ?? ''} onChange={(e) => set({ note: e.target.value })} placeholder="Such as the room or the teacher" />
-              </label>
-              <label className="check-row" data-tour="block-lesson">
-                <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />
-                Has a tick circle
-              </label>
-              <label className="check-row">
-                <input type="checkbox" checked={block.asBreak === true} onChange={(e) => set({ asBreak: e.target.checked })} />
-                Shows as a break inside a longer block
-                <Help>Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</Help>
-              </label>
-              {!tagged && (
-                <label className="check-row">
-                  <input type="checkbox" checked={asPreset} onChange={(e) => setAsPreset(e.target.checked)} />
-                  Also save as a preset
-                </label>
-              )}
-              {showDay && (
-                <>
-                  <span className="section-label">
-                    Web link
-                    {!linkProblem && (everyLinkText() || (!linkEvery && (linkFollowing > 0 || run.link > 0))) && (
-                      <Help>
-                        {everyLinkText()}
-                        {!linkEvery && (linkFollowing > 0 || run.link > 0) ? ` ${linkText()}` : ''}
-                      </Help>
-                    )}
-                  </span>
-                  <div className="wide-two" data-tour="block-link">
-                    <label className="lesson-field">
-                      <span className="field-label">What it says</span>
-                      <input className="input" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Such as Join Zoom" />
-                    </label>
-                    <label className="lesson-field">
-                      <span className="field-label">Your link</span>
-                      <input className="input" inputMode="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
-                    </label>
-                    <label className="lesson-field">
-                      <span className="field-label">Repeat for</span>
-                      <span className="inline-count">
-                        <input className="input every-days" type="number" min={0} value={linkEvery && repeat !== 'once' ? '' : linkFollowing} disabled={linkEvery && repeat !== 'once'} onChange={(e) => setLinkFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this link" />
-                        more
-                      </span>
-                    </label>
-                  </div>
-                  {repeat !== 'once' && (
-                    <label className="check-row">
-                      <input type="checkbox" checked={linkEvery} onChange={(e) => setLinkEvery(e.target.checked)} />
-                      Every block from now on
-                    </label>
-                  )}
-                  {linkProblem && <p className="helper error">{linkProblem}</p>}
-                </>
-              )}
-              {repeat !== 'once' && (
-                <>
-                  {showDay && <hr className="section-divider" />}
-                  <span className="section-label" data-tour="block-folder">
-                    Pinned folder
-                    {hasFolders && (
-                      <Help>
-                        {!block.folder || !Array.isArray(folderList)
-                          ? 'Its files go on the blocks one by one, in name order, as their topics.'
-                          : `${folderList.length === 1 ? 'Its 1 file goes' : `Its ${folderList.length} files go`} on the blocks, ${(block.perClass ?? 1) === 1 ? 'one' : block.perClass} per block${layout ? ', as set in Files… once you Save' : ''}. Starts on picks the first block; Files… picks which files and their order. Files added later join at the end.`}
-                      </Help>
-                    )}
-                  </span>
-                </>
-              )}
-              {repeat !== 'once' && (
-                <div className="block-folder">
-                  <span className="block-folder-name">{block.folder ? `📁 ${shownPath(mainFolders, block.folder)}` : 'No folder pinned'}</span>
-                  {block.folder && (
-                    <button className="btn btn-small" type="button" onClick={() => void arrange(block.folder!, false)} disabled={!Array.isArray(folderList)}>
-                      Files…
-                    </button>
-                  )}
-                  <button className="btn btn-small" type="button" onClick={() => void pinFolder()} disabled={!hasFolders}>
-                    {block.folder ? 'Change…' : 'Pin a folder…'}
-                  </button>
-                  {block.folder && (
-                    <button
-                      className="btn btn-small btn-ghost"
-                      type="button"
-                      onClick={() => {
-                        set({ folder: undefined, folderStart: undefined, perClass: undefined, leftOut: undefined })
-                        setLayout(undefined)
-                        setClassFiles(item?.files ?? [])
-                      }}
-                    >
-                      Unpin
-                    </button>
-                  )}
-                </div>
-              )}
-              {(() => {
-                const plan = folderPlan()
-                if (!plan) return null
-                const { shown, classes } = plan
-                return (
-                  <div className="block-fields">
-                    <label className="lesson-field lesson-field-title">
-                      <span className="field-label">Starts on</span>
-                      <select className="input" value={shown.start} onChange={(e) => changePlan(shown, { start: e.target.value })}>
-                        {classes.map((c) => (
-                          <option key={`${c.blockId}:${c.date}`} value={c.date}>
-                            {dayLabel(c.date, new Date())}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="lesson-field">
-                      <span className="field-label">Files per block</span>
-                      <input
-                        className="input every-days"
-                        type="number"
-                        min={1}
-                        value={shown.perClass}
-                        onChange={(e) => changePlan(shown, { perClass: Math.max(1, Math.floor(Number(e.target.value)) || 1) })}
-                      />
-                    </label>
-                  </div>
-                )
-              })()}
-              {repeat !== 'once' && (folderNote || !hasFolders || folderList === 'missing') && (
-                <p className={`helper${hasFolders || folderNote ? ' error' : ''}`}>{folderNote ?? (!hasFolders ? 'Pick a main folder first to pin one of its folders here.' : 'This folder can’t be found. It may have been moved or renamed.')}</p>
-              )}
-              {item && showDay && (
-                <>
-                  {block.folder && Array.isArray(folderList) && (
-                    <div className="lesson-field" data-tour="block-class-files">
-                      <span className="field-label">Files of this block</span>
-                      {classFiles.map((file) => (
-                        <div key={file} className="block-folder">
-                          <span className="block-folder-name" title={file}>
-                            📄 {fileName(file)}
-                          </span>
-                          <button
-                            className="icon-btn icon-btn-small"
-                            type="button"
-                            title="Take it off this block"
-                            aria-label={`Take ${fileName(file)} off this block`}
-                            onClick={() => {
-                              setClassFiles(classFiles.filter((f) => f !== file))
-                              // Taken off by hand, it doesn't come back by itself.
-                              set({ leftOut: [...new Set([...(block.leftOut ?? []), file])] })
-                            }}
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                      <select
-                        className="input"
-                        value=""
-                        onChange={(e) => {
-                          const file = e.target.value
-                          if (!file) return
-                          setClassFiles([...classFiles, file])
-                          set({ leftOut: (block.leftOut ?? []).filter((f) => f !== file) })
-                        }}
-                        aria-label="Add a file from the folder"
-                      >
-                        <option value="">Add from the folder…</option>
-                        {folderList
-                          .filter((f) => !classFiles.includes(f))
-                          .map((f) => (
-                            <option key={f} value={f}>
-                              {fileName(f)}
-                            </option>
-                          ))}
-                      </select>
-                    </div>
-                  )}
-                </>
-              )}
-            </section>
+            {pendingMove && options}
           </div>
         </div>
         <div className="dialog-actions" data-tour="block-save">
