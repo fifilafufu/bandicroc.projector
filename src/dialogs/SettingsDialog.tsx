@@ -5,15 +5,21 @@ import { cleanLatitude, LATITUDE_MAX, sunTimes } from '../../shared/sun'
 import { timeLabel } from '../../shared/blocks'
 import type { ZenNights } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { Help } from '../components/Help'
 import { BackupDialog } from './BackupDialog'
 import { ResetDialog } from './ResetDialog'
 import { ShortcutsEditor } from './ShortcutsEditor'
 import { errorText } from '../app/errorText'
 
-/** A part of Settings in its own window; closing it goes back to Settings. */
-type Page = 'calendar' | 'shortcuts' | 'reset' | 'backup'
+/** A long path as its last two folders, so the part that tells folders apart shows: "…\lekcje\Maths". */
+export function shortPath(path: string): string {
+  const parts = path.split(/[\\/]/).filter(Boolean)
+  return parts.length > 3 ? `…\\${parts.slice(-2).join('\\')}` : path
+}
 
-/** Settings: one row per part, each opened from its own button. */
+/** A part of Settings in its own window; closing it goes back to Settings. */
+type Page = 'shortcuts' | 'reset' | 'backup'
+
 /** Typed in Settings, they turn dev mode (the Test time and Test date panel) on and off. */
 const DEV_ON = 'DEV.MODE.NOW'
 const DEV_OFF = 'DEV.MODE.GONE'
@@ -31,6 +37,7 @@ export function SettingsDialog({
   onNightsChange,
   shortcuts,
   onAddFolder,
+  onRemoveFolder,
   onNotificationsChange,
   onBreakNotificationsChange,
   onShortcutsChange,
@@ -52,6 +59,8 @@ export function SettingsDialog({
   onNightsChange: (nights: ZenNights) => void
   shortcuts: ShortcutMap
   onAddFolder: () => void
+  /** Takes a main folder off Home; nothing on disk changes. */
+  onRemoveFolder: (index: number) => void
   onNotificationsChange: (on: boolean) => void
   onBreakNotificationsChange: (on: boolean) => void
   onShortcutsChange: (shortcuts: ShortcutMap) => void
@@ -84,10 +93,10 @@ export function SettingsDialog({
   }, [])
   const back = () => setPage(null)
   const [nameText, setNameText] = useState(ownerName)
+  const [backupNote, setBackupNote] = useState<{ text: string; error?: boolean } | null>(null)
 
   if (page === 'reset') return <ResetDialog onClose={back} />
   if (page === 'backup') return <BackupDialog onClose={back} />
-  if (page === 'calendar') return <CalendarSettings latitude={latitude} onLatitudeChange={onLatitudeChange} nights={nights} onNightsChange={onNightsChange} notifications={notifications} onNotificationsChange={onNotificationsChange} breakNotifications={breakNotifications} onBreakNotificationsChange={onBreakNotificationsChange} onClose={back} />
   if (page === 'shortcuts')
     return (
       <Dialog title="Keyboard shortcuts" onClose={back} className="dialog-settings">
@@ -95,75 +104,137 @@ export function SettingsDialog({
       </Dialog>
     )
 
+  async function exportAll() {
+    setBackupNote(null)
+    try {
+      const saved = await window.api.exportBackup()
+      if (saved) setBackupNote({ text: `Saved as ${saved}.` })
+    } catch (error) {
+      setBackupNote({ text: `Couldn’t save it: ${errorText(error)}`, error: true })
+    }
+  }
+
   return (
-    <Dialog title="Settings" onClose={onClose} className="dialog-settings">
-      <section className="settings-section">
-        <Row title="Appearance" text="Theme, colours, fonts, corner roundness and interface size.">
-          <button className="btn btn-small" onClick={onOpenAppearance}>
-            Open…
-          </button>
-        </Row>
-        <Row title="Calendar" text="Latitude for the zen scenes and day themes, zen nights, and notifications.">
-          <button className="btn btn-small" onClick={() => setPage('calendar')}>
-            Open…
-          </button>
-        </Row>
-        <Row title="Keyboard shortcuts" text="Change the keys for going back, zoom, undo, redo, saving notes and more.">
-          <button className="btn btn-small" onClick={() => setPage('shortcuts')}>
-            Open…
-          </button>
-        </Row>
-        <Row title="Tours" text={toursSeen ? 'Each screen shows its short tour again the next time it opens.' : 'Each screen shows its tour the next time it opens.'}>
-          <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
-            Show again
-          </button>
-        </Row>
-        <Row title="My name" text="Starts the file name of every Word worksheet you fill in, such as “Ada Lovelace Worksheet 3.docx”.">
-          <input
-            className="input"
-            value={nameText}
-            placeholder="Full name"
-            aria-label="My name"
-            maxLength={60}
-            onChange={(e) => {
-              setNameText(e.target.value)
-              onOwnerNameChange(cleanOwnerName(e.target.value))
-            }}
-            onBlur={() => setNameText(cleanOwnerName(nameText))}
+    <Dialog title="Settings" onClose={onClose} className="dialog-bands dialog-settings-bands" steady>
+      <div className="wide-body">
+        <div className="wide-col">
+          <section className="wide-section">
+            <h3 className="wide-label">You and the app</h3>
+            <div className="setting-line">
+              <span className="field-label">
+                Appearance<Help>Theme, colours, fonts, corner roundness and interface size.</Help>
+              </span>
+              <button className="btn btn-small" onClick={onOpenAppearance}>
+                Open…
+              </button>
+            </div>
+            <label className="setting-line">
+              <span className="field-label">
+                My name<Help>Starts the file name of every Word worksheet you fill in, such as “Ada Lovelace Worksheet 3.docx”.</Help>
+              </span>
+              <input
+                className="input setting-line-input"
+                value={nameText}
+                placeholder="Full name"
+                maxLength={60}
+                onChange={(e) => {
+                  setNameText(e.target.value)
+                  onOwnerNameChange(cleanOwnerName(e.target.value))
+                }}
+                onBlur={() => setNameText(cleanOwnerName(nameText))}
+              />
+            </label>
+            <div className="setting-line">
+              <span className="field-label">
+                Keyboard shortcuts<Help>The keys for going back, zoom, undo, redo, saving notes and more.</Help>
+              </span>
+              <button className="btn btn-small" onClick={() => setPage('shortcuts')}>
+                Change…
+              </button>
+            </div>
+            <div className="setting-line">
+              <span className="field-label">
+                Tours<Help>{toursSeen ? 'Each screen shows its short tour again the next time it opens.' : 'Each screen shows its tour the next time it opens.'}</Help>
+              </span>
+              <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
+                Show again
+              </button>
+            </div>
+          </section>
+          <CalendarSettings
+            latitude={latitude}
+            onLatitudeChange={onLatitudeChange}
+            nights={nights}
+            onNightsChange={onNightsChange}
+            notifications={notifications}
+            onNotificationsChange={onNotificationsChange}
+            breakNotifications={breakNotifications}
+            onBreakNotificationsChange={onBreakNotificationsChange}
           />
-        </Row>
-        <Row title="Main folders" text={mainFolders.length === 0 ? <code className="path">Not chosen yet</code> : `${mainFolders.length === 1 ? '1 folder' : `${mainFolders.length} folders`} on Home. Change or remove them there with Edit.`}>
-          <button className="btn btn-small" onClick={onAddFolder}>
-            Add…
-          </button>
-        </Row>
-      </section>
-      <section className="settings-section">
-        <div className="section-title">
-          <span>Files</span>
         </div>
-        <AppFolderRow />
-        <Row title="All settings" text="Everything the app keeps in one file, to back it up or bring it to another PC: appearance, shortcuts, calendar, key dates, folders and more.">
-          <button className="btn btn-small" onClick={() => setPage('backup')}>
-            Open…
-          </button>
-        </Row>
-      </section>
-      <section className="settings-section">
-        <div className="section-title">
-          <span>Reset</span>
+        <div className="wide-col">
+          <section className="wide-section">
+            <h3 className="wide-label">Folders</h3>
+            <div className="lesson-field">
+              <span className="field-label">
+                Main folders<Help>Their folders are the tiles on Home. Remove takes one off Home; nothing on disk changes.</Help>
+              </span>
+              {mainFolders.length === 0 && <p className="helper">Not chosen yet.</p>}
+              {mainFolders.map((folder, index) => (
+                <div key={folder} className="setting-folder">
+                  <code className="path" title={folder}>
+                    {shortPath(folder)}
+                  </code>
+                  <button className="btn btn-small btn-ghost" onClick={() => onRemoveFolder(index)}>
+                    Remove
+                  </button>
+                </div>
+              ))}
+              <div>
+                <button className="btn btn-small" onClick={onAddFolder}>
+                  Add a folder…
+                </button>
+              </div>
+            </div>
+            <AppFolderRow />
+          </section>
+          <section className="wide-section">
+            <h3 className="wide-label">Backup</h3>
+            <div className="setting-line">
+              <span className="field-label">
+                All settings<Help>Everything the app keeps in one file, to back it up or bring it to another PC: appearance, shortcuts, calendar, key dates, folders and more. Import brings it back whole or by part.</Help>
+              </span>
+              <span className="setting-buttons">
+                <button className="btn btn-small" onClick={() => void exportAll()}>
+                  Export…
+                </button>
+                <button className="btn btn-small" onClick={() => setPage('backup')}>
+                  Import…
+                </button>
+              </span>
+            </div>
+            {backupNote && <p className={`helper${backupNote.error ? ' error' : ''}`}>{backupNote.text}</p>}
+            <div className="setting-line">
+              <span className="field-label">
+                Reset everything<Help>Deletes all settings, themes, the calendar and key dates, and the app folders you tick, and starts again like a new install. Your original files stay.</Help>
+              </span>
+              <button className="btn btn-small btn-danger" onClick={() => setPage('reset')}>
+                Reset…
+              </button>
+            </div>
+          </section>
+          {devNote && (
+            <p className="helper" role="status">
+              {devNote}
+            </p>
+          )}
         </div>
-        <Row title="Reset everything" text="Deletes all settings, themes, the calendar and key dates, and the app folders you tick, and starts again like a new install. Your original files stay.">
-          <button className="btn btn-small btn-danger" onClick={() => setPage('reset')}>
-            Reset…
-          </button>
-        </Row>
-      </section>
-      {devNote && (
-        <p className="helper" role="status">
-          {devNote}
-        </p>
-      )}
+      </div>
+      <div className="dialog-actions">
+        <button className="btn btn-primary" onClick={onClose}>
+          Done
+        </button>
+      </div>
     </Dialog>
   )
 }
@@ -190,35 +261,24 @@ function AppFolderRow() {
     }
   }
   return (
-    <Row
-      title="App folder"
-      text={
-        <>
-          My notes, Import-export notes and Import-export settings are kept in <code className="path">{folder ?? '…'}</code>. Change… moves it, with everything in it.
-          {problem && <span className="error"> {problem}</span>}
-        </>
-      }
-    >
-      <div className="setting-buttons">
-        <button className="btn btn-small" onClick={() => void window.api.openAppFolder()}>
-          Open
-        </button>
-        <button className="btn btn-small" onClick={() => void change()} disabled={moving}>
-          {moving ? 'Moving…' : 'Change…'}
-        </button>
+    <div className="lesson-field">
+      <span className="field-label">
+        App folder<Help>My notes, Import-export notes and Import-export settings are kept here. Change… moves it, with everything in it.</Help>
+      </span>
+      <div className="setting-folder">
+        <code className="path" title={folder ?? ''}>
+          {folder ? shortPath(folder) : '…'}
+        </code>
+        <span className="setting-buttons">
+          <button className="btn btn-small" onClick={() => void window.api.openAppFolder()}>
+            Open
+          </button>
+          <button className="btn btn-small" onClick={() => void change()} disabled={moving}>
+            {moving ? 'Moving…' : 'Change…'}
+          </button>
+        </span>
       </div>
-    </Row>
-  )
-}
-
-function Row({ title, text, children }: { title: string; text: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="setting-row">
-      <div className="setting-text">
-        <div className="field-label">{title}</div>
-        <div className="helper">{text}</div>
-      </div>
-      <div className="setting-control">{children}</div>
+      {problem && <p className="helper error">{problem}</p>}
     </div>
   )
 }
@@ -232,8 +292,7 @@ function CalendarSettings({
   notifications,
   breakNotifications,
   onNotificationsChange,
-  onBreakNotificationsChange,
-  onClose
+  onBreakNotificationsChange
 }: {
   latitude: number
   onLatitudeChange: (latitude: number) => void
@@ -243,72 +302,66 @@ function CalendarSettings({
   breakNotifications: boolean
   onNotificationsChange: (on: boolean) => void
   onBreakNotificationsChange: (on: boolean) => void
-  onClose: () => void
 }) {
   // Typed freely, saved when it's a whole number in range.
   const [latText, setLatText] = useState(String(latitude))
   const sun = sunTimes(new Date(), latitude)
   return (
-    <Dialog title="Calendar settings" onClose={onClose} className="dialog-settings">
-      <section className="settings-section">
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Latitude</div>
-            <div className="helper">
-              When evening comes in the zen scenes and day themes. Today: sunrise {timeLabel(sun.sunrise)}, sunset {timeLabel(sun.sunset)}.
-            </div>
-          </div>
-          <div className="setting-control">
-            <input
-              className="input"
-              type="number"
-              min={-LATITUDE_MAX}
-              max={LATITUDE_MAX}
-              step={1}
-              value={latText}
-              aria-label="Latitude in degrees, negative for south"
-              title="Degrees north; negative for south"
-              onChange={(e) => {
-                setLatText(e.target.value)
-                const value = Number(e.target.value)
-                if (e.target.value.trim() !== '' && Number.isInteger(value) && cleanLatitude(value) === value) onLatitudeChange(value)
-              }}
-              onBlur={() => setLatText(String(latitude))}
-            />
-            <span className="setting-unit">°N</span>
-          </div>
-        </label>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Zen nights</div>
-            <div className="helper">How the zen scenes look after sunset. Crisp: cool, deep blue nights. Balmy: warmer, a violet dusk and turquoise water.</div>
-          </div>
-          <div className="setting-control">
-            <select className="input" value={nights} onChange={(e) => onNightsChange(e.target.value as ZenNights)}>
-              <option value="crisp">Crisp (cool blue)</option>
-              <option value="balmy">Balmy (warm violet)</option>
-            </select>
-          </div>
-        </label>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Notifications</div>
-            <div className="helper">5 minutes before a block with a tick circle, while the app is open.</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
-          </div>
-        </label>
-        <label className="setting-row">
-          <div className="setting-text">
-            <div className="field-label">Break notifications</div>
-            <div className="helper">When a break inside a block starts and when it ends, while the app is open.</div>
-          </div>
-          <div className="setting-control">
-            <input type="checkbox" checked={breakNotifications} onChange={(e) => onBreakNotificationsChange(e.target.checked)} />
-          </div>
-        </label>
-      </section>
-    </Dialog>
+    <section className="wide-section">
+      <h3 className="wide-label">Calendar</h3>
+      <label className="setting-line">
+        <span className="field-label">
+          Latitude
+          <Help>
+            When evening comes in the zen scenes and day themes, in degrees north (negative for south). Today: sunrise {timeLabel(sun.sunrise)}, sunset {timeLabel(sun.sunset)}.
+          </Help>
+        </span>
+        <span className="setting-unit-box">
+          <input
+            className="input setting-number"
+            type="number"
+            min={-LATITUDE_MAX}
+            max={LATITUDE_MAX}
+            step={1}
+            value={latText}
+            aria-label="Latitude in degrees, negative for south"
+            onChange={(e) => {
+              setLatText(e.target.value)
+              const value = Number(e.target.value)
+              if (e.target.value.trim() !== '' && Number.isInteger(value) && cleanLatitude(value) === value) onLatitudeChange(value)
+            }}
+            onBlur={() => setLatText(String(latitude))}
+          />
+          <span className="setting-unit">°N</span>
+        </span>
+      </label>
+      <div className="setting-line">
+        <span className="field-label">
+          Zen nights<Help>How the zen scenes look after sunset. Crisp: cool, deep blue nights. Balmy: warmer, a violet dusk and turquoise water.</Help>
+        </span>
+        <div className="segmented" role="group" aria-label="Zen nights">
+          {(
+            [
+              ['crisp', 'Crisp'],
+              ['balmy', 'Balmy']
+            ] as const
+          ).map(([value, label]) => (
+            <button key={value} type="button" className={nights === value ? 'active' : ''} aria-pressed={nights === value} onClick={() => onNightsChange(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <label className="check-row">
+        <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
+        Notifications
+        <Help>5 minutes before a block with a tick circle, while the app is open.</Help>
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={breakNotifications} onChange={(e) => onBreakNotificationsChange(e.target.checked)} />
+        Break notifications
+        <Help>When a break inside a block starts and when it ends, while the app is open.</Help>
+      </label>
+    </section>
   )
 }

@@ -1757,6 +1757,48 @@ button.home-calendar {
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   padding: 0;
 }
+/* Settings in bands: a setting's name on the left and its control on the right of one line, and folders as boxes
+   with their path cut short and their buttons. */
+.dialog.dialog-settings-bands {
+  max-width: 980px;
+}
+.setting-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+.setting-line-input {
+  width: 220px;
+  max-width: 60%;
+}
+.setting-unit-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.setting-number {
+  width: 76px;
+}
+.setting-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 4px 4px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.setting-folder .path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
+}
 /* A steady dialog (Dialog `steady`) is centred as it opens and then held there by its top (set from code), so what
    opens or closes inside it grows it downwards and nothing jumps. */
 .dialog-backdrop.steady {
