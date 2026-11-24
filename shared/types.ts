@@ -264,6 +264,8 @@ export interface TimeBlock extends BlockLook {
   part?: string
   /** Breaks inside the block, such as lunch in a work day. They move and resize with it. */
   breaks?: BlockBreak[]
+  /** Every block of this name shares its note, "Every block" link and pinned folder (one run of files across them all). */
+  byName?: boolean
   /** Where it sits among blocks at the same time: lower is further left. 0 when not set. */
   order?: number
 }

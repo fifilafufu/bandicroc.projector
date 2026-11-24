@@ -445,6 +445,21 @@ export function shiftBlock(block: TimeBlock, days: number, start: number, end: n
 export const sameSeries = (a: TimeBlock, b: TimeBlock): boolean => (a.series ?? a.id) === (b.series ?? b.id)
 
 /**
+ * Whether `b` shares `block`'s note, "Every block" link and pinned folder: a part of the same block, or, with
+ * "Same for every block of this name" on `block`, any block of its name.
+ */
+export const sharesDetails = (block: TimeBlock, b: TimeBlock): boolean => sameSeries(block, b) || (block.byName === true && b.title === block.title)
+
+/** The note, link and pinned folder a block shares with the others of its name. */
+export const sharedDetails = ({ note, link, folder, folderStart, perClass, leftOut }: TimeBlock) => ({ note, link, folder, folderStart, perClass, leftOut })
+
+/** A new block of a name whose blocks share their details: it joins them, taking their note, link and pinned folder. */
+export function joinNamed(blocks: TimeBlock[], block: TimeBlock): TimeBlock {
+  const named = blocks.find((b) => b.byName && b.title === block.title && b.id !== block.id)
+  return named ? { ...block, ...sharedDetails(named), byName: true } : block
+}
+
+/**
  * Moves the classes of a block from `cut` on, on all its days or only on `weekdays`, and leaves the ones before it.
  * The block is split where it has to be: the parts are a series. What's set on a class stays on it.
  */

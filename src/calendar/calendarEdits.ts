@@ -1,5 +1,5 @@
 import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
-import { advanceClass, applyMove, lateClass, type LateChoice, changeClass, classesInWeek, moveClass, sameSeries, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
+import { advanceClass, applyMove, lateClass, type LateChoice, changeClass, classesInWeek, moveClass, sameSeries, sharedDetails, joinNamed, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey } from '../../shared/lessons'
@@ -61,7 +61,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     },
 
     add(block: Omit<TimeBlock, 'id'>) {
-      change({ ...data, blocks: [...data.blocks, { ...block, id: crypto.randomUUID() }] })
+      change({ ...data, blocks: [...data.blocks, joinNamed(data.blocks, { ...block, id: crypto.randomUUID() })] })
     },
 
     /** Saves the block dialog. */
@@ -91,11 +91,25 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
         }
         block = base.find((b) => b.id === block.id) ?? block
       }
-      // The note, the "Every block" link, the pinned folder and the breaks belong to every part of a split block.
-      const { note, link, folder, folderStart, perClass, leftOut, breaks } = block
-      const changed = draft.id
-        ? base.map((b) => (b.id === draft.id ? block : sameSeries(b, block) ? { ...b, note, link, folder, folderStart, perClass, leftOut, breaks } : b))
-        : [...data.blocks, block]
+      // A new block of a name whose blocks share their details joins them, unless it was unticked in its dialog.
+      if (!draft.id && block.byName === undefined) block = joinNamed(data.blocks, block)
+      const unshared = editing.draft.byName === true && !block.byName
+      if (block.byName === false) block = { ...block, byName: undefined }
+      // The note, the "Every block" link, the pinned folder and the breaks belong to every part of a split block;
+      // the note, link and pinned folder also to every block of its name when they share them ("Same for every block").
+      const { breaks } = block
+      const shared = sharedDetails(block)
+      const named = (b: TimeBlock) => b.id !== block.id && !sameSeries(b, block) && (b.title === block.title || b.title === editing.draft.title)
+      const list = draft.id ? base : [...data.blocks, block]
+      // Blocks that join now and had another pinned folder: that folder's files come off them from today on.
+      const joined = block.byName ? list.filter((b) => named(b) && (b.folder ?? '') !== (block.folder ?? '')) : []
+      const changed = list.map((b) => {
+        if (b.id === block.id) return block
+        if (draft.id && sameSeries(b, block)) return { ...b, ...shared, breaks, byName: block.byName }
+        if (block.byName && named(b)) return { ...b, ...shared, byName: true }
+        if (unshared && named(b)) return { ...b, byName: undefined }
+        return b
+      })
       // Several times a day: one block per time, set up together.
       const daily = times ? withDayTimes(changed, block, times.map((t) => (t.id === THIS_TIME ? { ...t, id: block.id } : t)), () => crypto.randomUUID()) : { blocks: changed, removed: [] }
       // The name, emoji and colour belong to every block of that name.
@@ -111,13 +125,14 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       const item = editing.item
       const repinned = (editing.draft.folder ?? '') !== (block.folder ?? '')
       let next = daily.removed.length ? records.filter((r) => !daily.removed.includes(r.blockId)) : records
+      for (const b of joined) if (b.folder) next = clearFiles(blocks, next, b, today)
       if (block.folder && files?.layout) next = applyLayout(blocks, next, daysOff, block, files.layout, today)
       else if (repinned && draft.id) next = clearFiles(blocks, next, block, today)
       if (item && files?.classFiles) next = changeClass(next, item.block.id, item.date, { files: files.classFiles.length > 0 ? files.classFiles : undefined })
       // The clicked block was dragged on its own, and the whole block took where it went: it isn't moved any more.
       if (item && putBack) next = changeClass(next, item.block.id, item.date, { movedTo: undefined })
       if (next !== classes) changeClasses(next)
-      if (repinned && block.folder && !files?.layout) {
+      if ((repinned || joined.length > 0) && block.folder && !files?.layout) {
         fillPinnedFolders(blocks, next, daysOff, today, block).then((filled) => {
           if (filled !== next) changeClasses(filled)
         })

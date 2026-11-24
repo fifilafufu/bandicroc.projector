@@ -1,4 +1,4 @@
-import { addDays, changeClass, classDates, sameSeries } from './classes'
+import { addDays, changeClass, classDates, sharesDetails } from './classes'
 import type { ClassRecord, TimeBlock } from './types'
 
 /** How far ahead to look for classes to put files on. */
@@ -92,10 +92,13 @@ export interface ClassSlot {
   topic?: string
 }
 
-/** The blocks of `block`'s series, with `block` as it is now (it may be a draft not saved yet). One-time blocks have none. */
+/**
+ * The blocks whose classes share `block`'s pinned folder: its series, or every block of its name when they share
+ * their details. `block` as it is now (it may be a draft not saved yet). One-time blocks have none.
+ */
 function seriesParts(blocks: TimeBlock[], block: TimeBlock): TimeBlock[] {
   if (block.date) return []
-  const others = blocks.filter((b) => !b.date && b.id !== block.id && sameSeries(b, block))
+  const others = blocks.filter((b) => !b.date && b.id !== block.id && sharesDetails(block, b))
   return [block, ...others]
 }
 
@@ -149,7 +152,7 @@ export interface FolderLayout {
 
 /** Takes the files off the series' classes from `today` on. Classes before today keep theirs. */
 export function clearFiles(blocks: TimeBlock[], records: ClassRecord[], block: TimeBlock, today: string): ClassRecord[] {
-  const ids = new Set(blocks.filter((b) => sameSeries(b, block)).map((b) => b.id))
+  const ids = new Set(blocks.filter((b) => sharesDetails(block, b)).map((b) => b.id))
   ids.add(block.id)
   return records
     .filter((r) => ids.has(r.blockId) && r.files && r.date >= today)
@@ -220,11 +223,11 @@ export function assignFiles(blocks: TimeBlock[], records: ClassRecord[], daysOff
   return slots.slice(0, groups.length).reduce((done, slot, i) => changeClass(done, slot.blockId, slot.date, { files: groups[i] }), next)
 }
 
-/** One block of each series with a pinned folder, to fill its classes from. */
+/** One block of each series (or of each name, when its blocks share their details) with a pinned folder, to fill its classes from. */
 export function pinnedBlocks(blocks: TimeBlock[]): TimeBlock[] {
   const seen = new Set<string>()
   return blocks.filter((b) => {
-    const key = `${b.series ?? b.id}|${b.folder}`
+    const key = `${b.byName ? `name:${b.title}` : (b.series ?? b.id)}|${b.folder}`
     if (b.date || !b.folder || seen.has(key)) return false
     seen.add(key)
     return true
