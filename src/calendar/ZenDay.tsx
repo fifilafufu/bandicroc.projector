@@ -132,7 +132,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
   const inside = insideKeys(breakHosts)
   const shown = onScreen.filter((c) => !inside.has(c.key))
   const bandsIn = (item: CalendarClass): InsideBlock[] =>
-    (breakHosts.get(item.key) ?? []).map((c) => ({ key: c.key, name: blockName(c.block), emoji: c.block.emoji, start: c.start, end: c.end, onOpen: () => setDetails(c) }))
+    (breakHosts.get(item.key) ?? []).map((c) => ({ key: c.key, name: shownTitle(c.block), emoji: c.block.emoji, start: c.start, end: c.end, onOpen: () => setDetails(c) }))
   const shownGoals = closeUp ? allGoals.filter((g) => touchesWindow(inWindow(g, g.goal.date))) : dayGoals.filter(inRange)
   const hidden = closeUp ? 0 : items.filter((c) => !covered.has(c.key)).length - onScreen.length + dayGoals.length - shownGoals.length
   const goalKey = (id: string) => `goal:${id}`

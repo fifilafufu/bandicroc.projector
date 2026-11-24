@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
-import { clamp, countsAsLesson, showsAsBreak, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, showsAsBreak, shownTitle, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -418,7 +418,7 @@ export function WeekGrid({
   const bandsIn = (item: CalendarClass): InsideBlock[] =>
     (breakHosts.get(item.key) ?? []).map((c) => ({
       key: c.key,
-      name: blockName(c.block),
+      name: shownTitle(c.block),
       emoji: c.block.emoji,
       start: c.start,
       end: c.end,
