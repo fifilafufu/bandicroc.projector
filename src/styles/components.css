@@ -4655,12 +4655,12 @@ button.home-calendar {
 }
 
 /* Calendar: Month view (src/calendar/MonthView.tsx). Weeks of days, each listing its key dates and blocks. */
-.month-scroll {
+.mview-scroll {
   flex: 1 1 0;
   min-height: 300px;
   overflow: auto;
 }
-.month-grid {
+.mview-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: auto repeat(var(--month-weeks), minmax(96px, 1fr));
@@ -4668,7 +4668,7 @@ button.home-calendar {
   min-width: 640px;
   height: 100%;
 }
-.month-weekday {
+.mview-weekday {
   padding: 0 6px 2px;
   font-size: 10.5px;
   font-weight: 600;
@@ -4676,7 +4676,7 @@ button.home-calendar {
   letter-spacing: 0.06em;
   color: var(--muted);
 }
-.month-day {
+.mview-day {
   /* Its blocks never stretch the row: the rows share the height and a day shows as many as fit. */
   contain: size;
   width: 100%;
@@ -4697,26 +4697,26 @@ button.home-calendar {
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
-.month-day:hover {
+.mview-day:hover {
   border-color: var(--muted);
 }
-.month-day.off {
+.mview-day.off {
   background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
 }
-.month-day.other {
+.mview-day.other {
   background: var(--surface);
 }
-.month-day.other .month-date {
+.mview-day.other .mview-date {
   color: var(--muted);
 }
-.month-day.blank {
+.mview-day.blank {
   opacity: 0.4;
 }
-.month-day.today {
+.mview-day.today {
   background: color-mix(in srgb, var(--accent) 5%, var(--surface));
   border-color: var(--accent);
 }
-.month-date {
+.mview-date {
   align-self: flex-start;
   min-width: 22px;
   padding: 2px 6px;
@@ -4727,11 +4727,11 @@ button.home-calendar {
   font-variant-numeric: tabular-nums;
   border-radius: 999px;
 }
-.month-day.today .month-date {
+.mview-day.today .mview-date {
   color: var(--accent-ink);
   background: var(--accent);
 }
-.month-chip {
+.mview-chip {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -4745,27 +4745,27 @@ button.home-calendar {
   border-left: 3px solid var(--block-edge);
   border-radius: var(--radius-xs);
 }
-.month-chip.hollow {
+.mview-chip.hollow {
   color: var(--text);
   background: transparent;
   border: 1.5px solid var(--block-color);
   border-left-width: 3px;
 }
-.month-chip.key {
+.mview-chip.key {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.month-chip-time {
+.mview-chip-time {
   flex: none;
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
 }
-.month-chip-name {
+.mview-chip-name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.month-more {
+.mview-more {
   padding: 0 6px;
   font-size: 11px;
   color: var(--text-2);

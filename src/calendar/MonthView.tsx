@@ -47,7 +47,7 @@ export function MonthView({ beginsOn, daysOff, palette, onShowWeek, onShowYear, 
   const grid = useRef<HTMLDivElement>(null)
   const [fits, setFits] = useState(4)
   useEffect(() => {
-    const day = grid.current?.querySelector('.month-day')
+    const day = grid.current?.querySelector('.mview-day')
     if (!day) return
     const measure = () => setFits(Math.max(1, Math.floor((day.clientHeight - DAY_CHROME) / CHIP_HEIGHT)))
     const observer = new ResizeObserver(measure)
@@ -61,7 +61,7 @@ export function MonthView({ beginsOn, daysOff, palette, onShowWeek, onShowYear, 
   const title = asDate(`${month}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 
   return (
-    <section className="card week-card month-card">
+    <section className="card week-card mview-card">
       <div className="week-head">
         <div className="week-nav">
           <button className="icon-btn" onClick={() => setMonth(stepMonth(month, -1))} title="Previous month" aria-label="Previous month">
@@ -95,10 +95,10 @@ export function MonthView({ beginsOn, daysOff, palette, onShowWeek, onShowYear, 
           </button>
         </div>
       </div>
-      <div className="month-scroll">
-        <div ref={grid} className="month-grid" role="grid" aria-label={title} style={{ '--month-weeks': weeks.length } as React.CSSProperties}>
+      <div className="mview-scroll">
+        <div ref={grid} className="mview-grid" role="grid" aria-label={title} style={{ '--month-weeks': weeks.length } as React.CSSProperties}>
           {Array.from({ length: 7 }, (_, place) => (
-            <span key={place} className="month-weekday" role="columnheader">
+            <span key={place} className="mview-weekday" role="columnheader">
               {WEEKDAY_SHORT[weekdayAt(place)]}
             </span>
           ))}
@@ -106,28 +106,28 @@ export function MonthView({ beginsOn, daysOff, palette, onShowWeek, onShowYear, 
             const chips = days.get(date) ?? []
             const keys = goals.filter((g) => g.date === date)
             const blank = beginsOn !== null && date < beginsOn
-            const className = ['month-day', monthOf(date) !== month && 'other', daysOff.includes(weekdayOf(date)) && 'off', date === today && 'today', blank && 'blank'].filter(Boolean).join(' ')
+            const className = ['mview-day', monthOf(date) !== month && 'other', daysOff.includes(weekdayOf(date)) && 'off', date === today && 'today', blank && 'blank'].filter(Boolean).join(' ')
             const label = asDate(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
             const all = chips.length + keys.length
             const shown = all <= fits + 1 ? chips.length : Math.max(0, fits - keys.length)
             return (
               <button key={date} role="gridcell" className={className} onClick={() => onShowWeek(date)} title={`${label} · open its week`}>
-                <span className="month-date">{date.endsWith('-01') ? asDate(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : Number(date.slice(8))}</span>
+                <span className="mview-date">{date.endsWith('-01') ? asDate(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : Number(date.slice(8))}</span>
                 {keys.map((g) => (
-                  <span key={g.id} className="month-chip key" style={keyStyle} title={`Key date: ${g.title}`}>
+                  <span key={g.id} className="mview-chip key" style={keyStyle} title={`Key date: ${g.title}`}>
                     ! {g.title}
                   </span>
                 ))}
                 {!blank &&
                   chips.slice(0, shown).map((c) => (
-                    <span key={c.key} className={`month-chip${c.tickable && !c.done ? ' hollow' : ''}`} style={blockVars(blockShades(c.color, palette))} title={`${c.title} ${timeLabel(c.start)}–${timeLabel(c.end)}${c.done ? ', done' : ''}`}>
-                      <span className="month-chip-time">{timeLabel(c.start)}</span>
+                    <span key={c.key} className={`mview-chip${c.tickable && !c.done ? ' hollow' : ''}`} style={blockVars(blockShades(c.color, palette))} title={`${c.title} ${timeLabel(c.start)}–${timeLabel(c.end)}${c.done ? ', done' : ''}`}>
+                      <span className="mview-chip-time">{timeLabel(c.start)}</span>
                       {c.emoji && <span aria-hidden="true">{c.emoji}</span>}
-                      <span className="month-chip-name">{c.title}</span>
+                      <span className="mview-chip-name">{c.title}</span>
                       {c.done && <span aria-label="done">✓</span>}
                     </span>
                   ))}
-                {!blank && chips.length > shown && <span className="month-more">+{chips.length - shown} more</span>}
+                {!blank && chips.length > shown && <span className="mview-more">+{chips.length - shown} more</span>}
               </button>
             )
           })}
