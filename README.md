@@ -1,66 +1,78 @@
 # Bandicroc Projector
 
-A Windows 10 and Windows 11 desktop app that shows any folder of PDFs and images (PNG, JPG) as clear categories, opens them in a built-in viewer with notes, and plans your week on a calendar. It's made mainly for finding and working on class materials faster than in Windows Explorer and the browser.
+A Windows 10 and Windows 11 desktop app that shows your folders of PDFs, images (PNG, JPG) and Word worksheets (.docx) as clear categories, opens them in a built-in viewer where you can take notes or fill in worksheets, and plans your week in blocks on a calendar. It's made for finding and working on your materials faster than in Windows Explorer and the browser.
 
-Version 1.0.0. Everything in the plan is built; the one idea still open is listed under Planned features.
+Version 1.1.0. Everything in the plan is built.
 
 ## Features
 
-- Pick your class materials folder once, with a folder picker or by dragging it onto the window. The app remembers it.
-- The folder path stays hidden as dots until you click the eye next to it, so it is not visible when you share your screen.
-- Home screen shows each subfolder as a category tile with its number of PDF, PNG and JPG files.
-- Category screen lists the files in a list or a grid. Folders inside a category show as their own sections.
-- Only `.pdf`, `.png`, `.jpg` and `.jpeg` files are shown. Other files and empty folders are hidden.
-- The file lists update by themselves when you add, remove or rename files in the folder.
-- If the folder is moved or deleted, the app says so and lets you pick it again.
-- Any file opens in two clicks from Home: category tile, then file.
-- Image viewer for PNG and JPG: opens fitted to the window, zoom from 25% to 400%, drag to move, Fit and 100% buttons.
-- PDF viewer: draws pages only when they are near the screen, so long PDFs open fast. Zoom from 25% to 400%, selectable and copyable text, page number box to jump to a page.
-- Page thumbnails sidebar in the PDF viewer. You can show or hide it, and the app remembers your choice.
+### Folders and files
+
+- Pick your materials folder once, with a folder picker or by dragging it onto the window. The app remembers it. You can add more main folders later, each as its own card on Home.
+- Each subfolder is a category tile with its number of files. Files lying right in a main folder get one tile of their own, and empty folders fold away under an Empty row.
+- Give any tile a name of your own, or hide its name behind an eye. The real folder on disk keeps its name.
+- Folder paths stay hidden as dots until you click the eye next to them, so they aren't visible when you share your screen.
+- A category opens one folder level at a time: folders inside it as tiles, then its files as a list or a grid, with a path bar to step back up.
+- Search a folder (Ctrl+F): every typed word, in any order, ignoring case and accents.
+- Sort files by name, date added, date modified, type or size, either way round. Numbers in names count as numbers, so "photo 2" comes before "photo 10".
+- Only PDF, PNG, JPG (`.jpg`, `.jpeg`) and Word (`.docx`) files are shown. The lists update by themselves when you add, remove or rename files.
+- Any file opens in two clicks from Home.
+
+### Viewer
+
+- Image viewer: fitted to the window, zoom from 25% to 400% at the mouse, drag to move.
+- PDF viewer: draws pages only when they're near the screen, so long PDFs open fast. Zoom, selectable and copyable text, a page number box and a page thumbnails sidebar.
+- Word worksheets open laid out as pages. **Fill in** lets you type your answers into the worksheet, and highlights and text colours mark it up. It's saved as a copy, "<your name> <file>.docx", so the teacher's file stays as it was.
+- The app reopens the file you closed it on, at the same place.
+- **Done** at the end of a file ticks the calendar block it belongs to and takes you back.
+- Theme follows the document (optional): while a file is open, the app wears the file's own colours, and **Save colours as theme** keeps them as one of your themes.
 - Damaged, missing or password-protected files show a message instead of a blank screen.
-- Test mode: draw and write on any PDF, PNG or JPG with a pen, a highlighter and text boxes. Marks stay on the same spot at every zoom level.
-- Highlighter that snaps to the selected text on PDFs, and draws freehand on images and scanned pages. Text under a highlight stays readable.
-- Eraser in 3 sizes, undo and redo, and an Edit marks tool to recolour, move or delete a mark you already made.
-- Notes are saved as a small file of a few KB, not as a second copy of the file. The original is never changed.
-- A file with notes shows a "notes" entry right next to it in the list, and your marks stay editable.
-- An eye button in the viewer hides or shows the notes.
-- Export merges the notes with the file into a new PDF, PNG or JPG in the `My notes` folder.
-- The app warns you before you leave a file or close the app with unsaved marks.
-- Weekly calendar with time blocks that have a name, emoji and colour, in a time range you choose.
-- Blocks repeat on a schedule: on chosen weekdays, every few days or every few weeks, for a set period. One gap of an "every few weeks" block can be longer. A block can also be a one-time occasion.
-- Presets make adding blocks quick: drag one onto the calendar or click it and then click the calendar.
-- Starter sets: the first time the Calendar opens it asks whether you're employed, a student, free or creative, and offers ready presets for that, with the usual ones ticked. You can change a preset's length before adding it, or give several the same length, colour or lesson setting at once.
-- Select several presets to change them together or delete them, and export or import your presets as a file.
-- The calendar opens to look at. Everything that changes it only shows after you click **Edit calendar**.
-- Drag blocks to move or resize them, and drag across the calendar to select several and move them together.
-- Three move modes, switched with a right-click: only this class, this weekday from now on, or all days from now on.
-- Each class can have its own topic, can be moved to another day or cancelled, and shows how long it takes and how much time is left while it's under way.
-- Blocks that count as lessons have a circle you click to mark them not started, started or done.
-- Goals with a date, shown as pills with the days left, on Home too. A goal with a start and end time also shows on the calendar in an alert colour, and a block's schedule can end at a goal.
-- Export and import your goals as a goals file, and clear all goals at once.
-- Colour palettes for the calendar, which also set the accent colour of the whole app.
-- A line across the week shows the time right now, and what has passed is dimmed.
-- Days off, skipped by blocks that repeat every few days.
-- A calendar start date, with a quiet blank area before it.
-- A Windows notification 5 minutes before a lesson while the app is open. You can turn it off in Settings.
-- Plan file: export your whole calendar as one file and import it on another PC.
-- Zen view: the calendar beside a quiet pixel-art scene (Forest, Mountains or Koi) that follows the real time of day, with earlier and longer evenings in winter. The moon shows its real phase and rises and sets at its real times. With a clock, what's next, a daily calm line and box breathing. Zen 1 shows the day, Zen 2 the hours around now.
-- Settings: interface size from 80% to 150%, the main folder, your latitude for the sun and moon, warm or cool zen nights, notifications, and Reset everything.
-- Keyboard shortcuts you can change, with a warning when two actions want the same key and a Swap button.
-- Appearance: themes (Classic, Preppy pink, Midnight, Sage, Koi, Forest, Mountains and your own), with your own colours, fonts, corner roundness and overlay style. Text contrast is checked and fixed for you.
-- Day themes that fade from day to night with the sun, and a switch that dresses the app in the zen scene's theme while zen is open.
-- Export and import a theme as a file.
-- Five fonts bundled, so everything works offline: Inter, Nunito, Atkinson Hyperlegible, Lora and Playfair Display.
-- A short tour the first time you open each screen, which you can show again from Settings.
-- Classic follows the Windows light or dark app mode, also while the app is running.
-- The app's own icon: the bandicroc in pixel art.
-- Windows installer with a Start-menu entry and a desktop shortcut.
+
+### Notes mode
+
+- Draw and write on any PDF, PNG or JPG with a pen, a highlighter and text boxes. Marks stay on the same spot at every zoom level.
+- The highlighter snaps to the selected text on PDFs, and draws freehand on images and scanned pages.
+- Eraser in 3 sizes, undo and redo, and Edit marks to recolour, move or delete a mark.
+- Notes are saved as a small file of a few KB, never as a second copy of the file. The original is never changed.
+- A file with notes shows a "notes" entry next to it in the list, and your marks stay editable. An eye hides or shows them.
+- Export merges the notes with the file into a new PDF, PNG or JPG.
+
+### Calendar
+
+- A week of time blocks, each with a name, emoji and colour, in the hours you choose. It opens read-only; **Edit calendar** changes it.
+- Blocks repeat every day, Mon–Fri, on chosen weekdays, every few days or weeks, on dates you pick, or happen once. A block can happen several times a day (five meals, each with its own time), spread evenly before or after the one you opened.
+- Presets and starter sets (employed, student, free, creative) make adding blocks quick: drag a preset onto the week or click it and then the week.
+- Drag to move or resize, snap to nearby blocks, select several (Ctrl+click, Shift+click, or drag a box) and move them together, in three move modes: only this block, this weekday from now on, or all days from now on.
+- Each block can have a note, a topic, a web link and a pinned folder whose files go on its next blocks one by one. A topic or link can repeat for the next few blocks or go on every block from now on. Blocks of the same name made separately can share their note, topic, link and folder.
+- Double-click a block to open its link, or else its first file.
+- Breaks inside a block, and blocks that show as a break inside a longer one (a meal in a work day), left out of its time.
+- Tick circles: click once for started, again for done. On a block that's already over, the circle asks: Done as planned, Done at other times, or Didn't happen. A done block shows when you really did it.
+- Blocks can be finished early, moved to another day, or cancelled and brought back. Undo and redo for every change.
+- Key dates (exams, homework that's due with its worksheet, birthdays) with countdown pills, also on every other screen beside the settings gear.
+- Time per block: planned and actual time for each name of block by day, week or month.
+- Month view and Year view, with overview tiles for the year (most active month and weekday, most-done block, hours planned and done).
+- Zen view: the calendar beside a quiet pixel-art scene (Forest, Mountains or Koi, or smooth glossy scenes on the Aero theme) that follows the real time of day, with earlier evenings in winter and the real moon. With a clock, what's next, a daily calm line and box breathing.
+- A now line, and the passed part of the day under a net of lines, so you can see at a glance how much of a block is over.
+- Days off (which can be hidden), a calendar start date, 12- or 24-hour time, your own time zone, and a week that starts on any day.
+- A Windows notification 5 minutes before a tickable block, and when a break starts and ends, with a soft chime, while the app is open.
+- Plan, presets and key dates files to move your calendar to another PC.
+
+### Settings and appearance
+
+- Themes: Classic, Preppy pink, Midnight, Sage, Koi, Forest, Mountains, Aero and your own, each with Light and Dark looks where it has them. Edit colours, fonts, corner roundness and overlay style live. Text contrast is checked and fixed for you.
+- Day themes that fade from day to night with the sun, and a switch that dresses the app in the zen scene's theme.
+- Aero glass and gloss on any theme.
+- Six fonts, five of them bundled so everything works offline: Inter, Nunito, Atkinson Hyperlegible, Lora and Playfair Display, plus the system font.
+- Interface size from 80% to 150%, and keyboard shortcuts you can change.
+- An app folder (Documents\Bandicroc Projector at first) for your notes, filled-in worksheets and exported files, which you can move.
+- All settings in one file: export everything, and import it whole or by part.
+- Reset everything, choosing which app folders go to the Recycle Bin.
+- A short tour the first time you open each screen, which you can show again.
+- Windows installer with a Start-menu entry and a desktop shortcut, which installs over an older version and keeps your data.
 
 ### Planned features
 
-These are ideas, not built yet:
-
-- Pinned folders: pin a folder of materials to a block, and each class gets the next file as its topic and opens it.
+None at the moment.
 
 ## Requirements
 
@@ -79,16 +91,18 @@ To build it from the source code you also need:
 |---|---|---|
 | electron | ^45.2.1 | Desktop app shell |
 | electron-vite | ^6.0.0 | Build and dev server |
-| vite | ^8.3.5 | Bundler |
+| vite, @vitejs/plugin-react | ^8.3.5, ^6.1.2 | Bundler |
 | react, react-dom | ^19.3.1 | User interface |
 | typescript | ^7.0.2 | Type checking |
 | pdfjs-dist | 6.4.299 | PDF viewer |
 | pdf-lib, @pdf-lib/fontkit | ^1.17.1, ^1.1.1 | Exporting PDFs with notes |
+| docx-preview | ^0.4.1 | Word worksheet viewer |
+| jszip | ^3.10.2 | Reading and saving Word files |
 | @expo-google-fonts/inter | ^0.4.2 | Font of the text boxes in exported notes |
 | @fontsource/inter, nunito, atkinson-hyperlegible, lora, playfair-display | ^5.3.0 | Bundled interface fonts |
 | unicode-emoji-json | ^0.9.0 | Emoji chooser |
 | electron-builder | ^26.18.0 | Windows installer |
-| vitest | ^5.0.5 | Tests |
+| vitest, @xmldom/xmldom | ^5.0.5, ^0.9.12 | Tests (xmldom reads Word files in the tests) |
 
 ## Installation
 
@@ -197,115 +211,113 @@ npm run icon
 
 ### First run: pick your materials folder
 
-The first time you start the app, it asks for your main class materials folder. Click **Choose folder** to open the folder picker, or drag the folder onto the window. If you drop a single file instead of a folder, the app tells you and waits.
-
-The app remembers the folder. You can change it later with **Change folder** on the Home screen or in **Settings** (gear icon, top right). The folder path shows as dots until you click the eye next to it.
-
-The **Calendar** button is on this screen too, so the calendar works before you pick a folder, or when the folder can't be found.
+The first time you start the app, it asks for your main materials folder. Click **Choose folder** to open the folder picker, or drag the folder onto the window. The **Calendar** button is here too, so the calendar works before you pick a folder.
 
 Each screen shows a short tour the first time you open it. Use **Next**, **Back** or **Skip**, or the arrow keys and **Esc**.
 
-### Browse categories
+### Home
 
-Each subfolder of your main folder is a category tile on the Home screen, below the big **Calendar** button. The number on a tile counts all PDF, PNG and JPG files in it, also those in folders inside it.
+Each main folder is a card with its subfolders as category tiles, under the big **Calendar** button. Files lying right in the main folder are the first tile, named after the folder. **Add a folder…** adds another main folder.
 
-Click a tile to see its files. Use the list and grid buttons to switch views; the app remembers your choice. Files directly in the category come first, then one section per folder inside it.
+Click **Edit** on a card to change or remove its folder, give a tile a name of your own with the pencil, or hide a tile's name with the eye. Removing a folder only takes it off Home; nothing on disk changes.
+
+The days-left pill beside the settings gear counts down to your nearest key date. Click it to open the Calendar, or the key date's file when it has one.
+
+### Browse a category
+
+Click a tile to see what's inside: folders as tiles (click to go in), then files as a list or a grid. The path bar under the title, **Back** and **Esc** step back up one level at a time.
+
+Type in the search box (or press **Ctrl+F**) to show only the folders and files whose names hold every word you type. **Sort by** orders the files, and the arrow button turns the order round. The app remembers the order for every folder.
 
 ### Open a file
 
-Click a file to open it in the viewer. Press **Esc** or click the back button to return to the list at the same scroll position.
+Click a file to open it. Press **Esc** or the back button to return to the list at the same place.
 
-- **Images:** the image opens fitted to the window. Scroll the mouse wheel to zoom at the mouse, drag to move around, double-click to zoom in or back to fit.
-- **PDFs:** the mouse wheel scrolls. Hold **Ctrl** and scroll to zoom. Type a page number in the toolbar and press Enter to jump there. Click the sidebar button to show or hide page thumbnails, and click a thumbnail to go to that page. You can select text and copy it with **Ctrl+C**.
+- **Images:** the mouse wheel zooms at the mouse, drag to move around, double-click to zoom in or back to fit.
+- **PDFs:** the mouse wheel scrolls; hold **Ctrl** and scroll to zoom. Type a page number in the toolbar to jump there. The sidebar button shows or hides page thumbnails.
+- **Word worksheets:** the pages show as they'd print, with zoom and **Fit**. Click **Fill in** to type your answers into the empty places and table cells. The highlighter and text colour buttons mark up the text. Your copy is saved as "<your name> <file>.docx" in "My notes" (set your name in Settings), and the "filled in" entry next to the file opens it again.
+
+At the end of a file (on an image, on its toolbar) **Done** ticks the day's calendar block the file belongs to and goes back. If you close the app on a file, it opens there again next time.
 
 The toolbar at the bottom fades after a moment without mouse movement and comes back when you move the mouse.
 
-### Test mode
+### Notes mode
 
-Click the pencil button at the left of the viewer toolbar to start test mode. A second toolbar appears at the top of the document.
+Click the pencil button at the left of the viewer toolbar. A second toolbar appears at the top of the document.
 
-- **Scroll and select:** stop drawing so you can scroll, move the image or select PDF text. Your marks stay visible.
+- **Scroll and select:** stop drawing so you can scroll, move the image or select PDF text.
 - **Pen:** draw on the page. Pick a colour and one of 3 sizes.
-- **Highlighter:** on a PDF with real text, select text and the highlight covers exactly those lines. On images and scanned pages it draws freehand. Pick one of 5 colours. The 3 sizes are for freehand drawing.
-- **Text box:** click to place a box and type. Drag to move it and double-click to edit it while this tool is picked. Press **Esc** or click elsewhere to finish.
-- **Eraser:** click a mark to remove it, or drag to remove everything you pass over. It comes in 3 sizes.
-- **Edit marks:** click a mark to select it. Then pick a colour, drag to move it, press **Delete** to remove it, or double-click text to edit it.
-- **Undo and redo:** use the toolbar buttons, **Ctrl+Z** and **Ctrl+Y**. One eraser drag counts as one step.
-- **Hold Space** while a drawing tool is active to move the page instead of drawing.
-- Click the **X** on the top toolbar, or the pencil button again, to leave test mode.
+- **Highlighter:** on a PDF with real text, select text and the highlight covers exactly those lines. On images and scanned pages it draws freehand.
+- **Text box:** click to place a box and type. Drag to move it, double-click to edit it. **Esc** or a click elsewhere finishes.
+- **Eraser:** click a mark to remove it, or drag over marks. 3 sizes.
+- **Edit marks:** click a mark to select it, then recolour it, drag it, press **Delete**, or double-click text to edit it.
+- **Undo and redo:** the toolbar buttons, **Ctrl+Z** and **Ctrl+Y**.
+- **Hold Space** to move the page instead of drawing.
 
-### Notes
+Click the save button or press **Ctrl+S** to save your marks. If you try to leave with unsaved marks, the app asks whether to save, discard or cancel.
 
-Click the save button in the test-mode toolbar or press **Ctrl+S** to save your marks. They go into a small file of a few KB in the `My notes` folder, so notes do not double the space a file takes. If you try to leave with unsaved marks, the app asks whether to save, discard or cancel.
-
-A file with notes shows two entries side by side in the list: the original on the left and its **notes** version on the right. The notes version opens the original with your marks on top, and you can keep editing them. The original entry opens the clean file. If you save from there, the app first asks whether to replace your notes.
-
-Click the **eye** in the bottom toolbar to hide or show the notes on the page. It only shows when the file has marks.
-
-Click the **export** icon on the far right of a notes pair to merge the notes with the file. The result is a normal PDF, PNG or JPG in `My notes` that any program can open. Exporting again replaces it. An export is a snapshot, so later edits need a new export.
+A file with notes shows two entries side by side: the original, and its **notes** version that opens it with your marks on top. The **eye** in the bottom toolbar hides or shows the notes. The **export** icon on a notes pair merges the notes with the file into a normal PDF, PNG or JPG in "Import-export notes".
 
 Notes are matched to a file by its name and location. If you rename or move a file, it no longer finds its notes.
 
-Copies saved by an earlier version have their marks baked in. They stay in a `.base` file, and those old marks can't be edited, but new marks go on top and stay editable.
-
 ### Calendar
 
-Click **Calendar** on the Home screen, or the days-left pill at the top right when you have a goal.
+Click **Calendar** on Home. Pick **Week**, **Month**, **Year** or **Zen** at the top.
 
-The calendar opens to look at. Click a block to see its topic, when it is, how long it takes and how much time is left while it's under way. Click the circle on a lesson to mark it started, then done, then not started again. Use the arrows to go to other weeks.
+The calendar opens to look at. Click a block to see its topic, note, files, link, when it is and how much time is left; double-click it to open its link or first file. Click the circle on a tickable block to mark it started, then done. Use the arrows to go to other weeks, and **Time** to see planned and actual time per block.
 
-Click **Edit calendar** to change things, and **Done editing** when you're finished.
+Click **Edit calendar** to change things, and **Done editing** when you're finished. **Ctrl+Z** and **Ctrl+Y** undo and redo.
 
-- **Starter sets:** the first time, the calendar asks "I'm…" and shows the presets for employed, a student, free or creative, with the usual ones ticked. Untick what you don't need, double-click a chip to change its length first, or use **Select** to change several at once. If you already have presets, choose **Replace** or **Add to mine**. Open it again with **Starter sets** on the PRESETS line.
-- **Add a block:** click empty time, or drag a preset onto the calendar. You can also click a preset and then click the calendar. Press **Esc** to put the preset down.
-- **Presets:** the **+** makes a new one and double-clicking one edits it. A block takes its colour from the preset with its name, and changing a preset's name or emoji changes every block of that name. **Select** on the PRESETS line picks several presets to give them the same length, colour or lesson setting, or to delete them; their blocks stay. **Export…** and **Import…** save or load your presets as a file.
-- **Change a block:** double-click it to set its name, schedule, topic and whether it counts as a lesson, or to move or cancel one class.
-- **Move or resize:** drag a block, or drag its top or bottom edge. Drag across empty time to select several blocks, then drag one of them to move them all.
-- **Move modes:** right-click to switch what dragging a repeating block changes. The line at the bottom says which mode is on: only this class, this weekday from now on, or all days from now on. Classes that already happened stay.
-- **Delete:** select a block and press **Delete**. You can cancel just this class, which stays crossed out and can be brought back, or remove all classes.
-- **Calendar starts:** days before this date stay blank and send no notifications. Nothing is deleted.
-- **From and To:** the hours the calendar shows.
-- **Clear:** removes every block after asking. Presets and goals stay.
-- **Colours:** picks the palette, and the colour of each preset. The palette also sets the accent colour of the app.
-- **Days off:** the weekdays that "every few days" skips.
+- **Starter sets:** the first time, the calendar asks "I'm…" and offers presets for employed, a student, free or creative. Open it again with **Starter sets** on the PRESETS line.
+- **Add a block:** click empty time, or drag a preset onto the week (or click a preset and then the week). **Esc** puts the preset down.
+- **Presets:** **+** makes one, double-click edits it. **Select** changes several at once. **Export…** and **Import…** save or load them as a file.
+- **Change a block:** double-click it. The dialog has the block's schedule and time (Times a day, breaks, Until…), its note, topic and link (each with **Repeat for**, or **Every block from now on**), a pinned folder with **Files…**, and options: a tick circle, shows as a break, the same note, topic, link and folder for every block of this name, and save as a preset.
+- **Move or resize:** drag a block, or drag its top or bottom edge. **Up** and **Down** move the selected blocks by 5 minutes (**Shift**: 15).
+- **Select several:** drag a box across empty time, **Ctrl+click** to add or take off a block, **Shift+click** to select every block between two, **Ctrl+drag** to add a box of blocks.
+- **Move modes:** right-click to switch what dragging a repeating block changes: only this block, this weekday from now on, or all days from now on.
+- **Delete:** select a block and press **Delete**. Choose to cancel just this block (it stays crossed out and can be brought back) or delete it from a day on.
+- **Late ticks:** on a block that's over and not done, the circle asks **Done as planned**, **Done at other times…** or **Didn't happen**. The details then show a **Did** line with **Change**.
+- **Settings for the calendar** (bottom row): start date, the hours shown, colours, days off, Clear, and the **Plan file**.
 
-### Goals
+### Key dates
 
-In **Edit calendar**, click **Goals** to add, change or delete one. Above the week, pills show the days left to the nearest goal and to each high-priority goal, and clicking one shows all goals.
+Click **Key dates** to add exams, homework that's due, birthdays and the like, optionally with a time, high priority and a file. Pills above the week count down to the nearest and each high-priority key date. A key date with a time shows on the calendar on its day, and a block's schedule can end at one. **Export…** and **Import…** save or load them as a file.
 
-In the Goals dialog, **Export…** saves your goals to a file. **Import…** (in Edit calendar) shows the goals in a file, then **Replace mine** or **Add to mine**; Add skips a goal you already have with the same name and date. **Clear all** deletes every goal after asking.
+### Month and Year views
 
-A goal with a start and end time also shows on the calendar on its date. A block's schedule can end at a goal, and then moves with it: on the goal's day, only a class that's over when the goal starts still happens.
+**Month** shows the weeks of a month, each day listing its key dates and blocks as coloured chips, with "+N more" when they don't fit. **Year** shows twelve months of small day cells with a dash for each block, and overview tiles underneath. Click any day to open its week.
 
 ### Zen view
 
-In the Calendar, pick **Zen 1** (the whole day) or **Zen 2** (two hours before and after now) next to **Week**. The calendar sits beside a pixel-art scene: pick **Forest**, **Mountains** or **Koi**. The scene follows the real time of day for your latitude, so winter evenings come earlier. The sun crosses the sky, and the moon shows its real phase and rises and sets at its real times, so some nights have no moon and it can show by day as a pale disc. The mirror button flips Forest and Mountains left to right.
+In the Calendar, pick **Zen 1** (the whole day) or **Zen 2** (the hours around now). The calendar sits beside a scene: **Forest**, **Mountains** or **Koi**. The scene follows the real time of day for your latitude, the sun crosses the sky, and the moon shows its real phase and rises and sets at its real times. The mirror button flips Forest and Mountains.
 
-Beside the scene are the clock, what's next, a calm line for the day and **Breathe**: a circle for box breathing. The button next to it sets the seconds of each side (1 to 20; a hold can be 0). Click a block to see it and click a lesson's circle to mark it; nothing else is edited here. Zen stays open until you pick **Week**.
+Beside the scene are the clock, what's next, a calm line for the day and **Breathe**, a circle for box breathing with seconds you set. Blocks open and their circles work here; nothing else is edited.
 
 ### Settings and appearance
 
-Click the gear icon at the top right. Each row has its own button:
+Click the gear icon at the top right.
 
-- **Appearance:** pick a theme card, change its colours, fonts, corner roundness and overlay style, and see it live. **Save**, **Save as new**, **Reset to my saved theme** or **Reset to default**. Light themes can follow the time of day, and "Theme follows the zen scene" wears the Koi, Forest or Mountains theme while zen is open. **Import** and **Export** load or save a theme file. Interface size is here too.
-- **Calendar:** your latitude in °N (it sets sunrise and sunset for the scenes and day themes), Zen nights (**Crisp** cool and deep blue, or **Balmy** warm with a violet dusk), and notifications.
-- **Keyboard shortcuts:** click an action and press the new key. If another action has that key, the app says so and offers **Swap**.
+- **Appearance:** pick a theme card and its Mode (System, Light, Dark), change its colours, fonts, corner roundness and document overlay, and see it live. Switches for following the time of day, the zen scene's theme, the document's colours, block text in the panel colour, Aero glass and gloss, and Aero zen scenes. **Import** and **Export** load or save a theme file. Interface size is here too.
+- **My name:** starts the file name of your filled-in worksheets.
+- **Keyboard shortcuts:** click an action and press the new key. If another action has it, the app offers **Swap**.
 - **Tours:** **Show again** brings back every screen's tour.
-- **Main folder:** **Change…** picks another folder.
-- **Reset everything:** type RESET to delete all app data and move the `My notes` folders to the Recycle Bin; the app then restarts as a new install. Your original files are never touched.
+- **Calendar:** 12- or 24-hour time, your time zone, the day weeks start on, your latitude (for sunrise and sunset), Zen nights (**Crisp** or **Balmy**), notifications, break notifications and the chime.
+- **Folders:** your main folders (**Add a folder…**, **Remove**), and the app folder with **Open** and **Change…**, which moves it with everything in it.
+- **All settings:** **Export…** saves everything in one file; **Import…** brings it back whole or by part, then restarts.
+- **Reset everything:** tick which app folders go to the Recycle Bin, type RESET, and the app restarts as a new install. Your original files are never touched.
 
 ### Notifications
 
-While the app is open, a Windows notification appears 5 minutes before a lesson, such as "Get ready for History: Mini test 1". Blocks that don't count as lessons and cancelled classes stay quiet. Turn it off in **Settings** (gear icon, top right). Nothing runs when the app is closed.
+While the app is open, a Windows notification appears 5 minutes before a tickable block, such as "Get ready for History: Mini test 1", and when a break inside a block starts and ends. Each can be turned off in Settings. Cancelled blocks stay quiet. Nothing runs when the app is closed.
 
 ### Move your calendar to another PC
 
-1. In **Edit calendar**, click **Plan file** at the bottom right, then **Export…**, and choose where to save the file.
+1. In **Edit calendar**, click **Plan file**, then **Export…**, and save the file.
 2. Bring the file to your other PC, for example on a USB stick.
 3. There, open **Edit calendar**, click **Plan file**, then **Import…**, and pick the file.
-4. The app says how many blocks and goals the file has. Click **Replace my calendar**.
+4. Choose what to do with key dates and presets you don't have, then click **Replace my calendar**.
 
-The file has your blocks, presets, topics, done marks, moved and cancelled classes, goals, palette, time range, start date and days off. Importing replaces the calendar there and can't be undone. Your presets on that PC stay, and the app asks whether to add the plan's presets you don't have; if you say no, their blocks are left out. Each PC keeps its own main folder and notification setting. Your notes on files aren't in the plan file: copy the `My notes` folder for those.
+The plan file has your blocks, presets, topics, links, ticks, moved and cancelled blocks, key dates, palette, time range, start date and days off. Your main folders, notification settings and notes on files aren't in it. To move everything, use **Settings → All settings → Export…** instead.
 
 ## Keyboard shortcuts
 
@@ -315,6 +327,8 @@ The keys marked *editable* can be changed in **Settings → Keyboard shortcuts**
 |---|---|---|
 | Esc | Category screen, viewer | Go back |
 | Alt+Left (editable) | Category screen, viewer, calendar | Go back |
+| Ctrl+F | Category screen | Search this folder |
+| Esc | Search box | Empty it, then leave it |
 | Esc | Dialogs | Close the dialog on top |
 | Right arrow or Enter | Tour | Next |
 | Left arrow | Tour | Back |
@@ -325,33 +339,42 @@ The keys marked *editable* can be changed in **Settings → Keyboard shortcuts**
 | 1 (editable) | Viewer | Actual size (100%) |
 | Arrow keys | Image viewer | Move the image |
 | Mouse wheel | Image viewer | Zoom at the mouse |
-| Shift+mouse wheel | Image viewer | Move the image sideways |
 | Ctrl+mouse wheel | PDF viewer | Zoom at the mouse |
 | Enter | PDF page number box | Jump to the typed page |
 | Ctrl+C | PDF viewer | Copy selected text |
-| Space, hold (editable) | Test mode | Move the page instead of drawing |
-| Ctrl+Z (editable) | Test mode | Undo |
-| Ctrl+Y or Ctrl+Shift+Z (editable) | Test mode | Redo |
-| Ctrl+S (editable) | Test mode | Save your notes |
+| Space, hold (editable) | Notes mode | Move the page instead of drawing |
+| Ctrl+Z (editable) | Notes mode, calendar | Undo |
+| Ctrl+Y or Ctrl+Shift+Z (editable) | Notes mode, calendar | Redo |
+| Ctrl+S (editable) | Notes mode | Save your notes |
 | Delete or Backspace | Edit marks tool | Remove the selected mark |
 | Esc | Text box | Finish typing |
-| Esc | Calendar | Go back, or let go of the selected block or picked preset first |
-| Delete | Edit calendar | Delete the selected blocks |
+| Esc | Calendar | Let go of the selected blocks or picked preset, or go back |
 | Enter | Calendar | Open the focused block |
+| Double-click | Calendar, Zen | Open a block's link or first file |
+| Delete | Edit calendar | Delete the selected blocks |
+| Up / Down | Edit calendar | Move the selected blocks 5 minutes (Shift: 15) |
+| Ctrl+click, Shift+click | Edit calendar | Add a block to the selection, or select a range |
+| Ctrl+drag | Edit calendar | Add a box of blocks to the selection |
 | Right-click | Edit calendar | Switch the move mode |
 
 ## Where data is stored
 
-- **Settings:** `%APPDATA%\BandicrocProjector\settings.json`. It holds the main folder path, list or grid view, whether the PDF thumbnails sidebar is shown, the theme and mode, interface size, keyboard shortcuts, calendar view, zen scene, zoom, nights and mirroring, breathing seconds, latitude, which tours you've seen, the calendar's time range, start date, days off and palette, and whether notifications are on. If you delete this file, the app starts again with the first-run screen.
-- **Themes:** `%APPDATA%\BandicrocProjector\themes.json`, with your own themes and your edits of the built-in ones.
-- **"My notes" folder:** a folder next to your main folder, not inside it, with the same category structure. Your notes are in `<file name>.marks.json` files, and exports use the same name as the original. Older copies with baked-in marks also have a `.base` file. You can delete an export, but keep the `.marks.json` and `.base` files, because they are your notes.
-- **Annotation index:** `%APPDATA%\BandicrocProjector\notes-index.json`, listing each original file, its notes and the last edit date.
-- **Time blocks and presets:** `%APPDATA%\BandicrocProjector\blocks.json`, also whether the starter sets have been offered.
-- **Classes:** `%APPDATA%\BandicrocProjector\classes.json`, with what's set on single classes: topics, started and done marks, moved and cancelled classes.
-- **Goals:** `%APPDATA%\BandicrocProjector\goals.json`.
-- **Plan, presets, goals and theme files:** saved only where you choose when you export. The app doesn't keep them.
+In `%APPDATA%\BandicrocProjector\`:
 
-The app never changes, moves or deletes your original files. It only reads PDF, PNG and JPG files inside your main folder, and refuses any other file.
+- **settings.json:** your main folders and the names and eyes set on them, file order, theme and mode, interface size, shortcuts, calendar view and settings (time format, time zone, week start, time range, start date, days off, palette), zen scene and breathing, latitude, notifications, tours seen, your name, the file you were on, and the window position. If you delete it, the app starts again with the first-run screen.
+- **themes.json:** your own themes and your edits of the built-in ones.
+- **blocks.json:** time blocks (with their notes, links, topics, pinned folders and breaks) and presets.
+- **classes.json:** what's set on single blocks: topics, links, files, ticks and when you did them, moved and cancelled blocks.
+- **goals.json:** your key dates.
+- **notes-index.json:** each original file, its notes and the last edit date.
+
+The app folder (`Documents\Bandicroc Projector` until you move it in Settings) holds:
+
+- **My notes:** per main folder, mirroring its folders: your marks as `<file name>.marks.json` files, and your filled-in Word worksheets.
+- **Import-export notes:** exported copies merged with their notes.
+- **Import-export settings:** where plan, presets, key dates, theme and all-settings files go by default.
+
+The app folder is never inside or around a main folder. The app never changes, moves or deletes your original files; it only reads the PDF, PNG, JPG and Word files inside your main folders.
 
 ## Project structure
 
@@ -360,62 +383,53 @@ bandicroc.projector/
   electron/                 Main process (Node.js side of the app)
     main.ts                 Window, read-only file access, messages from the UI
     preload.ts              Safe bridge that gives the UI a small set of functions
-    files.ts                Lists categories and PDF/PNG/JPG files in the main folder
-    watch.ts                Watches the main folder for changes
-    store.ts                Reads and writes the settings, calendar and notes index safely
-    notes.ts                Saves notes and exports into "My notes" only
-    reminders.ts            Windows notifications before a lesson
-    plan.ts                 Exports and imports plan, presets and goals files
+    files.ts                Lists categories and PDF/PNG/JPG/DOCX files in the main folders
+    watch.ts                Watches the main folders for changes
+    store.ts                Reads and writes the data files safely
+    notes.ts                Saves notes, exports and filled-in worksheets into the app folder only
+    appFolder.ts            The app folder: where it is, and moving it
+    exportFolder.ts         Where exported files start
+    backup.ts               The all-settings file
+    reminders.ts            Windows notifications
+    plan.ts                 Plan, presets and key dates files
     themes.ts               Theme files and the theme served before the window paints
+    windowState.ts          The window's place and size
     reset.ts                Reset everything
-  shared/                   Types used by both the main process and the UI
-    api.ts                  The functions the UI can call
-    types.ts                Settings, categories, file entries and calendar data
-    blocks.ts               Time blocks and presets
-    classes.ts              Schedules and single classes
-    colors.ts               Block palettes and accent colours
-    fonts.ts                The bundled fonts
-    goals.ts                Goals, blocks that end at them, and goals files
-    lessons.ts              Dates and started and done marks
-    moon.ts                 The real moon: phase, rising and setting
-    pixel.ts                Colour blending for the pixel-art scenes
-    plan.ts                 What a plan file holds, and checking one
-    presets.ts              Starter sets and presets files
-    reminders.ts            Which notifications are due
-    shortcuts.ts            Editable keyboard shortcuts and conflicts
-    sun.ts                  Sunrise, sunset and the sun clock
-    theme.ts                Theme engine: colours from four, with contrast fixes
-    tours.ts                Which tours exist and which were seen
-    week.ts                 Weeks and hours
-    zen.ts                  Zen scene colours, sun and moon on the arc, koi, breathing
+  shared/                   Code used by both the main process and the UI
+    types.ts, api.ts        Data types, and the functions the UI can call
+    blocks.ts, classes.ts   Time blocks, schedules and single blocks
+    series.ts               A block and the parts it was split into
+    folders.ts              Pinned folders and their files on blocks
+    timeSpent.ts            Time per block
+    year.ts                 The Year view and its overview tiles
+    goals.ts                Key dates
+    clock.ts                12/24-hour time and the chosen time zone
+    docx.ts                 Filling in Word worksheets
+    docTheme.ts             Colours read from a document
+    theme.ts, finish.ts     Theme engine and the Aero gloss
+    sun.ts, moon.ts, zen.ts The sun clock, the real moon and the zen scenes
+    backup.ts, plan.ts      The all-settings and plan file formats
+    ...                     And smaller helpers (fonts, colours, shortcuts, tours, sorting)
   src/                      User interface (React)
-    index.html              Page the app window loads
-    main.tsx                Starts the React app
-    app/                    Screen switching and folder refresh
+    app/                    Screen switching, keys, the dev clock and the chime
     screens/                First run, Home, Category, Calendar and Viewer screens
-    calendar/               Week grid, zen view, presets, starter sets, block, goal, colour and plan file dialogs
-      pixel/                Pixel-art scenes: sky, land, forest, mountains, koi pond
-    viewer/                 Image viewer, PDF viewer, thumbnails, zoom maths
-    annotate/               Test mode: toolbar, tools, undo, saving and exporting notes
-    components/             Top bar, dialog, toast, hidden path, days-left pill and icons
-    dialogs/                Settings, Appearance, keyboard shortcuts and Reset dialogs
+    calendar/               Week, Month, Year and Zen views, block and key date dialogs, presets
+      pixel/, aero/         The pixel-art and the glossy Aero zen scenes
+    viewer/                 Image, PDF and Word viewers, thumbnails, worksheet filling
+    annotate/               Notes mode: toolbar, tools, undo, saving and exporting notes
+    components/             Top bar, dialog, toast, time box, time zone picker, icons
+    dialogs/                Settings, Appearance, shortcuts, All settings and Reset dialogs
     tour/                   First-use spotlight tours
-    styles/                 Base, component and zen styles
-    theme/                  Colour tokens and bundled font faces
+    styles/, theme/         Styles, colour tokens and bundled font faces
   tests/                    Unit tests (Vitest)
   build/                    App icon (icon.ico, made from icon-48.png)
-  docs/                     Zen scene notes and the history of finished steps
-  scripts/
-    make-shortcut.mjs       Creates the desktop shortcut
-    make-icon.mjs           Makes icon.ico from icon-48.png
-    make-fonts-css.mjs      Makes the font faces for the bundled fonts
+  docs/                     Full screen spec and looks, architecture, zen scenes, history
+  scripts/                  Desktop shortcut, icon and font face makers
   electron.vite.config.ts   Build settings, bundles pdf.js fonts for offline use
   package.json              Scripts and dependencies
-  SPEC.md                   What the app is for and what it does
-  VISUALS.md                Visual design rules
+  SPEC.md, VISUALS.md       What the app does, and its visual rules
   PLAN.md                   Build steps and their status
-  LICENSE                   Apache License 2.0
-  NOTICE                    Copyright and attribution
+  LICENSE, NOTICE           Apache License 2.0, copyright and attribution
   THIRD-PARTY-LICENSES.txt  Licences of the bundled libraries and fonts
 ```
 
@@ -423,10 +437,11 @@ bandicroc.projector/
 
 The app does not and will not:
 
-- Edit or overwrite your original files.
-- Open file types other than PDF, PNG and JPG (`.jpg` and `.jpeg`).
-- Download materials from your school website. You add files to the folder yourself.
-- Sync to the cloud, use accounts or share files. A plan file you carry to your other PC yourself is the only way to move a calendar.
+- Edit or overwrite your original files. Word worksheets are filled in as a copy.
+- Open file types other than PDF, PNG, JPG (`.jpg`, `.jpeg`) and Word (`.docx`). Pages files aren't supported.
+- Draw on Word worksheets: their marks are highlights and text colours, which stay in place in Word.
+- Download materials from a school website. You add files to the folder yourself.
+- Sync to the cloud, use accounts or share files. A plan or all-settings file you carry to your other PC yourself is the way to move your data.
 - Run on mobile, Mac or Linux.
 - Recognise text in scanned files (no OCR).
 - Send notifications while it's closed. Nothing runs in the background.
@@ -437,7 +452,7 @@ Open an issue at [github.com/fifilafufu/bandicroc.projector/issues](https://gith
 
 - Your Windows version (10 or 11).
 - What you did, what you expected, and what happened instead.
-- The type of file involved (PDF, PNG or JPG), if any.
+- The type of file involved (PDF, PNG, JPG or Word), if any.
 
 ## License
 

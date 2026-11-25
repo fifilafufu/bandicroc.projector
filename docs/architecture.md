@@ -31,7 +31,8 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   exportFolder.ts  where plan, presets, goals, theme and all-settings files start (their own folder in Import-export settings)
   backup.ts        the all-settings file: export, pick, bring in the ticked parts and restart
 /src (UI, React)
-  app/             routing between screens, global keyboard shortcuts
+  app/             routing between screens, global keyboard shortcuts; dayClock.ts: the dev Test time and date (tickStamp stamps ticks with it), chime.ts: the notification sound
+  calendar/        Week (WeekGrid, WeekBlock), Month, Year and Zen views, the block, key date, files and time dialogs, presets and starter sets; PassedNet.tsx: the passed-time net over the grid and blocks; useOpenOnDouble.ts: a click opens a block's details, a double-click its link or first file; pixel/ and aero/: the zen scenes
   screens/         FirstRun, Home, Category, Viewer, Calendar
   dialogs/         Settings, Appearance
   viewer/          PdfViewer, ImageViewer, DocxViewer, zoom/pan, page virtualisation; answerRoom.ts: a worksheet box's empty lines (Grow off uses them up); resume.tsx: reopening at the same place and Done at the end; docColors.ts: reads a file's colours (PDF and image pages drawn 600px wide, a Word file's laid-out areas and text) for shared/docTheme.ts
