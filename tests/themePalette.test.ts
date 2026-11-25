@@ -26,13 +26,13 @@ describe('My theme palette', () => {
   it("has the theme's own colour in it", () => {
     expect(themeMids('#ec8da8')).toContain('#ec8da8')
   })
-  it('gives goals the opposite of the accent, and leaves the app accent alone', () => {
-    applyThemePalette('#f4bccc')
-    expect(goalColor(THEME_PALETTE)).not.toBe(blockColor('red-mid', THEME_PALETTE))
-    expect(paletteAccent(THEME_PALETTE)).toEqual(paletteAccent('Classic'))
+  it('makes a blue family from a grey accent', () => {
+    expect(themeMids('#c9cad0')).toEqual(themeMids('#5f9fe8'))
   })
-  it("is Classic's set for a grey accent", () => {
-    expect(themeMids('#c9cad0')).toEqual(BLOCK_PALETTES[0].mids)
+  it('is a family with its opposite colour for goals', () => {
+    applyThemePalette('#f4bccc')
+    expect(BLOCK_PALETTES.find((p) => p.name === THEME_PALETTE)?.family).toBe(true)
+    expect(goalColor(THEME_PALETTE)).toBe(paletteAccent(THEME_PALETTE).dark.accent)
   })
   it('follows the theme it is given', () => {
     applyThemePalette('#7fa7ff')

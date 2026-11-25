@@ -14,11 +14,11 @@ export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; c
   { name: 'Meadow', mids: ['#c46a5a', '#cf9450', '#c9b45c', '#6f9f6f', '#6fa89a', '#6f93a8', '#8f80a8', '#b87f98'] },
   { name: 'Sunset', mids: ['#e8694a', '#f08a3d', '#f2b15c', '#b5a84f', '#4f9f9a', '#6a5a9a', '#a8558f', '#d9577f'] },
   { name: 'Muted', mids: ['#c9797a', '#d49a6a', '#d9c27e', '#8fae8b', '#7fb0a8', '#85a3c4', '#a890c4', '#d498b0'] },
-  // Made from the chosen theme's accent by applyThemePalette (App.tsx); these are only its first look.
-  { name: 'My theme', mids: [], fromTheme: true },
   { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'], family: true, complement: '#5cc8b0' },
   { name: 'Bubblegum', mids: ['#ff5c9e', '#ff7eb0', '#ffa3c7', '#ff8fd0', '#f76fc0', '#d97ae8', '#e85fd0', '#ff94c2'], family: true, complement: '#3fd6a0' },
   { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'], family: true, complement: '#c48aa8' },
+  // Made from the chosen theme's accent by applyThemePalette (App.tsx), like the families above.
+  { name: 'My theme', mids: [], family: true, fromTheme: true },
   { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'], family: true, complement: '#6aa8e8' }
 ]
 
@@ -66,32 +66,28 @@ const THEME_STEPS: [number, number][] = [
 /** Blocks must stand out from the page and keep some colour: the accent's strength and lightness are kept inside these. */
 const THEME_SATURATION = [0.4, 0.85]
 const THEME_LIGHTNESS = [0.4, 0.74]
-/** An accent weaker than this is a grey: it says nothing about colour, so the set is Classic's. */
+/** An accent weaker than this is a grey: it says nothing about colour, so the family is made from this blue. */
 const GREY = 0.12
+const GREY_FAMILY = '#5f9fe8'
 export const THEME_PALETTE = 'My theme'
 
-const themeHsl = (accent: string): [number, number, number] | null => {
-  if (!/^#[0-9a-f]{6}$/i.test(accent)) return null
-  const hsl = toHsl(accent)
-  return hsl[1] < GREY ? null : hsl
+const themeHsl = (accent: string): [number, number, number] => {
+  const hsl = /^#[0-9a-f]{6}$/i.test(accent) ? toHsl(accent) : null
+  return hsl && hsl[1] >= GREY ? hsl : toHsl(GREY_FAMILY)
 }
 
-/** The eight colours of the palette made from a theme: the accent and its neighbours on the colour circle, at about its strength and lightness. */
+/** The one colour family made from a theme: the accent and its neighbours on the colour circle, at about its strength and lightness. */
 export function themeMids(accent: string): string[] {
-  const hsl = themeHsl(accent)
-  if (!hsl) return [...BLOCK_PALETTES[0].mids]
-  const [h, s, l] = hsl
+  const [h, s, l] = themeHsl(accent)
   const clamp = (v: number, [lo, hi]: number[]) => Math.min(hi, Math.max(lo, v))
   const saturation = clamp(s, THEME_SATURATION)
   const light = clamp(l, THEME_LIGHTNESS)
   return THEME_STEPS.map(([turn, step]) => fromHsl([(h + turn + 1) % 1, saturation, clamp(light + step, [0.34, 0.8])]))
 }
 
-/** The opposite of the theme's accent, for goals, so they stand out from blocks of its colours. Null for a grey accent. */
-function themeComplement(accent: string): string | undefined {
-  const hsl = themeHsl(accent)
-  if (!hsl) return undefined
-  return fromHsl([(hsl[0] + 0.5) % 1, 0.6, 0.5])
+/** The family's complement, as every family has: the opposite of the accent, for goals and an accent that follows the palette. */
+function themeComplement(accent: string): string {
+  return fromHsl([(themeHsl(accent)[0] + 0.5) % 1, 0.6, 0.63])
 }
 
 /** Sets the palette made from a theme to that theme's accent. */
@@ -165,9 +161,7 @@ const withInk = (accent: string) => ({ accent, ink: contrast(accent, ACCENT_DARK
 
 /** The accent of the app with a palette, on a dark and a light background: neutral, or the opposite of a colour family. */
 export function paletteAccent(paletteName: string) {
-  const palette = BLOCK_PALETTES.find((p) => p.name === paletteName)
-  // The palette made from a theme never changes the app's accent: it comes from that accent.
-  const complement = palette?.fromTheme ? undefined : palette?.complement
+  const complement = BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement
   return {
     dark: withInk(complement ?? NEUTRAL_ON_DARK),
     light: withInk(complement ? mix(complement, '#000000', COMPLEMENT_ON_LIGHT_MIX) : NEUTRAL_ON_LIGHT)
