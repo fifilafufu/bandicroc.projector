@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyThemePalette, BLOCK_PALETTES, blockColor, goalColor, paletteAccent, THEME_PALETTE, themeMids } from '../shared/colors'
+import { applyThemePalette, BLOCK_PALETTES, blockColor, goalColor, paletteAccent, THEME_FAMILY, THEME_PALETTE, themeFamilyMids, themeMids } from '../shared/colors'
 
 const hsl = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -29,15 +29,30 @@ describe('My theme palette', () => {
   it('makes a blue family from a grey accent', () => {
     expect(themeMids('#c9cad0')).toEqual(themeMids('#5f9fe8'))
   })
-  it('is a family with its opposite colour for goals', () => {
-    applyThemePalette('#f4bccc')
-    expect(BLOCK_PALETTES.find((p) => p.name === THEME_PALETTE)?.family).toBe(true)
-    expect(goalColor(THEME_PALETTE)).toBe(paletteAccent(THEME_PALETTE).dark.accent)
+  it('gives the colourful one a goal colour of its own, leaving the app accent alone', () => {
+    applyThemePalette({ accent: '#f4bccc', text: '#2e2329', bg: '#fdf5f8' })
+    expect(BLOCK_PALETTES.find((p) => p.name === THEME_PALETTE)?.family).toBeFalsy()
+    expect(goalColor(THEME_PALETTE)).not.toBe(blockColor('red-mid', THEME_PALETTE))
+    expect(paletteAccent(THEME_PALETTE)).toEqual(paletteAccent('Classic'))
+  })
+  it('makes a family that stays near the accent hue and leans toward the theme', () => {
+    applyThemePalette({ accent: '#b97d1e', text: '#262816', bg: '#f4f1e2' })
+    expect(BLOCK_PALETTES.find((p) => p.name === THEME_FAMILY)?.family).toBe(true)
+    expect(goalColor(THEME_FAMILY)).toBe(paletteAccent(THEME_FAMILY).dark.accent)
+    const mids = themeFamilyMids('#b97d1e', '#262816', '#f4f1e2')
+    expect(new Set(mids).size).toBe(8)
+    expect(mids).toContain('#b97d1e')
+    // No red and no lime: every hue stays within about 20 degrees of the amber.
+    const hue = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+      return ((Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI + 360) % 360
+    }
+    for (const mid of mids) expect(Math.abs(hue(mid) - hue('#b97d1e')), mid).toBeLessThan(22)
   })
   it('follows the theme it is given', () => {
-    applyThemePalette('#7fa7ff')
-    const blue = blockColor('blue-mid', THEME_PALETTE)
-    applyThemePalette('#f4bccc')
-    expect(blockColor('blue-mid', THEME_PALETTE)).not.toBe(blue)
+    applyThemePalette({ accent: '#7fa7ff', text: '#e7eaf3', bg: '#0e1320' })
+    const blue = blockColor('blue-mid', THEME_FAMILY)
+    applyThemePalette({ accent: '#f4bccc', text: '#2e2329', bg: '#fdf5f8' })
+    expect(blockColor('blue-mid', THEME_FAMILY)).not.toBe(blue)
   })
 })

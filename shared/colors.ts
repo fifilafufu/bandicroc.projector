@@ -6,7 +6,7 @@ export type Hue = (typeof HUES)[number]
 export type Shade = (typeof SHADES)[number]
 
 /** Each palette's own mid shade of every hue, in the order of HUES. In a palette of one family, a hue only stands for a shade of that family. */
-export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; complement?: string; fromTheme?: boolean }[] = [
+export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; complement?: string; fromTheme?: 'colours' | 'family' }[] = [
   { name: 'Classic', mids: ['#e06c6c', '#e0a458', '#e3c84f', '#6fbf73', '#4fc4b0', '#5f9fe8', '#a97be8', '#e887b8'] },
   { name: 'Neon', mids: ['#ff5a5f', '#ff9f1c', '#ffd93d', '#3ddc84', '#1fd6c4', '#3a9bff', '#a45cff', '#ff5fa8'] },
   { name: 'Preppy pink', mids: ['#e8788f', '#f2a27e', '#f5d27a', '#9fd8a0', '#86d3c8', '#8fb8ee', '#c09be8', '#f08fc0'] },
@@ -14,11 +14,12 @@ export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; c
   { name: 'Meadow', mids: ['#c46a5a', '#cf9450', '#c9b45c', '#6f9f6f', '#6fa89a', '#6f93a8', '#8f80a8', '#b87f98'] },
   { name: 'Sunset', mids: ['#e8694a', '#f08a3d', '#f2b15c', '#b5a84f', '#4f9f9a', '#6a5a9a', '#a8558f', '#d9577f'] },
   { name: 'Muted', mids: ['#c9797a', '#d49a6a', '#d9c27e', '#8fae8b', '#7fb0a8', '#85a3c4', '#a890c4', '#d498b0'] },
+  // The two palettes made from the chosen theme by applyThemePalette (App.tsx): colourful here, one family below.
+  { name: 'My theme', mids: [], fromTheme: 'colours' },
   { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'], family: true, complement: '#5cc8b0' },
   { name: 'Bubblegum', mids: ['#ff5c9e', '#ff7eb0', '#ffa3c7', '#ff8fd0', '#f76fc0', '#d97ae8', '#e85fd0', '#ff94c2'], family: true, complement: '#3fd6a0' },
   { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'], family: true, complement: '#c48aa8' },
-  // Made from the chosen theme's accent by applyThemePalette (App.tsx), like the families above.
-  { name: 'My theme', mids: [], family: true, fromTheme: true },
+  { name: 'My theme tones', mids: [], family: true, fromTheme: 'family' },
   { name: 'Peach', mids: ['#f0876a', '#f5a26f', '#f7c65f', '#e8c77a', '#f2b98a', '#f0a890', '#e89a7f', '#f7b49a'], family: true, complement: '#6aa8e8' }
 ]
 
@@ -70,13 +71,33 @@ const THEME_LIGHTNESS = [0.4, 0.74]
 const GREY = 0.12
 const GREY_FAMILY = '#5f9fe8'
 export const THEME_PALETTE = 'My theme'
+export const THEME_FAMILY = 'My theme tones'
+/**
+ * The family made from a theme, as steps from its accent: a small turn round the colour circle, a step lighter or
+ * darker, and how much of the accent's strength is kept. It varies mostly in lightness and strength, as Sage and Peach do.
+ */
+// The accent itself is the third (yellow's place), so the two palettes made from a theme never share a colour.
+const FAMILY_STEPS: [number, number, number][] = [
+  [-0.04, -0.13, 0.95],
+  [-0.025, 0.09, 0.85],
+  [0, 0, 1],
+  [-0.012, -0.05, 0.7],
+  [0.012, 0.13, 0.8],
+  [0.025, -0.09, 0.6],
+  [0.035, 0.05, 0.95],
+  [0.045, -0.17, 0.8]
+]
+const FAMILY_SATURATION = [0.45, 0.85]
+const FAMILY_LIGHTNESS = [0.42, 0.66]
+/** How far the deepest and the lightest steps lean toward the theme's darkest and lightest colour (its text and background). */
+const FAMILY_LEAN = { dark: 0.12, light: 0.1 }
 
 const themeHsl = (accent: string): [number, number, number] => {
   const hsl = /^#[0-9a-f]{6}$/i.test(accent) ? toHsl(accent) : null
   return hsl && hsl[1] >= GREY ? hsl : toHsl(GREY_FAMILY)
 }
 
-/** The one colour family made from a theme: the accent and its neighbours on the colour circle, at about its strength and lightness. */
+/** The colourful palette made from a theme: the accent and its neighbours further round the colour circle, at about its strength and lightness. */
 export function themeMids(accent: string): string[] {
   const [h, s, l] = themeHsl(accent)
   const clamp = (v: number, [lo, hi]: number[]) => Math.min(hi, Math.max(lo, v))
@@ -85,17 +106,40 @@ export function themeMids(accent: string): string[] {
   return THEME_STEPS.map(([turn, step]) => fromHsl([(h + turn + 1) % 1, saturation, clamp(light + step, [0.34, 0.8])]))
 }
 
-/** The family's complement, as every family has: the opposite of the accent, for goals and an accent that follows the palette. */
+/**
+ * The one colour family made from a theme: close to the accent's hue, varying in lightness and strength, the deeper
+ * ones leaning toward the theme's darker colour (text or background) and the lighter ones toward its lighter one.
+ */
+export function themeFamilyMids(accent: string, text: string, bg: string): string[] {
+  const [h, s, l] = themeHsl(accent)
+  const clamp = (v: number, [lo, hi]: number[]) => Math.min(hi, Math.max(lo, v))
+  const saturation = clamp(s, FAMILY_SATURATION)
+  const light = clamp(l, FAMILY_LIGHTNESS)
+  const hex = (c: string, fallback: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : fallback)
+  const [t, b] = [hex(text, '#000000'), hex(bg, '#ffffff')]
+  const [darkEnd, lightEnd] = contrast(t, '#000000') < contrast(b, '#000000') ? [t, b] : [b, t]
+  const deepest = Math.min(...FAMILY_STEPS.map(([, step]) => step))
+  const lightest = Math.max(...FAMILY_STEPS.map(([, step]) => step))
+  return FAMILY_STEPS.map(([turn, step, strength]) => {
+    const color = fromHsl([(h + turn + 1) % 1, Math.max(0.35, saturation * strength), clamp(light + step, [0.3, 0.8])])
+    if (step < 0) return mix(color, darkEnd, FAMILY_LEAN.dark * (step / deepest))
+    if (step > 0) return mix(color, lightEnd, FAMILY_LEAN.light * (step / lightest))
+    return color
+  })
+}
+
+/** The complement of a palette made from a theme: the opposite of the accent, for goals (and, in the family, an accent that follows the palette). */
 function themeComplement(accent: string): string {
   return fromHsl([(themeHsl(accent)[0] + 0.5) % 1, 0.6, 0.63])
 }
 
-/** Sets the palette made from a theme to that theme's accent. */
-export function applyThemePalette(accent: string): void {
-  const palette = BLOCK_PALETTES.find((p) => p.fromTheme)
-  if (!palette) return
-  palette.mids = themeMids(accent)
-  palette.complement = themeComplement(accent)
+/** Sets the palettes made from a theme to that theme's colours. */
+export function applyThemePalette({ accent, text, bg }: { accent: string; text: string; bg: string }): void {
+  for (const palette of BLOCK_PALETTES) {
+    if (!palette.fromTheme) continue
+    palette.mids = palette.fromTheme === 'family' ? themeFamilyMids(accent, text, bg) : themeMids(accent)
+    palette.complement = themeComplement(accent)
+  }
 }
 
 export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
@@ -161,14 +205,16 @@ const withInk = (accent: string) => ({ accent, ink: contrast(accent, ACCENT_DARK
 
 /** The accent of the app with a palette, on a dark and a light background: neutral, or the opposite of a colour family. */
 export function paletteAccent(paletteName: string) {
-  const complement = BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement
+  const palette = BLOCK_PALETTES.find((p) => p.name === paletteName)
+  // Only a family's complement colours the app; a colourful palette's (My theme) is only for goals.
+  const complement = palette?.family ? palette.complement : undefined
   return {
     dark: withInk(complement ?? NEUTRAL_ON_DARK),
     light: withInk(complement ? mix(complement, '#000000', COMPLEMENT_ON_LIGHT_MIX) : NEUTRAL_ON_LIGHT)
   }
 }
 
-/** The colour of a goal on the calendar: it has to stand out, so the palette's red, or in one family the complement. */
+/** The colour of a goal on the calendar: it has to stand out, so the palette's red, or its complement when it has one (a family, My theme). */
 export function goalColor(paletteName: string): string {
   return BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement ?? blockColor('red-mid', paletteName)
 }
@@ -257,4 +303,4 @@ export function blockVars(block: string | BlockShades): Record<string, string> {
   }
 }
 
-applyThemePalette('#5f9fe8')
+applyThemePalette({ accent: '#4a8fd0', text: '#1c1c1e', bg: '#f3f2ef' })

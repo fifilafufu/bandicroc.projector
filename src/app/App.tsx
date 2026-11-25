@@ -110,8 +110,8 @@ export function App() {
   // The theme on screen has the gloss finish (Aero): the zen view draws its smooth glossy scenes.
   const glossy = !!settings?.aeroZen && (!!settings?.aeroGloss || (!!themeId && !!themes && savedTheme(themeId, themes)?.finish === 'gloss'))
   const palette = settings?.blockPalette
-  // The "My theme" block colours come from the chosen theme's accent, set before anything below renders.
-  if (settings && themes) applyThemePalette(themeFor(settings.themeId, themes, 'light').accent)
+  // The "My theme" and "My theme tones" block colours come from the chosen theme, set before anything below renders.
+  if (settings && themes) applyThemePalette(themeFor(settings.themeId, themes, 'light'))
   const scene = settings?.zenScene
   const nights = settings?.zenNights
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
