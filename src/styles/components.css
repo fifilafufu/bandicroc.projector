@@ -3494,6 +3494,20 @@ button.home-calendar {
     display: none;
   }
 }
+/* Set by BlockBody.tsx when the label would print over the block's name or time: at the bottom, else left out. */
+.block-done-early[data-covered] {
+  align-items: flex-end;
+}
+.block-done-early[data-covered] .block-done-early-label {
+  white-space: nowrap;
+  padding-bottom: 2px;
+}
+.block-done-early[data-covered] .block-done-early-name {
+  display: none;
+}
+.block-done-early[data-covered='full'] .block-done-early-label {
+  display: none;
+}
 @container (max-width: 67.9px) {
   .block-done-early-label {
     display: none;

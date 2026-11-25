@@ -22,7 +22,8 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
     const block = el?.parentElement
     if (!el || !block) return
     const breaks = [...block.querySelectorAll<HTMLElement>(':scope > .block-break')]
-    const now = `${el.textContent}|${block.offsetWidth}x${block.offsetHeight}|${breaks.map((b) => `${b.offsetTop}+${b.offsetHeight}`).join(',')}`
+    const tail = block.querySelector<HTMLElement>(':scope > .block-done-early')
+    const now = `${el.textContent}|${block.offsetWidth}x${block.offsetHeight}|${breaks.map((b) => `${b.offsetTop}+${b.offsetHeight}`).join(',')}|${tail ? `${tail.offsetTop}:${tail.textContent}` : ''}`
     if (now === measured.current) return
     measured.current = now
     const box = block.getBoundingClientRect()
@@ -76,6 +77,20 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       b.dataset.covered = ''
       const label = b.querySelector('.block-break-label')?.getBoundingClientRect()
       if (label && text.some((t) => overlaps(t, label))) b.dataset.covered = 'full'
+    }
+    // The "done early" label never prints over the name or time either: it first drops to the bottom of the block,
+    // and when even there it would touch them, it is left out (the tooltip still says it).
+    if (tail) {
+      delete tail.dataset.covered
+      const label = () => tail.querySelector('.block-done-early-label')?.getBoundingClientRect()
+      const hits = () => {
+        const r = label()
+        return !!r && r.height > 0 && text.some((t) => overlaps(t, r))
+      }
+      if (hits()) {
+        tail.dataset.covered = ''
+        if (hits()) tail.dataset.covered = 'full'
+      }
     }
   }
 
