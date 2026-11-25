@@ -3635,6 +3635,15 @@ button.home-calendar {
   background-color: color-mix(in srgb, var(--bg) 45%, transparent);
   background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--muted) 16%, transparent) 0 1px, transparent 1px 9px);
 }
+/* Today's passed time once more, over the blocks: only the hatching, so a block going on shows how much of it is
+   over while its colour stays as strong as ever. */
+.week-past.week-past-net,
+.zen-past.zen-past-net {
+  z-index: 2;
+  pointer-events: none;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--surface) 40%, transparent) 0 1px, transparent 1px 9px);
+}
 /* Before the calendar starts: nothing there yet, so no hours either. Over the now line too. */
 .week-before {
   position: absolute;
