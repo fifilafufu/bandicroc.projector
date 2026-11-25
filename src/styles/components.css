@@ -3579,15 +3579,6 @@ button.home-calendar {
   background: color-mix(in srgb, var(--block-color) 45%, var(--surface));
   border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
 }
-/* Over: hatched in its own colour, so it reads as done at a glance; drawn over its breaks too, as one pattern, under its text. */
-.block.past::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--block-color) 22%, transparent) 0 1.5px, transparent 1.5px 7px);
-  pointer-events: none;
-}
 .block.past .block-time {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text-2));
 }
@@ -3631,8 +3622,16 @@ button.home-calendar {
   width: calc(var(--block-width) * 100% / var(--week-days, 7));
   top: 0;
   height: calc(var(--block-height) * var(--week-row-height));
-  /* Passed time: dimmed, with faint diagonal hatching. */
+  /* Passed time: dimmed under the blocks; its hatching is the net over them (.past-net). */
   background-color: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+/* Passed time's net: one faint diagonal hatching over the grid, the blocks and their breaks alike, so how much of a
+   block is over shows at a glance. Only lines, so block colours stay as they are. */
+.week-past.past-net,
+.zen-past.past-net {
+  z-index: 2;
+  pointer-events: none;
+  background-color: transparent;
   background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--muted) 16%, transparent) 0 1px, transparent 1px 9px);
 }
 /* Before the calendar starts: nothing there yet, so no hours either. Over the now line too. */

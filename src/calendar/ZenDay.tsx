@@ -353,6 +353,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
                   <span key={hour} className="zen-hour-line" style={{ '--week-row': hour - win.start / 60 } as React.CSSProperties} />
                 ))}
                 <div className="zen-past" style={{ '--block-height': 2 } as React.CSSProperties} />
+                <div className="zen-past past-net" aria-hidden="true" style={{ '--block-height': 2 } as React.CSSProperties} />
                 {nothing && <p className="zen-empty">Nothing in these hours</p>}
                 {shown.map(classBlock)}
                 {shownGoals.map(goalBlock)}
@@ -372,7 +373,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
               </div>
               <div className="zen-column">
                 {pastHours > 0 && <div className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
-                {pastHours > 0 && isToday && <div className="zen-past zen-past-net" aria-hidden="true" style={{ '--block-height': pastHours } as React.CSSProperties} />}
+                {pastHours > 0 && <div className="zen-past past-net" aria-hidden="true" style={{ '--block-height': pastHours } as React.CSSProperties} />}
                 {nothing && <p className="zen-empty">{blank ? `Your calendar starts on ${dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}` : 'A free day'}</p>}
                 {shown.map(classBlock)}
                 {shownGoals.map(goalBlock)}

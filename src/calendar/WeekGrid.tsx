@@ -670,6 +670,10 @@ export function WeekGrid({
             {todayShown && minuteNow > first && (
               <div className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
             )}
+            {pastDays > 0 && <div className="week-past past-net" aria-hidden="true" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
+            {todayShown && minuteNow > first && (
+              <div className="week-past past-net" aria-hidden="true" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
+            )}
             {blankColumns > 0 && (
               <div className={`week-before${blankColumns < columnDays.length ? ' edge' : ''}`} style={{ '--block-width': blankColumns, '--block-height': hours.length - 1 } as React.CSSProperties}>
                 {blankColumns > 1 && <span>Your calendar starts on {dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}</span>}
