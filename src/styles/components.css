@@ -3627,16 +3627,18 @@ button.home-calendar {
   /* Passed time: dimmed under the blocks; its hatching is the net over them (.past-net). */
   background-color: color-mix(in srgb, var(--bg) 45%, transparent);
 }
-/* Passed time's net: one faint diagonal hatching over the grid, the blocks and their breaks alike, so how much of a
-   block is over shows at a glance. Only lines, so block colours stay as they are. */
+/* Passed time's net (PassedNet.tsx): plain vector lines at -45°, evenly apart, over the grid, the blocks and their
+   breaks alike, so how much of a block is over shows at a glance. Only lines, so block colours stay as they are. */
 .week-past.past-net,
 .zen-past.past-net {
   z-index: 2;
+  display: block;
   pointer-events: none;
-  background-color: transparent;
-  /* One small tile with one line corner to corner, repeated: every line drawn the same, none thinner or wider. */
-  background-image: linear-gradient(-45deg, transparent calc(50% - 0.6px), color-mix(in srgb, var(--muted) 16%, transparent) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px));
-  background-size: 9px 9px;
+  background: none;
+  color: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+.zen-past.past-net {
+  width: 100%;
 }
 /* Before the calendar starts: nothing there yet, so no hours either. Over the now line too. */
 .week-before {

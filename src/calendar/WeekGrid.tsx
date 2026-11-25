@@ -32,6 +32,7 @@ import { PresetDialog } from './PresetDialog'
 import { ImportPresetsDialog, StarterDialog } from './StarterDialog'
 import { useBlocks } from './useBlocks'
 import { shifted, useWeekDrag, type Drag, type Span } from './useWeekDrag'
+import { PassedNet } from './PassedNet'
 import { WeekBlock } from './WeekBlock'
 import { useNow, useTestClock } from '../app/dayClock'
 import { clockNow } from '../../shared/clock'
@@ -670,9 +671,9 @@ export function WeekGrid({
             {todayShown && minuteNow > first && (
               <div className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
             )}
-            {pastDays > 0 && <div className="week-past past-net" aria-hidden="true" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
+            {pastDays > 0 && <PassedNet className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
             {todayShown && minuteNow > first && (
-              <div className="week-past past-net" aria-hidden="true" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
+              <PassedNet className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
             )}
             {blankColumns > 0 && (
               <div className={`week-before${blankColumns < columnDays.length ? ' edge' : ''}`} style={{ '--block-width': blankColumns, '--block-height': hours.length - 1 } as React.CSSProperties}>

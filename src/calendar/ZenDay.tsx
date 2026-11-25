@@ -1,3 +1,4 @@
+import { PassedNet } from './PassedNet'
 import { useState } from 'react'
 import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
 import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
@@ -353,7 +354,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
                   <span key={hour} className="zen-hour-line" style={{ '--week-row': hour - win.start / 60 } as React.CSSProperties} />
                 ))}
                 <div className="zen-past" style={{ '--block-height': 2 } as React.CSSProperties} />
-                <div className="zen-past past-net" aria-hidden="true" style={{ '--block-height': 2 } as React.CSSProperties} />
+                <PassedNet className="zen-past" style={{ '--block-height': 2 } as React.CSSProperties} />
                 {nothing && <p className="zen-empty">Nothing in these hours</p>}
                 {shown.map(classBlock)}
                 {shownGoals.map(goalBlock)}
@@ -373,7 +374,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
               </div>
               <div className="zen-column">
                 {pastHours > 0 && <div className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
-                {pastHours > 0 && <div className="zen-past past-net" aria-hidden="true" style={{ '--block-height': pastHours } as React.CSSProperties} />}
+                {pastHours > 0 && <PassedNet className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
                 {nothing && <p className="zen-empty">{blank ? `Your calendar starts on ${dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}` : 'A free day'}</p>}
                 {shown.map(classBlock)}
                 {shownGoals.map(goalBlock)}
