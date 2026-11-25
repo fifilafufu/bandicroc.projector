@@ -668,10 +668,7 @@ export function WeekGrid({
           <div className="week-blocks">
             {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
             {todayShown && minuteNow > first && (
-              <>
-                <div className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
-                <div className="week-past week-past-net" aria-hidden="true" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
-              </>
+              <div className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
             )}
             {blankColumns > 0 && (
               <div className={`week-before${blankColumns < columnDays.length ? ' edge' : ''}`} style={{ '--block-width': blankColumns, '--block-height': hours.length - 1 } as React.CSSProperties}>
