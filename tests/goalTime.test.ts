@@ -29,7 +29,7 @@ describe('goalTimeText', () => {
 
 describe('goalColor', () => {
   it('is the red of a palette of all colours', () => {
-    for (const { name, family } of BLOCK_PALETTES) if (!family) expect(goalColor(name)).toBe(blockColor('red-mid', name))
+    for (const { name, family, fromTheme } of BLOCK_PALETTES) if (!family && !fromTheme) expect(goalColor(name)).toBe(blockColor('red-mid', name))
   })
   it('is the complement in a palette of one family, so it stands out', () => {
     for (const { name, family } of BLOCK_PALETTES) if (family) expect(goalColor(name)).toBe(paletteAccent(name).dark.accent)

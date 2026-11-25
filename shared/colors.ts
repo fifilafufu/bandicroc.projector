@@ -49,38 +49,57 @@ const YELLOW_TURN = -0.035
 const INK_MIX = 0.78
 const INK_MAX = 0.98
 const INK_CONTRAST = 4.5
-/** Where each hue sits on the colour circle (in turns), for the palette made from a theme. */
-const HUE_TURNS = [0, 28, 46, 125, 170, 212, 268, 325].map((d) => d / 360)
-/** How far the other hues lean toward the theme's own (a part of its distance from the nearest hue). */
-const THEME_LEAN = 0.35
-/** Block colours stay strong: the theme's colour strength and lightness are kept inside these. */
-const THEME_SATURATION = [0.5, 0.75]
-const THEME_LIGHTNESS = [0.52, 0.64]
+/**
+ * The eight colours of the palette made from a theme, as steps around its accent: how far round the colour circle (in
+ * turns) and how much lighter or darker. Close enough to read as the theme, far enough apart to tell blocks apart.
+ */
+const THEME_STEPS: [number, number][] = [
+  [-0.075, 0.04],
+  [-0.05, -0.1],
+  [-0.025, 0.09],
+  [0, 0],
+  [0.025, -0.07],
+  [0.05, 0.1],
+  [0.075, -0.03],
+  [0.1, 0.05]
+]
+/** Blocks must stand out from the page and keep some colour: the accent's strength and lightness are kept inside these. */
+const THEME_SATURATION = [0.4, 0.85]
+const THEME_LIGHTNESS = [0.4, 0.74]
 /** An accent weaker than this is a grey: it says nothing about colour, so the set is Classic's. */
 const GREY = 0.12
 export const THEME_PALETTE = 'My theme'
 
-/**
- * The eight colours of the palette made from a theme: every hue with the strength and lightness of the theme's accent
- * (kept strong), leaning a little toward it, and the accent itself in the place of its nearest hue.
- */
+const themeHsl = (accent: string): [number, number, number] | null => {
+  if (!/^#[0-9a-f]{6}$/i.test(accent)) return null
+  const hsl = toHsl(accent)
+  return hsl[1] < GREY ? null : hsl
+}
+
+/** The eight colours of the palette made from a theme: the accent and its neighbours on the colour circle, at about its strength and lightness. */
 export function themeMids(accent: string): string[] {
-  if (!/^#[0-9a-f]{6}$/i.test(accent)) return [...BLOCK_PALETTES[0].mids]
-  const [h, s, l] = toHsl(accent)
-  if (s < GREY) return [...BLOCK_PALETTES[0].mids]
+  const hsl = themeHsl(accent)
+  if (!hsl) return [...BLOCK_PALETTES[0].mids]
+  const [h, s, l] = hsl
   const clamp = (v: number, [lo, hi]: number[]) => Math.min(hi, Math.max(lo, v))
   const saturation = clamp(s, THEME_SATURATION)
   const light = clamp(l, THEME_LIGHTNESS)
-  const apart = (t: number) => ((h - t + 1.5) % 1) - 0.5
-  const nearest = HUE_TURNS.reduce((best, t, i) => (Math.abs(apart(t)) < Math.abs(apart(HUE_TURNS[best])) ? i : best), 0)
-  const lean = apart(HUE_TURNS[nearest]) * THEME_LEAN
-  return HUE_TURNS.map((t, i) => fromHsl([(i === nearest ? h : t + lean + 1) % 1, saturation, light]))
+  return THEME_STEPS.map(([turn, step]) => fromHsl([(h + turn + 1) % 1, saturation, clamp(light + step, [0.34, 0.8])]))
+}
+
+/** The opposite of the theme's accent, for goals, so they stand out from blocks of its colours. Null for a grey accent. */
+function themeComplement(accent: string): string | undefined {
+  const hsl = themeHsl(accent)
+  if (!hsl) return undefined
+  return fromHsl([(hsl[0] + 0.5) % 1, 0.6, 0.5])
 }
 
 /** Sets the palette made from a theme to that theme's accent. */
 export function applyThemePalette(accent: string): void {
   const palette = BLOCK_PALETTES.find((p) => p.fromTheme)
-  if (palette) palette.mids = themeMids(accent)
+  if (!palette) return
+  palette.mids = themeMids(accent)
+  palette.complement = themeComplement(accent)
 }
 
 export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
@@ -146,7 +165,9 @@ const withInk = (accent: string) => ({ accent, ink: contrast(accent, ACCENT_DARK
 
 /** The accent of the app with a palette, on a dark and a light background: neutral, or the opposite of a colour family. */
 export function paletteAccent(paletteName: string) {
-  const complement = BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement
+  const palette = BLOCK_PALETTES.find((p) => p.name === paletteName)
+  // The palette made from a theme never changes the app's accent: it comes from that accent.
+  const complement = palette?.fromTheme ? undefined : palette?.complement
   return {
     dark: withInk(complement ?? NEUTRAL_ON_DARK),
     light: withInk(complement ? mix(complement, '#000000', COMPLEMENT_ON_LIGHT_MIX) : NEUTRAL_ON_LIGHT)
@@ -158,12 +179,18 @@ export function goalColor(paletteName: string): string {
   return BLOCK_PALETTES.find((p) => p.name === paletteName)?.complement ?? blockColor('red-mid', paletteName)
 }
 
-/** Text for a block: a very dark or very light tint of its own colour, whichever reads better. */
+/** The lightest or darkest tint of `color` toward `target` it needs to read on it, or null when even the last one doesn't. */
+function inkToward(color: string, target: string): string | null {
+  for (let amount = INK_MIX; amount <= INK_MAX + 1e-9; amount += 0.02) {
+    const ink = mix(color, target, amount)
+    if (contrast(color, ink) >= INK_CONTRAST) return ink
+  }
+  return null
+}
+
+/** Text for a block: a very light tint of its own colour when that reads (4.5:1), else a very dark one. */
 export function blockInk(color: string): string {
-  const target = contrast(color, '#000000') >= contrast(color, '#ffffff') ? '#000000' : '#ffffff'
-  let amount = INK_MIX
-  while (amount < INK_MAX && contrast(color, mix(color, target, amount)) < INK_CONTRAST) amount += 0.02
-  return mix(color, target, amount)
+  return inkToward(color, '#ffffff') ?? inkToward(color, '#000000') ?? mix(color, contrast(color, '#000000') >= contrast(color, '#ffffff') ? '#000000' : '#ffffff', INK_MAX)
 }
 
 function toHsl(hex: string): [number, number, number] {
