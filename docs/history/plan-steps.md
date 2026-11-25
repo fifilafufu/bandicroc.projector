@@ -347,6 +347,9 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 ## To do / known issues
 
+- [x] **No notification heard or seen during a full-screen game.** The notifications were sent (Windows' notification list had them), but Focus assist hides notices and keeps them quiet while a game or full-screen app is in front.
+  *Fix:* the app plays its own chime with each notification (Settings → Calendar → Play a sound, `notificationSound`, on by default), with the Windows notice silent so there's no double sound; the window plays it without a click first (`autoplayPolicy`).
+
 - [x] **A cancelled block vanishes when a short block touches it.** Polish 10:00–11:30 set to Didn't happen disappeared because Chores 1 at 10:00–10:20 overlapped its start.
   *Fix:* a cancelled block hides outside Edit calendar only when blocks or key dates cover at least half its time (`coveredCancelled` in `shared/blocks.ts`); otherwise it shows, faint and "cancelled".
 

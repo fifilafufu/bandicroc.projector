@@ -100,6 +100,8 @@ export interface Api {
   watchMainFolders(mainFolders: string[]): Promise<void>
   /** Returns a function that removes the listener. */
   onFolderChanged(listener: () => void): () => void
+  /** A notification just went out with the app's own chime on: play it. */
+  onChime(listener: () => void): () => void
   /** Full path of a file or folder dropped onto the window. */
   pathForDropped(file: File): string
 }

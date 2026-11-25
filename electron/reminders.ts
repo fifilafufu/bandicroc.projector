@@ -11,8 +11,13 @@ const sent = new Set<string>()
 // A notification that's collected too early loses its click.
 const showing = new Set<Notification>()
 
-function show(title: string, body: string): void {
-  const notification = new Notification({ title, body })
+/**
+ * Shows a Windows notification. With the app's own chime on, the notice itself is silent (no sound twice) and every
+ * window plays the chime, which is heard even when Focus assist keeps notices quiet in a full-screen game.
+ */
+function show(title: string, body: string, chime: boolean): void {
+  const notification = new Notification({ title, body, silent: chime })
+  if (chime) for (const win of BrowserWindow.getAllWindows()) win.webContents.send('reminder:chime')
   const done = () => showing.delete(notification)
   showing.add(notification)
   notification.on('close', done)
@@ -28,7 +33,7 @@ function show(title: string, body: string): void {
 
 async function check(): Promise<void> {
   const settings = await loadSettings()
-  const { notifications, breakNotifications, daysOff, calendarBeginsOn } = settings
+  const { notifications, breakNotifications, notificationSound, daysOff, calendarBeginsOn } = settings
   applyClock(settings)
   if ((!notifications && !breakNotifications) || !Notification.isSupported()) return
   const [{ blocks, presets }, classes, goals] = await Promise.all([loadBlocks(), loadClasses(), loadGoals()])
@@ -41,7 +46,7 @@ async function check(): Promise<void> {
   for (const { key, title, body } of due) {
     if (sent.has(key)) continue
     sent.add(key)
-    show(title, body)
+    show(title, body, notificationSound !== false)
   }
 }
 

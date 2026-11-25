@@ -33,6 +33,8 @@ export function SettingsDialog({
   mainFolders,
   notifications,
   breakNotifications,
+  notificationSound,
+  onNotificationSoundChange,
   latitude,
   onLatitudeChange,
   nights,
@@ -57,6 +59,8 @@ export function SettingsDialog({
   mainFolders: string[]
   notifications: boolean
   breakNotifications: boolean
+  notificationSound: boolean
+  onNotificationSoundChange: (on: boolean) => void
   latitude: number
   onLatitudeChange: (latitude: number) => void
   nights: ZenNights
@@ -177,6 +181,8 @@ export function SettingsDialog({
             onNotificationsChange={onNotificationsChange}
             breakNotifications={breakNotifications}
             onBreakNotificationsChange={onBreakNotificationsChange}
+            notificationSound={notificationSound}
+            onNotificationSoundChange={onNotificationSoundChange}
             clock={clock}
             onClockChange={onClockChange}
           />
@@ -302,6 +308,8 @@ function CalendarSettings({
   onNightsChange,
   notifications,
   breakNotifications,
+  notificationSound,
+  onNotificationSoundChange,
   onNotificationsChange,
   onBreakNotificationsChange
 }: {
@@ -311,6 +319,8 @@ function CalendarSettings({
   onNightsChange: (nights: ZenNights) => void
   notifications: boolean
   breakNotifications: boolean
+  notificationSound: boolean
+  onNotificationSoundChange: (on: boolean) => void
   onNotificationsChange: (on: boolean) => void
   onBreakNotificationsChange: (on: boolean) => void
   clock: ClockSettings
@@ -407,6 +417,11 @@ function CalendarSettings({
         <input type="checkbox" checked={breakNotifications} onChange={(e) => onBreakNotificationsChange(e.target.checked)} />
         Break notifications
         <Help>When a break inside a block starts and when it ends, while the app is open.</Help>
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={notificationSound} disabled={!notifications && !breakNotifications} onChange={(e) => onNotificationSoundChange(e.target.checked)} />
+        Play a sound
+        <Help>The app chimes with each notification. You hear it even in a full-screen game, where Windows Focus assist hides notifications and keeps them quiet (they wait in the Action Center).</Help>
       </label>
     </section>
   )

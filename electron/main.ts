@@ -147,7 +147,9 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      // The notification chime plays while another app (a game) is in front, with no click in the app first.
+      autoplayPolicy: 'no-user-gesture-required'
     }
   })
 

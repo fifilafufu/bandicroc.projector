@@ -24,6 +24,7 @@ import { Viewer } from '../screens/Viewer'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import { cleanLatitude } from '../../shared/sun'
 import { setDevMode, useDayMinute } from './dayClock'
+import { playChime } from './chime'
 import { pressed, setShortcutMap } from './shortcuts'
 import { dialogOpen, useWindowKeys } from './keys'
 
@@ -145,6 +146,9 @@ export function App() {
   useEffect(() => {
     void window.api.setZenOpen(zenOpen)
   }, [zenOpen])
+
+  // A notification went out with the app's own chime on.
+  useEffect(() => window.api.onChime(playChime), [])
 
   useEffect(() => {
     window.api.getSettings().then(setSettings)
@@ -442,7 +446,7 @@ export function App() {
             </main>
           </div>
         )}
-        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} clock={{ timeFormat: settings.timeFormat, timeZone: settings.timeZone, weekStart: settings.weekStart }} onClockChange={(patch) => void saveSettings(patch)} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} notificationSound={settings.notificationSound} onNotificationSoundChange={(notificationSound) => void saveSettings({ notificationSound })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} clock={{ timeFormat: settings.timeFormat, timeZone: settings.timeZone, weekStart: settings.weekStart }} onClockChange={(patch) => void saveSettings(patch)} onClose={closeSettings} />}
         {savingDocTheme && current.name === 'viewer' && docColors && themes && themeId && (
           <SaveDocThemeDialog
             colors={docColors}

@@ -145,6 +145,7 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.folderNames !== 'object' || settings.folderNames === null || Array.isArray(settings.folderNames)) settings.folderNames = {}
   if (!Array.isArray(settings.hiddenNames)) settings.hiddenNames = []
   if (typeof settings.hideDaysOff !== 'boolean') settings.hideDaysOff = false
+  if (typeof settings.notificationSound !== 'boolean') settings.notificationSound = DEFAULT_SETTINGS.notificationSound
   if (!TIME_FORMATS.includes(settings.timeFormat)) settings.timeFormat = DEFAULT_SETTINGS.timeFormat
   if (!isTimeZone(settings.timeZone)) settings.timeZone = null
   if (!WEEK_STARTS.includes(settings.weekStart)) settings.weekStart = DEFAULT_SETTINGS.weekStart

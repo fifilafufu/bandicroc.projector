@@ -53,6 +53,11 @@ const api: Api = {
     ipcRenderer.on('folder:changed', handler)
     return () => ipcRenderer.removeListener('folder:changed', handler)
   },
+  onChime: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('reminder:chime', handler)
+    return () => ipcRenderer.removeListener('reminder:chime', handler)
+  },
   pathForDropped: (file) => webUtils.getPathForFile(file)
 }
 

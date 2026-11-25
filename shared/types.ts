@@ -83,6 +83,8 @@ export interface Settings {
   notifications: boolean
   /** A Windows notification when a break inside a block starts and ends, while the app is open. Its own switch. */
   breakNotifications: boolean
+  /** The app's own chime with each notification, heard even when Windows keeps its notices quiet (Focus assist in a full-screen game). */
+  notificationSound: boolean
   /** Interface size: 1 is 100%. */
   uiScale: number
   /** Light or dark for Classic: following Windows, or always one. Other themes have their own. */
@@ -157,6 +159,7 @@ export const DEFAULT_SETTINGS: Settings = {
   blockPalette: 'Classic',
   notifications: true,
   breakNotifications: true,
+  notificationSound: true,
   uiScale: 1,
   themeMode: 'system',
   themeId: 'classic',
