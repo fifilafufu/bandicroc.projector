@@ -1,3 +1,4 @@
+import { useOpenOnDouble } from './useOpenOnDouble'
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
@@ -136,6 +137,7 @@ export function WeekGrid({
   const [editMode, setEditMode] = useState(false)
   /** The class open to read. */
   const [details, setDetails] = useState<CalendarClass | null>(null)
+  const opener = useOpenOnDouble(setDetails)
   const [moveMode, setMoveMode] = useState(0)
   const { mode } = MOVE_MODES[moveMode]
   const [clearing, setClearing] = useState(false)
@@ -694,7 +696,8 @@ export function WeekGrid({
                   circle={!item.cancelled && countsAsLesson(item.block, presets)}
                   editMode={editMode}
                   onPress={(e, kind) => pressBlock(e, item, kind)}
-                  onOpen={() => setDetails(item)}
+                  onOpen={() => opener.click(item)}
+                  onFire={() => opener.double(item)}
                   onEdit={() => setEditing({ draft: item.block, item })}
                   onAdvance={() => edits.advance(item)}
                   inside={bandsIn(item)}

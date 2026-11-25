@@ -23,6 +23,7 @@ export function WeekBlock({
   onPress,
   onOpen,
   onEdit,
+  onFire,
   onAdvance,
   onLate,
   inside
@@ -41,6 +42,8 @@ export function WeekBlock({
   onPress: (e: React.PointerEvent, kind: Drag['kind']) => void
   onOpen: () => void
   onEdit: () => void
+  /** Double-click outside Edit calendar: opens its link or first file. */
+  onFire: () => void
   onAdvance: () => void
   /** The choice on the circle once the block is over. */
   onLate: (choice: LateChoice) => void
@@ -65,7 +68,7 @@ export function WeekBlock({
       title={`${classTitle(shownTitle(block), topic)}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${early === null ? '' : `, done early at ${timeLabel(early)}`}${note ? `, ${note}` : ''}`}
       onPointerDown={editMode ? (e) => onPress(e, 'move') : undefined}
       onClick={editMode ? undefined : onOpen}
-      onDoubleClick={editMode ? onEdit : undefined}
+      onDoubleClick={editMode ? onEdit : onFire}
       onKeyDown={(e) => e.key === 'Enter' && (editMode ? onEdit() : onOpen())}
     >
       {resizable && <span className="block-edge block-edge-start" onPointerDown={(e) => onPress(e, 'resize-start')} />}

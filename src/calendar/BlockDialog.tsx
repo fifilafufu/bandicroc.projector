@@ -316,12 +316,15 @@ export function BlockDialog({
   /** "Every block" was on for the clicked block and is turned off here with another topic typed: only this block (and its Repeat for) gets that one. */
   const topicOverride = !topicEvery && item?.topicFromBlock === true && topic.trim() !== '' && topicChanged
 
+  /** "Every block from now on" starts on this block, or today when this block is still to come. */
+  const everyFrom = item ? (item.date < dayKey(clockNow()) ? item.date : dayKey(clockNow())) : ''
+
   /** The block's "Every block" topic as set here, like its link. */
   function everyTopic(): { topic?: BlockTopic } {
     if (!item || block.date || repeat === 'once') return block.topic && repeat !== 'once' ? { topic: block.topic } : {}
     if (topicEvery) {
       if (!topic.trim()) return {}
-      const from = block.topic && block.topic.from < item.date ? block.topic.from : item.date
+      const from = block.topic && block.topic.from < everyFrom ? block.topic.from : everyFrom
       return { topic: { text: topic.trim(), from } }
     }
     if (item.topicFromBlock && !topicOverride) return {}
@@ -330,7 +333,7 @@ export function BlockDialog({
 
   /** What "Every block" does to the topic, said beside it; empty when it has nothing to say. */
   function everyTopicText(): string {
-    if (topicEvery && repeat !== 'once') return topic.trim() ? `“${topic.trim()}” shows on every block from ${dayLabel(item!.date, clockNow())} on, with no end. A block with a topic or files of its own keeps them.` : 'Type a topic to put on every block.'
+    if (topicEvery && repeat !== 'once') return topic.trim() ? `“${topic.trim()}” shows on every block from ${dayLabel(everyFrom, clockNow())} on, with no end. A block with a topic or files of its own keeps them.` : 'Type a topic to put on every block.'
     if (!item?.topicFromBlock || !item.topic) return ''
     if (!topic.trim()) return `“${item.topic}” comes off every block.`
     if (topicOverride) return `Only this block gets this topic${following > 0 ? ` (and ${following} more)` : ''}; the others keep “${item.topic}”.`
@@ -342,7 +345,7 @@ export function BlockDialog({
     if (!item || block.date || repeat === 'once') return block.link && repeat !== 'once' ? { link: block.link } : {}
     if (linkEvery) {
       if (!linkNow) return {}
-      const from = block.link && block.link.from < item.date ? block.link.from : item.date
+      const from = block.link && block.link.from < everyFrom ? block.link.from : everyFrom
       return { link: { ...linkNow, from } }
     }
     // Turned off on a block that had it: it stops; a different link typed here is only this block's, and it goes on.
@@ -365,7 +368,7 @@ export function BlockDialog({
   /** What "Every block" does to the link, said under it; empty when it has nothing to say. */
   function everyLinkText(): string {
     const name = (link: { label: string; url: string }) => `“${link.label || link.url}”`
-    if (linkEvery && repeat !== 'once') return linkNow ? `${name(linkNow)} shows on every block from ${dayLabel(item!.date, clockNow())} on, with no end. A block with a link of its own keeps it.` : 'Type a link to put on every block.'
+    if (linkEvery && repeat !== 'once') return linkNow ? `${name(linkNow)} shows on every block from ${dayLabel(everyFrom, clockNow())} on, with no end. A block with a link of its own keeps it.` : 'Type a link to put on every block.'
     if (!item?.linkFromBlock || !item.link) return ''
     if (!linkNow) return `${name(item.link)} comes off every block.`
     if (linkOverride) return `Only this block gets this link${linkFollowing > 0 ? ` (and ${linkFollowing} more)` : ''}; the others keep ${name(item.link)}.`

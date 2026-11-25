@@ -1,3 +1,4 @@
+import { useOpenOnDouble } from './useOpenOnDouble'
 import { PassedNet } from './PassedNet'
 import { useState } from 'react'
 import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
@@ -78,6 +79,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
   const goalFile = useGoalFile()
   const [dayOffset, setDayOffset] = useState(0)
   const [details, setDetails] = useState<CalendarClass | null>(null)
+  const opener = useOpenOnDouble(setDetails)
   const [showingTime, setShowingTime] = useState(false)
   /** Test time and Test date (dev only, TestClock). */
   const { testMinute, testDate } = useTestClock()
@@ -188,7 +190,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
         role="button"
         tabIndex={0}
         title={`${classTitle(shownTitle(block), shownTopic(item))}, ${timeLabel(item.start)}–${timeLabel(item.end)}${item.cancelled ? '' : breaksText(block.breaks, item.start, item.end)}${early === null ? '' : `, done early at ${timeLabel(early)}`}${note ? `, ${note}` : ''}`}
-        onClick={() => setDetails(item)}
+        onClick={() => opener.click(item)}
+        onDoubleClick={() => opener.double(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
         {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} />}
