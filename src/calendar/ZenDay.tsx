@@ -238,7 +238,6 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
   const nowLine = (rows: number) => (
     <div className="week-now" style={{ '--block-day': 0, '--block-top': rows } as React.CSSProperties}>
       <span className="week-now-time">{timeLabel(minuteNow)}</span>
-      <span className="week-now-dot" />
     </div>
   )
 

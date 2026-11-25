@@ -724,7 +724,6 @@ export function WeekGrid({
             {nowShown && (
               <div className="week-now" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-top': (minuteNow - first) / 60 } as React.CSSProperties}>
                 <span className="week-now-time">{timeLabel(minuteNow)}</span>
-                <span className="week-now-dot" />
               </div>
             )}
             {chosen && !drag?.moved && (
