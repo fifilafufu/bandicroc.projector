@@ -1,3 +1,4 @@
+import { tickStamp } from '../app/dayClock'
 import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
 import { advanceClass, applyMove, lateClass, type LateChoice, changeClass, classesInWeek, moveClass, sameSeries, sharedDetails, joinNamed, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
@@ -164,7 +165,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
 
     /** The next state of a class's circle: not started, started, done. */
     advance(item: CalendarClass) {
-      changeClasses(advanceClass(classes, item, new Date().toISOString()))
+      changeClasses(advanceClass(classes, item, tickStamp()))
     },
     /** The choice on the circle of a class that is over. */
     late(item: CalendarClass, choice: LateChoice) {

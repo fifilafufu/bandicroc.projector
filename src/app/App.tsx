@@ -24,7 +24,7 @@ import { categoryLabel, Home } from '../screens/Home'
 import { Viewer } from '../screens/Viewer'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import { cleanLatitude } from '../../shared/sun'
-import { setDevMode, useDayMinute } from './dayClock'
+import { setDevMode, useDayMinute, tickStamp } from './dayClock'
 import { playChime } from './chime'
 import { pressed, setShortcutMap } from './shortcuts'
 import { dialogOpen, useWindowKeys } from './keys'
@@ -339,7 +339,7 @@ export function App() {
   const onDone = useCallback(async () => {
     if (doneRef) {
       const records = await window.api.getClasses()
-      await window.api.saveClasses(markClassDone(records, doneRef, new Date().toISOString()))
+      await window.api.saveClasses(markClassDone(records, doneRef, tickStamp()))
     }
     await saveSettings({ lastOpen: null })
     goBack()

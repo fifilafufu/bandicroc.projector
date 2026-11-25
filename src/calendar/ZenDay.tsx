@@ -9,7 +9,7 @@ import { hourLabel, hourMarks, weekDays } from '../../shared/week'
 import { moonSky } from '../../shared/moon'
 import { cleanLatitude, sunClock } from '../../shared/sun'
 import { calmLine, cleanBreath, clockHour, dayShift, dayStatus, nowWindow, skyBodies, windowHours, zenColors, type SceneColors } from '../../shared/zen'
-import { useTestClock } from '../app/dayClock'
+import { useTestClock, tickStamp } from '../app/dayClock'
 import { BackIcon, FileIcon, FlipIcon, ForwardIcon, LinkIcon } from '../components/icons'
 import { fileName, useGoalFile } from './files'
 import { Toast, UndoToast, UNDO_TOAST_MS, useToast } from '../components/Toast'
@@ -208,7 +208,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
           <ProgressCircle
             progress={item}
             name={classTitle(shownTitle(block), shownTopic(item))}
-            onClick={() => changeClasses(advanceClass(classes, item, new Date().toISOString()))}
+            onClick={() => changeClasses(advanceClass(classes, item, tickStamp()))}
             late={hasPassed(item.shownOn, item.end, today, minuteNow) ? lateTimes(item) : undefined}
             onLate={(choice) => {
               changeClasses(lateClass(classes, item, choice))
@@ -372,6 +372,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
               </div>
               <div className="zen-column">
                 {pastHours > 0 && <div className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
+                {pastHours > 0 && isToday && <div className="zen-past zen-past-net" aria-hidden="true" style={{ '--block-height': pastHours } as React.CSSProperties} />}
                 {nothing && <p className="zen-empty">{blank ? `Your calendar starts on ${dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}` : 'A free day'}</p>}
                 {shown.map(classBlock)}
                 {shownGoals.map(goalBlock)}

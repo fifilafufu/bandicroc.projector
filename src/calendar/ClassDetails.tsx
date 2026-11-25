@@ -50,6 +50,10 @@ export function ClassDetails({
   const until = item.cancelled ? null : minutesUntil(item.shownOn, item.start, now)
   const state = item.cancelled ? 'cancelled' : marked ? progressState(item) : null
   const hasMaterials = item.link !== undefined || (item.files?.length ?? 0) > 0
+  // Blocks shown as breaks inside this one count as its breaks, as in Time per block.
+  const withInside = { ...item, block: { ...block, breaks: [...(block.breaks ?? []), ...inside.map((b) => ({ title: '', start: b.start - item.start, minutes: b.end - b.start }))] } }
+  const didMinutes = did ? actualMinutes(withInside) : 0
+  const didPaused = did ? Math.max(0, did.to - did.from - didMinutes) : 0
   const paused = item.cancelled ? 0 : [...breaksIn(block.breaks, item.start, item.end), ...inside].reduce((sum, b) => sum + b.end - b.start, 0)
 
   return (
@@ -89,7 +93,8 @@ export function ClassDetails({
                   />
                 ) : (
                   <span className="class-time">
-                    {timeLabel(did.from)}–{timeLabel(did.to)} · {lengthLabel(actualMinutes(item)) || '0 min'}
+                    {timeLabel(did.from)}–{timeLabel(did.to)} · {lengthLabel(didMinutes) || '0 min'}
+                    {didPaused > 0 && ` (${lengthLabel(didPaused)} of breaks left out)`}
                     {onTimes && (
                       <button className="btn btn-small btn-ghost class-did-change" type="button" onClick={() => setChanging(true)} title="Change when it really started and was done">
                         <PencilIcon /> Change

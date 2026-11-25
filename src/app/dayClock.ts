@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { sunClock } from '../../shared/sun'
-import { clockNow } from '../../shared/clock'
+import { clockNow, fromWall } from '../../shared/clock'
 
 /**
  * Test time and Test date (dev mode only, never saved), shared by the Week and Zen views and the day themes.
@@ -51,6 +51,17 @@ export function setTestDate(date: Date | null): void {
 const realMinute = (): number => {
   const now = clockNow()
   return now.getHours() * 60 + now.getMinutes()
+}
+
+/**
+ * The moment a tick is stamped with: now, or today at the Test time while one is set, so ticks made
+ * in dev mode match the "now" the calendar shows.
+ */
+export function tickStamp(): string {
+  if (testMinute === null) return new Date().toISOString()
+  const wall = clockNow()
+  wall.setHours(Math.floor(testMinute / 60), testMinute % 60, 0, 0)
+  return new Date(fromWall(wall)).toISOString()
 }
 
 /** The test values as they change, and a tick every 15 seconds for the real time. */
