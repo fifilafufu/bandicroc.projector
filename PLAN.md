@@ -69,7 +69,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Block parts: Repeats for the whole block, delete choices** Repeats, drags and deletes work on every part of a block (`shared/series.ts`).
 - [x] **All settings in one file** Export everything, import it whole or by part (`shared/backup.ts`).
 - [x] **Reset everything: pick which app folders go** Tick boxes for the three app folders (`resetFoldersToRemove`).
-- [ ] **Theme follows the document** In the viewer, the app wears the open file's colours, and Save colours as theme keeps them (`shared/docTheme.ts`).
+- [x] **Theme follows the document** In the viewer, the app wears the open file's colours, and Save colours as theme keeps them (`shared/docTheme.ts`).
 - [ ] **Reopen where I left off, Done ticks the block** The last file reopens where left; Done at its end ticks its block.
 - [ ] **Late ticks and a Did line; Select with Ctrl and Shift** Built; checks to do.
 - [ ] **Shows as a break, spread before, delete all times** Built; checks to do.
