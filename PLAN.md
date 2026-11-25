@@ -74,7 +74,7 @@ Not part of the MVP. Picked up only when asked for.
 - [ ] **Late ticks and a Did line; Select with Ctrl and Shift** Built; checks to do.
 - [ ] **Shows as a break, spread before, delete all times** Built; checks to do.
 - [ ] **Same note, link and folder for every block of a name** A tick box in the block dialog shares them across separately made blocks of one name; one run of files (`byName`). Built; checks to do.
-- [ ] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`). Built; checks to do.
+- [x] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`).
 - [x] **My time zone** Live on a chosen time zone; now, today and ticks follow it, blocks keep their times (`timeZone`, `ZonePicker.tsx`).
 - [x] **Week starts on any day** Any of the seven days starts the Week grid, month calendars, Time per block and moves from now on (`weekStart`).
 - [x] **Month view** Weeks of days listing key dates and blocks as coloured chips, "+N more", a click opens the week (`MonthView.tsx`).
