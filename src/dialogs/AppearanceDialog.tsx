@@ -69,6 +69,8 @@ export function AppearanceDialog({
   onZenThemeChange,
   docTheme,
   onDocThemeChange,
+  blockTextPanel,
+  onBlockTextPanelChange,
   aeroGloss,
   onAeroGlossChange,
   aeroZen,
@@ -97,6 +99,9 @@ export function AppearanceDialog({
   /** Theme follows the document: in the viewer, the app takes the open file's colours. */
   docTheme: boolean
   onDocThemeChange: (on: boolean) => void
+  /** Block text in the panel colour on every block. */
+  blockTextPanel: boolean
+  onBlockTextPanelChange: (on: boolean) => void
   /** Aero glass on every theme. */
   aeroGloss: boolean
   onAeroGlossChange: (on: boolean) => void
@@ -395,6 +400,11 @@ export function AppearanceDialog({
               <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />
               Theme follows the document
               <Help>While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme’s fonts and shape. A black-and-white file gives a black-and-white look. Everywhere else it goes back to the theme picked above.</Help>
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={blockTextPanel} onChange={(e) => onBlockTextPanelChange(e.target.checked)} />
+              Block text in the panel colour
+              <Help>Every block on the calendar takes the colour of the panels as its text: white on a light theme, dark on a dark one, following the time of day. On pale blocks it can be hard to read. Off, every block has dark text in a shade of its own colour.</Help>
             </label>
             <label className="check-row">
               <input type="checkbox" checked={aeroGloss} onChange={(e) => onAeroGlossChange(e.target.checked)} />

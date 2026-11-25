@@ -64,6 +64,8 @@ export interface Settings {
   devMode: boolean
   /** Theme follows the document: in the viewer, the app wears colours taken from the open file. */
   docTheme: boolean
+  /** Block text in the panel colour of the theme on screen, on every block; off, every block has a dark tint of its own colour (a light one where dark can't be read). */
+  blockTextPanel: boolean
   /** Aero glass on every theme: the gloss finish (shared/finish.ts) on whichever theme is picked. */
   aeroGloss: boolean
   /** On the Aero look, zen draws its smooth glossy scenes; off, the pixel-art scenes. */
@@ -149,6 +151,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fillGrows: false,
   devMode: false,
   docTheme: false,
+  blockTextPanel: false,
   aeroGloss: false,
   aeroZen: true,
   lastOpen: null,

@@ -20,7 +20,7 @@ export const BACKUP_PARTS: { part: BackupPart; name: string; holds: string }[] =
 
 /** The settings each part carries. The calendar's own settings travel in its plan. */
 const PART_SETTINGS: Record<Exclude<BackupPart, 'calendar' | 'goals'>, (keyof Settings)[]> = {
-  appearance: ['themeMode', 'themeId', 'uiScale', 'categoryView', 'fileSort', 'pdfSidebar', 'fillGrows', 'calendarView', 'zenScene', 'zenZoom', 'zenNights', 'zenFlip', 'zenTheme', 'docTheme', 'aeroGloss', 'aeroZen', 'breath', 'latitude', 'hideDaysOff', 'timeFormat', 'timeZone', 'weekStart'],
+  appearance: ['themeMode', 'themeId', 'uiScale', 'categoryView', 'fileSort', 'pdfSidebar', 'fillGrows', 'calendarView', 'zenScene', 'zenZoom', 'zenNights', 'zenFlip', 'zenTheme', 'docTheme', 'blockTextPanel', 'aeroGloss', 'aeroZen', 'breath', 'latitude', 'hideDaysOff', 'timeFormat', 'timeZone', 'weekStart'],
   shortcuts: ['shortcuts'],
   folders: ['mainFolders', 'folderNames', 'hiddenNames', 'appFolder', 'notesNames'],
   other: ['ownerName', 'notifications', 'breakNotifications', 'notificationSound', 'toursSeen']

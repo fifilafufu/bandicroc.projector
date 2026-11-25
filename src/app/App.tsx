@@ -117,8 +117,8 @@ export function App() {
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
   const mode = cleanThemeMode(settings?.themeMode)
   const windowsDark = useWindowsDark()
-  // Block text takes the panel colour of the theme on screen wherever it reads, set before the calendar renders.
-  applyInkPanel(themeId && palette && themes ? shownPanel({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark }) : null)
+  // With "Block text in the panel colour", every block's text is the panel colour of the theme on screen, set before the calendar renders.
+  applyInkPanel(settings?.blockTextPanel && themeId && palette && themes ? shownPanel({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark }) : null)
   const lastSide = useRef<{ themeId: string; side: boolean; minute: number } | null>(null)
   const switchTimer = useRef<number>(undefined)
   useLayoutEffect(() => {
@@ -487,6 +487,8 @@ export function App() {
             onZenThemeChange={(zenTheme) => void saveSettings({ zenTheme })}
             docTheme={settings.docTheme}
             onDocThemeChange={(docTheme) => void saveSettings({ docTheme })}
+            blockTextPanel={settings.blockTextPanel}
+            onBlockTextPanelChange={(blockTextPanel) => void saveSettings({ blockTextPanel })}
             aeroGloss={settings.aeroGloss}
             onAeroGlossChange={(aeroGloss) => void saveSettings({ aeroGloss })}
             aeroZen={settings.aeroZen}

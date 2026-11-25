@@ -154,6 +154,7 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows
   if (typeof settings.devMode !== 'boolean') settings.devMode = DEFAULT_SETTINGS.devMode
   if (typeof settings.docTheme !== 'boolean') settings.docTheme = DEFAULT_SETTINGS.docTheme
+  if (typeof settings.blockTextPanel !== 'boolean') settings.blockTextPanel = DEFAULT_SETTINGS.blockTextPanel
   if (typeof settings.aeroGloss !== 'boolean') settings.aeroGloss = DEFAULT_SETTINGS.aeroGloss
   if (typeof settings.aeroZen !== 'boolean') settings.aeroZen = DEFAULT_SETTINGS.aeroZen
   const last = settings.lastOpen as Partial<NonNullable<Settings['lastOpen']>> | null | undefined

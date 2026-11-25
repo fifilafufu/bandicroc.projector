@@ -188,9 +188,9 @@ function inkToward(color: string, target: string): string | null {
   return null
 }
 
-/** Text for a block: a very light tint of its own colour when that reads (4.5:1), else a very dark one. */
+/** Text for a block: a very dark tint of its own colour, the same on every block; a very light one only where dark can't reach 4.5:1. */
 export function blockInk(color: string): string {
-  return inkToward(color, '#ffffff') ?? inkToward(color, '#000000') ?? mix(color, contrast(color, '#000000') >= contrast(color, '#ffffff') ? '#000000' : '#ffffff', INK_MAX)
+  return inkToward(color, '#000000') ?? inkToward(color, '#ffffff') ?? mix(color, contrast(color, '#000000') >= contrast(color, '#ffffff') ? '#000000' : '#ffffff', INK_MAX)
 }
 
 function toHsl(hex: string): [number, number, number] {
@@ -240,15 +240,15 @@ export function blockShades(value: string, paletteName: string): BlockShades {
   return { color: shaded(mid, shade), lighter: shaded(mid, VALUES[at - 1]), darker: shaded(mid, VALUES[at + 1]) }
 }
 
-/** The panel colour of the theme on screen: block text takes it wherever it reads (applyInkPanel, App.tsx). */
+/** The panel colour of the theme on screen, with "Block text in the panel colour" on (applyInkPanel, App.tsx); null when off. */
 let inkPanel: string | null = null
 export function applyInkPanel(panel: string | null): void {
   inkPanel = panel && /^#[0-9a-f]{6}$/i.test(panel) ? panel : null
 }
 
-/** Text on a block colour: the panel's colour when it reads on it (4.5:1), else a tint of the block's own colour. */
+/** Text on a block colour: the panel's colour when that setting is on, else a tint of the block's own colour. */
 export function inkOn(color: string): string {
-  return inkPanel && contrast(color, inkPanel) >= INK_CONTRAST ? inkPanel : blockInk(color)
+  return inkPanel ?? blockInk(color)
 }
 
 /** The CSS variables of a block: its colour and text, its edge (one value deeper) and its breaks (one value lighter) with their text. */
