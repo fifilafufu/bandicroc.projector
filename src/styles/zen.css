@@ -240,7 +240,7 @@
 .zen-day {
   --week-row-height: max(30px, round(down, (100cqh - 18px) / var(--week-hours), 1px));
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: var(--time-gutter) minmax(0, 1fr);
   padding: 8px 0;
 }
 .zen-day .week-hours {
@@ -275,7 +275,7 @@
   --week-row-height: calc(100cqh / 4);
   height: 100%;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: var(--time-gutter) minmax(0, 1fr);
 }
 .zen-window .week-hours {
   grid-row: 1;

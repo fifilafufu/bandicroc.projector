@@ -61,6 +61,10 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   // 12/24-hour, time zone and first day of the week (Settings → Calendar), set before anything below renders.
   if (settings) applyClock(settings)
+  // Lets the CSS widen the hour column for 12-hour times.
+  useEffect(() => {
+    document.documentElement.dataset.clock = settings?.timeFormat === '12h' ? '12h' : '24h'
+  }, [settings?.timeFormat])
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   // Goes up with each imported plan, so the calendar reads it from the start.
   const [plansImported, setPlansImported] = useState(0)

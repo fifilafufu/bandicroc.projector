@@ -2895,11 +2895,18 @@ button.home-calendar {
   container-type: size;
 }
 /* The hours share the height there is, so the whole day shows at once. Only a long range in a low window scrolls. */
+/* The hour column: wider with 12-hour time, so "12:45 PM" in the now pill and "12 AM" fit in it. */
+:root {
+  --time-gutter: 48px;
+}
+:root[data-clock='12h'] {
+  --time-gutter: 64px;
+}
 .week {
   --week-head: 34px;
   --week-row-height: max(32px, round(down, (100cqh - var(--week-head) - 8px) / var(--week-hours), 1px));
   display: grid;
-  grid-template-columns: 48px repeat(var(--week-days, 7), minmax(64px, 1fr));
+  grid-template-columns: var(--time-gutter) repeat(var(--week-days, 7), minmax(64px, 1fr));
   grid-template-rows: var(--week-head) calc(var(--week-hours) * var(--week-row-height));
   column-gap: 1px;
   padding-bottom: 8px;
@@ -3636,7 +3643,7 @@ button.home-calendar {
   font-size: 10.5px;
   font-weight: 600;
   line-height: 1.5;
-  /* "12:45 PM" stays on one line, reaching a little into the card's padding. */
+  /* "12:45 PM" stays on one line, inside the hour column. */
   white-space: nowrap;
   color: var(--surface);
   background: var(--text);
