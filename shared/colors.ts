@@ -6,7 +6,7 @@ export type Hue = (typeof HUES)[number]
 export type Shade = (typeof SHADES)[number]
 
 /** Each palette's own mid shade of every hue, in the order of HUES. In a palette of one family, a hue only stands for a shade of that family. */
-export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; complement?: string }[] = [
+export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; complement?: string; fromTheme?: boolean }[] = [
   { name: 'Classic', mids: ['#e06c6c', '#e0a458', '#e3c84f', '#6fbf73', '#4fc4b0', '#5f9fe8', '#a97be8', '#e887b8'] },
   { name: 'Neon', mids: ['#ff5a5f', '#ff9f1c', '#ffd93d', '#3ddc84', '#1fd6c4', '#3a9bff', '#a45cff', '#ff5fa8'] },
   { name: 'Preppy pink', mids: ['#e8788f', '#f2a27e', '#f5d27a', '#9fd8a0', '#86d3c8', '#8fb8ee', '#c09be8', '#f08fc0'] },
@@ -14,6 +14,8 @@ export const BLOCK_PALETTES: { name: string; mids: string[]; family?: boolean; c
   { name: 'Meadow', mids: ['#c46a5a', '#cf9450', '#c9b45c', '#6f9f6f', '#6fa89a', '#6f93a8', '#8f80a8', '#b87f98'] },
   { name: 'Sunset', mids: ['#e8694a', '#f08a3d', '#f2b15c', '#b5a84f', '#4f9f9a', '#6a5a9a', '#a8558f', '#d9577f'] },
   { name: 'Muted', mids: ['#c9797a', '#d49a6a', '#d9c27e', '#8fae8b', '#7fb0a8', '#85a3c4', '#a890c4', '#d498b0'] },
+  // Made from the chosen theme's accent by applyThemePalette (App.tsx); these are only its first look.
+  { name: 'My theme', mids: [], fromTheme: true },
   { name: 'Light pink', mids: ['#e8768f', '#f2958f', '#f7b7a8', '#e6a4b4', '#d9a0c0', '#c9a0d6', '#d884c0', '#f48fb8'], family: true, complement: '#5cc8b0' },
   { name: 'Bubblegum', mids: ['#ff5c9e', '#ff7eb0', '#ffa3c7', '#ff8fd0', '#f76fc0', '#d97ae8', '#e85fd0', '#ff94c2'], family: true, complement: '#3fd6a0' },
   { name: 'Sage', mids: ['#8a9a6f', '#a3a86f', '#bcc08a', '#7fa37a', '#7aa596', '#8aa8a0', '#93a08f', '#a6b89a'], family: true, complement: '#c48aa8' },
@@ -47,6 +49,40 @@ const YELLOW_TURN = -0.035
 const INK_MIX = 0.78
 const INK_MAX = 0.98
 const INK_CONTRAST = 4.5
+/** Where each hue sits on the colour circle (in turns), for the palette made from a theme. */
+const HUE_TURNS = [0, 28, 46, 125, 170, 212, 268, 325].map((d) => d / 360)
+/** How far the other hues lean toward the theme's own (a part of its distance from the nearest hue). */
+const THEME_LEAN = 0.35
+/** Block colours stay strong: the theme's colour strength and lightness are kept inside these. */
+const THEME_SATURATION = [0.5, 0.75]
+const THEME_LIGHTNESS = [0.52, 0.64]
+/** An accent weaker than this is a grey: it says nothing about colour, so the set is Classic's. */
+const GREY = 0.12
+export const THEME_PALETTE = 'My theme'
+
+/**
+ * The eight colours of the palette made from a theme: every hue with the strength and lightness of the theme's accent
+ * (kept strong), leaning a little toward it, and the accent itself in the place of its nearest hue.
+ */
+export function themeMids(accent: string): string[] {
+  if (!/^#[0-9a-f]{6}$/i.test(accent)) return [...BLOCK_PALETTES[0].mids]
+  const [h, s, l] = toHsl(accent)
+  if (s < GREY) return [...BLOCK_PALETTES[0].mids]
+  const clamp = (v: number, [lo, hi]: number[]) => Math.min(hi, Math.max(lo, v))
+  const saturation = clamp(s, THEME_SATURATION)
+  const light = clamp(l, THEME_LIGHTNESS)
+  const apart = (t: number) => ((h - t + 1.5) % 1) - 0.5
+  const nearest = HUE_TURNS.reduce((best, t, i) => (Math.abs(apart(t)) < Math.abs(apart(HUE_TURNS[best])) ? i : best), 0)
+  const lean = apart(HUE_TURNS[nearest]) * THEME_LEAN
+  return HUE_TURNS.map((t, i) => fromHsl([(i === nearest ? h : t + lean + 1) % 1, saturation, light]))
+}
+
+/** Sets the palette made from a theme to that theme's accent. */
+export function applyThemePalette(accent: string): void {
+  const palette = BLOCK_PALETTES.find((p) => p.fromTheme)
+  if (palette) palette.mids = themeMids(accent)
+}
+
 export const colorTag = (hue: Hue, shade: Shade): string => `${hue}-${shade}`
 
 const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
@@ -188,3 +224,5 @@ export function blockVars(block: string | BlockShades): Record<string, string> {
     '--break-ink': blockInk(lighter)
   }
 }
+
+applyThemePalette('#5f9fe8')

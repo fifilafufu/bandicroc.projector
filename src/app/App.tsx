@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TourId } from '../../shared/tours'
 import { applyClock, clockNow } from '../../shared/clock'
+import { applyThemePalette } from '../../shared/colors'
 import { TourContext } from '../tour/Tour'
 import type { Category, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
@@ -109,6 +110,8 @@ export function App() {
   // The theme on screen has the gloss finish (Aero): the zen view draws its smooth glossy scenes.
   const glossy = !!settings?.aeroZen && (!!settings?.aeroGloss || (!!themeId && !!themes && savedTheme(themeId, themes)?.finish === 'gloss'))
   const palette = settings?.blockPalette
+  // The "My theme" block colours come from the chosen theme's accent, set before anything below renders.
+  if (settings && themes) applyThemePalette(themeFor(settings.themeId, themes, 'light').accent)
   const scene = settings?.zenScene
   const nights = settings?.zenNights
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
