@@ -413,7 +413,7 @@ export function BlockDialog({
       </button>
     ) : null
 
-  // Blocks of this name made separately, now or later, can share this one's note, link and pinned folder.
+  // Blocks of this name made separately, now or later, can share this one's note, topic, link and pinned folder.
   const namedShare = blocks.some((b) => b.byName && b.title === block.title && b.id !== draft.id)
 
   // Options sit at the bottom of the right column, so Time (which grows with custom dates or several times) has the left one to itself.
@@ -431,8 +431,8 @@ export function BlockDialog({
       </label>
       <label className="check-row">
         <input type="checkbox" checked={block.byName ?? (!draft.id && namedShare)} onChange={(e) => set({ byName: e.target.checked })} />
-        Same note, link and folder for every {block.title.trim() || 'block'} block
-        <Help>This block’s note, “Every block” link and pinned folder go to every block with this name, also ones added later. The folder’s files go on all of them as one run, in time order. Times and repeats stay each block’s own. The days of one block already share them.</Help>
+        Same note, topic, link and folder for every {block.title.trim() || 'block'} block
+        <Help>This block’s note, “Every block” topic and link, and pinned folder go to every block with this name, also ones added later. The folder’s files go on all of them as one run, in time order. Times and repeats stay each block’s own. The days of one block already share them.</Help>
       </label>
       {!tagged && (
         <label className="check-row">

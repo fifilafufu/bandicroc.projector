@@ -461,7 +461,7 @@ export const sameSeries = (a: TimeBlock, b: TimeBlock): boolean => (a.series ?? 
 export const sharesDetails = (block: TimeBlock, b: TimeBlock): boolean => sameSeries(block, b) || (block.byName === true && b.title === block.title)
 
 /** The note, link and pinned folder a block shares with the others of its name. */
-export const sharedDetails = ({ note, link, folder, folderStart, perClass, leftOut }: TimeBlock) => ({ note, link, folder, folderStart, perClass, leftOut })
+export const sharedDetails = ({ note, link, topic, folder, folderStart, perClass, leftOut }: TimeBlock) => ({ note, link, topic, folder, folderStart, perClass, leftOut })
 
 /**
  * A new block of a name whose blocks share their details: it joins them. What it has of its own (a note, link or pinned
@@ -472,7 +472,7 @@ export function joinNamed(blocks: TimeBlock[], block: TimeBlock): TimeBlock {
   if (!named) return block
   const theirs = sharedDetails(named)
   const ownFolder = block.folder ? { folder: block.folder, folderStart: block.folderStart, perClass: block.perClass, leftOut: block.leftOut } : {}
-  return { ...block, ...theirs, ...(block.note && { note: block.note }), ...(block.link && { link: block.link }), ...ownFolder, byName: true }
+  return { ...block, ...theirs, ...(block.note && { note: block.note }), ...(block.link && { link: block.link }), ...(block.topic && { topic: block.topic }), ...ownFolder, byName: true }
 }
 
 /**

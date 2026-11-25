@@ -97,7 +97,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       const unshared = editing.draft.byName === true && !block.byName
       if (block.byName === false) block = { ...block, byName: undefined }
       // The note, the "Every block" link, the pinned folder and the breaks belong to every part of a split block;
-      // the note, link and pinned folder also to every block of its name when they share them ("Same for every block").
+      // the note, topic, link and pinned folder also to every block of its name when they share them ("Same for every block").
       const { breaks } = block
       const shared = sharedDetails(block)
       const named = (b: TimeBlock) => b.id !== block.id && !sameSeries(b, block) && (b.title === block.title || b.title === editing.draft.title)

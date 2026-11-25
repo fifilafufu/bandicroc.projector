@@ -33,6 +33,17 @@ describe('same note, link and folder for every block of a name', () => {
     expect(byId('art').byName).toBeUndefined()
   })
 
+  it('the "Every block" topic goes to every block of the name too, and to one added later', () => {
+    const { out, edits } = store([mon, wed, fri, art])
+    const topic = { text: 'Rivers', from: '2026-11-23' }
+    edits.saveBlock({ draft: mon }, { ...mon, topic, byName: true }, false, [])
+    expect(out.data.blocks.filter((b) => b.title === 'Geography').every((b) => b.topic?.text === 'Rivers')).toBe(true)
+    expect(out.data.blocks.find((b) => b.id === 'art')!.topic).toBeUndefined()
+    const later = store(out.data.blocks)
+    later.edits.add({ ...geo('x', 3, 600) })
+    expect(later.out.data.blocks[later.out.data.blocks.length - 1].topic).toEqual(topic)
+  })
+
   it('a change of link on any of them goes to all', () => {
     const shared = [mon, wed, fri].map((b) => ({ ...b, link, byName: true }))
     const { out, edits } = store(shared)
