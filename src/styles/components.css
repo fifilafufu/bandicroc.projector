@@ -1976,6 +1976,10 @@ button.home-calendar {
 .wide-four .wide-full {
   grid-column: 1 / -1;
 }
+/* Always the last column, so it stays put when From, To and How long give way to the list of times. */
+.wide-four .times-a-day {
+  grid-column: -2 / -1;
+}
 /* In a narrow column (a smaller window), two to a row, so times and dates are never cut. */
 @container (max-width: 500px) {
   .wide-four {

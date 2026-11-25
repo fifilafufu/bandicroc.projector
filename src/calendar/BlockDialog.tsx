@@ -577,7 +577,7 @@ export function BlockDialog({
                   </>
                 )}
                 {repeat !== 'once' && (
-                  <label className="lesson-field">
+                  <label className="lesson-field times-a-day">
                     <span className="field-label">Times a day</span>
                     <input className="input" type="number" min={1} max={12} value={times.length} onChange={(e) => (setFillNote(''), setTimesCount(Math.min(12, Math.max(1, Math.floor(Number(e.target.value)) || 1))))} />
                   </label>
