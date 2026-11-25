@@ -60,7 +60,7 @@ export interface Settings {
   pdfSidebar: boolean
   /** Fill in: a worksheet's answer boxes grow with each new line; off, a new line uses the empty lines below instead. */
   fillGrows: boolean
-  /** Dev mode: the Test time and Test date panel. Typed in Settings: DEV.MODE.NOW turns it on, DEV.MODE.GONE off. */
+  /** Dev mode: the Test time and Test date panel. Typed in Settings: DEV.NOW turns it on, DEV.GONE off. */
   devMode: boolean
   /** Theme follows the document: in the viewer, the app wears colours taken from the open file. */
   docTheme: boolean

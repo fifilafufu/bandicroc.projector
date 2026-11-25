@@ -23,8 +23,8 @@ export function shortPath(path: string): string {
 type Page = 'shortcuts' | 'reset' | 'backup'
 
 /** Typed in Settings, they turn dev mode (the Test time and Test date panel) on and off. */
-const DEV_ON = 'DEV.MODE.NOW'
-const DEV_OFF = 'DEV.MODE.GONE'
+const DEV_ON = 'DEV.NOW'
+const DEV_OFF = 'DEV.GONE'
 const DEV_LONGEST = Math.max(DEV_ON.length, DEV_OFF.length)
 
 export function SettingsDialog({
@@ -85,7 +85,7 @@ export function SettingsDialog({
 }) {
   const [page, setPage] = useState<Page | null>(null)
   const [devNote, setDevNote] = useState<string | null>(null)
-  // A hidden switch: typing DEV.MODE.NOW anywhere in Settings turns dev mode on, DEV.MODE.GONE turns it off.
+  // A hidden switch: typing DEV.NOW anywhere in Settings turns dev mode on, DEV.GONE turns it off.
   const devChange = useRef(onDevModeChange)
   devChange.current = onDevModeChange
   useEffect(() => {

@@ -51,7 +51,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 - A bar across the top of the card, like the Week header: "Zen" on the left, the buttons on the right (Week, Time, Zen 1/Zen 2, the scene picker, the mirror); frosted glass (surface 55%, blur 10px) with a divider under it (in Zen the text colour at 32%, see-through, so it shows on the glass), so the scene shows through (Aero: its glass shine). Its edges line up with the text plate and the day panel, 14px in from the card
 - Day panel: frosted glass, surface 72% over the scene blurred 6px (day column 55%), at most 420px or 46% of the card, 14px from its edges; the key date countdowns sit at its left edge, with a divider between them and the blocks
 - Zen 2: 4 hours, now line in the middle, above it dimmed, sliding 1 second per minute, block text 15px
-- Test time and Test date sliders with that date's sunrise and sunset: dashed plate at the bottom (in Week view too), only in dev mode (type DEV.MODE.NOW anywhere in Settings to show it, DEV.MODE.GONE to hide it; remembered, off by default), shared by both views until the Calendar closes. The time moves the now line and passed time; the date moves only the sun clock, not the calendar
+- Test time and Test date sliders with that date's sunrise and sunset: dashed plate at the bottom (in Week view too), only in dev mode (type DEV.NOW anywhere in Settings to show it, DEV.GONE to hide it; remembered, off by default), shared by both views until the Calendar closes. The time moves the now line and passed time; the date moves only the sun clock, not the calendar
 - Below 760px: panel under the clock, clock 44px
 
 ## Viewer and notes mode
