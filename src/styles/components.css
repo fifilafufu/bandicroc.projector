@@ -1976,9 +1976,41 @@ button.home-calendar {
 .wide-four .wide-full {
   grid-column: 1 / -1;
 }
-/* Always the last column, so it stays put when From, To and How long give way to the list of times. */
-.wide-four .times-a-day {
-  grid-column: -2 / -1;
+/* The Time row of the block dialog: three wide columns and a narrow Times a day, for one time or several. */
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 84px;
+  gap: 6px 12px;
+  align-items: center;
+}
+.time-grid.no-count {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.time-grid .input:not(.day-time-name),
+.time-grid .length-box {
+  width: 100%;
+}
+.time-grid > .field-label {
+  align-self: end;
+}
+.times-a-day .input {
+  text-align: center;
+}
+/* The name of a time with "this one" or its × inside the box, on the right. */
+.day-time-name-box {
+  position: relative;
+  display: block;
+}
+.day-time-name-box .day-time-name {
+  width: 100%;
+  padding-right: 64px;
+}
+.day-time-name-box .day-time-this,
+.day-time-name-box .day-time-off {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 /* In a narrow column (a smaller window), two to a row, so times and dates are never cut. */
 @container (max-width: 500px) {

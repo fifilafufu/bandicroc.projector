@@ -1,5 +1,5 @@
 import { ColorChooser } from './ColorChooser'
-import { useContext, useEffect, useState } from 'react'
+import { Fragment, useContext, useEffect, useState } from 'react'
 import { DAY_MINUTES, firstCharacter, spreadFrom, parseTime, THIS_TIME, timeBoxValue, timesOfDay, type DayTime } from '../../shared/blocks'
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
@@ -411,6 +411,9 @@ export function BlockDialog({
     </section>
   )
 
+  const timesCount = (
+    <input className="input" type="number" min={1} max={12} value={times.length} aria-label="Times a day" onChange={(e) => (setFillNote(''), setTimesCount(Math.min(12, Math.max(1, Math.floor(Number(e.target.value)) || 1))))} />
+  )
   return (
     <Dialog
       title={draft.id ? 'Edit block' : 'New block'}
@@ -553,13 +556,15 @@ export function BlockDialog({
               </div>
               {repeat === 'weekly' && <WeekdayPicker picked={weekdays} onChange={setWeekdays} />}
               {repeat === 'dates' && <DatesPicker picked={pickedDates} onChange={setPickedDates} />}
-              <div className="wide-four" data-tour="block-time">
-                {repeat === 'once' && (
-                  <label className="lesson-field wide-full">
-                    <span className="field-label">Date</span>
-                    <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-                  </label>
-                )}
+              {repeat === 'once' && (
+                <label className="lesson-field">
+                  <span className="field-label">Date</span>
+                  <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                </label>
+              )}
+              {/* One grid for one time or several: Times a day keeps its narrow last column, and with several times the
+                  first three columns say Name, From and How long, with the first time on the same row. */}
+              <div className={`time-grid${repeat === 'once' ? ' no-count' : ''}`} data-tour="block-time">
                 {!several && (
                   <>
                     <label className="lesson-field">
@@ -576,12 +581,47 @@ export function BlockDialog({
                     </label>
                   </>
                 )}
-                {repeat !== 'once' && (
+                {several && (
+                  <>
+                    <span className="field-label">Name</span>
+                    <span className="field-label">From</span>
+                    <span className="field-label">How long</span>
+                    <span className="field-label">Times a day</span>
+                  </>
+                )}
+                {repeat !== 'once' && !several && (
                   <label className="lesson-field times-a-day">
                     <span className="field-label">Times a day</span>
-                    <input className="input" type="number" min={1} max={12} value={times.length} onChange={(e) => (setFillNote(''), setTimesCount(Math.min(12, Math.max(1, Math.floor(Number(e.target.value)) || 1))))} />
+                    {timesCount}
                   </label>
                 )}
+                {several &&
+                  times.map((time, i) => (
+                    <Fragment key={time.id ?? `new-${i}`}>
+                      <span className="day-time-name-box">
+                        <input className="input day-time-name" value={time.part} onChange={(e) => changeTime(i, { part: e.target.value })} placeholder={`${block.title.trim() || 'Block'} ${i + 1}`} aria-label={`Name of time ${i + 1}`} />
+                        {time.id === THIS_TIME ? (
+                          <span className="day-time-this" title="The block you opened">
+                            this one
+                          </span>
+                        ) : (
+                          <button className="icon-btn icon-btn-small day-time-off" type="button" title="Take this time off" aria-label={`Take time ${i + 1} off`} onClick={() => setTimes(times.filter((_, j) => j !== i))}>
+                            ×
+                          </button>
+                        )}
+                      </span>
+                      <TimeInput
+                        value={timeBoxValue(time.start)}
+                        aria-label={`Time ${i + 1} starts`}
+                        onChange={(v) => {
+                          const start = parseTime(v)
+                          if (start !== null) changeTime(i, { start, end: Math.min(start + (time.end - time.start), DAY_MINUTES) })
+                        }}
+                      />
+                      <LengthInput value={time.end - time.start} max={DAY_MINUTES - time.start} onChange={(minutes) => changeTime(i, { end: time.start + minutes })} label={`How long time ${i + 1} takes`} />
+                      {i === 0 ? <span className="times-a-day">{timesCount}</span> : <span aria-hidden="true" />}
+                    </Fragment>
+                  ))}
               </div>
               {periodShown && (
                 <div className="wide-four">
@@ -675,27 +715,6 @@ export function BlockDialog({
               )}
               {several && (
                 <div className="day-times" data-tour="block-times">
-                  {times.map((time, i) => (
-                    <div key={time.id ?? `new-${i}`} className="day-time">
-                      <input className="input day-time-name" value={time.part} onChange={(e) => changeTime(i, { part: e.target.value })} placeholder={`${block.title.trim() || 'Block'} ${i + 1}`} aria-label={`Name of time ${i + 1}`} />
-                      <TimeInput
-                        value={timeBoxValue(time.start)}
-                        aria-label={`Time ${i + 1} starts`}
-                        onChange={(v) => {
-                          const start = parseTime(v)
-                          if (start !== null) changeTime(i, { start, end: Math.min(start + (time.end - time.start), DAY_MINUTES) })
-                        }}
-                      />
-                      <LengthInput value={time.end - time.start} max={DAY_MINUTES - time.start} onChange={(minutes) => changeTime(i, { end: time.start + minutes })} label={`How long time ${i + 1} takes`} />
-                      {time.id === THIS_TIME ? (
-                        <span className="day-time-this" title="The block you opened">this one</span>
-                      ) : (
-                        <button className="icon-btn icon-btn-small" type="button" title="Take this time off" aria-label={`Take time ${i + 1} off`} onClick={() => setTimes(times.filter((_, j) => j !== i))}>
-                          ×
-                        </button>
-                      )}
-                    </div>
-                  ))}
                   <div className="day-time-fill">
                     <span>
                       Spread them evenly:
