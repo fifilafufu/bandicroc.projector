@@ -147,7 +147,7 @@ describe('durationLabel', () => {
 })
 
 describe('coveredCancelled', () => {
-  it('hides a cancelled class only when a live block or goal overlaps it on the same day', () => {
+  it('hides a cancelled class only when live blocks or goals cover at least half of it on the same day', () => {
     const covered = coveredCancelled([
       { id: 'art', day: 2, start: 870, end: 960, cancelled: true },
       { id: 'once', day: 2, start: 780, end: 930 },
@@ -155,8 +155,24 @@ describe('coveredCancelled', () => {
       { id: 'games', day: 3, start: 780, end: 870, cancelled: true },
       { id: 'meal', day: 4, start: 960, end: 1020 },
       { id: 'german', day: 5, start: 600, end: 660, cancelled: true },
-      { id: 'goal:x', day: 5, start: 630, end: 640 }
+      { id: 'goal:x', day: 5, start: 600, end: 640 }
     ])
     expect([...covered].sort()).toEqual(['art', 'german'])
+  })
+  it('keeps a cancelled class that only a short block touches: Polish 10:00–11:30 under Chores 10:00–10:20', () => {
+    const covered = coveredCancelled([
+      { id: 'polish', day: 2, start: 600, end: 690, cancelled: true },
+      { id: 'chores', day: 2, start: 600, end: 620 }
+    ])
+    expect(covered.size).toBe(0)
+  })
+  it('adds up several blocks over it, counting overlaps once', () => {
+    const spans = [
+      { id: 'polish', day: 2, start: 600, end: 690, cancelled: true },
+      { id: 'a', day: 2, start: 600, end: 630 },
+      { id: 'b', day: 2, start: 620, end: 645 }
+    ]
+    expect(coveredCancelled(spans).has('polish')).toBe(true)
+    expect(coveredCancelled(spans.map((s) => (s.id === 'b' ? { ...s, start: 610, end: 630 } : s))).has('polish')).toBe(false)
   })
 })

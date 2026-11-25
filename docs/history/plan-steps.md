@@ -347,6 +347,9 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 ## To do / known issues
 
+- [x] **A cancelled block vanishes when a short block touches it.** Polish 10:00–11:30 set to Didn't happen disappeared because Chores 1 at 10:00–10:20 overlapped its start.
+  *Fix:* a cancelled block hides outside Edit calendar only when blocks or key dates cover at least half its time (`coveredCancelled` in `shared/blocks.ts`); otherwise it shows, faint and "cancelled".
+
 - [x] **A break at the very top hides both blocks' text.** A meal shown as a break at the start of a longer block covered that block's name, time and circle, and its own label hid because of them, so neither showed any text.
   *Fix:* the block's name, time and circle now go in its first free line, below a break (or run of breaks) that starts at the very top (`--text-top`, set in `BlockBody.tsx`), so the band keeps its own label.
 
