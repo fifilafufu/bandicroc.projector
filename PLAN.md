@@ -71,7 +71,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Reset everything: pick which app folders go** Tick boxes for the three app folders (`resetFoldersToRemove`).
 - [x] **Theme follows the document** In the viewer, the app wears the open file's colours, and Save colours as theme keeps them (`shared/docTheme.ts`).
 - [x] **Reopen where I left off, Done ticks the block** The last file reopens where left; Done at its end ticks its block.
-- [ ] **Late ticks and a Did line; Select with Ctrl and Shift** Built; checks to do.
+- [x] **Late ticks and a Did line; Select with Ctrl and Shift** An over block's circle offers Done as planned, at other times or Didn't happen, with a Did line; Ctrl and Shift select (`lateClass`, `DidTimes.tsx`).
 - [ ] **Shows as a break, spread before, delete all times** Built; checks to do.
 - [ ] **Same note, link and folder for every block of a name** A tick box in the block dialog shares them across separately made blocks of one name; one run of files (`byName`). Built; checks to do.
 - [x] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`).
