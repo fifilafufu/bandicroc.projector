@@ -426,6 +426,19 @@ export function themeCss({ themeId, saved, palette, draft, minute = NOON, scene,
 `
 }
 
+/**
+ * The panel colour on screen, as themeCss shows it (Classic: its dark or light version by Mode). Block text takes it
+ * where it reads.
+ */
+export function shownPanel({ themeId, saved, palette, draft, minute = NOON, scene, nights, mode = 'light', windowsDark = false, fixed }: { themeId: string; saved: Theme[]; palette: string; draft?: Theme | null; minute?: number; scene?: ZenScene; nights?: ZenNights; mode?: ThemeMode; windowsDark?: boolean; fixed?: Theme | null }): string {
+  const night = wantsNight(mode, windowsDark)
+  const classic = themeId === CLASSIC || !savedTheme(themeId, saved)
+  const id = classic ? (night ? CLASSIC_DARK : CLASSIC_LIGHT) : themeId
+  const theme = draft && draft.id === id ? draft : savedTheme(id, saved)!
+  const shown = fixed ?? (classic ? themeAt(theme, minute, scene, nights) : shownTheme(theme, minute, night, scene, nights))
+  return deriveTheme(withPaletteAccent(shown, palette)).tokens['--surface']
+}
+
 /** Background of the window before the page paints. `dark`: Windows (or Classic's Mode) is dark. */
 export function windowBackground(themeId: string, saved: Theme[], dark: boolean, minute = NOON, mode: ThemeMode = 'light'): string {
   const theme = themeFor(themeId, saved, dark ? 'dark' : 'light')

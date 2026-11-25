@@ -240,15 +240,26 @@ export function blockShades(value: string, paletteName: string): BlockShades {
   return { color: shaded(mid, shade), lighter: shaded(mid, VALUES[at - 1]), darker: shaded(mid, VALUES[at + 1]) }
 }
 
+/** The panel colour of the theme on screen: block text takes it wherever it reads (applyInkPanel, App.tsx). */
+let inkPanel: string | null = null
+export function applyInkPanel(panel: string | null): void {
+  inkPanel = panel && /^#[0-9a-f]{6}$/i.test(panel) ? panel : null
+}
+
+/** Text on a block colour: the panel's colour when it reads on it (4.5:1), else a tint of the block's own colour. */
+export function inkOn(color: string): string {
+  return inkPanel && contrast(color, inkPanel) >= INK_CONTRAST ? inkPanel : blockInk(color)
+}
+
 /** The CSS variables of a block: its colour and text, its edge (one value deeper) and its breaks (one value lighter) with their text. */
 export function blockVars(block: string | BlockShades): Record<string, string> {
   const { color, lighter, darker } = typeof block === 'string' ? stepsOf(block) : block
   return {
     '--block-color': color,
-    '--block-ink': blockInk(color),
+    '--block-ink': inkOn(color),
     '--block-edge': darker,
     '--break-color': lighter,
-    '--break-ink': blockInk(lighter)
+    '--break-ink': inkOn(lighter)
   }
 }
 

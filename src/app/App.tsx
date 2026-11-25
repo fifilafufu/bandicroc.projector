@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TourId } from '../../shared/tours'
 import { applyClock, clockNow } from '../../shared/clock'
-import { applyThemePalette } from '../../shared/colors'
+import { applyInkPanel, applyThemePalette } from '../../shared/colors'
 import { TourContext } from '../tour/Tour'
 import type { Category, FileEntry, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
@@ -11,7 +11,7 @@ import { TopBar } from '../components/TopBar'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SaveDocThemeDialog } from '../dialogs/SaveDocThemeDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
-import { cleanThemeMode, nightSide, savedTheme, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
+import { cleanThemeMode, nightSide, savedTheme, shownPanel, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
 import { documentTheme, savedDocTheme, type DocColors } from '../../shared/docTheme'
 import { classOfFile, markClassDone, type ClassRef } from '../../shared/fileDone'
 import { dayKey, dayLabel } from '../../shared/lessons'
@@ -117,6 +117,8 @@ export function App() {
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
   const mode = cleanThemeMode(settings?.themeMode)
   const windowsDark = useWindowsDark()
+  // Block text takes the panel colour of the theme on screen wherever it reads, set before the calendar renders.
+  applyInkPanel(themeId && palette && themes ? shownPanel({ themeId, saved: themes, palette, draft: themeDraft, minute, scene, nights, mode, windowsDark }) : null)
   const lastSide = useRef<{ themeId: string; side: boolean; minute: number } | null>(null)
   const switchTimer = useRef<number>(undefined)
   useLayoutEffect(() => {
