@@ -138,3 +138,20 @@ describe('A link on every block, forever', () => {
     expect(linked([], ['2026-11-25'], blocks)).toEqual(['2026-11-25 geografia'])
   })
 })
+
+describe('A topic on every block, forever', () => {
+  const daily: TimeBlock = { id: 't', title: 'Geography', emoji: '', color: 'green-mid', weekday: 0, start: 600, end: 660, schedule: { kind: 'every', days: 1, from: '2026-11-02' }, topic: { text: 'Rivers', from: '2026-11-10' } }
+  const shown = (records: ClassRecord[], dates: string[]) => classesInWeek([daily], records, [], dates).filter((c) => c.topic).map((c) => `${c.shownOn} ${c.topic}`)
+
+  it('shows from its date on, with no end', () => {
+    expect(shown([], ['2026-11-09', '2026-11-10', '2026-11-11'])).toEqual(['2026-11-10 Rivers', '2026-11-11 Rivers'])
+    expect(classesInWeek([daily], [], [], ['2029-03-05'])[0].topicFromBlock).toBe(true)
+  })
+  it('gives way to a topic typed on one block, and to its files', () => {
+    const own = setTopics([], daily, [], '2026-11-12', { text: 'Test', following: 0, numbered: false })
+    expect(shown(own, ['2026-11-11', '2026-11-12', '2026-11-13'])).toEqual(['2026-11-11 Rivers', '2026-11-12 Test', '2026-11-13 Rivers'])
+    expect(classesInWeek([daily], own, [], ['2026-11-12'])[0].topicFromBlock).toBeUndefined()
+    const withFiles: ClassRecord[] = [{ blockId: 't', date: '2026-11-13', files: ['C:\m\Geo\Map.pdf'] }]
+    expect(classesInWeek([daily], withFiles, [], ['2026-11-13'])[0].topic).toBeUndefined()
+  })
+})

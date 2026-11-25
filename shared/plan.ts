@@ -52,7 +52,10 @@ function withSafeLink(record: ClassRecord): ClassRecord {
 function withSafeBlockLink(block: TimeBlock): TimeBlock {
   const { link, ...rest } = block
   const ok = isFields(link) && typeof link.label === 'string' && typeof link.url === 'string' && isWebLink(link.url) && isDate(link.from)
-  return ok ? { ...rest, link: { label: link.label, url: link.url.trim(), from: link.from } } : rest
+  const safe: TimeBlock = ok ? { ...rest, link: { label: link.label, url: link.url.trim(), from: link.from } } : rest
+  const { topic, ...others } = safe
+  const topicOk = isFields(topic) && typeof topic.text === 'string' && topic.text.trim() !== '' && isDate(topic.from)
+  return topicOk ? { ...others, topic: { text: topic.text, from: topic.from } } : others
 }
 
 /** Only the settings of a plan, whatever else the file has in it. Null if one can't be used. */

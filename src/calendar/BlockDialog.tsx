@@ -4,7 +4,7 @@ import { DAY_MINUTES, firstCharacter, spreadFrom, parseTime, THIS_TIME, timeBoxV
 import { addDays, extraWeeks, isWebLink, numberedTopic, scheduleText, type CalendarClass, type TopicEdit } from '../../shared/classes'
 import { upcomingGoals } from '../../shared/goals'
 import { dayKey, dayLabel } from '../../shared/lessons'
-import type { BlockBreak, BlockLink, BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
+import type { BlockBreak, BlockLink, BlockTopic, BlockSchedule, ClassRecord, Goal, TimeBlock } from '../../shared/types'
 import { weekdayOf, weekPlace } from '../../shared/week'
 import { Dialog } from '../components/Dialog'
 import { Tour } from '../tour/Tour'
@@ -97,6 +97,8 @@ export function BlockDialog({
   const [linkUrl, setLinkUrl] = useState(item?.link?.url ?? '')
   // The link goes on every block of this block from this one on, forever.
   const [linkEvery, setLinkEvery] = useState(item?.linkFromBlock === true)
+  // The topic goes on every block of this block from this one on, forever.
+  const [topicEvery, setTopicEvery] = useState(item?.topicFromBlock === true)
   const set = (patch: Partial<BlockDraft>) => setBlock((b) => ({ ...b, ...patch }))
   const { mainFolders } = useContext(CalendarFiles)
   const hasFolders = mainFolders.length > 0
@@ -295,11 +297,11 @@ export function BlockDialog({
 
   /** The block as set here. Only what belongs to its way of repeating is kept. */
   function result(): BlockDraft {
-    const { date: _date, schedule: _schedule, note: _note, link: _link, folder: _folder, folderStart, perClass, leftOut, ...rest } = block
+    const { date: _date, schedule: _schedule, note: _note, link: _link, topic: _topic, folder: _folder, folderStart, perClass, leftOut, ...rest } = block
     const title = block.title.trim()
     const note = block.note?.trim()
     const pinned = block.folder && repeat !== 'once' ? { folder: block.folder, ...(folderStart && { folderStart }), ...(perClass && perClass > 1 && { perClass }), ...(leftOut?.length && { leftOut }) } : {}
-    const details = { ...(note && { note }), ...pinned, ...everyLink() }
+    const details = { ...(note && { note }), ...pinned, ...everyLink(), ...everyTopic() }
     if (repeat === 'once') return { ...rest, ...details, title, date, weekday: weekdayOf(date) }
     const weekday = repeat === 'weekly' ? weekdays[0] : repeat === 'dates' ? weekdayOf(pickedDates[0]) : weekdayOf(startDate)
     return { ...rest, ...details, title, weekday, ...(schedule && { schedule }) }
@@ -310,6 +312,30 @@ export function BlockDialog({
   const linkChanged = (linkNow?.label ?? '') !== (item?.link?.label ?? '') || (linkNow?.url ?? '') !== (item?.link?.url ?? '')
   /** "Every block" was on for the clicked block and is turned off here with another link typed: only this block (and its Repeat for) gets that one. */
   const linkOverride = !linkEvery && item?.linkFromBlock === true && linkNow !== null && linkChanged
+
+  /** "Every block" was on for the clicked block and is turned off here with another topic typed: only this block (and its Repeat for) gets that one. */
+  const topicOverride = !topicEvery && item?.topicFromBlock === true && topic.trim() !== '' && topicChanged
+
+  /** The block's "Every block" topic as set here, like its link. */
+  function everyTopic(): { topic?: BlockTopic } {
+    if (!item || block.date || repeat === 'once') return block.topic && repeat !== 'once' ? { topic: block.topic } : {}
+    if (topicEvery) {
+      if (!topic.trim()) return {}
+      const from = block.topic && block.topic.from < item.date ? block.topic.from : item.date
+      return { topic: { text: topic.trim(), from } }
+    }
+    if (item.topicFromBlock && !topicOverride) return {}
+    return block.topic ? { topic: block.topic } : {}
+  }
+
+  /** What "Every block" does to the topic, said beside it; empty when it has nothing to say. */
+  function everyTopicText(): string {
+    if (topicEvery && repeat !== 'once') return topic.trim() ? `“${topic.trim()}” shows on every block from ${dayLabel(item!.date, clockNow())} on, with no end. A block with a topic or files of its own keeps them.` : 'Type a topic to put on every block.'
+    if (!item?.topicFromBlock || !item.topic) return ''
+    if (!topic.trim()) return `“${item.topic}” comes off every block.`
+    if (topicOverride) return `Only this block gets this topic${following > 0 ? ` (and ${following} more)` : ''}; the others keep “${item.topic}”.`
+    return `“${item.topic}” stops showing on the blocks after ${following > 0 ? `the next ${following}` : 'this one'}.`
+  }
 
   /** The block's "Every block" link as set here. Opened without a block of it, or for a one-time block, it stays as it was. */
   function everyLink(): { link?: BlockLink } {
@@ -351,7 +377,13 @@ export function BlockDialog({
   const topicEdits = (): TopicEdit[] => {
     if (!item) return []
     const edits: TopicEdit[] = []
-    if (topicChanged || following !== run.following || numbered !== run.numbered) edits.push({ text: topic, following, before: run.following, numbered: numbered && following > 0 })
+    if (topicEvery && repeat !== 'once') {
+      // The block's topic takes over: this block's own topic, and the blocks it was repeated on, give it up.
+      if (item.topic && !item.topicFromBlock) edits.push({ text: '', following: 0, before: run.following, numbered: false })
+    } else if (item.topicFromBlock) {
+      // Turned off here: what the field says stays on this block and its Repeat for, as its own topic.
+      if (topic.trim()) edits.push({ text: topic, following, before: 0, numbered: numbered && following > 0 })
+    } else if (topicChanged || following !== run.following || numbered !== run.numbered) edits.push({ text: topic, following, before: run.following, numbered: numbered && following > 0 })
     if (linkEvery && repeat !== 'once') {
       // The block's link takes over: this block's own link, and the blocks it was repeated on, give it up.
       if (item.link && !item.linkFromBlock) edits.push({ link: null, following: 0, before: run.link, numbered: false })
@@ -783,13 +815,20 @@ export function BlockDialog({
                   <label className="lesson-field">
                     <span className="field-label">Repeat for</span>
                     <span className="inline-count">
-                      <input className="input every-days" type="number" min={0} value={following} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic" />
+                      <input className="input every-days" type="number" min={0} value={topicEvery && repeat !== 'once' ? '' : following} disabled={topicEvery && repeat !== 'once'} onChange={(e) => setFollowing(Math.max(0, Math.floor(Number(e.target.value))))} aria-label="How many more blocks get this topic" />
                       more {following === 1 ? 'block' : 'blocks'}
                     </span>
                   </label>
                 </div>
               )}
-              {showDay && (following > 0 || run.following > 0) && (
+              {showDay && repeat !== 'once' && (
+                <label className="check-row">
+                  <input type="checkbox" checked={topicEvery} onChange={(e) => setTopicEvery(e.target.checked)} />
+                  Every block from now on
+                  {everyTopicText() && <Help>{everyTopicText()}</Help>}
+                </label>
+              )}
+              {showDay && !(topicEvery && repeat !== 'once') && (following > 0 || run.following > 0) && (
                 <label className="check-row">
                   <input type="checkbox" checked={numbered} onChange={(e) => setNumbered(e.target.checked)} />
                   Number them

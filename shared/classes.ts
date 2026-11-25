@@ -25,6 +25,8 @@ export interface CalendarClass {
   link?: ClassLink
   /** The link shown is the block's "Every block" link, not one set on this class. */
   linkFromBlock?: boolean
+  /** The topic shown is the block's "Every block" topic, not one typed on this class. */
+  topicFromBlock?: boolean
   /** From the block's pinned folder, from the main folder on. */
   files?: string[]
   startedAt?: string
@@ -162,6 +164,11 @@ export function blockLinkOn(block: TimeBlock, date: string): ClassLink | undefin
   return block.link && date >= block.link.from ? { label: block.link.label, url: block.link.url } : undefined
 }
 
+/** The block's "Every block" topic, if the class on `date` has it. */
+export function blockTopicOn(block: TimeBlock, date: string): string | undefined {
+  return block.topic && date >= block.topic.from ? block.topic.text : undefined
+}
+
 /** Every class to show in a week, with cancelled and moved ones as they were set. */
 export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], weekDates: string[]): CalendarClass[] {
   const first = weekDates[0]
@@ -172,6 +179,8 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
     const progress = block.date ? records.find((r) => sameClass(r, block.id, ONE_TIME_RECORD)) : record
     const own = (block.date ? progress : record)?.link
     const every = own ? undefined : blockLinkOn(block, date)
+    const ownTopic = (block.date ? progress : record)?.topic
+    const everyTopic = ownTopic || record?.files?.length || block.date ? undefined : blockTopicOn(block, date)
     return {
       key: block.date ? block.id : `${block.id}:${date}`,
       block,
@@ -182,7 +191,8 @@ export function classesInWeek(blocks: TimeBlock[], records: ClassRecord[], daysO
       end: at.end,
       cancelled: record?.cancelled === true,
       moved: record?.movedTo !== undefined,
-      topic: (block.date ? progress : record)?.topic,
+      topic: ownTopic ?? everyTopic,
+      ...(everyTopic && { topicFromBlock: true }),
       link: own ?? every,
       ...(every && { linkFromBlock: true }),
       files: record?.files,

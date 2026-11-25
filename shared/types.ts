@@ -256,6 +256,8 @@ export interface TimeBlock extends BlockLook {
   note?: string
   /** A web link on every class from its date on ("Every block" in the block dialog); a class's own link wins. */
   link?: BlockLink
+  /** A topic on every class from its date on ("Every block from now on" under the topic); a class's own topic or files win. */
+  topic?: BlockTopic
   /** A folder pinned to the block, from the main folder on ("Geography\Unit 2"): its files go on the classes one by one. */
   folder?: string
   /** The date of the class that got the folder's first files. */
@@ -298,6 +300,11 @@ export interface ClassLink {
 
 /** A link shown on every class of a block from `from` (a date) on, forever, unless a class has a link of its own. */
 export interface BlockLink extends ClassLink {
+  from: string
+}
+
+export interface BlockTopic {
+  text: string
   from: string
 }
 
