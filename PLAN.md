@@ -67,7 +67,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
 - [x] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).
 - [x] **Block parts: Repeats for the whole block, delete choices** Repeats, drags and deletes work on every part of a block (`shared/series.ts`).
-- [ ] **All settings in one file** Export everything, import it whole or by part (`shared/backup.ts`).
+- [x] **All settings in one file** Export everything, import it whole or by part (`shared/backup.ts`).
 - [ ] **Reset everything: pick which app folders go** Tick boxes for the three app folders (`resetFoldersToRemove`).
 - [ ] **Theme follows the document** In the viewer, the app wears the open file's colours, and Save colours as theme keeps them (`shared/docTheme.ts`).
 - [ ] **Reopen where I left off, Done ticks the block** The last file reopens where left; Done at its end ticks its block.
