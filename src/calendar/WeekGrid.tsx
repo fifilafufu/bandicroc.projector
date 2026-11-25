@@ -827,7 +827,7 @@ export function WeekGrid({
             setEditing(null)
           }}
           onCancelClass={(cancelled) => {
-            edits.changeOne(editing.item!, { cancelled })
+            edits.cancel(editing.item!, cancelled)
             setEditing(null)
           }}
           onMoveClass={() => {

@@ -23,7 +23,7 @@ import { AeroScene } from './AeroScene'
 import { aeroZenColors, type AeroColors } from '../../shared/aeroZen'
 import { ProgressCircle } from './ProgressCircle'
 import { useBlocks } from './useBlocks'
-import { shownTopic } from '../../shared/folders'
+import { shownTopic, slideFiles } from '../../shared/folders'
 import { blockName, classTitle } from './blockText'
 import { BreakBands, breaksText, type InsideBlock } from './BreakBands'
 import { BlockTitle } from './BlockTitle'
@@ -215,7 +215,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
             onClick={() => changeClasses(advanceClass(classes, item, tickStamp()))}
             late={hasPassed(item.shownOn, item.end, today, minuteNow) ? lateTimes(item) : undefined}
             onLate={(choice) => {
-              changeClasses(lateClass(classes, item, choice))
+              const next = lateClass(classes, item, choice)
+              changeClasses(choice.kind === 'skipped' ? slideFiles(data.blocks, classes, next, daysOff, item.block, item.date, today) : next)
               setUndoNote(`${blockName(item.block)}: ${lateText(choice)}`)
             }}
           />
@@ -406,7 +407,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
             details.block.date
               ? undefined
               : () => {
-                  changeClasses(changeClass(classes, details.block.id, details.date, { cancelled: false }))
+                  changeClasses(slideFiles(data.blocks, classes, changeClass(classes, details.block.id, details.date, { cancelled: false }), daysOff, details.block, details.date, today))
                   setDetails({ ...details, cancelled: false })
                   setUndoNote(`${blockName(details.block)}: brought back`)
                 }

@@ -1,7 +1,7 @@
 import { tickStamp } from '../app/dayClock'
 import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
 import { advanceClass, applyMove, lateClass, type LateChoice, changeClass, classesInWeek, moveClass, sameSeries, sharedDetails, joinNamed, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
-import { applyLayout, clearFiles, type FolderLayout } from '../../shared/folders'
+import { applyLayout, clearFiles, slideFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
 import { dayKey } from '../../shared/lessons'
 import { keepColors, mergePresets } from '../../shared/presets'
@@ -36,6 +36,10 @@ export interface Editing {
 export function calendarEdits({ data, change, classes, changeClasses, goals, changeGoals }: CalendarStore, daysOff: number[]) {
   /** Changes what is set on one class. */
   const changeOne = (item: CalendarClass, patch: Partial<ClassRecord>) => changeClasses(changeClass(classes, item.block.id, item.date, patch))
+
+  /** Records after cancelling or bringing back these classes: each one's pinned-folder files slide along with it. */
+  const sliding = (items: CalendarClass[], change: (records: ClassRecord[], item: CalendarClass) => ClassRecord[]) =>
+    items.reduce((records, item) => slideFiles(data.blocks, records, change(records, item), daysOff, item.block, item.date, dayKey(clockNow())), classes)
 
   /** Removes the blocks of these classes, with every part they were split into. */
   function deleteSeries(items: CalendarClass[]) {
@@ -169,7 +173,11 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     },
     /** The choice on the circle of a class that is over. */
     late(item: CalendarClass, choice: LateChoice) {
-      changeClasses(lateClass(classes, item, choice))
+      changeClasses(choice.kind === 'skipped' ? sliding([item], (records) => lateClass(records, item, choice)) : lateClass(classes, item, choice))
+    },
+    /** Cancels a class, or brings it back; its pinned-folder files slide along. */
+    cancel(item: CalendarClass, cancelled: boolean) {
+      changeClasses(sliding([item], (records) => changeClass(records, item.block.id, item.date, { cancelled })))
     },
     /** Started and done times changed by hand. */
     setTimes(item: CalendarClass, from: number, to: number) {
@@ -178,13 +186,13 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
 
     /** Brings back the cancelled ones among these classes. */
     bringBack(items: CalendarClass[]) {
-      changeClasses(items.filter((c) => c.cancelled).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: false }), classes))
+      changeClasses(sliding(items.filter((c) => c.cancelled), (records, c) => changeClass(records, c.block.id, c.date, { cancelled: false })))
     },
 
     /** "Only these blocks": each is removed on its own, so it no longer shows; one-time blocks among them go. */
     removeOnly(items: CalendarClass[]) {
       const gone = new Set(items.filter((c) => c.block.date).map((c) => c.block.id))
-      const removed = items.filter((c) => !c.block.date).reduce((records, c) => changeClass(records, c.block.id, c.date, { cancelled: true, removed: true, movedTo: undefined }), classes)
+      const removed = sliding(items.filter((c) => !c.block.date), (records, c) => changeClass(records, c.block.id, c.date, { cancelled: true, removed: true, movedTo: undefined }))
       change({ ...data, blocks: data.blocks.filter((b) => !gone.has(b.id)) })
       changeClasses(removed.filter((c) => !gone.has(c.blockId)))
     },

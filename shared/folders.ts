@@ -265,3 +265,33 @@ export function startingLayout(blocks: TimeBlock[], records: ClassRecord[], days
   const rest = files.filter((f) => !shown.has(f) && !earlier.has(f) && !leftOut.includes(f))
   return { start, perClass, leftOut, groups: addToGroups(existing, rest, perClass) }
 }
+
+/**
+ * After one class of a pinned block is cancelled ("Cancel this block", "Didn't happen", "Only this block") or brought
+ * back: its run of files slides along, so no lesson is lost or doubled up. `before` and `after` are the records
+ * before and after that change. The files on the class and on the open classes after it (today or later, not started,
+ * no typed topic) are taken in order and laid out again, one class's files per class, on the open classes as they
+ * are now: cancelling pushes each lesson one class later, bringing back pulls them one class earlier.
+ * Classes already started or done, and those before today, keep their files.
+ */
+export function slideFiles(blocks: TimeBlock[], before: ClassRecord[], after: ClassRecord[], daysOff: number[], block: TimeBlock, date: string, today: string): ClassRecord[] {
+  if (!block.folder || block.date) return after
+  const ids = new Set(seriesParts(blocks, block).map((p) => p.id))
+  const changed = (s: ClassSlot) => s.blockId === block.id && s.date === date
+  const started = (records: ClassRecord[], s: ClassSlot) => records.some((r) => r.blockId === s.blockId && r.date === s.date && (r.startedAt || r.doneAt))
+  const later = (s: ClassSlot) => s.date > date || (s.date === date && s.start >= block.start)
+  const count = before.filter((r) => ids.has(r.blockId) && r.date >= date && r.files?.length).length * 2 + 8
+  const open = (records: ClassRecord[]) =>
+    upcomingClasses(blocks, records, daysOff, block, date, count).filter((s) => !s.topic && later(s) && (changed(s) || (s.date >= today && !started(records, s))))
+
+  const sources = open(before)
+  // A cancelled class keeps no files, whether it was in the run or not.
+  const own = before.find((r) => r.blockId === block.id && r.date === date)?.files
+  const groups = sources.map((s) => s.files).filter((f) => f.length > 0)
+  if (groups.length === 0) return own ? changeClass(after, block.id, date, { files: undefined }) : after
+
+  const next = [...sources.map((s) => ({ blockId: s.blockId, date: s.date })), { blockId: block.id, date }].reduce((records, s) => (records.some((r) => r.blockId === s.blockId && r.date === s.date && r.files) ? changeClass(records, s.blockId, s.date, { files: undefined }) : records), after)
+  return open(next)
+    .slice(0, groups.length)
+    .reduce((records, s, i) => changeClass(records, s.blockId, s.date, { files: groups[i] }), next)
+}
