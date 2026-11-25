@@ -49,6 +49,17 @@ describe('same note, link and folder for every block of a name', () => {
     expect(added).toMatchObject({ link, folder: 'D:/School/Geography', byName: true })
   })
 
+  it('a new Geography block keeps what was typed in its dialog, gives it to the others, and takes the rest from them', () => {
+    const shared = [mon, wed].map((b) => ({ ...b, note: 'Room 12', link, folder: 'D:/School/Geography', byName: true }))
+    const { out, edits } = store(shared)
+    const other = { ...link, url: 'https://example.com/other' }
+    const fresh = { ...geo('x', 3, 600), link: other }
+    const { id: _id, ...draft } = fresh
+    edits.saveBlock({ draft }, draft, false, [])
+    expect(out.data.blocks).toHaveLength(3)
+    for (const b of out.data.blocks) expect(b).toMatchObject({ note: 'Room 12', link: other, folder: 'D:/School/Geography', byName: true })
+  })
+
   it('unticked, they stop sharing and each keeps what it has', () => {
     const shared = [mon, wed, fri].map((b) => ({ ...b, link, byName: true }))
     const { out, edits } = store(shared)

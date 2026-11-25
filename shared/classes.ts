@@ -453,10 +453,16 @@ export const sharesDetails = (block: TimeBlock, b: TimeBlock): boolean => sameSe
 /** The note, link and pinned folder a block shares with the others of its name. */
 export const sharedDetails = ({ note, link, folder, folderStart, perClass, leftOut }: TimeBlock) => ({ note, link, folder, folderStart, perClass, leftOut })
 
-/** A new block of a name whose blocks share their details: it joins them, taking their note, link and pinned folder. */
+/**
+ * A new block of a name whose blocks share their details: it joins them. What it has of its own (a note, link or pinned
+ * folder typed in its dialog) stays and goes to the others; what it lacks it takes from them.
+ */
 export function joinNamed(blocks: TimeBlock[], block: TimeBlock): TimeBlock {
   const named = blocks.find((b) => b.byName && b.title === block.title && b.id !== block.id)
-  return named ? { ...block, ...sharedDetails(named), byName: true } : block
+  if (!named) return block
+  const theirs = sharedDetails(named)
+  const ownFolder = block.folder ? { folder: block.folder, folderStart: block.folderStart, perClass: block.perClass, leftOut: block.leftOut } : {}
+  return { ...block, ...theirs, ...(block.note && { note: block.note }), ...(block.link && { link: block.link }), ...ownFolder, byName: true }
 }
 
 /**
