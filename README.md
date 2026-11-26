@@ -2,7 +2,7 @@
 
 A Windows 10 and Windows 11 desktop app that shows your folders of PDFs, images (PNG, JPG) and Word worksheets (.docx) as clear categories, opens them in a built-in viewer where you can take notes or fill in worksheets, and plans your week in blocks on a calendar. It's made for finding and working on your materials faster than in Windows Explorer and the browser.
 
-Version 1.3.0. Everything in the plan is built.
+Version 1.4.0. Everything in the plan is built.
 
 ## Features
 
@@ -52,6 +52,7 @@ Version 1.3.0. Everything in the plan is built.
 - Time per block: planned and actual time for each name of block by day, week or month.
 - Month view and Year view, with overview tiles for the year (most active month and weekday, most-done block, hours planned and done).
 - Zen view: the calendar beside a quiet pixel-art scene (Forest, Mountains or Koi, or smooth glossy scenes on the Aero theme) that follows the real time of day, with earlier evenings in winter and the real moon. With a clock, what's next, a daily calm line and box breathing.
+- Almost full screen: tap Shift on the Week or Zen view to hide a little more each time (the buttons, then the parts you pick with a right-click, then the top bar), and press Z to switch between Week and Zen while they're hidden.
 - A now line, and the passed part of the day under a net of lines, so you can see at a glance how much of a block is over.
 - Days off (which can be hidden), a calendar start date, 12- or 24-hour time, your own time zone, and a week that starts on any day.
 - A Windows notification 5 minutes before a tickable block, and when a break starts and ends, with a soft chime, while the app is open.
@@ -291,6 +292,8 @@ Click **Key dates** to add exams, homework that's due, birthdays and the like, o
 
 In the Calendar, pick **Zen 1** (the whole day) or **Zen 2** (the hours around now). The calendar sits beside a scene: **Forest**, **Mountains** or **Koi**. The scene follows the real time of day for your latitude, the sun crosses the sky, and the moon shows its real phase and rises and sets at its real times. The mirror button flips Forest and Mountains.
 
+Tap **Shift** (on its own) to hide a little more each time: first the bar of buttons, then the clock card, the day panel, both or none, then the app's top bar; a fourth Shift brings everything back. Right-click the clock card or the day panel to choose what the second Shift hides. The Week view does the same: right-click the week's title row to choose the week title, the countdown pills, both or none. Press **Z** to switch between Week and Zen, also while the buttons are hidden.
+
 Beside the scene are the clock, what's next, a calm line for the day and **Breathe**, a circle for box breathing with seconds you set. Blocks open and their circles work here; nothing else is edited.
 
 ### Settings and appearance
@@ -356,12 +359,15 @@ The keys marked *editable* can be changed in **Settings → Keyboard shortcuts**
 | Ctrl+click, Shift+click | Edit calendar | Add a block to the selection, or select a range |
 | Ctrl+drag | Edit calendar | Add a box of blocks to the selection |
 | Right-click | Edit calendar | Switch the move mode |
+| Shift, tapped on its own | Calendar (Week), Zen | Hide a little more: the buttons, then what you picked, then the top bar; a fourth tap shows all |
+| Right-click | Week title row, Zen clock card or day panel | Choose what the second Shift hides |
+| Z (editable) | Calendar (Week), Zen | Switch between Week and Zen |
 
 ## Where data is stored
 
 In `%APPDATA%\BandicrocProjector\`:
 
-- **settings.json:** your main folders and the names and eyes set on them, file order, theme and mode, interface size, shortcuts, calendar view and settings (time format, time zone, week start, time range, start date, days off, palette), zen scene and breathing, latitude, notifications, tours seen, your name, the file you were on, and the window position. If you delete it, the app starts again with the first-run screen.
+- **settings.json:** your main folders and the names and eyes set on them, file order, theme and mode, interface size, shortcuts, calendar view and settings (time format, time zone, week start, time range, start date, days off, palette), zen scene and breathing, what the second Shift hides, latitude, notifications, tours seen, your name, the file you were on, and the window position. If you delete it, the app starts again with the first-run screen.
 - **themes.json:** your own themes and your edits of the built-in ones.
 - **blocks.json:** time blocks (with their notes, links, topics, pinned folders and breaks) and presets.
 - **classes.json:** what's set on single blocks: topics, links, files, ticks and when you did them, moved and cancelled blocks.
