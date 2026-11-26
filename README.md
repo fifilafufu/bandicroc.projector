@@ -2,7 +2,7 @@
 
 A Windows 10 and Windows 11 desktop app that shows your folders of PDFs, images (PNG, JPG) and Word worksheets (.docx) as clear categories, opens them in a built-in viewer where you can take notes or fill in worksheets, and plans your week in blocks on a calendar. It's made for finding and working on your materials faster than in Windows Explorer and the browser.
 
-Version 1.4.0. Everything in the plan is built.
+Version 1.4.1. Everything in the plan is built.
 
 ## Features
 
@@ -45,7 +45,7 @@ Version 1.4.0. Everything in the plan is built.
 - Drag to move or resize, snap to nearby blocks, select several (Ctrl+click, Shift+click, or drag a box) and move them together, in three move modes: only this block, this weekday from now on, or all days from now on.
 - Each block can have a note, a topic, a web link and a pinned folder whose files go on its next blocks one by one. When a block with files is cancelled or didn't happen, its files move to the next block and every later lesson moves one block on, so nothing is lost. A topic or link can repeat for the next few blocks or go on every block from now on. Blocks of the same name made separately can share their note, topic, link and folder.
 - Double-click a block to open its link, or else its first file.
-- Breaks inside a block, and blocks that show as a break inside a longer one (a meal in a work day), left out of its time.
+- Breaks inside a block, and blocks that show as a break inside a longer one (a meal in a work day), left out of its time. They stay inside it when it is cancelled.
 - Tick circles: click once for started, again for done. On a block that's already over, the circle asks: Done as planned, Done at other times, or Didn't happen. A done block shows when you really did it.
 - Blocks can be finished early, moved to another day, or cancelled and brought back. Undo and redo for every change.
 - Key dates (exams, homework that's due with its worksheet, birthdays) with countdown pills, also on every other screen beside the settings gear.
