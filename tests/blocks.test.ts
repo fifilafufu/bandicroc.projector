@@ -147,6 +147,12 @@ describe('durationLabel', () => {
 })
 
 describe('coveredCancelled', () => {
+  it('keeps a cancelled Work 09:00-11:00 with two breaks inside it (Meal 09:30-10:00, Snack 10:00-10:30)', () => {
+    const spans = [{ id: 'work', day: 2, start: 540, end: 660, cancelled: true }, { id: 'meal', day: 2, start: 570, end: 600, asBreak: true }, { id: 'snack', day: 2, start: 600, end: 630, asBreak: true }]
+    expect(coveredCancelled(spans).size).toBe(0)
+    // The same two as plain blocks are put over it, and it hides as before.
+    expect([...coveredCancelled(spans.map((s) => ({ ...s, asBreak: false })))]).toEqual(['work'])
+  })
   it('hides a cancelled class only when live blocks or goals cover at least half of it on the same day', () => {
     const covered = coveredCancelled([
       { id: 'art', day: 2, start: 870, end: 960, cancelled: true },

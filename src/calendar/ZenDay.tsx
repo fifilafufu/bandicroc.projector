@@ -130,7 +130,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
   const touchesWindow = ({ start, end }: Span) => start < win.end && end > win.start
   // A cancelled class with another block over it hides here, as it does outside Edit calendar.
   const covered = coveredCancelled([
-    ...allItems.map((c) => ({ id: c.key, day: c.shownOn, start: c.start, end: c.end, cancelled: c.cancelled })),
+    ...allItems.map((c) => ({ id: c.key, day: c.shownOn, start: c.start, end: c.end, cancelled: c.cancelled, asBreak: showsAsBreak(c.block, presets) })),
     ...allGoals.map((g) => ({ id: `goal:${g.goal.id}`, day: g.goal.date, start: g.start, end: g.end }))
   ])
   const onScreen = (closeUp ? allItems.filter((c) => touchesWindow(inWindow(c, c.shownOn))) : items.filter(inRange)).filter((c) => !covered.has(c.key))

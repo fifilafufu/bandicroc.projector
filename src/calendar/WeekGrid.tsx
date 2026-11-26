@@ -440,7 +440,7 @@ export function WeekGrid({
   const shownGoals = weekGoals.filter((g) => inRange(g) && columnDays.includes(g.weekday))
   // A cancelled class with another block over it hides outside Edit calendar; in Edit calendar it shows faint.
   const covered = coveredCancelled([
-    ...items.map((c) => ({ id: c.key, day: c.weekday, start: c.start, end: c.end, cancelled: c.cancelled })),
+    ...items.map((c) => ({ id: c.key, day: c.weekday, start: c.start, end: c.end, cancelled: c.cancelled, asBreak: showsAsBreak(c.block, presets) })),
     ...weekGoals.map((g) => ({ id: goalKey(g.goal.id), day: g.weekday, start: g.start, end: g.end }))
   ])
   const onScreen = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)) && columnDays.includes(c.weekday))

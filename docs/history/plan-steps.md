@@ -383,6 +383,9 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 ## To do / known issues
 
+- [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.
+  *Fix:* blocks that show as a break lying wholly inside a cancelled block don't count as covering it (`asBreak` in `coveredCancelled`, `shared/blocks.ts`; test in `tests/blocks.test.ts`). Checked on the built app: Work 18:00–21:00 with Meal and Snack inside, cancelled, stays crossed out in Week and Zen with the two beside it.
+
 - [x] **No notification heard or seen during a full-screen game.** The notifications were sent (Windows' notification list had them), but Focus assist hides notices and keeps them quiet while a game or full-screen app is in front.
   *Fix:* the app plays its own chime with each notification (Settings → Calendar → Play a sound, `notificationSound`, on by default), with the Windows notice silent so there's no double sound; the window plays it without a click first (`autoplayPolicy`).
 

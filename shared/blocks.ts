@@ -406,13 +406,14 @@ export function withSides(blocks: TimeBlock[], leftToRight: TimeBlock[]): TimeBl
 /**
  * Cancelled classes that something else sits over: classes that aren't cancelled, or goals, on the same day, together
  * covering at least half its time. These hide outside Edit calendar, so the block put over them gets the full width;
- * one that only a short block touches stays, faint and "cancelled".
+ * one that only a short block touches stays, faint and "cancelled". A block that shows as a break (`asBreak`) lying
+ * wholly inside it is one of its own breaks, not a block put over it, so it doesn't count, however many there are.
  */
-export function coveredCancelled(spans: { id: string; day: string | number; start: number; end: number; cancelled?: boolean }[]): Set<string> {
+export function coveredCancelled(spans: { id: string; day: string | number; start: number; end: number; cancelled?: boolean; asBreak?: boolean }[]): Set<string> {
   const live = spans.filter((s) => !s.cancelled)
   const coveredMinutes = (s: { day: string | number; start: number; end: number }) => {
     const parts = live
-      .filter((o) => o.day === s.day && o.start < s.end && o.end > s.start)
+      .filter((o) => o.day === s.day && o.start < s.end && o.end > s.start && !(o.asBreak && o.start >= s.start && o.end <= s.end))
       .map((o) => [Math.max(o.start, s.start), Math.min(o.end, s.end)] as const)
       .sort((a, b) => a[0] - b[0])
     let total = 0
