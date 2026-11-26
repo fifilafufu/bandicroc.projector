@@ -10,8 +10,6 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
-  /* Clips the frosted bar's blur to the rounded corners too (overflow alone doesn't), with one smooth edge. */
-  clip-path: inset(0 round var(--radius-lg));
   min-height: 420px;
   background: var(--zen-sky);
 }
@@ -56,6 +54,10 @@
   -webkit-backdrop-filter: blur(10px) saturate(1.3);
   backdrop-filter: blur(10px) saturate(1.3);
   border-bottom: 1px solid var(--zen-divider);
+  /* Its blur kept inside the card's rounded top corners (overflow alone doesn't clip it). Clipped here, not on the card,
+     so the card's own frame (Aero) can show around it. */
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  clip-path: inset(0 round calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0);
 }
 .zen-bar h2 {
   margin: 0;

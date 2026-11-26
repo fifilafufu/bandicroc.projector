@@ -99,6 +99,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     ].join(',')};backdrop-filter:blur(18px) saturate(1.8);border:1px solid ${hi(dark ? 20 : 80)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 10px 30px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
     // Top-level panels and dialogs sit in a thick light glass frame, like an Aero window.
     `html:root .card:not(.zen):not(.card .card),html:root .dialog{box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 95)},inset 0 0 18px ${hi(dark ? 4 : 30)},inset 0 -14px 22px -14px ${tint(aqua, dark ? 45 : 60)},0 0 0 4px ${hi(dark ? 10 : 45)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
+    // The zen card wears the same frame outside it; inside, the scene fills it, so it has no inner glow.
+    `html:root .card.zen{box-shadow:0 0 0 4px ${hi(dark ? 10 : 45)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
     // The viewer: the area around a document is a glass pane inset from the window, in the overlay's colour, so the
     // sky shows around it and there is no hard edge under the top bar; the pages sit in the same light frame as cards.
     `html:root .stage{margin:2px 14px 14px;border-radius:var(--radius-lg);overflow:hidden;background:${[

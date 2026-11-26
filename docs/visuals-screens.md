@@ -74,7 +74,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 
 ## Aero (gloss finish)
 - A vivid blue sky behind everything (the accent made deeper, darkest at the bottom left), with a bright burst and rays in the top right corner, a wide silk ribbon looping down the left side and silk ribbons (bright edges, see-through middle) sweeping across the bottom, thin streaks of light, specks of light and a few twinkles
-- See-through glass cards (surface 66%) and dialogs with a shine streak, in a thick light frame (zen keeps its scene); glass calendar columns
+- See-through glass cards (surface 66%) and dialogs with a shine streak, in a thick light frame (the zen card too, around its scene; its glass bar clips its own blur to the top corners); glass calendar columns
 - Buttons, pills, the active segment and blocks share one glass orb: a curved reflection on top, a glow from below. Icon buttons are round orbs at the usual Corner roundness and get squarer as it goes down (square at 0)
 - Text straight on the sky (the app name, screen titles, a screen's heading, an open file's name) is white with a deep blue glow; the app name and screen titles also get a reflection
 - An icon beside a heading (the Calendar tile) gets the same glow as its letters, so both read as one colour
