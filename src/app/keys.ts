@@ -20,3 +20,35 @@ export function useWindowKeys(onKey: (e: KeyboardEvent) => void, { capture = fal
     return () => window.removeEventListener('keydown', handler, capture)
   }, [capture, enabled])
 }
+
+/**
+ * Shift pressed and let go on its own: no other key and no click in between, so Shift+click and Ctrl+Shift+Z don't
+ * count. Not while typing, or with a dialog or a tour open.
+ */
+export function useShiftTap(onTap: () => void, enabled = true): void {
+  const latest = useRef(onTap)
+  latest.current = onTap
+  useEffect(() => {
+    if (!enabled) return
+    let armed = false
+    const down = (e: KeyboardEvent) => {
+      armed = e.key === 'Shift' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !isTyping(e) && !dialogOpen() && !document.querySelector('.tour')
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.key !== 'Shift' || !armed) return
+      armed = false
+      latest.current()
+    }
+    const cancel = () => (armed = false)
+    window.addEventListener('keydown', down, true)
+    window.addEventListener('keyup', up, true)
+    window.addEventListener('pointerdown', cancel, true)
+    window.addEventListener('blur', cancel)
+    return () => {
+      window.removeEventListener('keydown', down, true)
+      window.removeEventListener('keyup', up, true)
+      window.removeEventListener('pointerdown', cancel, true)
+      window.removeEventListener('blur', cancel)
+    }
+  }, [enabled])
+}

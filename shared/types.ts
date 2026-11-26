@@ -2,6 +2,7 @@ import type { TimeFormat, WeekStart } from './clock'
 import type { WindowState } from './windowState'
 import type { TourId } from './tours'
 import type { ThemeMode } from './theme'
+import type { ZenShiftHides } from './focus'
 
 export type CategoryView = 'list' | 'grid'
 /** How the files of a folder are ordered, as in Explorer. */
@@ -100,6 +101,8 @@ export interface Settings {
   zenNights: ZenNights
   /** The scene mirrored left to right (not the koi pond, which is seen from above). */
   zenFlip: boolean
+  /** What the second Shift press hides in the zen view (shared/focus.ts), set by right-clicking the clock card or the day panel. */
+  zenShiftHides: ZenShiftHides
   /** While the zen view is open, the app wears the theme of its scene (Koi, Forest, Mountains); elsewhere the chosen theme. */
   zenTheme: boolean
   /** Seconds of breathing in, holding, breathing out and holding. */
@@ -171,6 +174,7 @@ export const DEFAULT_SETTINGS: Settings = {
   zenZoom: 'day',
   zenNights: 'crisp',
   zenFlip: false,
+  zenShiftHides: 'both',
   zenTheme: false,
   breath: [4, 4, 4, 4],
   latitude: 50,

@@ -2329,6 +2329,20 @@ button.home-calendar {
 .late-menu > button:focus-visible {
   background: var(--surface-2);
 }
+/* A heading inside a popover menu, and the column for the tick of the chosen item (src/calendar/ZenHideMenu.tsx). */
+.late-menu .menu-label {
+  margin: 0;
+  padding: 4px 8px 2px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.late-menu .menu-check {
+  width: 16px;
+  flex: none;
+  text-align: center;
+}
 .late-menu .did-times {
   padding: 6px;
 }
@@ -2914,6 +2928,11 @@ button.home-calendar {
 }
 .week-days-off {
   align-self: flex-end;
+}
+/* Lone Shift presses (shared/focus.ts): first the buttons row goes, then the whole head with the week and its countdowns. */
+.week-card.hide-tools .week-range,
+.week-card.hide-head .week-head {
+  display: none;
 }
 .shell-calendar > .week-card {
   flex: 0 0 100%;

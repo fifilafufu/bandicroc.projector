@@ -1,4 +1,5 @@
 import { useOpenOnDouble } from './useOpenOnDouble'
+import type { FocusHides } from '../../shared/focus'
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
@@ -64,6 +65,7 @@ const NOW_LABEL_ROOM = 15
 
 /** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
 export function WeekGrid({
+  hides,
   range,
   onRangeChange,
   beginsOn,
@@ -81,6 +83,8 @@ export function WeekGrid({
   openOn = null,
   latitude
 }: {
+  /** Parts hidden by Shift (shared/focus.ts). */
+  hides: FocusHides
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
   beginsOn: string | null
@@ -517,7 +521,7 @@ export function WeekGrid({
 
   return (
     <section
-      className="card week-card"
+      className={`card week-card${hides.tools ? ' hide-tools' : ''}${hides.head ? ' hide-head' : ''}`}
       onContextMenu={(e) => {
         if (!editMode || (e.target as Element).closest('.dialog-backdrop')) return
         e.preventDefault()

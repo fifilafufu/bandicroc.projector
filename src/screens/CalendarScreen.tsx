@@ -7,9 +7,11 @@ import type { TimeRange } from '../../shared/week'
 import { ZenDay, type ZenSettings } from '../calendar/ZenDay'
 import { YearView } from '../calendar/YearView'
 import { MonthView } from '../calendar/MonthView'
+import { focusHides } from '../../shared/focus'
 
 /** The calendar: the whole week, the zen view, a month or the whole year. */
 export function CalendarScreen({
+  focus = 0,
   view,
   onViewChange,
   zen,
@@ -19,6 +21,8 @@ export function CalendarScreen({
 }: {
   /** The Aero theme is on (shared/finish.ts): zen draws its smooth glossy scenes. */
   glossy?: boolean
+  /** How many lone Shift presses hide parts of the Week or Zen view (shared/focus.ts). */
+  focus?: number
   view: CalendarView
   onViewChange: (view: CalendarView) => void
   zen: ZenSettings
@@ -43,8 +47,8 @@ export function CalendarScreen({
     setWeekOf(date ?? null)
     onViewChange('week')
   }
-  if (view === 'zen') return <ZenDay range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => showWeek()} onShowYear={() => onViewChange('year')} onShowMonth={() => onViewChange('month')} />
+  if (view === 'zen') return <ZenDay hides={focusHides(focus, 'zen', zen.zenShiftHides)} range={props.range} beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} zen={zen} glossy={glossy} onZenChange={onZenChange} onShowWeek={() => showWeek()} onShowYear={() => onViewChange('year')} onShowMonth={() => onViewChange('month')} />
   if (view === 'year') return <YearView beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={showWeek} onShowMonth={() => onViewChange('month')} onShowZen={() => onViewChange('zen')} />
   if (view === 'month') return <MonthView beginsOn={props.beginsOn} daysOff={props.daysOff} palette={props.palette} onShowWeek={showWeek} onShowYear={() => onViewChange('year')} onShowZen={() => onViewChange('zen')} />
-  return <WeekGrid {...props} openOn={weekOf} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} onShowYear={() => onViewChange('year')} onShowMonth={() => onViewChange('month')} />
+  return <WeekGrid {...props} hides={focusHides(focus, 'week', zen.zenShiftHides)} openOn={weekOf} latitude={cleanLatitude(zen.latitude)} onShowZen={() => onViewChange('zen')} onShowYear={() => onViewChange('year')} onShowMonth={() => onViewChange('month')} />
 }

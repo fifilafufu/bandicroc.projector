@@ -27,7 +27,8 @@ import { cleanLatitude } from '../../shared/sun'
 import { setDevMode, useDayMinute, tickStamp } from './dayClock'
 import { playChime } from './chime'
 import { pressed, setShortcutMap } from './shortcuts'
-import { dialogOpen, useWindowKeys } from './keys'
+import { dialogOpen, useShiftTap, useWindowKeys } from './keys'
+import { focusHides, nextFocus } from '../../shared/focus'
 
 /** A viewer opened from a class goes back to the calendar. */
 /** `folder`: a folder inside the category, when the screen is deeper than the category itself. */
@@ -189,6 +190,12 @@ export function App() {
       })
     if (!leaveGuard.current?.(leave)) leave()
   }, [])
+
+  // A lone Shift on the Week or Zen view hides a little more each time (shared/focus.ts). Leaving the view shows all again.
+  const focusView = screen.name === 'calendar' && (settings?.calendarView === 'week' || settings?.calendarView === 'zen') ? settings.calendarView : null
+  const [focus, setFocus] = useState<{ view: string | null; level: number }>({ view: null, level: 0 })
+  const focusLevel = focus.view === focusView ? focus.level : 0
+  useShiftTap(() => setFocus({ view: focusView, level: nextFocus(focusLevel) }), focusView !== null && !settingsOpen)
 
   useWindowKeys((e) => {
     // Esc in a dialog closes that dialog only.
@@ -405,7 +412,7 @@ export function App() {
   return (
     <TourContext.Provider value={tours}>
       <div className="app">
-        {topBar}
+        {!(focusView && focusHides(focusLevel, focusView, settings.zenShiftHides).topBar) && topBar}
         {current.name === 'viewer' ? (
           <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} resume={{ startAt: resumeAt, onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}) and goes back.` : 'Goes back. Next time, the app opens where it usually does instead of on this file.', onDone: () => void onDone() } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (
@@ -418,7 +425,7 @@ export function App() {
                 </>
               ) : current.name === 'calendar' ? (
                 <CalendarFiles.Provider value={calendarFiles}>
-                <CalendarScreen key={`${plansImported}:${settings.timeFormat}:${settings.timeZone}:${settings.weekStart}`} glossy={glossy} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
+                <CalendarScreen key={`${plansImported}:${settings.timeFormat}:${settings.timeZone}:${settings.weekStart}`} focus={focusLevel} glossy={glossy} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
                 </CalendarFiles.Provider>
               ) : current.name === 'category' ? (
                 <CategoryScreen

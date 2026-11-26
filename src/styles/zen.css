@@ -318,6 +318,13 @@
   color: var(--muted);
 }
 
+/* Lone Shift presses (shared/focus.ts): the glass bar goes first, then the clock card, the day panel or both. The scene stays. */
+.zen.hide-bar .zen-bar,
+.zen.hide-clock .zen-hero,
+.zen.hide-panel .zen-panel {
+  display: none;
+}
+
 /* A narrow window, or a big interface size: the day goes under the clock. */
 @media (max-width: 760px) {
   /* The whole card grows and the window scrolls it, so the scene stays behind everything. */

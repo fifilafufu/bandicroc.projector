@@ -35,13 +35,15 @@ import { ZenBreath } from './ZenBreath'
 import { Tour } from '../tour/Tour'
 import { BlockBody } from './BlockBody'
 import { TimeDialog } from './TimeDialog'
+import type { FocusHides } from '../../shared/focus'
+import { ZenHideMenu, useZenHideMenu } from './ZenHideMenu'
 
 interface Span {
   start: number
   end: number
 }
 
-export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'zenNights' | 'zenFlip' | 'breath' | 'latitude'>
+export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'zenNights' | 'zenFlip' | 'zenShiftHides' | 'breath' | 'latitude'>
 
 const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
   { zoom: 'day', name: 'Zen 1', text: 'The whole day' },
@@ -63,7 +65,7 @@ function dayTitle(date: string, daysFromToday: number): string {
 }
 
 /** One day of the calendar in a quiet scene, only to look at. Classes can still be opened and marked. */
-export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false, onZenChange, onShowWeek, onShowYear, onShowMonth }: { range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; /** The Aero theme is on: smooth glossy scenes instead of pixel art. */ glossy?: boolean; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void; onShowYear: () => void; onShowMonth: () => void }) {
+export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy = false, onZenChange, onShowWeek, onShowYear, onShowMonth }: { /** Parts hidden by Shift (shared/focus.ts). */ hides: FocusHides; range: TimeRange; beginsOn: string | null; daysOff: number[]; palette: string; zen: ZenSettings; /** The Aero theme is on: smooth glossy scenes instead of pixel art. */ glossy?: boolean; onZenChange: (patch: Partial<ZenSettings>) => void; onShowWeek: () => void; onShowYear: () => void; onShowMonth: () => void }) {
   const { data, classes, changeClasses, goals, failed, undo, redo } = useBlocks(daysOff)
   /** What a circle choice, a Did change or a Bring back just did, with Undo. */
   const [undoNote, setUndoNote] = useToast<string>(null, UNDO_TOAST_MS)
@@ -84,6 +86,8 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
   /** Test time and Test date (dev only, TestClock). */
   const { testMinute, testDate } = useTestClock()
   const now = useNow()
+  /** Right-click on the clock card or the day panel: what the second Shift hides. */
+  const hideMenu = useZenHideMenu()
 
   if (!data) return null
 
@@ -247,7 +251,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
   )
 
   return (
-    <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}`} style={sceneStyle}>
+    <section className={`card week-card zen${testMinute === null ? '' : ' zen-testing'}${hides.tools ? ' hide-bar' : ''}${hides.clock ? ' hide-clock' : ''}${hides.panel ? ' hide-panel' : ''}`} style={sceneStyle}>
       {glossy ? (
         <AeroScene scene={zen.zenScene} minute={sceneNow} clock={minuteNow} colors={colors.scene as AeroColors} sky={sky} flipped={canFlip && zen.zenFlip} />
       ) : (
@@ -290,7 +294,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
           )}
         </div>
       </header>
-      <div className="zen-side">
+      <div className="zen-side" onContextMenu={hideMenu.onContextMenu}>
         <div className="zen-hero">
           <p className="zen-date">{dayLabel(date, now).replace(/^(Today|Tomorrow), /, '')}</p>
           <p className="zen-clock">{isToday ? timeLabel(minuteNow) : dayTitle(date, daysFromToday)}</p>
@@ -304,7 +308,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
         <TestClock now={now} latitude={cleanLatitude(zen.latitude)} />
       </div>
       <Tour id="zen" />
-      <div className="zen-panel" data-tour="zen-panel">
+      <div className="zen-panel" data-tour="zen-panel" onContextMenu={hideMenu.onContextMenu}>
         <div className="zen-panel-head">
           {closeUp ? (
             <h2>Now</h2>
@@ -389,6 +393,7 @@ export function ZenDay({ range, beginsOn, daysOff, palette, zen, glossy = false,
         )}
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
+      <ZenHideMenu at={hideMenu.at} value={zen.zenShiftHides} onChange={(zenShiftHides) => onZenChange({ zenShiftHides })} onClose={hideMenu.close} />
       {showingTime && <TimeDialog blocks={data.blocks} records={classes} daysOff={daysOff} presets={presets} palette={palette} beginsOn={beginsOn} today={today} onClose={() => setShowingTime(false)} />}
       {details && (
         <ClassDetails

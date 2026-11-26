@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { LateChoice } from '../../shared/classes'
 import { progressState, type Progress, type ProgressState } from '../../shared/lessons'
 import { OnPage } from '../components/OnPage'
 import { CloseIcon } from '../components/icons'
 import { DidTimes } from './DidTimes'
 import { timeLabel, wallDate } from '../../shared/clock'
+import { useDismiss } from '../app/useDismiss'
 
 const DISC = 'M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Z'
 /** Cut out of the disc, so the check shows whatever is behind it. */
@@ -52,26 +53,7 @@ export function ProgressCircle({
   const [open, setOpen] = useState<{ left: number; top: number; times: boolean } | null>(null)
 
   // A click elsewhere, Esc or scrolling closes the choice.
-  useEffect(() => {
-    if (!open) return
-    const close = (e: Event) => {
-      if (!menu.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node)) setOpen(null)
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      setOpen(null)
-    }
-    const scroll = (e: Event) => !(e.target instanceof Node && menu.current?.contains(e.target)) && setOpen(null)
-    window.addEventListener('mousedown', close)
-    window.addEventListener('keydown', key, true)
-    window.addEventListener('scroll', scroll, true)
-    return () => {
-      window.removeEventListener('mousedown', close)
-      window.removeEventListener('keydown', key, true)
-      window.removeEventListener('scroll', scroll, true)
-    }
-  }, [open])
+  useDismiss(!!open, [menu, button], () => setOpen(null))
 
   const choose = (choice: LateChoice) => {
     setOpen(null)
