@@ -191,11 +191,13 @@ export function App() {
     if (!leaveGuard.current?.(leave)) leave()
   }, [])
 
-  // A lone Shift on the Week or Zen view hides a little more each time (shared/focus.ts). Leaving the view shows all again.
+  // A lone Shift on the Week or Zen view hides a little more each time (shared/focus.ts). Leaving the Calendar, or going to Month or Year, shows all again.
   const focusView = screen.name === 'calendar' && (settings?.calendarView === 'week' || settings?.calendarView === 'zen') ? settings.calendarView : null
   const [focus, setFocus] = useState<{ view: string | null; level: number }>({ view: null, level: 0 })
-  const focusLevel = focus.view === focusView ? focus.level : 0
-  useShiftTap(() => setFocus({ view: focusView, level: nextFocus(focusLevel) }), focusView !== null && !settingsOpen)
+  // Week and Zen share the level, so switching between them keeps what is hidden.
+  const focusOn = focusView ? 'calendar' : null
+  const focusLevel = focus.view === focusOn ? focus.level : 0
+  useShiftTap(() => setFocus({ view: focusOn, level: nextFocus(focusLevel) }), focusView !== null && !settingsOpen)
 
   useWindowKeys((e) => {
     // Esc in a dialog closes that dialog only.
@@ -412,7 +414,7 @@ export function App() {
   return (
     <TourContext.Provider value={tours}>
       <div className="app">
-        {!(focusView && focusHides(focusLevel, focusView, settings.zenShiftHides).topBar) && topBar}
+        {!(focusView && focusHides(focusLevel, focusView, settings).topBar) && topBar}
         {current.name === 'viewer' ? (
           <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} resume={{ startAt: resumeAt, onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}) and goes back.` : 'Goes back. Next time, the app opens where it usually does instead of on this file.', onDone: () => void onDone() } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
         ) : (

@@ -1,5 +1,6 @@
 import { useOpenOnDouble } from './useOpenOnDouble'
-import type { FocusHides } from '../../shared/focus'
+import { WEEK_SHIFT_CHOICES, type FocusHides, type WeekShiftHides } from '../../shared/focus'
+import { ShiftHideMenu, useShiftHideMenu } from './ShiftHideMenu'
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
@@ -66,6 +67,8 @@ const NOW_LABEL_ROOM = 15
 /** One week, starting with the one that has today in it, one row per hour of `range`. Empty time is free time. */
 export function WeekGrid({
   hides,
+  shiftHides,
+  onShiftHidesChange,
   range,
   onRangeChange,
   beginsOn,
@@ -85,6 +88,9 @@ export function WeekGrid({
 }: {
   /** Parts hidden by Shift (shared/focus.ts). */
   hides: FocusHides
+  /** What the second Shift hides here, picked by right-clicking the week's head outside Edit calendar. */
+  shiftHides: WeekShiftHides
+  onShiftHidesChange: (hides: WeekShiftHides) => void
   range: TimeRange
   onRangeChange: (range: TimeRange) => void
   beginsOn: string | null
@@ -117,6 +123,8 @@ export function WeekGrid({
   // Every change to the calendar, on the calendar as it is now.
   const edits = data ? calendarEdits({ data, change, classes, changeClasses, goals, changeGoals }, daysOff) : null
   const [picked, setPicked] = useState<BlockPreset | null>(null)
+  /** Right-click on the week's head: what the second Shift hides. */
+  const hideMenu = useShiftHideMenu()
   const [weeksFromNow, setWeeksFromNow] = useState(() => (openOn ? weeksUntil(openOn) : 0))
   const [editing, setEditing] = useState<Editing | null>(null)
   const [moving, setMoving] = useState<CalendarClass | null>(null)
@@ -521,14 +529,14 @@ export function WeekGrid({
 
   return (
     <section
-      className={`card week-card${hides.tools ? ' hide-tools' : ''}${hides.head ? ' hide-head' : ''}`}
+      className={`card week-card${hides.tools ? ' hide-tools' : ''}${hides.title ? ' hide-title' : ''}${hides.pills ? ' hide-pills' : ''}`}
       onContextMenu={(e) => {
         if (!editMode || (e.target as Element).closest('.dialog-backdrop')) return
         e.preventDefault()
         setMoveMode((moveMode + 1) % MOVE_MODES.length)
       }}
     >
-      <div className="week-head">
+      <div className="week-head" onContextMenu={editMode ? undefined : hideMenu.onContextMenu}>
         <div className="week-nav" data-tour="week-nav">
           <button className="icon-btn" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
             <BackIcon />
@@ -648,6 +656,7 @@ export function WeekGrid({
           }}
         />
       )}
+      <ShiftHideMenu at={hideMenu.at} choices={WEEK_SHIFT_CHOICES} value={shiftHides} onChange={onShiftHidesChange} onClose={hideMenu.close} />
       {editMode ? <Tour id="calendarEdit" /> : <Tour id="calendar" />}
       <div className="week-scroll" data-tour="week-grid">
         <div

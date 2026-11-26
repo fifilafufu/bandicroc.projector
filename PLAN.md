@@ -80,7 +80,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Month view** Weeks of days listing key dates and blocks as coloured chips, "+N more", a click opens the week (`MonthView.tsx`).
 - [x] **Year view and Overview tiles** Twelve months of day cells with block dashes, key dates and today; click opens the week; stat tiles under it (`shared/year.ts`, `YearView.tsx`).
 
-- [x] **Shift hides panels** Lone Shift presses hide the Week or Zen view's parts step by step, up to almost full screen; right-click in Zen picks clock card, day panel or both (`shared/focus.ts`, `zenShiftHides`).
+- [x] **Shift hides panels** Lone Shift presses hide the Week or Zen view's parts step by step, up to almost full screen; right-click picks what the second press hides, None included, in Week and Zen; Z switches Week and Zen (`shared/focus.ts`, `zenShiftHides`, `weekShiftHides`, `zenWeek`).
 
 ## To do / known issues
 Reported, not fixed yet. Fix only when asked; each fix is its own commit, and a fixed item moves to `docs/history/plan-steps.md`.

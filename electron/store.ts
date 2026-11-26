@@ -7,7 +7,7 @@ import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type Settings } from '../shared/types'
-import { ZEN_SHIFT_HIDES } from '../shared/focus'
+import { WEEK_SHIFT_HIDES, ZEN_SHIFT_HIDES } from '../shared/focus'
 import { cleanWindowState } from '../shared/windowState'
 import { isTimeZone, TIME_FORMATS, WEEK_STARTS } from '../shared/clock'
 
@@ -165,6 +165,7 @@ async function readSettings(): Promise<Settings> {
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
   if (typeof settings.zenFlip !== 'boolean') settings.zenFlip = DEFAULT_SETTINGS.zenFlip
   if (!ZEN_SHIFT_HIDES.includes(settings.zenShiftHides)) settings.zenShiftHides = DEFAULT_SETTINGS.zenShiftHides
+  if (!WEEK_SHIFT_HIDES.includes(settings.weekShiftHides)) settings.weekShiftHides = DEFAULT_SETTINGS.weekShiftHides
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
   settings.ownerName = cleanOwnerName(saved.ownerName)
   settings.windowState = cleanWindowState(saved.windowState)

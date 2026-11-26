@@ -35,15 +35,15 @@ import { ZenBreath } from './ZenBreath'
 import { Tour } from '../tour/Tour'
 import { BlockBody } from './BlockBody'
 import { TimeDialog } from './TimeDialog'
-import type { FocusHides } from '../../shared/focus'
-import { ZenHideMenu, useZenHideMenu } from './ZenHideMenu'
+import { ZEN_SHIFT_CHOICES, type FocusHides } from '../../shared/focus'
+import { ShiftHideMenu, useShiftHideMenu } from './ShiftHideMenu'
 
 interface Span {
   start: number
   end: number
 }
 
-export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'zenNights' | 'zenFlip' | 'zenShiftHides' | 'breath' | 'latitude'>
+export type ZenSettings = Pick<Settings, 'zenScene' | 'zenZoom' | 'zenNights' | 'zenFlip' | 'zenShiftHides' | 'weekShiftHides' | 'breath' | 'latitude'>
 
 const ZOOMS: { zoom: ZenZoom; name: string; text: string }[] = [
   { zoom: 'day', name: 'Zen 1', text: 'The whole day' },
@@ -87,7 +87,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
   const { testMinute, testDate } = useTestClock()
   const now = useNow()
   /** Right-click on the clock card or the day panel: what the second Shift hides. */
-  const hideMenu = useZenHideMenu()
+  const hideMenu = useShiftHideMenu()
 
   if (!data) return null
 
@@ -393,7 +393,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
         )}
         {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range.</p>}
       </div>
-      <ZenHideMenu at={hideMenu.at} value={zen.zenShiftHides} onChange={(zenShiftHides) => onZenChange({ zenShiftHides })} onClose={hideMenu.close} />
+      <ShiftHideMenu at={hideMenu.at} choices={ZEN_SHIFT_CHOICES} value={zen.zenShiftHides} onChange={(zenShiftHides) => onZenChange({ zenShiftHides })} onClose={hideMenu.close} />
       {showingTime && <TimeDialog blocks={data.blocks} records={classes} daysOff={daysOff} presets={presets} palette={palette} beginsOn={beginsOn} today={today} onClose={() => setShowingTime(false)} />}
       {details && (
         <ClassDetails

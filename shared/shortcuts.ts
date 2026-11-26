@@ -8,7 +8,8 @@ export const SHORTCUT_ACTIONS = [
   { id: 'undo', name: 'Undo', where: 'Notes mode, calendar', key: 'Ctrl+Z' },
   { id: 'redo', name: 'Redo', where: 'Notes mode, calendar', key: 'Ctrl+Y', also: ['Ctrl+Shift+Z'] },
   { id: 'save', name: 'Save your notes', where: 'Notes mode', key: 'Ctrl+S' },
-  { id: 'pan', name: 'Move the page (hold)', where: 'Notes mode', key: 'Space' }
+  { id: 'pan', name: 'Move the page (hold)', where: 'Notes mode', key: 'Space' },
+  { id: 'zenWeek', name: 'Switch Zen and Week', where: 'Calendar', key: 'Z' }
 ] as const
 
 export type ShortcutId = (typeof SHORTCUT_ACTIONS)[number]['id']

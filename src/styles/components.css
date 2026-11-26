@@ -2929,9 +2929,11 @@ button.home-calendar {
 .week-days-off {
   align-self: flex-end;
 }
-/* Lone Shift presses (shared/focus.ts): first the buttons row goes, then the whole head with the week and its countdowns. */
+/* Lone Shift presses (shared/focus.ts): first the buttons row goes, then the week title, the countdowns or both; with all three gone, the head goes too. */
 .week-card.hide-tools .week-range,
-.week-card.hide-head .week-head {
+.week-card.hide-title .week-nav,
+.week-card.hide-pills .week-goals,
+.week-card.hide-tools.hide-title.hide-pills .week-head {
   display: none;
 }
 .shell-calendar > .week-card {
