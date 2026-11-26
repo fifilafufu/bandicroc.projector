@@ -72,7 +72,8 @@ export function WeekBlock({
       onKeyDown={(e) => e.key === 'Enter' && (editMode ? onEdit() : onOpen())}
     >
       {resizable && <span className="block-edge block-edge-start" onPointerDown={(e) => onPress(e, 'resize-start')} />}
-      {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} inside={inside} />}
+      {/* A cancelled block hides its own breaks but keeps the blocks shown as a break inside it, which still happen. */}
+      <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={inside} />
       <DoneEarlyTail from={early} start={item.start} end={item.end} />
       <BlockBody>
         <BlockTitle block={block} topic={topic} />

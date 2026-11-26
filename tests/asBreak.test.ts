@@ -27,11 +27,18 @@ describe('breakBlocks', () => {
     expect([...hosts.keys()]).toEqual([`w:${DAY}`])
     expect([...insideKeys(hosts)]).toEqual([`m1:${DAY}`])
   })
-  it('picks the shortest block around it, never a cancelled one or one shorter than it', () => {
+  it('picks the shortest block around it, never one shorter than it', () => {
     const lessons = block('l', 'Lessons', 11 * 60, 13 * 60)
     expect([...breakBlocks(classes([work, lessons, lunch]), asBreak([meal])).keys()]).toEqual([`l:${DAY}`])
     const short = block('s', 'Call', 12 * 60, 12 * 60 + 30)
     expect(breakBlocks(classes([short, lunch]), asBreak([meal])).size).toBe(0)
+  })
+  it('keeps two meals as bands in a cancelled Work, and a cancelled meal out of it', () => {
+    const snack = block('m3', 'Meal', 14 * 60, 14 * 60 + 30)
+    const cancelled = classesInWeek([work, lunch, snack], [{ blockId: 'w', date: DAY, cancelled: true }], [], [DAY])
+    expect([...insideKeys(breakBlocks(cancelled, asBreak([meal])))].sort()).toEqual([`m1:${DAY}`, `m3:${DAY}`])
+    const mealOff = classesInWeek([work, lunch], [{ blockId: 'm1', date: DAY, cancelled: true }], [], [DAY])
+    expect(breakBlocks(mealOff, asBreak([meal])).size).toBe(0)
   })
   it('does nothing when the meal does not show as a break', () => {
     expect(breakBlocks(classes([work, lunch]), asBreak([{ ...meal, asBreak: false }])).size).toBe(0)

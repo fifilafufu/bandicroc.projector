@@ -198,7 +198,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
         onDoubleClick={() => opener.double(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
-        {!item.cancelled && <BreakBands breaks={block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} />}
+        <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} />
         <DoneEarlyTail from={early} start={item.start} end={item.end} />
         <BlockBody>
           <BlockTitle block={block} topic={shownTopic(item)} />

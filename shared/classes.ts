@@ -233,15 +233,15 @@ export function advanceClass(records: ClassRecord[], { block, date, startedAt, d
 
 /**
  * Blocks that show as a break (`asBreak`) and lie wholly inside a longer block on the same day: each goes into the
- * shortest such block as a band, instead of standing beside it. Cancelled blocks and blocks that show as a break
- * themselves never hold one. Gives, for each block holding some, the blocks inside it.
+ * shortest such block as a band, instead of standing beside it. A cancelled block still holds them (they happen
+ * anyway); a cancelled break, or a block that shows as a break itself, never holds one. Gives, for each block holding some, the blocks inside it.
  */
 export function breakBlocks<C extends Pick<CalendarClass, 'key' | 'shownOn' | 'start' | 'end' | 'cancelled'>>(classes: C[], asBreak: (c: C) => boolean): Map<string, C[]> {
   const out = new Map<string, C[]>()
   for (const c of classes) {
     if (c.cancelled || !asBreak(c)) continue
     const host = classes
-      .filter((h) => h !== c && !h.cancelled && !asBreak(h) && h.shownOn === c.shownOn && h.start <= c.start && h.end >= c.end && h.end - h.start > c.end - c.start)
+      .filter((h) => h !== c && !asBreak(h) && h.shownOn === c.shownOn && h.start <= c.start && h.end >= c.end && h.end - h.start > c.end - c.start)
       .sort((a, b) => a.end - a.start - (b.end - b.start))[0]
     if (host) out.set(host.key, [...(out.get(host.key) ?? []), c].sort((a, b) => a.start - b.start))
   }
