@@ -4287,6 +4287,24 @@ button.home-calendar {
   font-size: 12.5px;
   color: var(--text-2);
 }
+.theme-card,
+.theme-card-name {
+  min-width: 0;
+}
+/* A long name is cut with an ellipsis (whole on hover), so the delete button keeps its round shape. */
+.theme-card-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.theme-card-delete {
+  flex: none;
+}
+.theme-card-delete svg {
+  width: 14px;
+  height: 14px;
+}
 .theme-card.picked .theme-card-name {
   color: var(--accent-text);
   font-weight: 600;

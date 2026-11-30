@@ -20,6 +20,7 @@ import {
 } from '../../shared/theme'
 import { UI_SCALES, type ZenNights, type ZenScene } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { CloseIcon } from '../components/icons'
 import { Help } from '../components/Help'
 import { Tour } from '../tour/Tour'
 
@@ -270,10 +271,12 @@ export function AppearanceDialog({
                       <span className="theme-card-accent" style={{ background: look['--accent'] }} />
                     </button>
                     <div className="theme-card-name">
-                      <span>{card.name}</span>
+                      <span className="theme-card-label" title={card.name}>
+                        {card.name}
+                      </span>
                       {card.custom && (
-                        <button className="icon-btn icon-btn-small" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
-                          ×
+                        <button className="icon-btn icon-btn-small theme-card-delete" title="Delete theme" aria-label={`Delete ${card.name}`} onClick={() => setPending({ kind: 'delete', id: card.id, name: card.name })}>
+                          <CloseIcon />
                         </button>
                       )}
                     </div>
