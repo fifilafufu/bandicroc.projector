@@ -475,8 +475,22 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
 
   function onPagesClick(e: React.MouseEvent) {
     const target = e.target as Element
-    // Links in the file are shown, not followed.
-    if (target.closest('a')) e.preventDefault()
+    // A web link opens in the browser; a link to a place in the file goes there. While filling in, a plain click types
+    // in the link's text and Ctrl+click follows it, as in Word.
+    const link = target.closest('a')
+    if (link) {
+      e.preventDefault()
+      if (!fill || e.ctrlKey) {
+        const href = link.getAttribute('href') ?? ''
+        if (/^https?:\/\//i.test(href)) void window.api.openLink(href)
+        else if (href.startsWith('#')) {
+          const id = decodeURIComponent(href.slice(1))
+          const spot = pagesRef.current?.querySelector(`[id="${CSS.escape(id)}"], [name="${CSS.escape(id)}"]`)
+          spot?.scrollIntoView({ block: 'start' })
+        }
+        return
+      }
+    }
     // A click anywhere in a table cell starts typing in it.
     if (fill && !target.closest('.fill-spot')) target.closest('td')?.querySelector<HTMLElement>('.fill-spot')?.focus()
   }

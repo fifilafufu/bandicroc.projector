@@ -5080,3 +5080,25 @@ html.snip-card-window body {
   width: 28px;
   height: 28px;
 }
+
+/* Links in a PDF page (PdfPage.tsx): invisible boxes over the drawn link, above the text layer. */
+.pdf-links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pdf-link {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.pdf-link:hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.docx-pages a[href] {
+  cursor: pointer;
+}
+.docx-pages.filling a[href] {
+  cursor: text;
+}

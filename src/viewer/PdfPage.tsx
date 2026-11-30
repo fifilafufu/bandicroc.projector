@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { TextLayer, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
+import { pdfLinks, type PdfLink } from './pdfLinks'
 import type { Mark, Pen } from '../annotate/model'
 import type { MarkEdits } from '../annotate/useAnnotations'
 import { MAX_CANVAS_PIXELS } from './pdf'
@@ -38,6 +39,8 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
   const [failed, setFailed] = useState(false)
   // Whether the page has real (selectable) text; null until the text layer has been read once.
   const [hasText, setHasText] = useState<boolean | null>(null)
+  // The page's links (web links and links to another page), read once the page is near the screen.
+  const [links, setLinks] = useState<PdfLink[]>([])
   const scale = zoom * CSS_UNITS
   const pixelRatio = usePixelRatio()
 
@@ -114,6 +117,40 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     // `scale` is left out on purpose: a zoom change must not rebuild the layer.
   }, [doc, index, active])
 
+  useEffect(() => {
+    if (!active) return
+    let cancelled = false
+    doc
+      .getPage(index + 1)
+      .then(async (page) => {
+        const view = page.getViewport({ scale: 1 })
+        const pageOf = async (dest: unknown): Promise<number | null> => {
+          const explicit = typeof dest === 'string' ? await doc.getDestination(dest) : dest
+          const target = Array.isArray(explicit) ? explicit[0] : null
+          if (typeof target === 'number') return target
+          return target && typeof target === 'object' ? doc.getPageIndex(target as Parameters<PDFDocumentProxy['getPageIndex']>[0]) : null
+        }
+        const found = await pdfLinks(await page.getAnnotations({ intent: 'display' }), (r) => [...view.convertToViewportPoint(r[0], r[1]), ...view.convertToViewportPoint(r[2], r[3])] as number[], view, pageOf)
+        if (!cancelled) setLinks(found)
+      })
+      .catch(() => {
+        // A page whose links can't be read just has none.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [doc, index, active])
+
+  function followLink(e: React.MouseEvent, link: PdfLink) {
+    e.preventDefault()
+    e.stopPropagation()
+    if (link.url) void window.api.openLink(link.url)
+    else if (link.page !== undefined) {
+      const holder = (e.currentTarget as HTMLElement).closest('.pdf-page')?.parentElement
+      holder?.querySelector<HTMLElement>(`.pdf-page[data-page="${link.page + 1}"]`)?.scrollIntoView({ block: 'start' })
+    }
+  }
+
   // While dragging a selection, the end-of-content block covers the page (pdf.js does the same).
   function onPointerDown() {
     const container = textHolder.current!
@@ -144,6 +181,21 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     >
       <div ref={canvasHolder} className="pdf-canvas" />
       <div ref={textHolder} className="textLayer" onPointerDown={onPointerDown} />
+      {active && !pen && links.length > 0 && (
+        <div className="pdf-links">
+          {links.map((link, i) => (
+            <a
+              key={i}
+              href={link.url ?? `#page-${(link.page ?? 0) + 1}`}
+              className="pdf-link"
+              title={link.url ?? `Go to page ${(link.page ?? 0) + 1}`}
+              style={{ left: `${link.left}%`, top: `${link.top}%`, width: `${link.width}%`, height: `${link.height}%` }}
+              onClick={(e) => followLink(e, link)}
+              draggable={false}
+            />
+          ))}
+        </div>
+      )}
       {(active || marks) && <AnnotationLayer page={index} size={size} scale={scale} marks={marks} pen={drawPen} edits={edits} selectedId={selectedId} />}
       {failed && <p className="pdf-page-error">This page could not be shown.</p>}
     </div>
