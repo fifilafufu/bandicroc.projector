@@ -397,6 +397,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   Dragging a tab off the row shows a ghost outline window of the new window following the mouse (main-process frameless transparent window moved every 16ms to the cursor), and the window opens where it was. Docking is no longer automatic over a 44px band: while a file window is moved over the tab row the main window shows a drop area, and only letting go while it shows docks it. A file window's top bar has more padding, so its buttons sit clear of the frame on Aero.
   *Done when:* holding a tab off the row shows the ghost and letting go opens the window there; the ghost goes when the tab comes back to the row; a moved window shows the drop area only over the tab row and docks only when let go there; Back to tabs and Pinned on top sit clear of the frame on Aero.
 
+- [x] **File and Calendar switch key**
+  C (`fileCalendar`, changeable) goes from the file on screen to the Calendar in the view it was left on, and from the Calendar back to the tab seen last; other screens go to the Calendar. Not while typing or in a tour.
+  *Done when:* with the Calendar left on Zen, C from a file opens Zen and C again shows the same file.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.

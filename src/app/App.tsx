@@ -29,7 +29,7 @@ import { cleanLatitude } from '../../shared/sun'
 import { setDevMode, useDayMinute, tickStamp } from './dayClock'
 import { playChime } from './chime'
 import { pressed, setShortcutMap } from './shortcuts'
-import { dialogOpen, useShiftTap, useWindowKeys } from './keys'
+import { dialogOpen, isTyping, useShiftTap, useWindowKeys } from './keys'
 import { focusHides, nextFocus } from '../../shared/focus'
 import { useWindowsDark } from './useWindowsDark'
 
@@ -107,6 +107,9 @@ export function App() {
   tabsRef.current = tabs
   const nextTabId = useRef(1)
   const shownTab = screen.name === 'viewer' ? tabs.find((t) => t.id === screen.tab) : undefined
+  // The tab seen last, for the key that switches between the file and the Calendar.
+  const lastTab = useRef<string | null>(null)
+  if (shownTab) lastTab.current = shownTab.id
   // Goes up with each imported plan, so the calendar reads it from the start.
   const [plansImported, setPlansImported] = useState(0)
   const scrollRef = useRef<HTMLElement>(null)
@@ -411,6 +414,17 @@ export function App() {
       const n = Number(e.code.slice(5))
       const tab = n === 9 ? list[list.length - 1] : list[n - 1]
       if (tab) showTab(tab.id)
+      return
+    }
+    // C (unless changed): from a file to the Calendar, as it was last seen (Week, Zen, Month or Year); from the
+    // Calendar back to the file seen last. From another screen, the Calendar.
+    if (pressed(e, 'fileCalendar') && !isTyping(e) && !document.querySelector('.tour')) {
+      e.preventDefault()
+      const s = screenRef.current
+      if (s.name !== 'calendar') return setScreen({ name: 'calendar' })
+      const list = tabsRef.current
+      const back = list.find((t) => t.id === lastTab.current) ?? list[list.length - 1]
+      if (back) showTab(back.id)
       return
     }
     if (e.key === 'Escape' || pressed(e, 'back')) goBack()
