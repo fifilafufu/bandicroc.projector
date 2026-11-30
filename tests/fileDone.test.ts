@@ -43,3 +43,16 @@ describe('ticking a block done', () => {
     expect(markClassDone([], { blockId: 'art', date: '2026-11-27' }, 'now')).toEqual([{ blockId: 'art', date: '2026-11-27', startedAt: 'now', doneAt: 'now' }])
   })
 })
+
+describe('undoing Done', () => {
+  it('puts the day\'s block back as it was, or takes away a record Done made', async () => {
+    const { markClassDone, unmarkClassDone } = await import('../shared/fileDone')
+    const ref = { blockId: 'b1', date: '2026-11-30' }
+    const before = { blockId: 'b1', date: '2026-11-30', startedAt: '2026-11-30T10:00' }
+    const other = { blockId: 'b2', date: '2026-11-30' }
+    const ticked = markClassDone([before, other], ref, '2026-11-30T12:00')
+    expect(unmarkClassDone(ticked, ref, before)).toEqual(expect.arrayContaining([before, other]))
+    expect(unmarkClassDone(ticked, ref, before)).toHaveLength(2)
+    expect(unmarkClassDone(markClassDone([other], ref, '2026-11-30T12:00'), ref, undefined)).toEqual([other])
+  })
+})

@@ -417,6 +417,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   An image's exported copy comes out turned as it is shown (`annotatedImage` turns the finished picture by the saved turn). The image toolbar has an Export button that saves unsaved marks first and exports into Import-export notes; an image with no notes exports as it is, turned.
   *Done when:* a 600×300 image turned 90° exports from the toolbar as a tall copy with its left edge on top.
 
+- [x] **Done marks the file, with Undo**
+  Done at the end of a file now also marks the file done (`doneFiles`), even when no block has it, after closing its tab (unsaved work asked about first), then goes back with an Undo toast; Undo restores the block's record as it was (`unmarkClassDone`), removes the mark and reopens the file at the same place. Folders show "✓ done" after a done file's name; right-click marks it done or not done.
+  *Done when:* Done on a file with no block marks it done and shows "Marked <file> done" with Undo; Undo reopens it at the same page and removes the mark; right-click toggles the mark.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.

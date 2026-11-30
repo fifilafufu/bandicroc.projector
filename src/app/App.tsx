@@ -3,7 +3,7 @@ import type { TourId } from '../../shared/tours'
 import { applyClock, clockNow } from '../../shared/clock'
 import { applyInkPanel, applyThemePalette } from '../../shared/colors'
 import { TourContext } from '../tour/Tour'
-import type { Category, FileEntry, OpenTab, SavedScreen, Settings } from '../../shared/types'
+import type { Category, ClassRecord, FileEntry, OpenTab, SavedScreen, Settings } from '../../shared/types'
 import { turned } from '../viewer/rotation'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { CalendarButton } from '../components/CalendarButton'
@@ -16,7 +16,8 @@ import { SaveDocThemeDialog } from '../dialogs/SaveDocThemeDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { cleanThemeMode, nightSide, savedTheme, shownPanel, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
 import { documentTheme, savedDocTheme, type DocColors } from '../../shared/docTheme'
-import { classOfFile, markClassDone, type ClassRef } from '../../shared/fileDone'
+import { classOfFile, markClassDone, unmarkClassDone, type ClassRef } from '../../shared/fileDone'
+import { UndoToast, UNDO_TOAST_MS, useToast } from '../components/Toast'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import { CalendarFiles } from '../calendar/files'
 import { categoryOf, isInsidePath, isMainFolder } from '../../shared/folders'
@@ -646,17 +647,68 @@ export function App() {
     })
     return () => void (current = false)
   }, [tabsKey])
-  // Done ticks that block done, closes the tab and goes back.
-  const onDone = useCallback(
-    async (id: string) => {
-      const ref = doneRefsRef.current[id]
-      if (ref) {
-        const records = await window.api.getClasses()
-        await window.api.saveClasses(markClassDone(records, ref, tickStamp()))
-      }
-      closeTab(id, true)
+  // Files marked done, kept up to date for the async Done and its Undo.
+  const doneFilesRef = useRef<Record<string, string>>({})
+  doneFilesRef.current = settings?.doneFiles ?? {}
+  /** Marks a file done today, or not done (the folder's right-click, Done, and Undo). */
+  const setFileDone = useCallback(
+    (path: string, day: string | undefined) => {
+      const { [path.toLowerCase()]: _old, ...others } = doneFilesRef.current
+      const next = day ? { ...others, [path.toLowerCase()]: day } : others
+      doneFilesRef.current = next
+      void saveSettings({ doneFiles: next })
     },
-    [closeTab]
+    [saveSettings]
+  )
+
+  // After Done: what it did, with Undo (it un-ticks, un-marks and opens the file again where it was).
+  const [doneUndo, setDoneUndo] = useToast<{ text: string; undo: () => void }>(null, UNDO_TOAST_MS)
+
+  /**
+   * Done at the end of a file: closes its tab (unsaved work is asked about first), marks the file done, ticks the day's
+   * block it belongs to (if any) and goes back where it was opened from, with an Undo toast.
+   */
+  const onDone = useCallback(
+    (id: string) => {
+      const tab = tabsRef.current.find((t) => t.id === id)
+      if (!tab) return
+      const finish = async () => {
+        const ref = doneRefsRef.current[id]
+        const at = positions.current.get(id) ?? tab.startAt ?? 1
+        removeTab(id, 'origin', true)
+        // As it was before, for Undo.
+        const wasDone = doneFilesRef.current[tab.file.path.toLowerCase()]
+        setFileDone(tab.file.path, dayKey(clockNow()))
+        let before: ClassRecord | undefined
+        let blockName = ''
+        if (ref) {
+          const [records, data] = await Promise.all([window.api.getClasses(), window.api.getBlocks()])
+          before = records.find((r) => r.blockId === ref.blockId && r.date === ref.date)
+          blockName = data.blocks.find((b) => b.id === ref.blockId)?.title ?? ''
+          await window.api.saveClasses(markClassDone(records, ref, tickStamp()))
+        }
+        setDoneUndo({
+          text: ref ? `Ticked ${blockName || 'the block'} (${dayLabel(ref.date, clockNow())}) and marked the file done` : `Marked ${tab.file.name} done`,
+          undo: () => {
+            setDoneUndo(null)
+            setFileDone(tab.file.path, wasDone)
+            void (async () => {
+              if (ref) {
+                const records = await window.api.getClasses()
+                await window.api.saveClasses(unmarkClassDone(records, ref, before))
+              }
+              openTab({ category: tab.category, folder: tab.folder, file: tab.file, notes: tab.notes, from: tab.from, classOf: tab.classOf, startAt: at })
+            })()
+          }
+        })
+      }
+      if (perTab.current.get(id)?.guard.current?.(() => void finish())) {
+        setScreen({ name: 'viewer', tab: id })
+        return
+      }
+      void finish()
+    },
+    [removeTab, setFileDone, setDoneUndo, openTab]
   )
 
   const calendarFiles = useMemo(() => ({ mainFolders: mainFolders ?? [], openFile: openClassFile }), [mainFolders, openClassFile])
@@ -725,6 +777,7 @@ export function App() {
         {!barsHidden && !blank && topBar}
         {blank && <p className="blank-hint">Press Shift to bring the app back</p>}
         {dockHover && <div className="dock-ghost">Let go to put it back in the tabs</div>}
+        {doneUndo && <UndoToast text={doneUndo.text} onUndo={doneUndo.undo} />}
         <div className={`app-body${blank ? ' app-body-blank' : ''}`}>
           {!needsFolder &&
             tabs.map((tab) => {
@@ -732,7 +785,7 @@ export function App() {
               const doneRef = doneRefs[tab.id]
               return (
                 <TabPane key={tab.id} active={tab.id === view?.id} onReveal={() => showTab(tab.id)}>
-                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), closes the tab and goes back.` : 'Closes the tab and goes back. Next time, the app opens without this file.', onDone: () => void onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} />
+                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), marks the file done, closes the tab and goes back.` : 'Marks the file done, closes the tab and goes back.', onDone: () => onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} />
                 </TabPane>
               )
             })}
@@ -772,6 +825,8 @@ export function App() {
                   onCategoryGone={goHome}
                   onBack={goBack}
                   onHome={goHome}
+                  doneFiles={settings.doneFiles}
+                  onFileDone={(path, done) => setFileDone(path, done ? dayKey(clockNow()) : undefined)}
                 />
               ) : (
                 <Home

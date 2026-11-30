@@ -162,6 +162,7 @@ async function readSettings(): Promise<Settings> {
   settings.lastScreen = cleanScreen(saved.lastScreen)
   settings.popouts = Array.isArray(saved.popouts) ? saved.popouts.filter(isPopout) : []
   settings.imageRotation = cleanRotations(saved.imageRotation)
+  settings.doneFiles = cleanDoneFiles(saved.doneFiles)
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
@@ -256,5 +257,13 @@ function cleanRotations(value: unknown): Record<string, Rotation> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
   const out: Record<string, Rotation> = {}
   for (const [path, turn] of Object.entries(value)) if (ROTATIONS.includes(turn as Rotation) && turn !== 0) out[path] = turn as Rotation
+  return out
+}
+
+/** Files marked done as saved: path to a day, nothing else. */
+function cleanDoneFiles(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  const out: Record<string, string> = {}
+  for (const [path, day] of Object.entries(value)) if (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) out[path] = day
   return out
 }

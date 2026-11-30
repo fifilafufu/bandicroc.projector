@@ -30,3 +30,9 @@ export function markClassDone(records: ClassRecord[], ref: ClassRef, now: string
   if (at < 0) return [...records, { blockId: ref.blockId, date: ref.date, startedAt: now, doneAt: now }]
   return records.map((r, i) => (i === at ? { ...r, startedAt: r.startedAt ?? now, doneAt: now } : r))
 }
+
+/** Undo of `markClassDone`: that day's block as it was before (`before`), or no record at all when it had none. */
+export function unmarkClassDone(records: ClassRecord[], ref: ClassRef, before: ClassRecord | undefined): ClassRecord[] {
+  const rest = records.filter((r) => !(r.blockId === ref.blockId && r.date === ref.date))
+  return before ? [...rest, before] : rest
+}

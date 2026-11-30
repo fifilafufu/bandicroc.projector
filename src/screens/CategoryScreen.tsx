@@ -9,6 +9,8 @@ import { ConfirmDelete } from '../calendar/ConfirmDelete'
 import { Toast, useToast } from '../components/Toast'
 import { Tour } from '../tour/Tour'
 import { errorText } from '../app/errorText'
+import { OnPage } from '../components/OnPage'
+import { useDismiss } from '../app/useDismiss'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -32,6 +34,10 @@ function formatSize(bytes: number): string {
 
 interface EntryProps {
   file: FileEntry
+  /** The day it was marked done (the original's entry only). */
+  doneOn?: string
+  /** Right-click: mark it done or not done. */
+  onMenu?: (e: React.MouseEvent) => void
   /** The list shows when files were added instead of last changed. */
   showAdded?: boolean
   /** Show the file's notes version instead of the original. */
@@ -41,15 +47,26 @@ interface EntryProps {
   tour?: string
 }
 
-function FileRow({ file, notes, onOpen, tour, showAdded }: EntryProps) {
+/** "✓ done" after a finished file's name; the day it was done on hover. */
+function DoneLabel({ day }: { day?: string }) {
+  if (!day) return null
+  return (
+    <span className="done-label" title={`Done on ${dateFormat.format(new Date(`${day}T12:00:00`))}. Right-click to mark it not done.`}>
+      ✓ done
+    </span>
+  )
+}
+
+function FileRow({ file, notes, onOpen, tour, showAdded, doneOn, onMenu }: EntryProps) {
   const { modified, size } = notes ?? file
   const added = showAdded && !notes
   return (
-    <button className="file-row" onClick={onOpen} data-tour={tour}>
+    <button className={`file-row${doneOn ? ' is-done' : ''}`} onClick={onOpen} onContextMenu={onMenu} data-tour={tour}>
       <span className={`file-badge ${file.type}`}>{file.type === 'pdf' ? <FileIcon /> : file.type === 'word' ? <WordIcon /> : <ImageIcon />}</span>
       <span className="file-title">
         <span className="file-name">{file.name}</span>
         {notes && <span className="notes-label">{file.type === 'word' ? 'filled in' : 'notes'}</span>}
+        <DoneLabel day={doneOn} />
       </span>
       <span className="file-meta" title={added ? 'Date added' : 'Date modified'}>
         {dateFormat.format(added ? file.added : modified)}
@@ -59,11 +76,11 @@ function FileRow({ file, notes, onOpen, tour, showAdded }: EntryProps) {
   )
 }
 
-function FileCard({ file, notes, onOpen, tour }: EntryProps) {
+function FileCard({ file, notes, onOpen, tour, doneOn, onMenu }: EntryProps) {
   // The date keeps the picture of an export fresh after it's made again.
   const src = notes?.exported ? `${fileUrl(notes.path)}?v=${notes.modified}` : fileUrl(file.path)
   return (
-    <button className="file-card" onClick={onOpen} data-tour={tour}>
+    <button className={`file-card${doneOn ? ' is-done' : ''}`} onClick={onOpen} onContextMenu={onMenu} data-tour={tour}>
       <span className="file-thumb">
         {file.type === 'image' ? (
           <img src={src} alt="" loading="lazy" draggable={false} />
@@ -77,8 +94,36 @@ function FileCard({ file, notes, onOpen, tour }: EntryProps) {
       <span className="file-title">
         <span className="file-name">{file.name}</span>
         {notes && <span className="notes-label">{file.type === 'word' ? 'filled in' : 'notes'}</span>}
+        <DoneLabel day={doneOn} />
       </span>
     </button>
+  )
+}
+
+/** Right-click on a file: mark it done, or not done any more. A popover like the calendar's right-click menus. */
+function DoneMenu({ at, done, onToggle, onClose }: { at: { left: number; top: number } | null; done: boolean; onToggle: () => void; onClose: () => void }) {
+  const menu = useRef<HTMLDivElement>(null)
+  useDismiss(at !== null, [menu], onClose)
+  if (!at) return null
+  return (
+    <OnPage>
+      <div ref={menu} className="late-menu" role="menu" aria-label="File" style={at}>
+        <button
+          type="button"
+          role="menuitem"
+          autoFocus
+          onClick={() => {
+            onToggle()
+            onClose()
+          }}
+        >
+          <span className="menu-check" aria-hidden="true">
+            {done ? '' : '✓'}
+          </span>
+          {done ? 'Mark as not done' : 'Mark as done'}
+        </button>
+      </div>
+    </OnPage>
   )
 }
 
@@ -111,8 +156,14 @@ export function CategoryScreen({
   onCategoryGone,
   onBack,
   onHome,
-  filesOnly
+  filesOnly,
+  doneFiles,
+  onFileDone
 }: {
+  /** Files marked done, by path in lower case: the day. */
+  doneFiles: Record<string, string>
+  /** Marks a file done or not done (right-click). */
+  onFileDone: (path: string, done: boolean) => void
   /** The loose-files tile of a main folder: its subfolders are tiles on Home already, so only its files show. */
   filesOnly?: boolean
   category: Category
@@ -138,6 +189,8 @@ export function CategoryScreen({
   const [toast, setToast] = useToast<{ text: string; error: boolean }>()
   // The worksheet whose filled-in copy is about to be deleted (asks first).
   const [deleting, setDeleting] = useState<FileEntry | null>(null)
+  // The right-click menu on a file: which file, and where it opens.
+  const [doneMenu, setDoneMenu] = useState<{ path: string; at: { left: number; top: number } } | null>(null)
   const [search, setSearch] = useState(() => (lastSearch.folder === folder ? lastSearch.text : ''))
   const searchRef = useRef<HTMLInputElement>(null)
   lastSearch = { folder, text: search }
@@ -350,7 +403,12 @@ export function CategoryScreen({
           <div className={view === 'list' ? 'file-list' : 'file-grid'}>
             {files.map((f) => {
               const Entry = view === 'list' ? FileRow : FileCard
-              const original = <Entry key={f.path} file={f} showAdded={sort.by === 'added'} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} />
+              const doneOn = doneFiles[f.path.toLowerCase()]
+              const onMenu = (e: React.MouseEvent) => {
+                e.preventDefault()
+                setDoneMenu({ path: f.path, at: { left: Math.min(e.clientX, window.innerWidth - 228), top: Math.min(e.clientY, window.innerHeight - 80) } })
+              }
+              const original = <Entry key={f.path} file={f} showAdded={sort.by === 'added'} onOpen={() => onOpenFile(f, false)} tour={f.path === firstFile ? 'first-file' : undefined} doneOn={doneOn} onMenu={onMenu} />
               if (!f.notes) return original
               return (
                 <div key={f.path} className={f.type === 'word' ? 'file-pair with-delete' : 'file-pair'}>
@@ -368,6 +426,7 @@ export function CategoryScreen({
           </div>
         </section>
       )}
+      <DoneMenu at={doneMenu?.at ?? null} done={!!doneMenu && !!doneFiles[doneMenu.path.toLowerCase()]} onToggle={() => doneMenu && onFileDone(doneMenu.path, !doneFiles[doneMenu.path.toLowerCase()])} onClose={() => setDoneMenu(null)} />
       {deleting && (
         <ConfirmDelete
           title="Delete your filled-in copy?"

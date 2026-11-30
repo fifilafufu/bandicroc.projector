@@ -93,6 +93,8 @@ export interface Settings {
   popouts: Popout[]
   /** Images turned on screen, by path in lower case (only turned ones). */
   imageRotation: Record<string, Rotation>
+  /** Files marked done (Done at their end, or by hand in their folder), by path in lower case: the day (YYYY-MM-DD). */
+  doneFiles: Record<string, string>
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -183,6 +185,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastScreen: { name: 'home' },
   popouts: [],
   imageRotation: {},
+  doneFiles: {},
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,
