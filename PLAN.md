@@ -60,7 +60,7 @@ Full notes and "done when" checks in `docs/in-progress.md`.
 - [ ] **H.2 Snip pop-up and Screenshots folder** A pop-up with the snip to drag onto an upload page, Rename and Open folder; Settings picks the folder.
 - [ ] **H.3 Answer sheets** A Word answer sheet in the app folder, typed in the app, one numbered question per part, pasted questions and pictures.
 - [ ] **H.4 An answer as a picture** A camera button on each question saves just that question and answer as a snip.
-- [ ] **H.5 Sign my work** One switch (Settings, and in the snip pop-up) for my name on Word copies, exported PDFs and snips.
+- [ ] **H.5 Sign my work** One switch (Settings, and in the snip pop-up) for my name in file names and on pages: Word copies, PDFs, snips.
 
 ## Extras
 Not part of the MVP. Picked up only when asked for.
