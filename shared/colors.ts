@@ -89,6 +89,9 @@ const FAMILY_STEPS: [number, number, number][] = [
 ]
 const FAMILY_SATURATION = [0.45, 0.85]
 const FAMILY_LIGHTNESS = [0.42, 0.66]
+/** A grey family sits around this lightness (light enough for dark block text), its steps spread wider to tell the greys apart. */
+const GREY_FAMILY_LIGHT = 0.62
+const GREY_FAMILY_SPREAD = 1.35
 /** How far the deepest and the lightest steps lean toward the theme's darkest and lightest colour (its text and background). */
 const FAMILY_LEAN = { dark: 0.12, light: 0.1 }
 
@@ -111,20 +114,25 @@ export function themeMids(accent: string): string[] {
  * ones leaning toward the theme's darker colour (text or background) and the lighter ones toward its lighter one.
  */
 export function themeFamilyMids(accent: string, text: string, bg: string): string[] {
-  const [h, s, l] = themeHsl(accent)
   const clamp = (v: number, [lo, hi]: number[]) => Math.min(hi, Math.max(lo, v))
-  const saturation = clamp(s, FAMILY_SATURATION)
-  const light = clamp(l, FAMILY_LIGHTNESS)
   const hex = (c: string, fallback: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : fallback)
   const [t, b] = [hex(text, '#000000'), hex(bg, '#ffffff')]
   const [darkEnd, lightEnd] = contrast(t, '#000000') < contrast(b, '#000000') ? [t, b] : [b, t]
   const deepest = Math.min(...FAMILY_STEPS.map(([, step]) => step))
   const lightest = Math.max(...FAMILY_STEPS.map(([, step]) => step))
+  const lean = (color: string, step: number): string => (step < 0 ? mix(color, darkEnd, FAMILY_LEAN.dark * (step / deepest)) : step > 0 ? mix(color, lightEnd, FAMILY_LEAN.light * (step / lightest)) : color)
+  // A grey accent (a minimal, grey theme) makes a family of greys: its own faint tint, told apart by lightness alone.
+  const own = /^#[0-9a-f]{6}$/i.test(accent) ? toHsl(accent) : null
+  if (own && own[1] < GREY) {
+    const [gh, gs] = own
+    return FAMILY_STEPS.map(([, step]) => lean(fromHsl([gh, gs, clamp(GREY_FAMILY_LIGHT + step * GREY_FAMILY_SPREAD, [0.3, 0.86])]), step))
+  }
+  const [h, s, l] = themeHsl(accent)
+  const saturation = clamp(s, FAMILY_SATURATION)
+  const light = clamp(l, FAMILY_LIGHTNESS)
   return FAMILY_STEPS.map(([turn, step, strength]) => {
     const color = fromHsl([(h + turn + 1) % 1, Math.max(0.35, saturation * strength), clamp(light + step, [0.3, 0.8])])
-    if (step < 0) return mix(color, darkEnd, FAMILY_LEAN.dark * (step / deepest))
-    if (step > 0) return mix(color, lightEnd, FAMILY_LEAN.light * (step / lightest))
-    return color
+    return lean(color, step)
   })
 }
 

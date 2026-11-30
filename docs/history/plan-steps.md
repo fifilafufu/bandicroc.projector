@@ -401,6 +401,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   C (`fileCalendar`, changeable) goes from the file on screen to the Calendar in the view it was left on, and from the Calendar back to the tab seen last; other screens go to the Calendar. Not while typing or in a tour.
   *Done when:* with the Calendar left on Zen, C from a file opens Zen and C again shows the same file.
 
+- [x] **My theme tones from a grey theme are grey**
+  A theme whose accent is grey (a minimal palette taken from a PDF) gave an all-blue My theme tones, as a grey accent was swapped for blue. Now the family is eight greys with the accent's faint tint, told apart by lightness and leaning toward the theme's text and background; My theme (all colours) and the goal colour still use blue.
+  *Done when:* accent #454545, text #221310, background #ffffff gives eight different greys, every block shade with text at 4.5:1 or more.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.
