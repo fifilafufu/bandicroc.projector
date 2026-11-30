@@ -183,7 +183,8 @@ export function ImageViewer({ file, annotations: a, session, resume = {} }: Prop
           width: image?.width,
           height: image?.height,
           transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
-          visibility: image ? 'visible' : 'hidden'
+          // Hidden until its size is known; never forced visible, so a tab in the background stays hidden.
+          visibility: image ? undefined : 'hidden'
         }}
         onLoad={(e) => setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
         onError={() => setFailed(true)}

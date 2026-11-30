@@ -148,9 +148,12 @@ code {
   display: flex;
   flex-direction: column;
 }
-/* Kept laid out (not display: none), so its place and page fit stay as they are while hidden. */
+/* Kept laid out (not display: none), so its place and page fit stay as they are while hidden. Opacity as well as
+   visibility: a child that sets itself visible can't show through. */
 .tab-pane-hidden {
   visibility: hidden;
+  opacity: 0;
+  z-index: -1;
   pointer-events: none;
 }
 
@@ -293,6 +296,8 @@ code {
 /* Shift with files in windows of their own: this window shows only its background. */
 .app-body-blank {
   visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .blank-hint {
   position: fixed;
