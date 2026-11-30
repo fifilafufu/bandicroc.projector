@@ -816,7 +816,7 @@ button.card {
   top: 6px;
   bottom: 6px;
   width: 1px;
-  background: color-mix(in srgb, var(--text) 22%, var(--border));
+  background: color-mix(in srgb, var(--text) 12%, var(--border));
 }
 .segmented button.active::before,
 .segmented button.active + button::before {
@@ -2920,17 +2920,18 @@ button.home-calendar {
 }
 
 /* Calendar: weekly grid */
-/* Top to bottom: the countdown pills, centred over a thin line like the grid's, then the arrows and title, then the
-   buttons in groups (view, what is shown, Edit calendar), all on the left. */
+/* The countdown pills centred over a thin line like the grid's; under it one row: the arrows and title on the left,
+   the buttons in groups (view, what is shown, Edit calendar) on the right. Kept low, so the week gets the room. */
 .week-head {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 .week-head > .week-goals {
-  padding-bottom: 12px;
-  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 42%, var(--border));
+  flex: 0 0 100%;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--grid-line);
 }
 .week-arrows button {
   padding: 4px 8px;
@@ -2967,8 +2968,10 @@ button.home-calendar {
 .week-range {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
 .week-days-off {
   align-self: flex-end;
@@ -2993,6 +2996,9 @@ button.home-calendar {
 }
 /* The Week card wears the app's colours; a firmer edge keeps it apart from the page at every time of day. */
 .week-card {
+  /* The grid's lines and the one under the countdowns: contrast (text toward border), never hue alone, soft enough
+     not to shout. */
+  --grid-line: color-mix(in srgb, var(--text) 22%, var(--border));
   border-color: color-mix(in srgb, var(--border) 80%, var(--text));
 }
 /* In a very low window the page scrolls instead of the grid getting tiny. */
@@ -3018,8 +3024,7 @@ button.home-calendar {
   grid-template-rows: var(--week-head) calc(var(--week-hours) * var(--week-row-height));
   /* The grid's own space is marked by lines of contrast (text toward border), never by hue alone: a frame round it,
      a line between days and a firmer one under the day names. */
-  --grid-line: color-mix(in srgb, var(--text) 42%, var(--border));
-  border: 1.5px solid var(--grid-line);
+  border: 1px solid var(--grid-line);
   border-radius: var(--radius-sm);
   /* Room for the last hour's label, which sits half below the frame. */
   margin-bottom: 8px;
