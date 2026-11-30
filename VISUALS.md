@@ -23,7 +23,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Fonts, bundled as woff2 (400/600/700): System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display
 
 ## Typography
-- Top bar title, centred: the app name on Home 36px/800 (-0.01em), a screen name 34px/800, a file name 18px/600, body font, text colour. Back: an icon button like the gear, its name on hover
+- Top bar title, centred: the app name on Home 36px/800, a screen name 34px/800, a file name 18px/600, body font, text colour. Back: an icon button like the gear, its name on hover
 - Card and dialog headings (h2): 22px, UPPERCASE, letter-spacing 0.06em, text-2, weight 650
 - Field labels 12.5px/600 in the text colour (grey is only for explanations); helper text under settings 11.5px muted, line-height 1.5
 - One size scale: 10.5 (tiny uppercase labels), 11.5, 12.5, 14, 16, 22, 26 (stat numbers), 28/36 (titles); zen clocks 30/44/64. Blocks: 12px names, 11px times
@@ -44,7 +44,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Help: explanations are a small ? (18px round, `Help`) that shows the text in a popover on hover or click; only warnings and errors stay as text on the page
 - Lists: rows on surface-2, radius-sm, 4–6px gap; key lists striped
 - Settings-style sections: heading with actions on the right, rows split by 1px lines, label left, control right
-- Themed scrollbars: muted at 60%
+- Themed scrollbars: thin, muted at 60%, no arrows
 
 ## Screens in short
 - Calendar: blocks in full palette colour with a deeper left edge and dark ink text ≥ 4.5:1 (light only where dark can't read), or the panel colour with that switch on; 8 hues × 5 values per hue (`shared/colors.ts`), only the middle three pickable; passed time hatched, today lightest, now line in the text colour (details in docs/visuals-screens.md); nothing on a block grey except text
