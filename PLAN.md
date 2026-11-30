@@ -58,9 +58,7 @@ Asked for before the homework steps; full notes in `docs/in-progress.md`.
 Full notes and "done when" checks in `docs/in-progress.md`.
 - [ ] **H.1 Snip anywhere** A shortcut (while the app is open) dims the screens, a dragged box is saved at once as "<file>.MM.DD.YY.png" in Screenshots and copied (picture and path).
 - [ ] **H.2 Snip pop-up and Screenshots folder** A pop-up with the snip to drag onto an upload page, Rename and Open folder; Settings picks the folder.
-- [x] **H.3 Answer sheets** Word files made and typed in the app as numbered parts, with pasted text and pictures (`shared/answerSheet.ts`, `AnswerSheetViewer.tsx`, `electron/answerSheets.ts`).
-- [x] **H.4 An answer as a picture** A camera on each part saves it as a 2× picture, named and copied like a snip (`answerPicture.ts`).
-- [x] **H.5 Sign my work** One switch, off by default (`signWork`; Settings and the snip pop-up), for my name in file names and on Word copies, answer sheets, snips, exported PDFs and answer pictures.
+- [x] **H.3–H.5** Answer sheets typed in the app (`shared/answerSheet.ts`); a camera per part saves it as a snip; Sign my work (`signWork`) puts my name on my work or nowhere.
 
 ## Extras
 Not part of the MVP. Picked up only when asked for.
