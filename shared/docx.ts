@@ -380,6 +380,16 @@ function nextId(doc: Document, local: string, attr: (el: Element) => string | nu
   return Math.max(0, ...used) + 1
 }
 
+/** Takes out the line with my name written there before (Sign my work off). */
+export function removeOwnerLine(doc: Document): void {
+  const body = bodyOf(doc)
+  if (!body) return
+  const ns = body.namespaceURI
+  const mark = allElements(body).find((el) => el.localName === 'bookmarkStart' && el.getAttributeNS(ns, 'name') === OWNER_MARK)
+  const p = mark?.parentNode as Element | null
+  if (p && p.localName === 'p') p.parentNode?.removeChild(p)
+}
+
 /** Writes my name as the first line of the page: a new first paragraph, or the one written there before. */
 export function setOwnerLine(doc: Document, owner: string): void {
   const body = bodyOf(doc)

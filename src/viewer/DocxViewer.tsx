@@ -46,6 +46,8 @@ interface Props {
   leaveGuard: React.RefObject<LeaveGuard | null>
   ownerName: string
   onOwnerName: (name: string) => Promise<unknown>
+  /** Sign my work: my name in the copy's file name and as its first line. Off: nowhere. */
+  signWork: boolean
   /** Answer boxes grow with each new line; off, a new line uses up an empty line under the box. */
   grows: boolean
   onGrowsChange: (grows: boolean) => void
@@ -107,7 +109,7 @@ function floatPictures(pages: HTMLElement): void {
  * Word (.docx) viewer: the file's pages laid out close to Word. Ctrl+wheel or +/− to zoom (50–300%). Fill in makes its
  * paragraphs and table cells typable; Save writes them into a copy in "My notes", and the original is only read.
  */
-export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName, grows, onGrowsChange, onColors, resume = {} }: Props) {
+export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, onOwnerName, signWork, grows, onGrowsChange, onColors, resume = {} }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pagesRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -127,8 +129,8 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
   const base = useRef<Uint8Array | null>(null)
   const spots = useRef<Spot[]>([])
   const busy = useRef(false)
-  const latest = useRef({ dirty, ask, ownerName, shown, copy })
-  latest.current = { dirty, ask, ownerName, shown, copy }
+  const latest = useRef({ dirty, ask, ownerName, signWork, shown, copy })
+  latest.current = { dirty, ask, ownerName, signWork, shown, copy }
 
   // Which file opens: my copy when asked for (and there), else the original.
   useEffect(() => {
@@ -332,7 +334,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
 
   const save = useCallback(async (): Promise<boolean> => {
     if (busy.current || !base.current) return false
-    if (!cleanOwnerName(latest.current.ownerName)) {
+    if (latest.current.signWork && !cleanOwnerName(latest.current.ownerName)) {
       setNameText('')
       setAsk({ kind: 'name', then: () => void save() })
       return false
@@ -352,7 +354,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
         if (!textChanged && !hasMarks(spot.el)) continue
         answers.push({ index: spot.index, text: textChanged ? answerOf(spot, now) : undefined, looks: looksOf(spot.el, now.length) })
       }
-      const bytes = await withAnswers(base.current, answers, latest.current.ownerName)
+      const bytes = await withAnswers(base.current, answers, latest.current.signWork ? latest.current.ownerName : '')
       const saved = await window.api.saveWorksheet(file.path, bytes)
       setCopy(saved.path)
       // Shown again from the saved copy: what's on screen is what's in the file.
@@ -593,7 +595,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
               })
             }}
           >
-            <p className="helper">It goes at the start of the file name of every worksheet you fill in, so your teacher sees whose it is. You type it once; it can be changed in Settings.</p>
+            <p className="helper">Put my name on my work is on: your name goes at the start of the file name of every worksheet you fill in and as its first line, so your teacher sees whose it is. You type it once; it can be changed, or switched off, in Settings.</p>
             <input className="input" value={nameText} onChange={(e) => setNameText(e.target.value)} placeholder="Full name" aria-label="Your name" maxLength={60} autoFocus />
             <p className="helper">{cleanName ? `Your copy: “${ownerFileName(cleanName, file.name)}”` : ' '}</p>
             <div className="dialog-actions">

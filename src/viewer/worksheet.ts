@@ -1,6 +1,6 @@
 // A Word worksheet as the viewer needs it: marked for showing, and written with the answers for saving.
 import JSZip from 'jszip'
-import { answerFont, blockParagraphs, holdsBreak, holdsPicture, markParagraphs, nearbyFont, paragraphText, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
+import { answerFont, blockParagraphs, holdsBreak, holdsPicture, markParagraphs, nearbyFont, paragraphText, removeOwnerLine, setOwnerLine, setParagraphText, setRangeLook, type TextLook } from '../../shared/docx'
 
 const PART = 'word/document.xml'
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -82,8 +82,9 @@ export async function withAnswers(bytes: Uint8Array, answers: Answer[], owner: s
     const siblings = Array.from(paragraph.parentNode.childNodes).filter((n) => (n as Element).localName === 'p')
     if (siblings.length > 1) paragraph.parentNode.removeChild(paragraph)
   }
-  // Last, so the places of the paragraphs above are still the ones on screen.
-  setOwnerLine(doc, owner)
+  // Last, so the places of the paragraphs above are still the ones on screen. No name (Sign my work off): none on the page.
+  if (owner.trim()) setOwnerLine(doc, owner)
+  else removeOwnerLine(doc)
   return close(zip, doc)
 }
 

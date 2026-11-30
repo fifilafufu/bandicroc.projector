@@ -145,6 +145,8 @@ export interface Api {
   snipDrag(): void
   /** Renames the snip in its folder (the name without .png); the clipboard gets the new path. */
   snipRename(name: string): Promise<SnipCardInfo | null>
+  /** Sign my work was switched in the pop-up: the snip on show gains or loses my name. */
+  snipSign(on: boolean): Promise<SnipCardInfo | null>
   /** Shows the snip in Explorer. */
   snipReveal(): Promise<void>
   /** Closes the pop-up. */

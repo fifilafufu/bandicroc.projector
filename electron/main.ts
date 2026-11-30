@@ -98,8 +98,11 @@ async function worksheetCopy(original: string): Promise<string | null> {
     .filter((e) => samePath(e.originalPath, original) && isWordFile(e.copyPath) && isNoteCopy(app, e.copyPath))
     .sort((a, b) => (b.lastEdited ?? '').localeCompare(a.lastEdited ?? ''))
     .map((e) => e.copyPath)
-  const named = worksheetPathFor(await notesRoots(mainFolder), mainFolder, original, (await loadSettings()).ownerName)
-  for (const path of named ? [...saved, named] : saved) if ((await checkFolder(path)) === 'not-a-folder') return path
+  // Under either name, so a copy is found again after Sign my work is switched.
+  const { ownerName } = await loadSettings()
+  const roots = await notesRoots(mainFolder)
+  const named = [worksheetPathFor(roots, mainFolder, original, ownerName, true), worksheetPathFor(roots, mainFolder, original, ownerName, false)].filter((p): p is string => p !== null)
+  for (const path of [...saved, ...named]) if ((await checkFolder(path)) === 'not-a-folder') return path
   return null
 }
 
@@ -341,7 +344,8 @@ function registerIpc(): void {
     if (!mainFolder || !isWordFile(original) || (await checkReadable(original)) !== 'ok') throw new Error('This file can’t be saved to My notes.')
     // A Word file is a zip: anything else isn't one.
     if (!(bytes instanceof Uint8Array) || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error('This isn’t a Word file.')
-    const target = worksheetPathFor(await notesRoots(mainFolder), mainFolder, original, (await loadSettings()).ownerName)
+    const { ownerName, signWork } = await loadSettings()
+    const target = worksheetPathFor(await notesRoots(mainFolder), mainFolder, original, ownerName, signWork)
     if (!target) throw new Error('Type your name first.')
     const earlier = await worksheetCopy(original)
     await writeNoteCopy(target, bytes)

@@ -174,3 +174,16 @@ describe('holdsBreak', () => {
     expect(blockParagraphs(doc).map(holdsBreak)).toEqual([true, true, true, false, false, false])
   })
 })
+
+import { removeOwnerLine, setOwnerLine } from '../shared/docx'
+describe('removeOwnerLine', () => {
+  it('takes out the name line written before, and nothing else', () => {
+    const doc = parse(`<w:p>${run('one')}</w:p>`)
+    setOwnerLine(doc, 'Ada Lovelace')
+    expect(blockParagraphs(doc).map(paragraphText)).toEqual(['Ada Lovelace', 'one'])
+    removeOwnerLine(doc)
+    expect(blockParagraphs(doc).map(paragraphText)).toEqual(['one'])
+    removeOwnerLine(doc)
+    expect(blockParagraphs(doc).map(paragraphText)).toEqual(['one'])
+  })
+})

@@ -27,6 +27,8 @@ interface Props {
   /** My name, at the start of the file name of a filled-in worksheet. */
   ownerName: string
   onOwnerName: (name: string) => Promise<unknown>
+  /** Sign my work: my name on Word copies and answer sheets. */
+  signWork: boolean
   /** Theme follows the document: given, the file's colours are read and reported (null when it has none). */
   onColors?: (colors: DocColors | null) => void
   /** Reopening at the same place, and Done at the end of the file. */
@@ -41,9 +43,9 @@ export function Viewer(props: Props) {
   const key = `${props.file.path}|${props.notes}`
   useFileColors(props.file, props.onColors)
   // An answer sheet is typed in directly; it is the app's own file.
-  if (props.file.answerSheet) return <AnswerSheetViewer key={key} file={props.file} leaveGuard={props.leaveGuard} owner="" resume={props.resume} />
+  if (props.file.answerSheet) return <AnswerSheetViewer key={key} file={props.file} leaveGuard={props.leaveGuard} owner={props.signWork ? props.ownerName : ''} resume={props.resume} />
   // A Word file has no marks: it is filled in, as a copy.
-  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} resume={props.resume} />
+  if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} signWork={props.signWork} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} resume={props.resume} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
 }
 

@@ -68,3 +68,14 @@ describe('snip rename', () => {
     expect(snipRenameProblem('CON')).toMatch(/Windows/)
   })
 })
+
+import { signedBase, unsignedBase } from '../shared/snip'
+describe('signedBase and unsignedBase', () => {
+  it('puts my name in front once, and takes it off again', () => {
+    expect(signedBase('Answers', 'Ada Lovelace')).toBe('Ada Lovelace Answers')
+    expect(signedBase('Ada Lovelace Answers', 'Ada Lovelace')).toBe('Ada Lovelace Answers')
+    expect(signedBase('Answers', '')).toBe('Answers')
+    expect(unsignedBase('Ada Lovelace Answers.11.30.26', 'Ada Lovelace')).toBe('Answers.11.30.26')
+    expect(unsignedBase('Answers', 'Ada Lovelace')).toBe('Answers')
+  })
+})

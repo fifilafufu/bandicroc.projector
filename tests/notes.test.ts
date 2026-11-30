@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { FileEntry } from '../shared/types'
-import { exportPathFor, isNoteCopy, notesFoldersToRemove, notesNameFor, originalNameOf, notesPathFor, openNotes, rootsIn, shownNotesPath, withNotes, writeNoteCopy, writeNoteMarks } from '../electron/notes'
+import { exportPathFor, isNoteCopy, notesFoldersToRemove, notesNameFor, originalNameOf, notesPathFor, openNotes, rootsIn, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from '../electron/notes'
 
 const main = join('C:/', 'school', 'Materials')
 const app = join('C:/', 'Users', 'me', 'Documents', 'Bandicroc Projector')
@@ -117,5 +117,15 @@ describe('notes on disk', () => {
     expect((await openNotes(target())).base).not.toBeNull()
     await writeNoteMarks(target(), { 0: [] }, false)
     expect((await openNotes(target())).base).toBeNull()
+  })
+})
+
+describe('worksheetPathFor', () => {
+  const sheet = join(main, 'Bio', 'Sheet 3.docx')
+  it('puts my name in front when signed, and keeps the file name when not', () => {
+    expect(worksheetPathFor(roots, main, sheet, 'Ada Lovelace', true)).toBe(join(app, 'My notes', 'Materials', 'Bio', 'Ada Lovelace Sheet 3.docx'))
+    expect(worksheetPathFor(roots, main, sheet, 'Ada Lovelace', false)).toBe(join(app, 'My notes', 'Materials', 'Bio', 'Sheet 3.docx'))
+    expect(worksheetPathFor(roots, main, sheet, '', false)).toBe(join(app, 'My notes', 'Materials', 'Bio', 'Sheet 3.docx'))
+    expect(worksheetPathFor(roots, main, sheet, '', true)).toBeNull()
   })
 })

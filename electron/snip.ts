@@ -5,7 +5,7 @@ import { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, dialog, 
 import { promises as fs } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { clockNow } from '../shared/clock'
-import { SCREENSHOTS_FOLDER, snipAccelerator, snipBase, snipCrop, snipDate, snipFileName, snipRenameProblem, type SnipBox, type SnipCardInfo } from '../shared/snip'
+import { SCREENSHOTS_FOLDER, signedBase, snipAccelerator, snipBase, unsignedBase, snipCrop, snipDate, snipFileName, snipRenameProblem, type SnipBox, type SnipCardInfo } from '../shared/snip'
 import { appFolder, appFolderProblem } from './appFolder'
 import { popoutFileOf } from './popouts'
 import { isAnswerSheet } from './answerSheets'
@@ -193,7 +193,8 @@ async function sourceFile(): Promise<string | null> {
 async function saveSnip(bytes: Buffer, source?: string): Promise<string> {
   const folder = await screenshotsFolder()
   await fs.mkdir(folder, { recursive: true })
-  const base = snipBase(source ?? (await sourceFile()))
+  const { ownerName, signWork } = await loadSettings()
+  const base = signedBase(snipBase(source ?? (await sourceFile())), signWork ? ownerName : '')
   const date = snipDate(clockNow())
   for (let tries = 0; ; tries++) {
     const path = join(folder, snipFileName(base, date, await fs.readdir(folder).catch(() => [])))
@@ -300,6 +301,19 @@ function registerCardIpc(): void {
       )
       if (taken) throw new Error('A snip with that name is already there.')
     }
+    await fs.rename(current.path, target)
+    current = { ...current, path: target }
+    await copySnip(current.image.toPNG(), target)
+    return cardInfo()
+  })
+  // Sign my work switched in the pop-up: the snip on show gains or loses my name too.
+  ipcMain.handle('snip:sign', async (e, on: unknown) => {
+    if (!fromCard(e.sender) || !current) return cardInfo()
+    const { ownerName } = await loadSettings()
+    const name = basename(current.path).replace(/\.png$/i, '')
+    const next = on === true ? signedBase(name, ownerName) : unsignedBase(name, ownerName)
+    const target = join(dirname(current.path), `${next}.png`)
+    if (next === name || (await fs.access(target).then(() => true, () => false))) return cardInfo()
     await fs.rename(current.path, target)
     current = { ...current, path: target }
     await copySnip(current.image.toPNG(), target)

@@ -30,7 +30,8 @@ async function mergedPdf(source: Uint8Array, marks: PageMarks): Promise<Uint8Arr
   const loading = openPdf(source.slice())
   const doc = await loading.promise
   try {
-    return await annotatedPdf(source, marks, async (page) => (await doc.getPage(page + 1)).getViewport({ scale: 1 }).transform)
+    const { ownerName, signWork } = await window.api.getSettings()
+    return await annotatedPdf(source, marks, async (page) => (await doc.getPage(page + 1)).getViewport({ scale: 1 }).transform, signWork ? ownerName : '')
   } finally {
     await loading.destroy()
   }

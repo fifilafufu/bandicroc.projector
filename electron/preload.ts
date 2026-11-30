@@ -113,6 +113,7 @@ const api: Api = {
   },
   snipDrag: () => ipcRenderer.send('snip:drag'),
   snipRename: (name) => ipcRenderer.invoke('snip:rename', name),
+  snipSign: (on) => ipcRenderer.invoke('snip:sign', on),
   snipReveal: () => ipcRenderer.invoke('snip:reveal'),
   snipClose: () => ipcRenderer.invoke('snip:close'),
   screenshotFolder: () => ipcRenderer.invoke('screenshots:get'),

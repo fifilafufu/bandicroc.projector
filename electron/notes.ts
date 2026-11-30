@@ -46,11 +46,14 @@ export const isWordFile = (path: string): boolean => path.toLowerCase().endsWith
 
 /**
  * Where the filled-in copy of a Word worksheet goes: in My notes, in the same folder as the original has, as
- * "<my name> <file>.docx". Null without a name, or when there is no safe place for it.
+ * "<my name> <file>.docx" when `signed` (Sign my work), else "<file>.docx". Null when signed without a name, or when
+ * there is no safe place for it.
  */
-export function worksheetPathFor(roots: NotesRoots, mainFolder: string, original: string, owner: string): string | null {
+export function worksheetPathFor(roots: NotesRoots, mainFolder: string, original: string, owner: string, signed = true): string | null {
   const mirror = notesPathFor(roots, mainFolder, original)
-  if (!mirror || !isWordFile(original) || !cleanOwnerName(owner)) return null
+  if (!mirror || !isWordFile(original)) return null
+  if (!signed) return mirror
+  if (!cleanOwnerName(owner)) return null
   return join(dirname(mirror), ownerFileName(owner, basename(original)))
 }
 

@@ -171,6 +171,7 @@ async function readSettings(): Promise<Settings> {
   if (!WEEK_SHIFT_HIDES.includes(settings.weekShiftHides)) settings.weekShiftHides = DEFAULT_SETTINGS.weekShiftHides
   if (typeof settings.zenTheme !== 'boolean') settings.zenTheme = DEFAULT_SETTINGS.zenTheme
   settings.ownerName = cleanOwnerName(saved.ownerName)
+  if (typeof settings.signWork !== 'boolean') settings.signWork = DEFAULT_SETTINGS.signWork
   settings.windowState = cleanWindowState(saved.windowState)
   const folders = typeof settings.exportFolders === 'object' && settings.exportFolders !== null && !Array.isArray(settings.exportFolders) ? settings.exportFolders : {}
   settings.exportFolders = Object.fromEntries(Object.entries(folders).filter(([kind, path]) => EXPORT_KINDS.includes(kind as ExportKind) && typeof path === 'string' && path !== ''))

@@ -30,6 +30,8 @@ const DEV_LONGEST = Math.max(DEV_ON.length, DEV_OFF.length)
 export function SettingsDialog({
   ownerName,
   onOwnerNameChange,
+  signWork,
+  onSignWorkChange,
   mainFolders,
   notifications,
   breakNotifications,
@@ -56,6 +58,9 @@ export function SettingsDialog({
   /** My name, at the start of the file name of a filled-in worksheet. */
   ownerName: string
   onOwnerNameChange: (name: string) => void
+  /** Sign my work: my name in file names and on pages. */
+  signWork: boolean
+  onSignWorkChange: (on: boolean) => void
   mainFolders: string[]
   notifications: boolean
   breakNotifications: boolean
@@ -141,7 +146,7 @@ export function SettingsDialog({
             </div>
             <label className="setting-line">
               <span className="field-label">
-                My name<Help>Starts the file name of every Word worksheet you fill in, such as “Ada Lovelace Worksheet 3.docx”.</Help>
+                My name<Help>Used by Put my name on my work, below.</Help>
               </span>
               <input
                 className="input setting-line-input"
@@ -154,6 +159,11 @@ export function SettingsDialog({
                 }}
                 onBlur={() => setNameText(cleanOwnerName(nameText))}
               />
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={signWork} onChange={(e) => onSignWorkChange(e.target.checked)} />
+              Put my name on my work
+              <Help>On: your name starts the file name of filled-in Word worksheets (“Ada Lovelace Worksheet 3.docx”) and snips, and is the first line of Word copies and answer sheets, a small line on top of exported PDFs and on answer pictures. Off: your name is nowhere. Also in the pop-up after a snip.</Help>
             </label>
             <div className="setting-line">
               <span className="field-label">

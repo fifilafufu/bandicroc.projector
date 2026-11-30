@@ -13,6 +13,19 @@ export function snipBase(file: string | null | undefined): string {
   return bare || 'Screenshot'
 }
 
+/** "Ada Lovelace Answers" with my name (Sign my work); the name as it is with none, or when it starts with it already. */
+export function signedBase(base: string, owner: string): string {
+  const name = owner.replace(BAD, ' ').replace(/\s+/g, ' ').trim()
+  if (!name || base.toLowerCase().startsWith(`${name} `.toLowerCase())) return base
+  return `${name} ${base}`
+}
+
+/** The name without my name in front, when it has it. */
+export function unsignedBase(base: string, owner: string): string {
+  const name = owner.replace(BAD, ' ').replace(/\s+/g, ' ').trim()
+  return name && base.length > name.length + 1 && base.toLowerCase().startsWith(`${name} `.toLowerCase()) ? base.slice(name.length + 1) : base
+}
+
 const two = (n: number): string => String(n).padStart(2, '0')
 
 /** The day as MM.DD.YY: 30 November 2026 is "11.30.26". */

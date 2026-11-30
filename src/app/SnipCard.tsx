@@ -14,6 +14,8 @@ export function SnipCard() {
   const [naming, setNaming] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [over, setOver] = useState(false)
+  // Sign my work, switched here too; my name is needed for it.
+  const [sign, setSign] = useState<{ on: boolean; name: string } | null>(null)
   // Bumped by every new snip, so the time starts again.
   const [shown, setShown] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -32,6 +34,17 @@ export function SnipCard() {
     load()
     return window.api.onSnipCard(load)
   }, [load])
+  useEffect(() => {
+    void window.api.getSettings().then((s) => setSign({ on: s.signWork, name: s.ownerName }))
+    return window.api.onSettingsChanged((patch) => setSign((now) => now && { on: patch.signWork ?? now.on, name: patch.ownerName ?? now.name }))
+  }, [])
+
+  async function switchSign(on: boolean) {
+    setSign((now) => now && { ...now, on })
+    await window.api.updateSettings({ signWork: on })
+    const next = await window.api.snipSign(on)
+    if (next) setInfo(next)
+  }
 
   useEffect(() => {
     if (over || naming !== null || !info) return
@@ -111,6 +124,12 @@ export function SnipCard() {
           <button className="btn btn-small" onClick={() => void window.api.snipReveal()}>
             Open folder
           </button>
+          {sign && naming === null && (
+            <label className="snip-card-sign" title={sign.name ? 'Put my name on my work: in this snip’s name and the next ones (also in Settings)' : 'Type your name in Settings → My name first'}>
+              <input type="checkbox" checked={sign.on} disabled={!sign.name} onChange={(e) => void switchSign(e.target.checked)} />
+              My name
+            </label>
+          )}
         </div>
       </div>
       <button className="icon-btn snip-card-close" aria-label="Close" title="Close" onClick={() => void window.api.snipClose()}>

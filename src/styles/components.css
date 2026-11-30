@@ -5070,8 +5070,19 @@ html.snip-card-window body {
 }
 .snip-card-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
   margin-top: 4px;
+}
+/* Sign my work, in the pop-up: a small check after the buttons. */
+.snip-card-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
 }
 .snip-card-close {
   position: absolute;

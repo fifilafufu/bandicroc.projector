@@ -115,7 +115,7 @@ export function Solo() {
             <p className="helper">This file is no longer in your folders.</p>
           </div>
         ) : (
-          <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} onColors={settings.docTheme ? setDocColors : undefined} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} rotation={settings.imageRotation[file.path.toLowerCase()]} onRotate={(turn) => void save({ imageRotation: turned(settings.imageRotation, file.path, turn) })} />
+          <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} onColors={settings.docTheme ? setDocColors : undefined} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} signWork={settings.signWork} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} rotation={settings.imageRotation[file.path.toLowerCase()]} onRotate={(turn) => void save({ imageRotation: turned(settings.imageRotation, file.path, turn) })} />
         )}
       </div>
     </div>

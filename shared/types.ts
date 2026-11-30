@@ -137,8 +137,10 @@ export interface Settings {
   shortcuts: Record<string, string>
   /** The first-use tours already shown (shared/tours.ts). */
   toursSeen: TourId[]
-  /** My name, at the start of the file name of every filled-in worksheet. */
+  /** My name, for Sign my work. */
   ownerName: string
+  /** Sign my work: my name in the file names of Word copies and snips, and on Word copies, answer sheets, exported PDFs and answer pictures. Off: nowhere. */
+  signWork: boolean
   /** The Week view leaves out the days off. */
   hideDaysOff: boolean
   /** Times shown as 13:00 or 1:00 PM (shared/clock.ts). */
@@ -212,6 +214,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: {},
   toursSeen: [],
   ownerName: '',
+  signWork: false,
   hideDaysOff: false,
   timeFormat: '24h',
   timeZone: null,

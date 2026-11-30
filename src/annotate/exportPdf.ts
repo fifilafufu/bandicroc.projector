@@ -5,6 +5,7 @@ import {
   beginText,
   closePath,
   concatTransformationMatrix,
+  degrees,
   drawObject,
   endText,
   fill,
@@ -13,6 +14,7 @@ import {
   lineTo,
   moveTo,
   PDFDocument,
+  rgb as pdfRgb,
   type PDFFont,
   type PDFOperator,
   type PDFPage,
@@ -36,9 +38,10 @@ export type ViewportTransform = number[]
 
 /**
  * A copy of the PDF with the marks drawn onto its pages. `transformOf` gives each marked page's viewport transform, so
- * marks land in the right place on rotated pages and pages whose box doesn't start at 0, 0.
+ * marks land in the right place on rotated pages and pages whose box doesn't start at 0, 0. `owner`: my name, as a small
+ * line at the top of the first page (Sign my work), or empty for none.
  */
-export async function annotatedPdf(original: Uint8Array, marks: PageMarks, transformOf: (page: number) => Promise<ViewportTransform>): Promise<Uint8Array> {
+export async function annotatedPdf(original: Uint8Array, marks: PageMarks, transformOf: (page: number) => Promise<ViewportTransform>, owner = ''): Promise<Uint8Array> {
   const doc = await PDFDocument.load(original, { updateMetadata: false })
   const pages = doc.getPages()
   let font: PDFFont | null = null
@@ -55,7 +58,28 @@ export async function annotatedPdf(original: Uint8Array, marks: PageMarks, trans
     }
     drawPage(doc, page, list, await transformOf(Number(key)), font)
   }
+  const name = owner.trim()
+  if (name && pages[0]) {
+    if (!font) {
+      await textFontReady
+      doc.registerFontkit(fontkit)
+      font = await doc.embedFont(await textFontBytes(), { subset: false })
+    }
+    drawOwnerLine(pages[0], name, font, await transformOf(0))
+  }
   return doc.save()
+}
+
+/** My name in small grey letters at the top left of the page as it is shown (also on a turned page). */
+function drawOwnerLine(page: PDFPage, name: string, font: PDFFont, transform: ViewportTransform) {
+  const size = 9
+  // Page units (y down, as on screen) to PDF units.
+  const [a, b, c, d, e, f] = invert(transform)
+  const at = (x: number, y: number) => ({ x: a * x + c * y + e, y: b * x + d * y + f })
+  const origin = at(24, 18)
+  const along = at(25, 18)
+  const angle = (Math.atan2(along.y - origin.y, along.x - origin.x) * 180) / Math.PI
+  page.drawText(name, { x: origin.x, y: origin.y, size, font, color: pdfRgb(0.35, 0.35, 0.35), rotate: degrees(angle) })
 }
 
 function drawPage(doc: PDFDocument, page: PDFPage, marks: Mark[], transform: ViewportTransform, font: PDFFont | null) {
