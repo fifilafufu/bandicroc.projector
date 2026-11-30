@@ -3,6 +3,9 @@ import { useLayoutEffect, useRef } from 'react'
 /** Sent on the window when the calendar's now line moves (WeekGrid, ZenDay). */
 export const NOW_MOVED = 'bandicroc-now-moved'
 
+/** How tall the now line's outline is in a block (the 2px line and 2px each side; `.has-now .block::before`). */
+const NOW_BAND = 6
+
 const FULL = '0'
 const NO_TIME = '1'
 const ONLY_EMOJI = '2'
@@ -78,6 +81,18 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       }
     }
     settle()
+    // The now line's outline crossing the name: when there is room, the name, time and tick circle move down to just
+    // under it, so the line never cuts through the name; with no room they stay and the outline covers what it crosses.
+    const title = el.querySelector('.block-title')?.getBoundingClientRect()
+    if (!Number.isNaN(nowBand) && title && title.height > 0) {
+      const bandTop = box.top + block.clientTop + nowBand
+      const bandBottom = bandTop + NOW_BAND
+      const pushed = Math.ceil(bandBottom - box.top)
+      if (title.top < bandBottom && title.bottom > bandTop && pushed > shift && bottom - (box.top + pushed) >= line) {
+        block.style.setProperty('--text-top', `${pushed}px`)
+        settle()
+      }
+    }
     // A break whose band the name or time still crosses moves its time to the right, and only when even that would
     // run into them does it leave out its text, so the two never print over each other.
     const text = [...el.querySelectorAll('.block-title .block-icon, .block-title .block-name, .block-time')]
@@ -97,7 +112,7 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       if (Number.isNaN(nowBand)) continue
       const r = part.getBoundingClientRect()
       const top = box.top + block.clientTop + nowBand
-      if (r.height > 0 && r.top < top + 6 && r.bottom > top) part.dataset.underNow = ''
+      if (r.height > 0 && r.top < top + NOW_BAND && r.bottom > top) part.dataset.underNow = ''
     }
     // The "done early" label never prints over the name or time either: it first drops to the bottom of the block,
     // and when even there it would touch them, it is left out (the tooltip still says it).
