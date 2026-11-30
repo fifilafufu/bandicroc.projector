@@ -41,7 +41,7 @@ import { useNow, useTestClock } from '../app/dayClock'
 import { clockNow } from '../../shared/clock'
 import { TestClock } from './TestClock'
 import { Tour } from '../tour/Tour'
-import { BlockBody } from './BlockBody'
+import { BlockBody, NOW_MOVED } from './BlockBody'
 
 const ALL_HOURS = hourMarks(0, 24)
 const NEW_BLOCK_MINUTES = 60
@@ -266,6 +266,10 @@ export function WeekGrid({
   const blankDays = beginsOn ? weekDates.filter((date) => date < beginsOn).length : 0
   const blankColumns = columnDays.filter((d) => d < blankDays).length
   const nowShown = todayShown && minuteNow >= first && minuteNow <= last
+  // Blocks look again where the now line crosses them, as it moves.
+  useEffect(() => {
+    window.dispatchEvent(new Event(NOW_MOVED))
+  }, [minuteNow])
 
 
   const { drag, press, pointAt } = useWeekDrag({

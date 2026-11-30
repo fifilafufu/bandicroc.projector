@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 
+/** Sent on the window when the calendar's now line moves (WeekGrid, ZenDay). */
+export const NOW_MOVED = 'bandicroc-now-moved'
+
 const FULL = '0'
 const NO_TIME = '1'
 const ONLY_EMOJI = '2'
@@ -27,7 +30,9 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
     if (!el || !block) return
     const breaks = [...block.querySelectorAll<HTMLElement>(':scope > .block-break')]
     const tail = block.querySelector<HTMLElement>(':scope > .block-done-early')
-    const now = `${el.textContent}|${block.offsetWidth}x${block.offsetHeight}|${breaks.map((b) => `${b.offsetTop}+${b.offsetHeight}`).join(',')}|${tail ? `${tail.offsetTop}:${tail.textContent}` : ''}`
+    // Where the now line crosses this block (its band's top, from the block's top), if it is on this view.
+    const nowBand = block.closest('.has-now') ? parseFloat(getComputedStyle(block, '::before').top) : NaN
+    const now = `${el.textContent}|${nowBand}|${block.offsetWidth}x${block.offsetHeight}|${breaks.map((b) => `${b.offsetTop}+${b.offsetHeight}`).join(',')}|${tail ? `${tail.offsetTop}:${tail.textContent}` : ''}`
     if (now === measured.current) return
     measured.current = now
     const box = block.getBoundingClientRect()
@@ -86,6 +91,14 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       const label = b.querySelector('.block-break-label')?.getBoundingClientRect()
       if (label && text.some((t) => overlaps(t, label))) b.dataset.covered = 'full'
     }
+    // The name, time or tick circle the now line's band passes through is left out (the band is 8px: the line and 3px each side).
+    for (const part of block.querySelectorAll<HTMLElement>(':scope > .block-body .block-title, :scope > .block-body .block-time, :scope > .progress-circle')) {
+      delete part.dataset.underNow
+      if (Number.isNaN(nowBand)) continue
+      const r = part.getBoundingClientRect()
+      const top = box.top + block.clientTop + nowBand
+      if (r.height > 0 && r.top < top + 8 && r.bottom > top) part.dataset.underNow = ''
+    }
     // The "done early" label never prints over the name or time either: it first drops to the bottom of the block,
     // and when even there it would touch them, it is left out (the tooltip still says it).
     if (tail) {
@@ -115,10 +128,13 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       measure.current()
     }
     document.fonts.addEventListener('loadingdone', again)
+    // The now line moves every minute without the block changing: look again where it crosses.
+    window.addEventListener(NOW_MOVED, again)
     void document.fonts.ready.then(again)
     return () => {
       watcher.disconnect()
       document.fonts.removeEventListener('loadingdone', again)
+      window.removeEventListener(NOW_MOVED, again)
     }
   }, [])
 

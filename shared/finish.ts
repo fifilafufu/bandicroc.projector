@@ -135,7 +135,7 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .week-column.off{background-color:${tint('var(--surface-2)', dark ? 20 : 15)}}`,
     `html:root .week-column.today{background-color:${tint(aqua, dark ? 14 : 22)};box-shadow:inset 0 0 0 1px ${tint(aqua, dark ? 55 : 70)},inset 0 0 18px ${tint(aqua, dark ? 25 : 35)}}`,
     `html:root .week-day,html:root .week-corner{background:${tint('var(--surface)', dark ? 78 : 72)};backdrop-filter:blur(12px) saturate(1.6)}`,
-    `html:root .week-now,html:root .block::before{box-shadow:0 0 6px ${tint(aqua, 70)}}`,
+    `html:root .week-now{box-shadow:0 0 6px ${tint(aqua, 70)}}`,
     `html:root .week-now-dot{background:${aqua};box-shadow:0 0 6px ${aqua},inset 0 1px 1px ${hi(80)}}`,
     // Blocks keep their palette colour, with a glass gloss over it: a shine at the top, a light rim and a glow
     // from below. A halo in the block's own colour keeps its ink readable over the shine.

@@ -3797,30 +3797,43 @@ button.home-calendar {
   right: 0;
   top: calc(var(--block-top) * var(--week-row-height) - 1px);
   /* The text colour, never the accent: it is darker (light themes) or lighter (dark themes) than every block colour,
-     so it never melts into a block of the accent's colour. A thin line of the panel colour on each side sets it off.
-     Under the blocks (it shows in the gaps between them); each block it crosses draws its own piece under its name
-     and time (.block::before below), so the line is strong and still never runs through text. */
+     so it never melts into a block of the accent's colour. On top of everything, one straight line; each block it
+     crosses draws a band of its own colour round it (.block::before below) and hides the name or time it passes
+     through (BlockBody.tsx), so it reads clean. */
   border-top: 2px solid var(--text);
-  box-shadow: 0 -1px 0 var(--surface), 0 1px 0 var(--surface);
-  z-index: -1;
+  z-index: 4;
+  pointer-events: none;
 }
 .week-blocks,
 .zen-column {
   isolation: isolate;
 }
-/* The now line's piece inside a block: at the now row, measured from the block's own top; a block it doesn't cross
-   clips it away (blocks hide what overflows). Over the block's colour and its breaks, under its name and time. */
+/* Where the now line crosses a block: a band of the block's own colour round it (3px above and below), over the
+   block's text and breaks, so the line has an outline that changes with each block it passes. At the now row,
+   measured from the block's own top; a block it doesn't cross clips it away. */
 .has-now .block::before {
   content: '';
   position: absolute;
   left: -3px;
   right: 0;
-  top: calc((var(--now-row) - var(--block-top)) * var(--week-row-height) - 1px);
-  height: 2px;
-  background: var(--text);
-  box-shadow: 0 -1px 0 color-mix(in srgb, var(--surface) 70%, transparent), 0 1px 0 color-mix(in srgb, var(--surface) 70%, transparent);
-  z-index: 1;
+  top: calc((var(--now-row) - var(--block-top)) * var(--week-row-height) - 4px);
+  height: 8px;
+  background: var(--block-color);
+  z-index: 3;
   pointer-events: none;
+}
+.has-now .block.past::before {
+  background: color-mix(in srgb, var(--block-color) 45%, var(--surface));
+}
+.has-now .block.one-time:not(.past)::before {
+  background: color-mix(in srgb, var(--block-color) 55%, var(--surface));
+}
+.has-now .block.cancelled::before {
+  background: color-mix(in srgb, var(--block-color) 10%, var(--surface));
+}
+/* A name or time the now line passes through is left out, rather than cut in half by the band. */
+.block [data-under-now] {
+  visibility: hidden;
 }
 /* Fills the hour column up to the line, centred on it (the line's middle is 1px above the box's top). */
 .week-now-time {

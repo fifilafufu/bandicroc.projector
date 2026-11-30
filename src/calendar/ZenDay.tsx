@@ -1,6 +1,6 @@
 import { useOpenOnDouble } from './useOpenOnDouble'
 import { PassedNet } from './PassedNet'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
 import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
@@ -33,7 +33,7 @@ import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
 import { ZenBreath } from './ZenBreath'
 import { Tour } from '../tour/Tour'
-import { BlockBody } from './BlockBody'
+import { BlockBody, NOW_MOVED } from './BlockBody'
 import { TimeDialog } from './TimeDialog'
 import { ZEN_SHIFT_CHOICES, type FocusHides } from '../../shared/focus'
 import { ShiftHideMenu, useShiftHideMenu } from './ShiftHideMenu'
@@ -98,6 +98,10 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
   const date = addDays(today, daysFromToday)
   const [year, month, day] = date.split('-').map(Number)
   const minuteNow = testMinute ?? now.getHours() * 60 + now.getMinutes()
+  // Blocks look again where the now line crosses them, as it moves.
+  useEffect(() => {
+    window.dispatchEvent(new Event(NOW_MOVED))
+  }, [minuteNow])
   const isToday = date === today
   const blank = !closeUp && beginsOn !== null && date < beginsOn
   const first = range.start * 60
