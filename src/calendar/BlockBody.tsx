@@ -5,6 +5,10 @@ const NO_TIME = '1'
 const ONLY_EMOJI = '2'
 /** How much room a block needs above its first break for its name to go there (one line of text and the padding). */
 const LINE = 18
+/** The same on a block too low for two lines, where name and time share one 14px line with no padding. */
+const SHORT_LINE = 14
+/** Lower than this, a block shows its name and time on one line (the container query in components.css). */
+const SHORT_BLOCK = 32
 
 /**
  * The name and time of a block. When they don't fit whole, the block is generalised as on a map: first the topic goes
@@ -31,16 +35,20 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
     // very top (a meal shown as a break), below it and any break right after it, so a band never sits on them.
     // With no free line anywhere, they use the whole block and the bands they cross keep their own text quiet.
     const bands = breaks.map((b) => b.getBoundingClientRect()).sort((a, b) => a.top - b.top)
+    const line = block.offsetHeight < SHORT_BLOCK ? SHORT_LINE : LINE
     let from = box.top
     for (const b of bands) {
-      if (b.top - from >= LINE) break
+      if (b.top - from >= line) break
       from = Math.max(from, b.bottom)
     }
     const nextBreak = Math.min(box.bottom, ...bands.filter((b) => b.top >= from - 1).map((b) => b.top))
-    const free = nextBreak - from >= LINE
+    const free = nextBreak - from >= line
     const shift = free ? Math.round(from - box.top) : 0
     if (shift > 0) block.style.setProperty('--text-top', `${shift}px`)
     else block.style.removeProperty('--text-top')
+    // The body ends where the next break starts, so a one-line block centres its name in the free space, not on a band.
+    if (free && nextBreak < box.bottom - 1) block.style.setProperty('--text-room', `${Math.round(nextBreak - box.top)}px`)
+    else block.style.removeProperty('--text-room')
     const bottom = free ? nextBreak : box.bottom
     const fits = () => {
       const inside = (part: Element | null) => {

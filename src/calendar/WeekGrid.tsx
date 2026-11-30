@@ -444,7 +444,6 @@ export function WeekGrid({
     ...weekGoals.map((g) => ({ id: goalKey(g.goal.id), day: g.weekday, start: g.start, end: g.end }))
   ])
   const onScreen = items.filter((c) => inRange(c) && (editMode || !covered.has(c.key)) && columnDays.includes(c.weekday))
-  const hidden = items.filter((c) => !covered.has(c.key)).length - onScreen.filter((c) => !covered.has(c.key)).length + weekGoals.length - shownGoals.length
   // Blocks shown as a break inside a longer block are bands in it, not blocks beside it.
   const breakHosts = breakBlocks(onScreen, (c) => showsAsBreak(c.block, presets))
   const inside = insideKeys(breakHosts)
@@ -569,11 +568,6 @@ export function WeekGrid({
             </button>
           )}
         </div>
-        {hidden > 0 && (
-          <span className="week-outside" title={`${hidden === 1 ? '1 block this week is' : `${hidden} blocks this week are`} outside the hours shown. Edit calendar → From and To shows more hours.`}>
-            +{hidden} outside these hours
-          </span>
-        )}
         <div className="week-range">
           {editMode && (
             <>

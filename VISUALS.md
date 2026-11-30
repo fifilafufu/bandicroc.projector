@@ -23,7 +23,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Fonts, bundled as woff2 (400/600/700): System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display
 
 ## Typography
-- Top bar title, centred: the app name on Home 36px/700 (-0.01em), boldest, a screen name 28px, a file name 18px/600, body font, text colour. Back is a quiet < that shows its name on hover
+- Top bar title, centred: the app name on Home 36px/700 (-0.01em), boldest, a screen name 28px, a file name 18px/600, body font, text colour. Back: an icon button like the gear, its name on hover
 - Card and dialog headings (h2): 22px, UPPERCASE, letter-spacing 0.06em, text-2, weight 650
 - Field labels 12.5px/600 in the text colour (grey is only for explanations); helper text under settings 11.5px muted, line-height 1.5
 - One size scale: 10.5 (tiny uppercase labels), 11.5, 12.5, 14, 16, 22, 26 (stat numbers), 28/36 (titles); zen clocks 30/44/64. Blocks: 12px names, 11px times

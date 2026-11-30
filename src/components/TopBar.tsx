@@ -21,7 +21,7 @@ export function TopBar({
     <header className={`topbar topbar-${kind}`}>
       <div className="topbar-left">
         {back && (
-          <button className="btn btn-ghost back-btn" onClick={back.onClick} title={`${back.label} (Esc)`} aria-label={back.label} data-tour="back">
+          <button className="icon-btn back-btn" onClick={back.onClick} title={`${back.label} (Esc)`} aria-label={back.label} data-tour="back">
             <BackIcon />
             <span className="back-label">{back.label}</span>
           </button>
