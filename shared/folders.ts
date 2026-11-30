@@ -274,7 +274,7 @@ export function startingLayout(blocks: TimeBlock[], records: ClassRecord[], days
  * class, on the open classes as they are now: cancelling pushes each lesson one class later, bringing back pulls them
  * one class earlier. Classes already started or done keep their files.
  */
-export function slideFiles(blocks: TimeBlock[], before: ClassRecord[], after: ClassRecord[], daysOff: number[], block: TimeBlock, date: string, today: string): ClassRecord[] {
+export function slideFiles(blocks: TimeBlock[], before: ClassRecord[], after: ClassRecord[], daysOff: number[], block: TimeBlock, date: string): ClassRecord[] {
   if (!block.folder || block.date) return after
   const ids = new Set(seriesParts(blocks, block).map((p) => p.id))
   const changed = (s: ClassSlot) => s.blockId === block.id && s.date === date

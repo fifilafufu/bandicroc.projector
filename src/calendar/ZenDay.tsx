@@ -225,7 +225,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
             late={hasPassed(item.shownOn, item.end, today, minuteNow) ? lateTimes(item) : undefined}
             onLate={(choice) => {
               const next = lateClass(classes, item, choice)
-              changeClasses(choice.kind === 'skipped' ? slideFiles(data.blocks, classes, next, daysOff, item.block, item.date, today) : next)
+              changeClasses(choice.kind === 'skipped' ? slideFiles(data.blocks, classes, next, daysOff, item.block, item.date) : next)
               setUndoNote(`${blockName(item.block)}: ${lateText(choice)}`)
             }}
           />
@@ -424,7 +424,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
             details.block.date
               ? undefined
               : () => {
-                  changeClasses(slideFiles(data.blocks, classes, changeClass(classes, details.block.id, details.date, { cancelled: false }), daysOff, details.block, details.date, today))
+                  changeClasses(slideFiles(data.blocks, classes, changeClass(classes, details.block.id, details.date, { cancelled: false }), daysOff, details.block, details.date))
                   setDetails({ ...details, cancelled: false })
                   setUndoNote(`${blockName(details.block)}: brought back`)
                 }

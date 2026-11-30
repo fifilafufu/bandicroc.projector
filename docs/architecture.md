@@ -26,7 +26,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   main.ts          window, menu, IPC handlers; Ctrl+W and Ctrl+F4 go to the UI as `tab:close` while a file tab is on screen (`tab:shown`)
   preload.ts       safe bridge: exposes only the functions the UI needs
   files.ts         scan main folder, watch for changes, list PDF/PNG/JPG/DOCX only
-  store.ts         read/write JSON data files (atomic write: temp file + rename)
+  store.ts         read/write JSON data files (atomic write: temp file + rename; one write at a time; an unreadable file is kept as `<name>.broken-<time>` before the defaults are used, and the same for a file's `.marks.json` in notes.ts)
   notes.ts         where notes, exports and filled-in worksheets go in the app folder; save them, keep the index
   appFolder.ts     the app folder ("Bandicroc Projector"): where it is, each main folder's name in it, moving it, moving old "My notes" in
   exportFolder.ts  where plan, presets, goals, theme and all-settings files start (their own folder in Import-export settings)

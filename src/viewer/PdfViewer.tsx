@@ -414,6 +414,12 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     if (el && box) el.scrollTop = box.top - 8
   }, [])
 
+  const percent = Math.round((zoom ?? 1) * 100)
+  const ready = doc && zoom !== null
+  // Before the early return below: a PDF that fails to load sets `error` after the first render, and the hooks
+  // must stay the same in number every render.
+  useScrollResume(scrollRef, !!ready && !error, resume)
+
   if (error) {
     return (
       <div className="stage stage-message">
@@ -421,10 +427,6 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
       </div>
     )
   }
-
-  const percent = Math.round((zoom ?? 1) * 100)
-  const ready = doc && zoom !== null
-  useScrollResume(scrollRef, !!ready, resume)
 
   return (
     <div className="stage stage-pdf" onPointerMove={wake}>

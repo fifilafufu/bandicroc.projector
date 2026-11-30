@@ -98,17 +98,24 @@ export async function writeNoteCopy(target: string, bytes: Uint8Array): Promise<
 /** The marks kept for a file, and the base page they go on (null means the original). */
 export async function openNotes(target: string): Promise<NotesOpened> {
   const base = basePathFor(target)
-  try {
-    const marks = JSON.parse(await fs.readFile(marksPathFor(target), 'utf8'))
-    const hasBase = await fs.access(base).then(() => true, () => false)
-    return { marks, base: hasBase ? base : null }
-  } catch {
-    // No marks kept (an older copy), or they can't be read: the copy itself becomes the base page, moved so it isn't
-    // stored twice. If it's open in another program it can't be moved, so it's copied instead.
-    await fs.rename(target, base).catch(() => fs.copyFile(target, base))
-    await writeSafely(marksPathFor(target), '{}')
-    return { marks: {}, base }
+  const marksPath = marksPathFor(target)
+  const text = await fs.readFile(marksPath, 'utf8').catch(() => null)
+  const hasBase = (): Promise<boolean> => fs.access(base).then(() => true, () => false)
+  if (text !== null) {
+    try {
+      return { marks: JSON.parse(text), base: (await hasBase()) ? base : null }
+    } catch {
+      // The marks file can't be read: kept as "<file>.marks.json.broken-<time>" before the next save writes over it,
+      // and the file opens with no marks instead of not at all.
+      await fs.copyFile(marksPath, `${marksPath}.broken-${new Date().toISOString().replace(/[:.]/g, '-')}`).catch(() => undefined)
+      return { marks: {}, base: (await hasBase()) ? base : null }
+    }
   }
+  // No marks kept (an older copy): the copy itself becomes the base page, moved so it isn't stored twice. If it's open
+  // in another program it can't be moved, so it's copied instead.
+  await fs.rename(target, base).catch(() => fs.copyFile(target, base))
+  await writeSafely(marksPath, '{}')
+  return { marks: {}, base }
 }
 
 /** Adds each file's notes, looked up on disk so notes deleted in Explorer are gone from the list too. */

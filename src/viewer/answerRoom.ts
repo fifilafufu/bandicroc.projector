@@ -60,7 +60,7 @@ const show = (spare: HTMLElement) => {
   delete spare.dataset.usedUp
   spare.style.display = ''
 }
-const useUp = (spare: HTMLElement) => {
+const takeUp = (spare: HTMLElement) => {
   spare.dataset.usedUp = '1'
   spare.style.display = 'none'
 }
@@ -72,7 +72,7 @@ const useUp = (spare: HTMLElement) => {
 export function fitBox(box: HTMLElement, grows: boolean): void {
   const spares = sparesUnder(box)
   const taken = grows ? 0 : Math.min(spares.length, linesOf(box) - 1)
-  spares.forEach((spare, i) => (i < taken ? useUp(spare) : show(spare)))
+  spares.forEach((spare, i) => (i < taken ? takeUp(spare) : show(spare)))
 }
 
 /** Whether a box's answer can take one more line within its room: its own line and the empty lines under it. */

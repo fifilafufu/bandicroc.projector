@@ -36,10 +36,20 @@ export async function forgetOldDataDir(): Promise<void> {
 }
 
 async function readJson<T>(name: string, fallback: T): Promise<T> {
+  const path = join(dataDir(), name)
+  let text: string
   try {
-    return JSON.parse(await fs.readFile(join(dataDir(), name), 'utf8')) as T
+    text = await fs.readFile(path, 'utf8')
   } catch {
-    // Missing or corrupt file: start from defaults instead of crashing.
+    // Missing file: start from defaults.
+    return fallback
+  }
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    // Corrupt file: start from defaults instead of crashing, but keep it first ("<name>.broken-<time>"), as the next
+    // save writes over it and it may be the only copy of my plan.
+    await fs.copyFile(path, `${path}.broken-${new Date().toISOString().replace(/[:.]/g, '-')}`).catch(() => undefined)
     return fallback
   }
 }

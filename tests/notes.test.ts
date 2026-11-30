@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { promises as fs } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { FileEntry } from '../shared/types'
 import { exportPathFor, isNoteCopy, notesFoldersToRemove, notesNameFor, originalNameOf, notesPathFor, openNotes, rootsIn, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from '../electron/notes'
 
@@ -117,6 +117,14 @@ describe('notes on disk', () => {
     expect((await openNotes(target())).base).not.toBeNull()
     await writeNoteMarks(target(), { 0: [] }, false)
     expect((await openNotes(target())).base).toBeNull()
+  })
+  it('a marks file that can’t be read opens with no marks, and is kept aside before anything writes over it', async () => {
+    await writeNoteMarks(target(), {}, false)
+    await fs.writeFile(`${target()}.marks.json`, '{"0": [{"id"')
+    expect(await openNotes(target())).toEqual({ marks: {}, base: null })
+    const kept = (await fs.readdir(dirname(target()))).filter((name) => name.includes('.marks.json.broken-'))
+    expect(kept).toHaveLength(1)
+    expect(await fs.readFile(join(dirname(target()), kept[0]), 'utf8')).toBe('{"0": [{"id"')
   })
 })
 

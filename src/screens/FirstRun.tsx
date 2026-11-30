@@ -11,7 +11,7 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function useFolder(path: string) {
+  async function chooseFolder(path: string) {
     const check = await window.api.checkFolder(path)
     if (check === 'ok') onChosen(path)
     else setError(MESSAGES[check])
@@ -19,7 +19,7 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
 
   async function pick() {
     const path = await window.api.pickFolder()
-    if (path) await useFolder(path)
+    if (path) await chooseFolder(path)
   }
 
   function onDrop(e: React.DragEvent) {
@@ -30,7 +30,7 @@ export function FirstRun({ onChosen, notice }: { onChosen: (path: string) => voi
       setError('Drop just one folder: your main folder.')
       return
     }
-    useFolder(window.api.pathForDropped(files[0]))
+    void chooseFolder(window.api.pathForDropped(files[0]))
   }
 
   return (

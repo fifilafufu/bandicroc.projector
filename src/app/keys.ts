@@ -13,7 +13,8 @@ export const dialogOpen = (): boolean => document.querySelector('.dialog-backdro
  * Inside a viewer tab in the background, it isn't listening either.
  */
 export function useWindowKeys(onKey: (e: KeyboardEvent) => void, { capture = false, enabled: wanted = true }: { capture?: boolean; enabled?: boolean } = {}): void {
-  const enabled = wanted && usePane().active
+  const pane = usePane()
+  const enabled = wanted && pane.active
   const latest = useRef(onKey)
   latest.current = onKey
   useEffect(() => {

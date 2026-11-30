@@ -39,7 +39,7 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
 
   /** Records after cancelling or bringing back these classes: each one's pinned-folder files slide along with it. */
   const sliding = (items: CalendarClass[], change: (records: ClassRecord[], item: CalendarClass) => ClassRecord[]) =>
-    items.reduce((records, item) => slideFiles(data.blocks, records, change(records, item), daysOff, item.block, item.date, dayKey(clockNow())), classes)
+    items.reduce((records, item) => slideFiles(data.blocks, records, change(records, item), daysOff, item.block, item.date), classes)
 
   /** Removes the blocks of these classes, with every part they were split into. */
   function deleteSeries(items: CalendarClass[]) {

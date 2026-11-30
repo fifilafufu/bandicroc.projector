@@ -13,7 +13,7 @@ const onClasses = (records: ClassRecord[]) =>
     .filter((r) => r.files?.length)
     .map((r) => [r.date, r.files])
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])))
-const cancel = (b: TimeBlock, records: ClassRecord[], date: string, cancelled = true) => slideFiles([b], records, changeClass(records, b.id, date, { cancelled }), WEEKENDS, b, date, TODAY)
+const cancel = (b: TimeBlock, records: ClassRecord[], date: string, cancelled = true) => slideFiles([b], records, changeClass(records, b.id, date, { cancelled }), WEEKENDS, b, date)
 
 describe('slideFiles', () => {
   it("cancelling a class moves its lesson to the next one, and every later lesson one class on", () => {
@@ -74,6 +74,6 @@ describe('slideFiles', () => {
     const b = block({ folder: undefined })
     const records: ClassRecord[] = [{ blockId: 'b', date: '2026-11-05', files: ['x.pdf'] }]
     const after = changeClass(records, 'b', '2026-11-05', { cancelled: true })
-    expect(slideFiles([b], records, after, WEEKENDS, b, '2026-11-05', TODAY)).toBe(after)
+    expect(slideFiles([b], records, after, WEEKENDS, b, '2026-11-05')).toBe(after)
   })
 })
