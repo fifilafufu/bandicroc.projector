@@ -16,6 +16,13 @@ const DRAG_PX = 6
 /** How far below the tab row a dragged tab is pulled out into a window of its own. */
 const TEAR_PX = 60
 
+/** The ghost's colours: the theme's on screen now. */
+function ghostLook(tab: TabInfo | undefined): { title: string; accent: string; text: string; panel: string } {
+  const css = getComputedStyle(document.documentElement)
+  const token = (name: string) => css.getPropertyValue(name).trim()
+  return { title: tab ? `${tab.name}${tab.notes ? ' (notes)' : ''}` : '', accent: token('--accent'), text: token('--text'), panel: token('--surface') }
+}
+
 /** How long one wheel turn waits before the next can switch tabs, so a touchpad doesn't race through them. */
 const WHEEL_MS = 160
 
@@ -65,7 +72,13 @@ export function TabStrip({
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < DRAG_PX) return
     d.moved = true
     const row = strip.current.getBoundingClientRect()
+    const wasOut = d.out
     d.out = e.clientY > row.bottom + TEAR_PX || e.clientY < 0 || e.clientX < 0 || e.clientX > window.innerWidth || e.clientY > window.innerHeight
+    // Off the row: an outline of the window it will become follows the mouse (also outside this window).
+    if (d.out !== wasOut) {
+      if (d.out) void window.api.ghostShow(ghostLook(tabs.find((t) => t.id === d.id)))
+      else void window.api.ghostHide()
+    }
     if (!d.out) {
       // Its place: after every other tab whose middle is left of the mouse.
       const others = [...strip.current.querySelectorAll<HTMLElement>('.file-tab')].filter((el) => el.dataset.id !== d.id)
@@ -84,8 +97,9 @@ export function TabStrip({
     if (!d?.moved) return
     justDragged.current = true
     window.setTimeout(() => (justDragged.current = false), 0)
-    // The window opens under the mouse, wherever it was let go (the main process reads where it is).
+    // The window opens where the ghost was (the main process knows); back on the row, the ghost goes.
     if (d.out) onPopOut(d.id, null)
+    else void window.api.ghostHide()
   }
 
   // The tab on screen is scrolled into view when there are more tabs than fit.
@@ -161,11 +175,6 @@ export function TabStrip({
           </div>
         )
       })}
-      {dragging?.out && (
-        <span className="file-tab-tear-hint" style={{ left: dragging.x + 14, top: dragging.y + 14 }}>
-          Let go to open it in a window of its own
-        </span>
-      )}
       <button className="file-tab-new" aria-label="New tab" title="New tab: pick another file (Ctrl+T)" onClick={onNew}>
         <PlusIcon />
       </button>

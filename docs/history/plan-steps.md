@@ -393,6 +393,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   Fixed: a file in a window of its own could be opened again as a tab (two editors whose saves would cross), so it now brings its window forward, except when that window is docking; restored tabs skip files that are in windows; windows open fully on a screen; an empty main window goes Home when every window is closed by hand; the dock band is 44px (was 64), and docking restores a minimised main window; Ctrl+W ignores tabs while Shift has emptied the main window. Every theme setting and every setting change now reaches the windows live (`settings:changed`, `themes:changed`, interface size to all windows); a window's own setting changes reach the main window, so they aren't saved back over.
   *Done when:* changing the theme in the main window recolours an open file window at once; opening a file that is in a window brings that window forward; Back to tabs still docks; tabs look right on Classic dark, Sage with Aero glass and Midnight.
 
+- [x] **File windows: ghost outline, drop area, Aero spacing**
+  Dragging a tab off the row shows a ghost outline window of the new window following the mouse (main-process frameless transparent window moved every 16ms to the cursor), and the window opens where it was. Docking is no longer automatic over a 44px band: while a file window is moved over the tab row the main window shows a drop area, and only letting go while it shows docks it. A file window's top bar has more padding, so its buttons sit clear of the frame on Aero.
+  *Done when:* holding a tab off the row shows the ghost and letting go opens the window there; the ghost goes when the tab comes back to the row; a moved window shows the drop area only over the tab row and docks only when let go there; Back to tabs and Pinned on top sit clear of the frame on Aero.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.

@@ -334,6 +334,9 @@ export function App() {
     void window.api.popoutList().then(setPopouts)
     return window.api.onPopoutsChanged(setPopouts)
   }, [])
+  // A file's own window is being moved over the tab row: the drop area shows where letting go puts it back.
+  const [dockHover, setDockHover] = useState(false)
+  useEffect(() => window.api.onDockHover(setDockHover), [])
   const popoutsRef = useRef(popouts)
   popoutsRef.current = popouts
   const [blank, setBlank] = useState(false)
@@ -703,6 +706,7 @@ export function App() {
         {!barsHidden && !blank && !needsFolder && (tabs.length > 0 || popouts.length > 0) && <TabStrip tabs={tabs.map((t) => ({ id: t.id, name: t.file.name, type: t.file.type, notes: t.notes }))} shown={view?.id ?? null} onShow={showTab} onClose={closeTab} onStep={stepTab} onNew={newTab} onMove={moveTab} onPopOut={popOutTab} />}
         {!barsHidden && !blank && topBar}
         {blank && <p className="blank-hint">Press Shift to bring the app back</p>}
+        {dockHover && <div className="dock-ghost">Let go to put it back in the tabs</div>}
         <div className={`app-body${blank ? ' app-body-blank' : ''}`}>
           {!needsFolder &&
             tabs.map((tab) => {

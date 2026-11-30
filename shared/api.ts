@@ -119,6 +119,11 @@ export interface Api {
   onSettingsChanged(listener: (patch: Partial<Settings>) => void): () => void
   /** Another window saved the themes: read them again. */
   onThemesChanged(listener: () => void): () => void
+  /** While a tab is dragged off the row: an outline of the window it will become follows the mouse, in the theme's colours. */
+  ghostShow(look: { title: string; accent: string; text: string; panel: string }): Promise<void>
+  ghostHide(): Promise<void>
+  /** A file's own window is being moved with the mouse over the tab row (true) or not any more (false): show the drop area. */
+  onDockHover(listener: (on: boolean) => void): () => void
   /** Brings forward the window this file is open in. False when it isn't in one. */
   popoutFocus(path: string, notes: boolean): Promise<boolean>
   /** Tells the main process whether a file tab is on screen, so Ctrl+W closes that tab instead of the window. */

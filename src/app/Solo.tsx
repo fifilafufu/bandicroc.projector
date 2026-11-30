@@ -80,7 +80,7 @@ export function Solo() {
   }
 
   return (
-    <div className="app">
+    <div className="app app-solo">
       <TopBar
         kind="file"
         title={file === 'gone' ? 'File not found' : `${file.name}${rec.notes ? ' (notes)' : ''}`}

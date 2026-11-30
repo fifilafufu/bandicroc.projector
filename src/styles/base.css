@@ -261,17 +261,23 @@ code {
 .file-tab.tearing {
   opacity: 0.55;
 }
-/* Beside the mouse while a tab is dragged off the row. */
-.file-tab-tear-hint {
+/* The drop area over the tab row while a file's own window is moved there: letting go puts it back in the tabs. */
+.dock-ghost {
   position: fixed;
-  z-index: 50;
-  padding: 4px 8px;
-  font-size: 12px;
-  color: var(--surface);
-  background: var(--text);
-  border-radius: var(--radius-xs);
+  z-index: 60;
+  top: 6px;
+  left: 18px;
+  right: 18px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-sm);
   pointer-events: none;
-  white-space: nowrap;
 }
 
 /* The back window once every file is in a window of its own: nothing but a line and Home. */
@@ -297,6 +303,11 @@ code {
   font-size: 11.5px;
   color: var(--muted);
   opacity: 0.6;
+}
+
+/* A file's own window has no tab row above its top bar: more room, so the buttons sit clear of the window frame. */
+.app-solo .topbar {
+  padding: 18px 22px 14px;
 }
 
 /* Spans the full window so the right-hand controls sit in the corner. */

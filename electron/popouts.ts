@@ -67,12 +67,23 @@ function openWindow(rec: Popout): void {
     void save()
   }
   win.on('resized', keepBounds)
-  // Let go over the main window's tab bar: back into the tabs.
+  // While it is moved, the main window shows its drop area whenever the mouse is over the tab row; let go there and
+  // it goes back into the tabs. Never anywhere else, and never without the drop area having been shown.
+  let hovering = false
+  const setHover = (on: boolean): void => {
+    if (on === hovering) return
+    hovering = on
+    if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('dock:hover', on)
+  }
+  win.on('move', () => setHover(overTabBar(screen.getCursorScreenPoint())))
   win.on('moved', () => {
     keepBounds()
-    if (overTabBar(screen.getCursorScreenPoint())) dock(id)
+    const drop = hovering && overTabBar(screen.getCursorScreenPoint())
+    setHover(false)
+    if (drop) dock(id)
   })
   win.on('closed', () => {
+    setHover(false)
     open.delete(id)
     if (!quitting) {
       void save()
@@ -88,6 +99,70 @@ function overTabBar(point: { x: number; y: number }): boolean {
   if (!mainWin || mainWin.isDestroyed() || !mainWin.isVisible() || mainWin.isMinimized()) return false
   const b = mainWin.getContentBounds()
   return point.x >= b.x && point.x <= b.x + b.width && point.y >= b.y && point.y <= b.y + DOCK_BAND
+}
+
+/** Where a window pulled out under the mouse goes: as if carried out by its top, fully on a screen. */
+const boundsAt = (point: { x: number; y: number }): NonNullable<Popout['bounds']> => onScreen({ x: Math.round(point.x - 120), y: Math.round(point.y - 16), ...SIZE })!
+
+/** The colours of the theme on screen, for the ghost. */
+interface GhostLook {
+  title: string
+  accent: string
+  text: string
+  panel: string
+}
+
+// While a tab is dragged off the row: a see-through outline of the window it will become, following the mouse, so
+// where it lands can be seen before letting go (also outside the main window).
+let ghost: BrowserWindow | null = null
+let ghostTimer: ReturnType<typeof setInterval> | undefined
+
+const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const cssColour = (value: string): string => (/^[#a-zA-Z0-9(),.%\s-]{1,60}$/.test(value) ? value : 'gray')
+
+function ghostHtml(look: GhostLook): string {
+  const accent = cssColour(look.accent)
+  const text = cssColour(look.text)
+  const panel = cssColour(look.panel)
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:600 13px system-ui,sans-serif}
+.box{box-sizing:border-box;height:100%;border:2px dashed ${accent};border-radius:12px;background:color-mix(in srgb, ${panel} 35%, transparent);display:flex;flex-direction:column}
+.bar{padding:10px 14px;color:${text};background:color-mix(in srgb, ${panel} 88%, transparent);border-bottom:1px solid color-mix(in srgb, ${accent} 50%, transparent);border-radius:10px 10px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{margin:auto;padding:6px 12px;border-radius:999px;color:${text};background:color-mix(in srgb, ${panel} 90%, transparent);font-weight:500}
+</style></head><body><div class="box"><div class="bar">${esc(look.title)}</div><div class="note">Let go to open it here</div></div></body></html>`
+}
+
+function hideGhost(): void {
+  clearInterval(ghostTimer)
+  ghostTimer = undefined
+  if (ghost && !ghost.isDestroyed()) ghost.destroy()
+  ghost = null
+}
+
+function showGhost(look: GhostLook): void {
+  hideGhost()
+  ghost = new BrowserWindow({
+    ...boundsAt(screen.getCursorScreenPoint()),
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    focusable: false,
+    skipTaskbar: true,
+    hasShadow: false,
+    alwaysOnTop: true,
+    show: false,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false }
+  })
+  ghost.setAlwaysOnTop(true, 'screen-saver')
+  ghost.setIgnoreMouseEvents(true)
+  const shown = ghost
+  shown.once('ready-to-show', () => !shown.isDestroyed() && shown.showInactive())
+  void shown.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(ghostHtml(look))}`)
+  ghostTimer = setInterval(() => {
+    if (shown.isDestroyed()) return hideGhost()
+    shown.setBounds(boundsAt(screen.getCursorScreenPoint()))
+  }, 16)
 }
 
 /** Back into the main window's tabs, at the place it was read to. */
@@ -123,12 +198,16 @@ export function startPopouts(win: BrowserWindow, appIcon: string): void {
 export function registerPopoutIpc(): void {
   ipcMain.handle('popout:open', (_e, tab: OpenTab, at: { x: number; y: number } | null) => {
     const point = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? at : screen.getCursorScreenPoint()
-    // Under the mouse, as if the tab were carried out by its top.
-    const rec: Popout = { ...tab, id: `pop-${Date.now()}-${Math.round(Math.random() * 1e6)}`, pinned: true, bounds: onScreen({ x: Math.round(point.x - 120), y: Math.round(point.y - 16), ...SIZE }) }
+    // Where the ghost was: under the mouse, as if the tab were carried out by its top.
+    const bounds = ghost && !ghost.isDestroyed() ? ghost.getBounds() : boundsAt(point)
+    hideGhost()
+    const rec: Popout = { ...tab, id: `pop-${Date.now()}-${Math.round(Math.random() * 1e6)}`, pinned: true, bounds }
     openWindow(rec)
     void save()
     tellMain()
   })
+  ipcMain.handle('ghost:show', (_e, look: GhostLook) => showGhost({ title: String(look?.title ?? ''), accent: String(look?.accent ?? ''), text: String(look?.text ?? ''), panel: String(look?.panel ?? '') }))
+  ipcMain.handle('ghost:hide', () => hideGhost())
   ipcMain.handle('popout:list', () => listNow().map(({ path, notes }) => ({ path, notes })))
   ipcMain.handle('popout:info', (e) => open.get(e.sender.id)?.rec ?? null)
   ipcMain.handle('popout:place', (e, at: number) => {

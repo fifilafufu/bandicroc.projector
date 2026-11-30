@@ -80,6 +80,13 @@ const api: Api = {
     ipcRenderer.on('themes:changed', handler)
     return () => ipcRenderer.removeListener('themes:changed', handler)
   },
+  ghostShow: (look) => ipcRenderer.invoke('ghost:show', look),
+  ghostHide: () => ipcRenderer.invoke('ghost:hide'),
+  onDockHover: (listener) => {
+    const handler = (_e: unknown, on: boolean) => listener(on === true)
+    ipcRenderer.on('dock:hover', handler)
+    return () => ipcRenderer.removeListener('dock:hover', handler)
+  },
   popoutFocus: (path, notes) => ipcRenderer.invoke('popout:focus', path, notes),
   setTabShown: (shown) => ipcRenderer.invoke('tab:shown', shown),
   onCloseTab: (listener) => {
