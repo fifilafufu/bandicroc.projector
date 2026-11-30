@@ -176,6 +176,7 @@ async function readSettings(): Promise<Settings> {
   settings.exportFolders = Object.fromEntries(Object.entries(folders).filter(([kind, path]) => EXPORT_KINDS.includes(kind as ExportKind) && typeof path === 'string' && path !== ''))
   if (typeof settings.notesExportFolder !== 'string' || settings.notesExportFolder === '') settings.notesExportFolder = null
   if (typeof settings.appFolder !== 'string' || settings.appFolder === '') settings.appFolder = null
+  if (typeof settings.screenshotFolder !== 'string' || settings.screenshotFolder === '') settings.screenshotFolder = null
   if (typeof settings.notesNames !== 'object' || settings.notesNames === null || Array.isArray(settings.notesNames)) settings.notesNames = {}
   settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
   // Create the file on first start so it's there to inspect.

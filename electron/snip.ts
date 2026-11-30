@@ -1,14 +1,14 @@
 // Snips: the snip key (works over every program while the app is open) freezes every screen, lays a dimmed overlay on
 // each, and the box dragged on one is saved at once as a PNG in the Screenshots folder and put on the clipboard as the
 // picture and its full path. Nothing stays registered once the app quits.
-import { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, globalShortcut, ipcMain, screen, type Display, type NativeImage } from 'electron'
+import { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, dialog, globalShortcut, ipcMain, screen, shell, type Display, type NativeImage } from 'electron'
 import { promises as fs } from 'node:fs'
-import { join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { clockNow } from '../shared/clock'
-import { SCREENSHOTS_FOLDER, snipAccelerator, snipBase, snipCrop, snipDate, snipFileName, type SnipBox } from '../shared/snip'
-import { appFolder } from './appFolder'
+import { SCREENSHOTS_FOLDER, snipAccelerator, snipBase, snipCrop, snipDate, snipFileName, snipRenameProblem, type SnipBox, type SnipCardInfo } from '../shared/snip'
+import { appFolder, appFolderProblem } from './appFolder'
 import { popoutFileOf } from './popouts'
-import { loadSettings } from './store'
+import { loadSettings, testDataDir, updateSettings } from './store'
 
 interface Shot {
   win: BrowserWindow
@@ -57,7 +57,10 @@ export function startSnips(): void {
   })
   ipcMain.on('snip:done', (e, box: SnipBox) => void finish(e.sender, box))
   ipcMain.on('snip:cancel', () => closeAll())
+  registerCardIpc()
   app.on('will-quit', () => globalShortcut.unregisterAll())
+  // A run on a test data folder can start a snip without the key, for checks driven from outside.
+  if (testDataDir() !== undefined) (globalThis as { bandicrocSnip?: (x?: number) => Promise<void> }).bandicrocSnip = snip
 }
 
 /** Registers the snip key from settings (none, or one without Ctrl or Alt, registers nothing). False when another program has it. */
@@ -115,12 +118,12 @@ function overlay(display: Display): BrowserWindow {
   return win
 }
 
-/** The snip key: every screen is captured first (so the overlays aren't in it), then the overlays go up. */
-async function snip(): Promise<void> {
+/** The snip key: every screen is captured first (so the overlays aren't in it), then the overlays go up. `onlyAtX`: just the screen whose left edge is there (test runs). */
+async function snip(onlyAtX?: number): Promise<void> {
   if (busy) return
   busy = true
   try {
-    const displays = screen.getAllDisplays()
+    const displays = screen.getAllDisplays().filter((d) => onlyAtX === undefined || d.bounds.x === onlyAtX)
     const physical = (d: Display) => ({ width: Math.round(d.bounds.width * d.scaleFactor), height: Math.round(d.bounds.height * d.scaleFactor) })
     const thumbnailSize = displays.map(physical).reduce((m, s) => ({ width: Math.max(m.width, s.width), height: Math.max(m.height, s.height) }), { width: 1, height: 1 })
     const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize })
@@ -151,13 +154,13 @@ async function finish(sender: Electron.WebContents, box: SnipBox): Promise<void>
   // A screen captured larger than it is (next to a bigger one) is brought back to its own pixels.
   const own = Math.round((rect.width * shot.display.bounds.width * shot.display.scaleFactor) / size.width)
   if (own < rect.width - 1) cut = cut.resize({ width: own, quality: 'best' })
+  const display = shot.display
   closeAll()
   try {
     const png = cut.toPNG()
     const path = await saveSnip(png)
-    // One entry with both: Paint and chats paste the picture, a file name box pastes the path.
-    await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }), 'text/plain': path })]).catch(() => {})
-    for (const win of BrowserWindow.getAllWindows()) win.webContents.send('snip:saved', path)
+    await copySnip(png, path)
+    showCard(path, cut, display)
   } catch {
     // Nothing is saved; the overlays are gone, so the next snip can start.
   }
@@ -174,7 +177,7 @@ async function sourceFile(): Promise<string | null> {
 
 /** Saves the picture in the Screenshots folder of the app folder as "<file>.MM.DD.YY.png" (never over another). */
 async function saveSnip(bytes: Buffer): Promise<string> {
-  const folder = join(await appFolder(), SCREENSHOTS_FOLDER)
+  const folder = await screenshotsFolder()
   await fs.mkdir(folder, { recursive: true })
   const base = snipBase(await sourceFile())
   const date = snipDate(clockNow())
@@ -187,4 +190,122 @@ async function saveSnip(bytes: Buffer): Promise<string> {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || tries > 5) throw error
     }
   }
+}
+
+/** One clipboard entry with both: Paint and chats paste the picture, a file name box pastes the path. */
+async function copySnip(png: Buffer, path: string): Promise<void> {
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }), 'text/plain': path })]).catch(() => {})
+}
+
+/** Where snips go: the folder chosen in Settings, or Screenshots in the app folder (also when the chosen one is no longer allowed). */
+export async function screenshotsFolder(): Promise<string> {
+  const { screenshotFolder, mainFolders } = await loadSettings()
+  if (screenshotFolder && !appFolderProblem(screenshotFolder, mainFolders)) return screenshotFolder
+  return join(await appFolder(), SCREENSHOTS_FOLDER)
+}
+
+// The pop-up after a snip: a small card in the bottom right of the screen it was taken on, on top of everything,
+// shown without taking the focus from the program in front.
+const CARD = { width: 380, height: 128 }
+let card: BrowserWindow | null = null
+let current: { path: string; image: NativeImage } | null = null
+
+function cardInfo(): SnipCardInfo | null {
+  if (!current) return null
+  return { path: current.path, name: basename(current.path), thumb: current.image.resize({ height: Math.min(160, current.image.getSize().height) }).toDataURL() }
+}
+
+function showCard(path: string, image: NativeImage, display: Display): void {
+  current = { path, image }
+  const area = display.workArea
+  const bounds = { x: area.x + area.width - CARD.width - 16, y: area.y + area.height - CARD.height - 16, ...CARD }
+  if (card && !card.isDestroyed()) {
+    card.setBounds(bounds)
+    card.webContents.send('snip:card')
+    card.showInactive()
+    return
+  }
+  const win = new BrowserWindow({
+    ...bounds,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    hasShadow: false,
+    alwaysOnTop: true,
+    show: false,
+    title: 'Snip saved',
+    webPreferences: { preload: join(__dirname, '../preload/preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  })
+  card = win
+  win.webContents.on('will-navigate', (e) => e.preventDefault())
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.on('closed', () => {
+    if (card === win) card = null
+  })
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) win.showInactive()
+  })
+  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(`${process.env.ELECTRON_RENDERER_URL}?snipcard=1`)
+  else void win.loadFile(join(__dirname, '../renderer/index.html'), { query: { snipcard: '1' } })
+}
+
+const fromCard = (sender: Electron.WebContents): boolean => !!card && !card.isDestroyed() && card.webContents === sender
+
+async function pickScreenshotFolder(win: BrowserWindow | null): Promise<string | null> {
+  const options = { title: 'Choose where snips are saved', defaultPath: await screenshotsFolder(), properties: ['openDirectory' as const, 'createDirectory' as const] }
+  const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths[0]) return null
+  const target = resolve(result.filePaths[0])
+  const problem = appFolderProblem(target, (await loadSettings()).mainFolders)
+  if (problem) throw new Error(problem)
+  await updateSettings({ screenshotFolder: target })
+  return target
+}
+
+function registerCardIpc(): void {
+  ipcMain.handle('snip:card-info', () => cardInfo())
+  // Dragging the picture out of the card drops the file, like dragging it from Explorer.
+  ipcMain.on('snip:drag', (e) => {
+    if (!fromCard(e.sender) || !current) return
+    e.sender.startDrag({ file: current.path, icon: current.image.resize({ width: Math.min(96, current.image.getSize().width) }) })
+  })
+  ipcMain.handle('snip:rename', async (e, wanted: unknown) => {
+    if (!fromCard(e.sender) || !current) throw new Error('This snip is gone.')
+    const name = typeof wanted === 'string' ? wanted.trim().replace(/\.png$/i, '').trim() : ''
+    const problem = snipRenameProblem(name)
+    if (problem) throw new Error(problem)
+    const target = join(dirname(current.path), `${name}.png`)
+    if (target.toLowerCase() !== current.path.toLowerCase()) {
+      const taken = await fs.access(target).then(
+        () => true,
+        () => false
+      )
+      if (taken) throw new Error('A snip with that name is already there.')
+    }
+    await fs.rename(current.path, target)
+    current = { ...current, path: target }
+    await copySnip(current.image.toPNG(), target)
+    return cardInfo()
+  })
+  ipcMain.handle('snip:reveal', (e) => {
+    if (fromCard(e.sender) && current) shell.showItemInFolder(current.path)
+  })
+  ipcMain.handle('snip:close', (e) => {
+    if (fromCard(e.sender)) card?.close()
+  })
+  ipcMain.handle('screenshots:get', () => screenshotsFolder())
+  ipcMain.handle('screenshots:choose', (e) => pickScreenshotFolder(BrowserWindow.fromWebContents(e.sender)))
+  ipcMain.handle('screenshots:default', async () => {
+    await updateSettings({ screenshotFolder: null })
+    return screenshotsFolder()
+  })
+  ipcMain.handle('screenshots:open', async () => {
+    const folder = await screenshotsFolder()
+    await fs.mkdir(folder, { recursive: true })
+    await shell.openPath(folder)
+  })
 }

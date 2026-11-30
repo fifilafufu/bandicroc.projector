@@ -104,7 +104,21 @@ const api: Api = {
     ipcRenderer.on('reminder:chime', handler)
     return () => ipcRenderer.removeListener('reminder:chime', handler)
   },
-  pathForDropped: (file) => webUtils.getPathForFile(file)
+  pathForDropped: (file) => webUtils.getPathForFile(file),
+  snipCardInfo: () => ipcRenderer.invoke('snip:card-info'),
+  onSnipCard: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('snip:card', handler)
+    return () => ipcRenderer.removeListener('snip:card', handler)
+  },
+  snipDrag: () => ipcRenderer.send('snip:drag'),
+  snipRename: (name) => ipcRenderer.invoke('snip:rename', name),
+  snipReveal: () => ipcRenderer.invoke('snip:reveal'),
+  snipClose: () => ipcRenderer.invoke('snip:close'),
+  screenshotFolder: () => ipcRenderer.invoke('screenshots:get'),
+  chooseScreenshotFolder: () => ipcRenderer.invoke('screenshots:choose'),
+  defaultScreenshotFolder: () => ipcRenderer.invoke('screenshots:default'),
+  openScreenshotFolder: () => ipcRenderer.invoke('screenshots:open')
 }
 
 contextBridge.exposeInMainWorld('api', api)

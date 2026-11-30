@@ -153,6 +153,8 @@ export interface Settings {
   notesExportFolder: string | null
   /** The app folder ("Bandicroc Projector") where I chose it; null for DocumentsBandicroc Projector. */
   appFolder: string | null
+  /** Where snips are saved; null for Screenshots in the app folder. Never inside or around a main folder. */
+  screenshotFolder: string | null
   /** Each main folder's own folder name in My notes and Import-export notes, given once and kept. */
   notesNames: Record<string, string>
   /** Where the window was last time, so it opens there again; null until it's first moved or closed. */
@@ -217,6 +219,7 @@ export const DEFAULT_SETTINGS: Settings = {
   exportFolders: {},
   notesExportFolder: null,
   appFolder: null,
+  screenshotFolder: null,
   notesNames: {},
   windowState: null
 }

@@ -212,6 +212,7 @@ export function SettingsDialog({
               </div>
             </div>
             <AppFolderRow />
+            <ScreenshotsRow />
           </section>
           <section className="wide-section">
             <h3 className="wide-label">Backup</h3>
@@ -291,6 +292,60 @@ function AppFolderRow() {
           <button className="btn btn-small" onClick={() => void change()} disabled={moving}>
             {moving ? 'Moving…' : 'Change…'}
           </button>
+        </span>
+      </div>
+      {problem && <p className="helper error">{problem}</p>}
+    </div>
+  )
+}
+
+/** Where snips are saved (Screenshots in the app folder unless another folder is picked), with Open, Change… and Default. */
+function ScreenshotsRow() {
+  const [folder, setFolder] = useState<string | null>(null)
+  const [chosen, setChosen] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  useEffect(() => {
+    window.api.screenshotFolder().then(setFolder, () => setFolder(null))
+    window.api.getSettings().then((s) => setChosen(s.screenshotFolder !== null), () => {})
+  }, [])
+  async function change() {
+    setProblem(null)
+    try {
+      const picked = await window.api.chooseScreenshotFolder()
+      if (picked) {
+        setFolder(picked)
+        setChosen(true)
+      }
+    } catch (error) {
+      setProblem(errorText(error))
+    }
+  }
+  async function toDefault() {
+    setProblem(null)
+    setFolder(await window.api.defaultScreenshotFolder())
+    setChosen(false)
+  }
+  return (
+    <div className="lesson-field">
+      <span className="field-label">
+        Screenshots<Help>Where snips are saved, as soon as the box is let go. Snip with the snip key (Ctrl+Shift+S unless changed under Keyboard shortcuts) over any program while the app is open.</Help>
+      </span>
+      <div className="setting-folder">
+        <code className="path" title={folder ?? ''}>
+          {folder ? shortPath(folder) : '…'}
+        </code>
+        <span className="setting-buttons">
+          <button className="btn btn-small" onClick={() => void window.api.openScreenshotFolder()}>
+            Open
+          </button>
+          <button className="btn btn-small" onClick={() => void change()}>
+            Change…
+          </button>
+          {chosen && (
+            <button className="btn btn-small btn-ghost" onClick={() => void toDefault()}>
+              Default
+            </button>
+          )}
         </span>
       </div>
       {problem && <p className="helper error">{problem}</p>}

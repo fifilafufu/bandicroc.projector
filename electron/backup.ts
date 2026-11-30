@@ -39,6 +39,11 @@ export async function applyBackup(file: BackupFile, parts: BackupPart[]): Promis
     const ok = (await isFolder(settings.appFolder)) && !mains.some((m) => isInside(m, settings.appFolder!) || isInside(settings.appFolder!, m))
     if (!ok) delete settings.appFolder
   }
+  if (settings.screenshotFolder) {
+    const mains = settings.mainFolders ?? (await loadSettings()).mainFolders
+    const ok = (await isFolder(settings.screenshotFolder)) && !mains.some((m) => isInside(m, settings.screenshotFolder!) || isInside(settings.screenshotFolder!, m))
+    if (!ok) delete settings.screenshotFolder
+  }
   if (changes.themes) await saveThemes(changes.themes)
   if (changes.calendar) await saveBlocks(changes.calendar)
   if (changes.classes) await saveClasses(changes.classes)

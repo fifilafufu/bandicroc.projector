@@ -1,3 +1,4 @@
+import type { SnipCardInfo } from './snip'
 import type { BackupFile, BackupPart } from './backup'
 import type { PlanFile } from './plan'
 import type { Theme } from './theme'
@@ -136,6 +137,26 @@ export interface Api {
   onChime(listener: () => void): () => void
   /** Full path of a file or folder dropped onto the window. */
   pathForDropped(file: File): string
+  /** The snip the pop-up after a snip shows, or null. */
+  snipCardInfo(): Promise<SnipCardInfo | null>
+  /** A new snip for the pop-up that is already open. */
+  onSnipCard(listener: () => void): () => void
+  /** Starts dragging the snip's file out of the pop-up. */
+  snipDrag(): void
+  /** Renames the snip in its folder (the name without .png); the clipboard gets the new path. */
+  snipRename(name: string): Promise<SnipCardInfo | null>
+  /** Shows the snip in Explorer. */
+  snipReveal(): Promise<void>
+  /** Closes the pop-up. */
+  snipClose(): Promise<void>
+  /** Where snips are saved now. */
+  screenshotFolder(): Promise<string>
+  /** Picks another folder for snips (never inside or around a main folder); null if cancelled. */
+  chooseScreenshotFolder(): Promise<string | null>
+  /** Back to Screenshots in the app folder. */
+  defaultScreenshotFolder(): Promise<string>
+  /** Opens the snips folder in Explorer. */
+  openScreenshotFolder(): Promise<void>
 }
 
 declare global {
