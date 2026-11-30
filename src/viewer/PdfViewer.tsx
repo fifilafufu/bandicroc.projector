@@ -450,7 +450,8 @@ function PageNumber({ current, total, onGo }: { current: number; total: number; 
             e.currentTarget.blur()
           }
         }}
-        style={{ width: `${Math.max(2, String(total).length) + 1}ch` }}
+        // Room for every digit of the last page plus the side padding and border, so "146" is never cut.
+        style={{ width: `calc(${Math.max(2, String(total).length) + 0.6}ch + 12px)` }}
       />
       <span className="page-total">/ {total}</span>
     </label>
