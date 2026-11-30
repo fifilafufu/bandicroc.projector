@@ -53,6 +53,12 @@ const api: Api = {
     ipcRenderer.on('folder:changed', handler)
     return () => ipcRenderer.removeListener('folder:changed', handler)
   },
+  setTabShown: (shown) => ipcRenderer.invoke('tab:shown', shown),
+  onCloseTab: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('tab:close', handler)
+    return () => ipcRenderer.removeListener('tab:close', handler)
+  },
   onChime: (listener) => {
     const handler = () => listener()
     ipcRenderer.on('reminder:chime', handler)

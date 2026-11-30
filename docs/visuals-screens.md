@@ -31,6 +31,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 - Time boxes (`TimeInput.tsx`): plain inputs with tabular figures, centred, showing 13:00 or 1:00 PM as Settings says; the grid's hour lines read "1 PM" in 12-hour time, and the now pill stays on one line; the hour column is 48px in 24-hour time and 70px in 12-hour time (`--time-gutter`), so the pill and "12 AM" fit inside it (Week and Zen); the pill fills the hour column up to the now line, centred on it, with no dot
 - Hide days off is a button that shows the selected state while on (`.btn-selected`); the week then has fewer, wider columns (`--week-days`).
 - Time dialog: a segmented Day/Week/Month and icon-button arrows around the period name; rows of surface-2 (radius-sm) with a colour dot of the block's tag, its emoji and name, then Planned and Actual in tabular figures with muted 11.5px lines below (daily average, "N of M done"); headers 10.5px uppercase muted; the total row bold with a border
+- The now line and its time pill: text colour with a 1px panel-colour edge, so it is darker or lighter than every block
 
 ## Month view
 - Weekday names 10.5px/600 uppercase muted; then rows of seven day cells sharing the card's height (96px at least, scrolling below that or under 640px wide); a day's blocks never stretch its row (`contain: size`)
@@ -55,6 +56,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Below 760px: panel under the clock, clock 44px
 
 ## Viewer and notes mode
+- File tabs: a row above the top bar (padding 8px 18px 0 22px, 4px apart), shown on every screen while a file is open; scrolls sideways without a scrollbar when they don't fit. A tab is 32px tall, up to 220px wide (at least 96px), surface-2 with a 1px border and radius-sm, 12.5px text-2: the file's type icon (15px), its name cut with an ellipsis ("(notes)" after it for a notes version), and a 22px × button (radius-xs, 70% opacity, full with a surface fill on hover). Hover: muted border. The tab on screen: the selected state, 600. Aero: tabs are glass orbs like buttons
 - Overlay style ("Document viewer" in Appearance) per theme, dark or light (values in `shared/theme.ts`). It colours the toolbars, the background around the pages and the PDF thumbnails sidebar
 - Done at the end of a file: a primary button (10px 32px, 15px), centred in the window under the last page even when a zoomed page is wider, with a line under it saying what it does (which day it ticks), in the Document viewer text colour; on an image, a Done button on the toolbar
 - Pages (PDF, Word, images) take the theme's small corner radius (radius-sm) and sit in a soft frame (`--page-frame`: a thin dark line and a shadow)
@@ -70,6 +72,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Settings → Calendar: Time and Week starts are segmented controls filling the row; My time zone is a plain list box (input) filling the row, tabular figures: PC's own (its offset and zone name), then UTC−12 … UTC … UTC+12, each with well-known places on it in winter ("UTC+1 · Berlin, Paris, Warsaw, Rome, Lagos")
 - Its sub-pages (Keyboard shortcuts, All settings, Reset) are sections (`.settings-section`): a section-title heading with its actions on the right (Import…, Export…, Reset all), then rows split by 1px border lines. Rows: label and a short muted description left, control right in one 132px column (checkboxes 18px, accent)
 - Appearance is a banded dialog like the block dialog (`dialog-bands`, `steady`: centred as it opens, then held, so clicking themes never moves it): on the left Theme (8 cards, 4 to a row, Import… and Export… beside the section name, Name for my own, Mode and Interface size side by side) and Colours (four colour fields in a row, Accent follows the calendar palette); on the right Text and shape (body and heading font, corner roundness, Document viewer) and Follows (time of day, zen scene, document, Aero glass, Aero zen scenes), then the Adjusted list; every explanation behind a ?; Reset to default, Reset to my saved theme, Save as new theme and Save in the footer band
+- Accent follows the calendar palette (Classic): the accent is grey with an all-colour palette, the complement with a one-family palette
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top
 
 ## Aero (gloss finish)

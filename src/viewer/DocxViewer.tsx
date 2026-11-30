@@ -16,6 +16,7 @@ import { wordColors } from './docColors'
 import { DoneAtEnd, useScrollResume, type Resume } from './resume'
 import type { DocColors } from '../../shared/docTheme'
 import { errorText } from '../app/errorText'
+import { usePane } from '../app/pane'
 
 const IDLE_MS = 2000
 const MIN_ZOOM = 0.5
@@ -393,8 +394,12 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     return () => el.removeEventListener('wheel', onWheel)
   }, [zoomBy, state])
 
-  // Keys from Settings: save, zoom in and out, actual size. While typing an answer, plain keys are letters.
+  // Keys from Settings: save, zoom in and out, actual size. While typing an answer, plain keys are letters. Only in the tab on screen.
+  const pane = usePane()
+  const paneRef = useRef(pane)
+  paneRef.current = pane
   useEffect(() => {
+    if (!pane.active) return
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector('.dialog-backdrop')) return
       if (pressed(e, 'save')) {
@@ -433,7 +438,7 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [zoomBy, fit, fill, save, grows])
+  }, [zoomBy, fit, fill, save, grows, pane.active])
 
   // Leaving the file or closing the app with unsaved answers asks first.
   useEffect(() => {
@@ -450,6 +455,8 @@ export function DocxViewer({ file, notes, startFilling, leaveGuard, ownerName, o
         window.close()
       })
       if (closing || !asked) return
+      // A tab in the background comes forward, so its question can be seen.
+      if (!paneRef.current.active) paneRef.current.reveal()
       e.preventDefault()
       e.returnValue = false
     }

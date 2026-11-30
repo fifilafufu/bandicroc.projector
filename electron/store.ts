@@ -6,7 +6,7 @@ import { withFileLists } from '../shared/folders'
 import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
-import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Settings } from '../shared/types'
 import { WEEK_SHIFT_HIDES, ZEN_SHIFT_HIDES } from '../shared/focus'
 import { cleanWindowState } from '../shared/windowState'
 import { isTimeZone, TIME_FORMATS, WEEK_STARTS } from '../shared/clock'
@@ -137,8 +137,8 @@ export function saveGoals(goals: Goal[]): Promise<void> {
 }
 
 async function readSettings(): Promise<Settings> {
-  const saved = await readJson<Partial<Settings> & { mainFolder?: unknown }>('settings.json', {})
-  const { mainFolder: oldMainFolder, exportFolder: _oldExportFolder, ...rest } = saved as typeof saved & { exportFolder?: unknown }
+  const saved = await readJson<Partial<Settings> & { mainFolder?: unknown; lastOpen?: unknown }>('settings.json', {})
+  const { mainFolder: oldMainFolder, exportFolder: _oldExportFolder, lastOpen: _oldLastOpen, ...rest } = saved as typeof saved & { exportFolder?: unknown }
   const settings: Settings = { ...DEFAULT_SETTINGS, ...rest }
   // Settings from before there could be several main folders had one.
   if (!Array.isArray(saved.mainFolders)) settings.mainFolders = typeof oldMainFolder === 'string' && oldMainFolder ? [oldMainFolder] : []
@@ -158,8 +158,7 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.blockTextPanel !== 'boolean') settings.blockTextPanel = DEFAULT_SETTINGS.blockTextPanel
   if (typeof settings.aeroGloss !== 'boolean') settings.aeroGloss = DEFAULT_SETTINGS.aeroGloss
   if (typeof settings.aeroZen !== 'boolean') settings.aeroZen = DEFAULT_SETTINGS.aeroZen
-  const last = settings.lastOpen as Partial<NonNullable<Settings['lastOpen']>> | null | undefined
-  if (!last || typeof last.path !== 'string' || typeof last.notes !== 'boolean' || !['home', 'calendar', 'folder'].includes(last.from as string) || typeof last.at !== 'number') settings.lastOpen = null
+  settings.openTabs = cleanOpenTabs(saved.openTabs, saved.lastOpen)
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
@@ -218,4 +217,17 @@ export async function loadThemes(): Promise<Theme[]> {
 
 export function saveThemes(themes: Theme[]): Promise<void> {
   return writeInTurn('themes.json', cleanThemes(themes))
+}
+
+/** The open viewer tabs as saved, without broken ones. An older settings file kept one file as `lastOpen`: it becomes the one tab. */
+function cleanOpenTabs(value: unknown, lastOpen: unknown): Settings['openTabs'] {
+  const ok = (t: unknown): t is OpenTab => {
+    const tab = t as Partial<OpenTab> | null
+    return !!tab && typeof tab.path === 'string' && typeof tab.notes === 'boolean' && ['home', 'calendar', 'folder'].includes(tab.from as string) && typeof tab.at === 'number'
+  }
+  const saved = value as Partial<Settings['openTabs']> | null | undefined
+  if (!saved || !Array.isArray(saved.tabs)) return ok(lastOpen) ? { tabs: [lastOpen], active: 0 } : { tabs: [], active: null }
+  const tabs = saved.tabs.filter(ok)
+  const active = typeof saved.active === 'number' && saved.tabs[saved.active] && ok(saved.tabs[saved.active]) ? tabs.indexOf(saved.tabs[saved.active] as OpenTab) : null
+  return { tabs, active }
 }

@@ -134,6 +134,104 @@ code {
   flex: 0 0 2px;
 }
 
+/* Below the tabs and the top bar: the screen, or the viewer tabs laid over each other (only the one on screen shows). */
+.app-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.tab-pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Kept laid out (not display: none), so its place and page fit stay as they are while hidden. */
+.tab-pane-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Open files as tabs along the very top, as in a browser. */
+.file-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 18px 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.file-tabs::-webkit-scrollbar {
+  display: none;
+}
+.file-tab {
+  flex: 0 1 220px;
+  min-width: 96px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.file-tab:hover {
+  border-color: var(--muted);
+}
+.file-tab.shown {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.file-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.file-tab-icon {
+  display: inline-grid;
+  flex: none;
+}
+.file-tab-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.file-tab-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-tab-close {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  opacity: 0.7;
+}
+.file-tab-close svg {
+  width: 14px;
+  height: 14px;
+}
+.file-tab-close:hover {
+  opacity: 1;
+  background: var(--surface);
+  border-color: var(--border);
+}
+
 /* Spans the full window so the right-hand controls sit in the corner. */
 .topbar {
   display: grid;

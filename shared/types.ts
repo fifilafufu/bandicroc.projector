@@ -34,8 +34,8 @@ export interface ResetFolders {
   settingsIo: boolean
 }
 
-/** The file the app was showing, to reopen it there next time. */
-export interface LastOpen {
+/** A file open in a viewer tab, to reopen it there next time. */
+export interface OpenTab {
   path: string
   /** Its notes version was open. */
   notes: boolean
@@ -71,8 +71,8 @@ export interface Settings {
   aeroGloss: boolean
   /** On the Aero look, zen draws its smooth glossy scenes; off, the pixel-art scenes. */
   aeroZen: boolean
-  /** The file open in the viewer, so the app reopens on it at the same place; null once it was left or marked Done. */
-  lastOpen: LastOpen | null
+  /** The files open in viewer tabs, so the app reopens them at the same place; `active` is the tab on screen (null: another screen was). A tab goes once it is closed or marked Done. */
+  openTabs: { tabs: OpenTab[]; active: number | null }
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -159,7 +159,7 @@ export const DEFAULT_SETTINGS: Settings = {
   blockTextPanel: false,
   aeroGloss: false,
   aeroZen: true,
-  lastOpen: null,
+  openTabs: { tabs: [], active: null },
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,

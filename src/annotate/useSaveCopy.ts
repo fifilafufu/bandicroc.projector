@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FileEntry } from '../../shared/types'
 import { pressed } from '../app/shortcuts'
+import { usePane } from '../app/pane'
 import type { Annotations } from './useAnnotations'
 import { errorText } from '../app/errorText'
 import { useToast } from '../components/Toast'
@@ -74,8 +75,12 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
     [session.original, session.opened]
   )
 
-  // The save key (Ctrl+S unless changed) saves, also while typing in a text box (caught before the box keeps the key to itself).
+  // The save key (Ctrl+S unless changed) saves, also while typing in a text box (caught before the box keeps the key to itself). Only in the tab on screen.
+  const pane = usePane()
+  const paneRef = useRef(pane)
+  paneRef.current = pane
   useEffect(() => {
+    if (!pane.active) return
     const onKey = (e: KeyboardEvent) => {
       if (!pressed(e, 'save')) return
       e.preventDefault()
@@ -83,7 +88,7 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [save])
+  }, [save, pane.active])
 
   // Leaving the file or closing the app with unsaved marks asks first.
   useEffect(() => {
@@ -100,6 +105,8 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
         closing = true
         window.close()
       })) return
+      // A tab in the background comes forward, so its question can be seen.
+      if (!paneRef.current.active) paneRef.current.reveal()
       e.preventDefault()
       e.returnValue = false
     }

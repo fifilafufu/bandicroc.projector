@@ -8,6 +8,8 @@ import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
 import { TopBar } from '../components/TopBar'
+import { TabStrip } from '../components/TabStrip'
+import { PaneContext } from './pane'
 import { AppearanceDialog } from '../dialogs/AppearanceDialog'
 import { SaveDocThemeDialog } from '../dialogs/SaveDocThemeDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
@@ -30,13 +32,55 @@ import { pressed, setShortcutMap } from './shortcuts'
 import { dialogOpen, useShiftTap, useWindowKeys } from './keys'
 import { focusHides, nextFocus } from '../../shared/focus'
 
-/** A viewer opened from a class goes back to the calendar. */
-/** `folder`: a folder inside the category, when the screen is deeper than the category itself. */
+/** Where Back goes from a file: Home, the Calendar (opened from a block) or its folder. */
+type From = 'home' | 'calendar' | 'folder'
+
+/**
+ * A file open in a viewer tab. `folder`: a folder inside the category, when the file is deeper than the category itself.
+ * `startAt`: where it opens (reopened after the app was closed on it).
+ */
+interface Tab {
+  id: string
+  category: Category
+  folder?: string
+  file: FileEntry
+  notes: boolean
+  from: From
+  fill?: boolean
+  classOf?: ClassRef
+  startAt?: number
+}
+
+/** `folder`: a folder inside the category, when the screen is deeper than the category itself. The viewer shows one tab. */
 type Screen =
   | { name: 'home' }
   | { name: 'calendar' }
   | { name: 'category'; category: Category; folder?: string }
-  | { name: 'viewer'; category: Category; folder?: string; file: FileEntry; notes: boolean; fromCalendar?: boolean; fromHome?: boolean; fill?: boolean; classOf?: ClassRef }
+  | { name: 'viewer'; tab: string }
+
+/** The screen Back goes to from a tab. */
+const originOf = (tab: Tab): Screen => (tab.from === 'home' ? { name: 'home' } : tab.from === 'calendar' ? { name: 'calendar' } : { name: 'category', category: tab.category, folder: tab.folder })
+
+/** What each tab hands its viewer, made once per tab so they keep the same identity. */
+interface TabHooks {
+  guard: React.RefObject<LeaveGuard | null>
+  onColors: (colors: DocColors | null) => void
+  onPosition: (at: number) => void
+}
+
+/** One tab's viewer: always kept, so its place, zoom and unsaved work stay while another tab is on screen. */
+function TabPane({ active, onReveal, children }: { active: boolean; onReveal: () => void; children: React.ReactNode }) {
+  const reveal = useRef(onReveal)
+  reveal.current = onReveal
+  const pane = useMemo(() => ({ active, reveal: () => reveal.current() }), [active])
+  return (
+    <PaneContext.Provider value={pane}>
+      <div className={`tab-pane${active ? '' : ' tab-pane-hidden'}`} inert={!active}>
+        {children}
+      </div>
+    </PaneContext.Provider>
+  )
+}
 
 /** The folder `path` is in. */
 const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
@@ -68,13 +112,19 @@ export function App() {
     document.documentElement.dataset.clock = settings?.timeFormat === '12h' ? '12h' : '24h'
   }, [settings?.timeFormat])
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const screenRef = useRef(screen)
+  screenRef.current = screen
+  // The files open in tabs, in order. Each stays loaded while another is on screen.
+  const [tabs, setTabs] = useState<Tab[]>([])
+  const tabsRef = useRef(tabs)
+  tabsRef.current = tabs
+  const nextTabId = useRef(1)
+  const shownTab = screen.name === 'viewer' ? tabs.find((t) => t.id === screen.tab) : undefined
   // Goes up with each imported plan, so the calendar reads it from the start.
   const [plansImported, setPlansImported] = useState(0)
   const scrollRef = useRef<HTMLElement>(null)
   // Scroll position of the category list, restored when coming back from the viewer.
   const categoryScroll = useRef(0)
-  // Set by the viewer, so leaving it can ask about unsaved marks first.
-  const leaveGuard = useRef<LeaveGuard | null>(null)
   const saves = useRef<Promise<unknown>>(Promise.resolve())
   // A change to the settings shows at once; the saves go one at a time, so a late reply never undoes a newer change.
   const saveSettings = useCallback((patch: Partial<Settings>): Promise<unknown> => {
@@ -99,10 +149,11 @@ export function App() {
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   // The name dialog for keeping the open file's colours as a theme.
   const [savingDocTheme, setSavingDocTheme] = useState(false)
-  // Theme follows the document: the colours of the file in the viewer, once read (null: none, or not read yet).
-  const [docColors, setDocColors] = useState<DocColors | null>(null)
-  const viewing = screen.name === 'viewer' ? screen.file.path : null
-  useEffect(() => (setDocColors(null), setSavingDocTheme(false)), [viewing])
+  // Theme follows the document: the colours of each tab's file, once read (null: none, or not read yet).
+  const [tabColors, setTabColors] = useState<Record<string, DocColors | null>>({})
+  const docColors = shownTab ? (tabColors[shownTab.id] ?? null) : null
+  const viewing = shownTab?.file.path ?? null
+  useEffect(() => setSavingDocTheme(false), [viewing])
 
   // The theme as a <style> after the cmtheme:// sheet (which covers the first paint), so changes show at once.
   // With "Theme follows the zen scene", the zen view wears its scene's theme; the Appearance dialog shows the chosen one to edit.
@@ -176,20 +227,103 @@ export function App() {
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
 
+  // Back from a file goes where it was opened from; its tab stays open, with its unsaved work.
   const goBack = useCallback(() => {
-    const leave = () =>
-      setScreen((s) => {
-        if (s.name === 'viewer') return s.fromHome ? { name: 'home' } : s.fromCalendar ? { name: 'calendar' } : { name: 'category', category: s.category, folder: s.folder }
-        // Inside a category, Back goes up one folder at a time.
-        if (s.name === 'category' && s.folder && s.folder !== s.category.path) {
-          categoryScroll.current = 0
-          const up = parentOf(s.folder)
-          return { name: 'category', category: s.category, folder: up === s.category.path ? undefined : up }
-        }
-        return { name: 'home' }
-      })
-    if (!leaveGuard.current?.(leave)) leave()
+    setScreen((s) => {
+      if (s.name === 'viewer') {
+        const tab = tabsRef.current.find((t) => t.id === s.tab)
+        return tab ? originOf(tab) : { name: 'home' }
+      }
+      // Inside a category, Back goes up one folder at a time.
+      if (s.name === 'category' && s.folder && s.folder !== s.category.path) {
+        categoryScroll.current = 0
+        const up = parentOf(s.folder)
+        return { name: 'category', category: s.category, folder: up === s.category.path ? undefined : up }
+      }
+      return { name: 'home' }
+    })
   }, [])
+
+  /** Shows a tab. Leaving the category screen keeps its scroll, for coming back to it. */
+  const showTab = useCallback((id: string) => {
+    if (screenRef.current.name === 'category') categoryScroll.current = scrollRef.current?.scrollTop ?? 0
+    setScreen({ name: 'viewer', tab: id })
+  }, [])
+
+  // Where each tab is scrolled to (0 top, 1 bottom), kept for reopening.
+  const positions = useRef(new Map<string, number>())
+  const perTab = useRef(new Map<string, TabHooks>())
+  const persistTabs = useRef(() => {})
+  function tabHooks(id: string): TabHooks {
+    let hooks = perTab.current.get(id)
+    if (!hooks) {
+      hooks = {
+        guard: { current: null },
+        onColors: (colors) => setTabColors((all) => ({ ...all, [id]: colors })),
+        onPosition: (at) => {
+          positions.current.set(id, at)
+          persistTabs.current()
+        }
+      }
+      perTab.current.set(id, hooks)
+    }
+    return hooks
+  }
+
+  /**
+   * Closes a tab, asking first about unsaved work (the tab comes on screen for that). The tab on screen goes to the
+   * next one, as in a browser, or with `toOrigin` (Done) or none left, back where the file was opened from.
+   */
+  const closeTab = useCallback((id: string, toOrigin = false) => {
+    const tab = tabsRef.current.find((t) => t.id === id)
+    if (!tab) return
+    const remove = () => {
+      const list = tabsRef.current
+      const index = list.findIndex((t) => t.id === id)
+      if (index < 0) return
+      const rest = list.filter((t) => t.id !== id)
+      tabsRef.current = rest
+      setTabs(rest)
+      perTab.current.delete(id)
+      positions.current.delete(id)
+      setTabColors(({ [id]: _gone, ...others }) => others)
+      setScreen((s) => {
+        if (s.name !== 'viewer' || s.tab !== id) return s
+        const next = toOrigin ? undefined : (rest[index] ?? rest[index - 1])
+        return next ? { name: 'viewer', tab: next.id } : originOf(tab)
+      })
+    }
+    if (perTab.current.get(id)?.guard.current?.(remove)) {
+      setScreen({ name: 'viewer', tab: id })
+      return
+    }
+    remove()
+  }, [])
+
+  /** The next (1) or previous (-1) tab, round the end; from another screen, the first or last. */
+  const stepTab = useCallback(
+    (by: 1 | -1) => {
+      const list = tabsRef.current
+      if (list.length === 0) return
+      const s = screenRef.current
+      const index = s.name === 'viewer' ? list.findIndex((t) => t.id === s.tab) : -1
+      const next = index < 0 ? (by > 0 ? 0 : list.length - 1) : (index + by + list.length) % list.length
+      showTab(list[next].id)
+    },
+    [showTab]
+  )
+
+  // Ctrl+W and Ctrl+F4 close the tab on screen: the main process catches them, so the window doesn't close.
+  const tabOnScreen = !!shownTab
+  useEffect(() => void window.api.setTabShown(tabOnScreen), [tabOnScreen])
+  useEffect(
+    () =>
+      window.api.onCloseTab(() => {
+        const s = screenRef.current
+        if (s.name === 'viewer' && !dialogOpen()) closeTab(s.tab)
+      }),
+    [closeTab]
+  )
 
   // A lone Shift on the Week or Zen view hides a little more each time (shared/focus.ts). Leaving the Calendar, or going to Month or Year, shows all again.
   const focusView = screen.name === 'calendar' && (settings?.calendarView === 'week' || settings?.calendarView === 'zen') ? settings.calendarView : null
@@ -202,6 +336,21 @@ export function App() {
   useWindowKeys((e) => {
     // Esc in a dialog closes that dialog only.
     if (settingsOpen || dialogOpen()) return
+    // Tabs: next and previous (Ctrl+Tab, Ctrl+Shift+Tab unless changed), Ctrl+1 to Ctrl+8 one tab, Ctrl+9 the last.
+    const next = pressed(e, 'nextTab')
+    if (next || pressed(e, 'prevTab')) {
+      e.preventDefault()
+      stepTab(next ? 1 : -1)
+      return
+    }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && /^Digit[1-9]$/.test(e.code) && tabsRef.current.length > 0) {
+      e.preventDefault()
+      const list = tabsRef.current
+      const n = Number(e.code.slice(5))
+      const tab = n === 9 ? list[list.length - 1] : list[n - 1]
+      if (tab) showTab(tab.id)
+      return
+    }
     if (e.key === 'Escape' || pressed(e, 'back')) goBack()
   })
 
@@ -241,10 +390,8 @@ export function App() {
     const old = settings!.mainFolders[index]
     const path = await window.api.pickFolder({ title: 'Change this main folder', defaultPath: old })
     if (!path || (await cantAdd(path, old))) return
-    // Changing it from the viewer leaves the file, so unsaved marks are asked about first, without Settings in the way.
-    const change = () => void setMainFolders(settings!.mainFolders.map((f, i) => (i === index ? path : f)))
-    if (leaveGuard.current?.(change)) setSettingsOpen(false)
-    else change()
+    // Open tabs stay open, with their unsaved marks.
+    void setMainFolders(settings!.mainFolders.map((f, i) => (i === index ? path : f)))
   }
 
   function removeFolder(index: number) {
@@ -277,89 +424,115 @@ export function App() {
     setScreen({ name: 'category', category })
   }
 
-  /** Opens a file of a class in the viewer. False when it isn't there. */
   const mainFolders = settings?.mainFolders
-  const openClassFile = useCallback(
-    async (path: string, options?: { fill?: boolean; fromHome?: boolean; from?: 'home' | 'calendar' | 'folder'; classOf?: ClassRef; notes?: boolean }): Promise<boolean> => {
+  /** The file at `path` with its category and folder, or null when it isn't in a main folder any more. */
+  const findFile = useCallback(
+    async (path: string): Promise<Pick<Tab, 'category' | 'folder' | 'file'> | null> => {
       const found = mainFolders && categoryOf(mainFolders, path)
-      if (!found) return false
+      if (!found) return null
       const category = { ...found, fileCount: 0 }
       const folder = parentOf(path)
       const level = await window.api.listFolder(folder).catch(() => null)
       const file = level?.files.find((f) => f.path.toLowerCase() === path.toLowerCase())
-      if (!file) return false
-      const from = options?.from ?? (options?.fromHome ? 'home' : 'calendar')
-      setScreen({ name: 'viewer', category, folder: folder === category.path ? undefined : folder, file, notes: !!options?.notes, fromCalendar: from === 'calendar', fromHome: from === 'home', fill: options?.fill, classOf: options?.classOf })
-      return true
+      return file ? { category, folder: folder === category.path ? undefined : folder, file } : null
     },
     [mainFolders]
   )
-  // Reopening where the app was closed: the file in the viewer is remembered, with how far down it is, and
-  // forgotten when it is left (Back, Home) or marked Done. At start the remembered file opens again there.
-  const lastOpenNow = screen.name === 'viewer' ? { path: screen.file.path, notes: screen.notes, from: (screen.fromHome ? 'home' : screen.fromCalendar ? 'calendar' : 'folder') as 'home' | 'calendar' | 'folder', classOf: screen.classOf } : null
-  const lastKey = lastOpenNow ? `${lastOpenNow.path}|${lastOpenNow.notes}` : ''
-  const reopening = useRef<{ key: string; at: number } | null>(null)
-  const reopened = useRef(false)
-  useEffect(() => {
-    if (!settings || reopened.current || !mainFolders) return
-    reopened.current = true
-    const last = settings.lastOpen
-    if (!last) return
-    reopening.current = { key: `${last.path}|${last.notes}`, at: last.at }
-    void openClassFile(last.path, { from: last.from, classOf: last.classOf, notes: last.notes }).then((opened) => {
-      if (!opened) {
-        reopening.current = null
-        void saveSettings({ lastOpen: null })
+
+  /** Opens a file in a tab of its own, or shows its tab when it is open already (Back then goes where it was opened from this time). */
+  const openTab = useCallback(
+    (tab: Omit<Tab, 'id'>) => {
+      const same = tabsRef.current.find((t) => t.file.path.toLowerCase() === tab.file.path.toLowerCase() && t.notes === tab.notes)
+      if (same) {
+        setTabs((list) => list.map((t) => (t.id === same.id ? { ...t, category: tab.category, folder: tab.folder, from: tab.from, classOf: tab.classOf } : t)))
+        showTab(same.id)
+        return
       }
-    })
-  }, [settings, mainFolders, openClassFile, saveSettings])
-  const savedKey = settings?.lastOpen ? `${settings.lastOpen.path}|${settings.lastOpen.notes}` : ''
-  useEffect(() => {
-    // Not before the remembered file has had its chance to open again.
-    if (!settings || !reopened.current) return
-    if (!lastOpenNow) {
-      if (savedKey) void saveSettings({ lastOpen: null })
-      return
-    }
-    if (lastKey !== savedKey) void saveSettings({ lastOpen: { ...lastOpenNow, at: reopening.current?.key === lastKey ? reopening.current.at : 0 } })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastKey, savedKey, !!settings])
-  const onPosition = useCallback(
-    (at: number) => {
-      if (lastOpenNow) void saveSettings({ lastOpen: { ...lastOpenNow, at } })
+      const id = `tab-${nextTabId.current++}`
+      tabsRef.current = [...tabsRef.current, { ...tab, id }]
+      setTabs(tabsRef.current)
+      showTab(id)
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lastKey, saveSettings]
+    [showTab]
   )
 
-  // Done at the end of a file: the day's block it belongs to is ticked done, the file is forgotten, and Back.
-  const [doneFor, setDoneFor] = useState<{ key: string; ref: ClassRef | null } | null>(null)
+  /** Opens a file of a class in the viewer. False when it isn't there. */
+  const openClassFile = useCallback(
+    async (path: string, options?: { fill?: boolean; fromHome?: boolean; from?: From; classOf?: ClassRef; notes?: boolean }): Promise<boolean> => {
+      const found = await findFile(path)
+      if (!found) return false
+      openTab({ ...found, notes: !!options?.notes, from: options?.from ?? (options?.fromHome ? 'home' : 'calendar'), fill: options?.fill, classOf: options?.classOf })
+      return true
+    },
+    [findFile, openTab]
+  )
+
+  // Reopening where the app was closed: the open tabs are remembered, each with how far down it is, and which one was
+  // on screen. A tab is forgotten once it is closed or marked Done. At start they open again there.
+  const reopened = useRef(false)
+  const [restored, setRestored] = useState(false)
   useEffect(() => {
-    if (!lastOpenNow) return setDoneFor(null)
-    if (lastOpenNow.classOf) return setDoneFor({ key: lastKey, ref: lastOpenNow.classOf })
+    if (!settings || reopened.current) return
+    reopened.current = true
+    const saved = settings.openTabs
+    void Promise.all(
+      saved.tabs.map(async (t): Promise<Tab | null> => {
+        const found = await findFile(t.path)
+        return found && { ...found, id: `tab-${nextTabId.current++}`, notes: t.notes, from: t.from, classOf: t.classOf, startAt: t.at }
+      })
+    ).then((list) => {
+      const kept = list.filter((t): t is Tab => t !== null)
+      for (const t of kept) positions.current.set(t.id, t.startAt ?? 0)
+      tabsRef.current = [...kept, ...tabsRef.current]
+      setTabs(tabsRef.current)
+      const active = saved.active !== null ? list[saved.active] : null
+      if (active) setScreen((s) => (s.name === 'home' ? { name: 'viewer', tab: active.id } : s))
+      setRestored(true)
+    })
+  }, [settings, findFile])
+  persistTabs.current = () => {
+    if (!restored) return
+    const list = tabsRef.current
+    const s = screenRef.current
+    const active = s.name === 'viewer' ? list.findIndex((t) => t.id === s.tab) : -1
+    void saveSettings({ openTabs: { tabs: list.map((t) => ({ path: t.file.path, notes: t.notes, from: t.from, classOf: t.classOf, at: positions.current.get(t.id) ?? 0 })), active: active >= 0 ? active : null } })
+  }
+  const shownId = shownTab?.id ?? null
+  useEffect(() => persistTabs.current(), [tabs, shownId, restored])
+
+  // Done at the end of a file: the day's block it belongs to (the one it was opened from, else found by its file).
+  const tabsKey = tabs.map((t) => `${t.id}|${t.file.path}|${t.classOf?.blockId ?? ''}|${t.classOf?.date ?? ''}`).join('\n')
+  const [doneRefs, setDoneRefs] = useState<Record<string, ClassRef | null>>({})
+  const doneRefsRef = useRef(doneRefs)
+  doneRefsRef.current = doneRefs
+  useEffect(() => {
+    const list = tabsRef.current
+    if (list.length === 0) return
     let current = true
     void Promise.all([window.api.getBlocks(), window.api.getClasses()]).then(([data, records]) => {
-      if (current) setDoneFor({ key: lastKey, ref: classOfFile(data.blocks, records, lastOpenNow.path, dayKey(clockNow())) })
+      if (!current) return
+      const today = dayKey(clockNow())
+      setDoneRefs(Object.fromEntries(list.map((t) => [t.id, t.classOf ?? classOfFile(data.blocks, records, t.file.path, today)])))
     })
     return () => void (current = false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastKey])
-  const doneRef = doneFor?.key === lastKey ? doneFor.ref : null
-  const onDone = useCallback(async () => {
-    if (doneRef) {
-      const records = await window.api.getClasses()
-      await window.api.saveClasses(markClassDone(records, doneRef, tickStamp()))
-    }
-    await saveSettings({ lastOpen: null })
-    goBack()
-  }, [doneRef, saveSettings, goBack])
-  const resumeAt = reopening.current?.key === lastKey ? reopening.current.at : undefined
+  }, [tabsKey])
+  // Done ticks that block done, closes the tab and goes back.
+  const onDone = useCallback(
+    async (id: string) => {
+      const ref = doneRefsRef.current[id]
+      if (ref) {
+        const records = await window.api.getClasses()
+        await window.api.saveClasses(markClassDone(records, ref, tickStamp()))
+      }
+      closeTab(id, true)
+    },
+    [closeTab]
+  )
 
   const calendarFiles = useMemo(() => ({ mainFolders: mainFolders ?? [], openFile: openClassFile }), [mainFolders, openClassFile])
 
   function openFile(category: Category, folder: string | undefined, file: FileEntry, notes: boolean) {
-    categoryScroll.current = scrollRef.current?.scrollTop ?? 0
-    setScreen({ name: 'viewer', category, folder, file, notes })
+    openTab({ category, folder, file, notes, from: 'folder' })
   }
 
   function openFolder(category: Category, path: string) {
@@ -375,7 +548,11 @@ export function App() {
 
   // The calendar doesn't need a main folder, so it stays open without one.
   const needsFolder = settings.mainFolders.length === 0
-  const current: Screen = needsFolder && screen.name !== 'calendar' ? { name: 'home' } : screen
+  const current: Screen = (needsFolder && screen.name !== 'calendar') || (screen.name === 'viewer' && !shownTab) ? { name: 'home' } : screen
+  // The tab on screen, when the viewer is.
+  const view = current.name === 'viewer' ? shownTab : undefined
+  // Shift on the Week or Zen view can hide the tabs and the top bar.
+  const barsHidden = !!focusView && focusHides(focusLevel, focusView, settings).topBar
   const showFirstRun = needsFolder && current.name !== 'calendar'
   // The category as the app names it: its own name, the one set in the app, or dots.
   const shownCategory = (c: Category): Category => ({ ...c, name: categoryLabel(c, settings.folderNames, settings.hiddenNames) })
@@ -385,20 +562,20 @@ export function App() {
 
   const topBar = (
     <TopBar
-      kind={current.name === 'viewer' ? 'file' : current.name === 'calendar' ? 'screen' : 'brand'}
-      title={current.name === 'viewer' ? `${current.file.name}${current.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
+      kind={view ? 'file' : current.name === 'calendar' ? 'screen' : 'brand'}
+      title={view ? `${view.file.name}${view.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         // The category screen has its own Back beside its path bar.
         current.name === 'calendar'
           ? { label: 'Home', onClick: goBack }
-          : current.name === 'viewer'
-            ? { label: current.fromHome ? 'Home' : current.fromCalendar ? 'Calendar' : current.folder ? current.folder.split(/[\\/]/).pop()! : shownCategory(current.category).name, onClick: goBack }
+          : view
+            ? { label: view.from === 'home' ? 'Home' : view.from === 'calendar' ? 'Calendar' : view.folder ? view.folder.split(/[\\/]/).pop()! : shownCategory(view.category).name, onClick: goBack }
             : undefined
       }
       stat={
         <>
           {/* While the open file's colours are on screen, they can be kept as a theme of my own. */}
-          {current.name === 'viewer' && settings.docTheme && docColors && (
+          {view && settings.docTheme && docColors && (
             <button className="btn btn-small" onClick={() => setSavingDocTheme(true)} title="Keep the colours of this file as one of your own themes" data-tour="save-doc-theme">
               Save colours as theme
             </button>
@@ -414,10 +591,20 @@ export function App() {
   return (
     <TourContext.Provider value={tours}>
       <div className="app">
-        {!(focusView && focusHides(focusLevel, focusView, settings).topBar) && topBar}
-        {current.name === 'viewer' ? (
-          <Viewer file={current.file} notes={current.notes} fill={current.fill} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? setDocColors : undefined} resume={{ startAt: resumeAt, onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}) and goes back.` : 'Goes back. Next time, the app opens where it usually does instead of on this file.', onDone: () => void onDone() } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
-        ) : (
+        {!barsHidden && !needsFolder && tabs.length > 0 && <TabStrip tabs={tabs.map((t) => ({ id: t.id, name: t.file.name, type: t.file.type, notes: t.notes }))} shown={view?.id ?? null} onShow={showTab} onClose={closeTab} onStep={stepTab} />}
+        {!barsHidden && topBar}
+        <div className="app-body">
+          {!needsFolder &&
+            tabs.map((tab) => {
+              const hooks = tabHooks(tab.id)
+              const doneRef = doneRefs[tab.id]
+              return (
+                <TabPane key={tab.id} active={tab.id === view?.id} onReveal={() => showTab(tab.id)}>
+                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), closes the tab and goes back.` : 'Closes the tab and goes back. Next time, the app opens without this file.', onDone: () => void onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+                </TabPane>
+              )
+            })}
+          {!view && (
           <div className="screen" ref={scrollRef as React.RefObject<HTMLDivElement>}>
             <main className={`shell${current.name === 'calendar' ? ' shell-calendar' : ''}${showFirstRun ? ' shell-first-run' : ''}`}>
               {showFirstRun ? (
@@ -463,12 +650,13 @@ export function App() {
               )}
             </main>
           </div>
-        )}
+          )}
+        </div>
         {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} notificationSound={settings.notificationSound} onNotificationSoundChange={(notificationSound) => void saveSettings({ notificationSound })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} clock={{ timeFormat: settings.timeFormat, timeZone: settings.timeZone, weekStart: settings.weekStart }} onClockChange={(patch) => void saveSettings(patch)} onClose={closeSettings} />}
-        {savingDocTheme && current.name === 'viewer' && docColors && themes && themeId && (
+        {savingDocTheme && view && docColors && themes && themeId && (
           <SaveDocThemeDialog
             colors={docColors}
-            fileName={current.file.name}
+            fileName={view.file.name}
             onSave={async (name) => {
               const theme = savedDocTheme(themeFor(themeId, themes, 'light'), docColors, `custom-${Date.now()}`, name)
               await saveThemes([...themes, theme], theme.id)

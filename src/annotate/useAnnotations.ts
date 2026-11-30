@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { pressed, released } from '../app/shortcuts'
 import { isTyping, useWindowKeys } from '../app/keys'
+import { usePane } from '../app/pane'
 import {
   addMark,
   ERASER_SIZES,
@@ -111,7 +112,8 @@ export function useAnnotations(initialMarks: PageMarks = emptyHistory.marks): An
   const mark = testMode && !marksHidden && tools.tool === 'select' && selected ? history.marks[selected.page]?.find((m) => m.id === selected.id) : undefined
   const selection = useMemo(() => (mark ? { page: selected!.page, mark } : null), [mark, selected])
   useDeleteKey(selection, edits)
-  const spaceHeld = useSpaceHeld(testMode)
+  const onScreen = usePane().active
+  const spaceHeld = useSpaceHeld(testMode && onScreen)
   const pen = useMemo(
     () => (testMode && !marksHidden && !spaceHeld && tools.tool !== 'hand' ? { kind: tools.tool, ...tools[tools.tool] } : null),
     [testMode, marksHidden, spaceHeld, tools]

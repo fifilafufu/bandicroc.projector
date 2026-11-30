@@ -9,7 +9,9 @@ export const SHORTCUT_ACTIONS = [
   { id: 'redo', name: 'Redo', where: 'Notes mode, calendar', key: 'Ctrl+Y', also: ['Ctrl+Shift+Z'] },
   { id: 'save', name: 'Save your notes', where: 'Notes mode', key: 'Ctrl+S' },
   { id: 'pan', name: 'Move the page (hold)', where: 'Notes mode', key: 'Space' },
-  { id: 'zenWeek', name: 'Switch Zen and Week', where: 'Calendar', key: 'Z' }
+  { id: 'zenWeek', name: 'Switch Zen and Week', where: 'Calendar', key: 'Z' },
+  { id: 'nextTab', name: 'Next file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Tab', also: ['Ctrl+PageDown'] },
+  { id: 'prevTab', name: 'Previous file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Shift+Tab', also: ['Ctrl+PageUp'] }
 ] as const
 
 export type ShortcutId = (typeof SHORTCUT_ACTIONS)[number]['id']
@@ -34,7 +36,8 @@ const FIXED: Record<string, string> = {
   'Ctrl+R': 'Ctrl+R reloads the window, which would lose unsaved marks.',
   'Ctrl+Shift+R': 'Ctrl+Shift+R reloads the window, which would lose unsaved marks.',
   'Ctrl+Shift+I': 'Ctrl+Shift+I opens the developer tools.',
-  'Ctrl+W': 'Ctrl+W closes the window.',
+  'Ctrl+W': 'Ctrl+W closes the file tab on screen (the window when none is).',
+  'Ctrl+F4': 'Ctrl+F4 closes the file tab on screen.',
   'Ctrl+M': 'Ctrl+M minimises the window.',
   'Ctrl+0': 'Ctrl+0 resets the window zoom.',
   'Ctrl+-': 'Ctrl+- zooms the whole window.',

@@ -27,6 +27,8 @@ import { applyClock } from '../shared/clock'
 let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false, gloss: false }
 // Whether the zen view is on screen (the renderer says so), for the theme that follows the zen scene.
 let zenOpen = false
+/** The windows (by web contents id) that show a file tab now: Ctrl+W closes that tab instead of the window. */
+const tabShown = new Set<number>()
 
 /** The theme on screen: the chosen one, or the zen scene's while zen is open and that switch is on. */
 const shownId = (): string => shownThemeId(theme.id, theme.saved, theme.zenTheme, zenOpen, theme.scene)
@@ -158,6 +160,16 @@ function createWindow(): void {
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
+  // Ctrl+W (and Ctrl+F4) close the file tab on screen, as in a browser; with no tab on screen Ctrl+W closes the window as before.
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown' || !input.control || input.alt || input.shift || input.meta) return
+    const key = input.key.toLowerCase()
+    if (key !== 'w' && key !== 'f4') return
+    if (!tabShown.has(win.webContents.id)) return
+    e.preventDefault()
+    win.webContents.send('tab:close')
+  })
+
   // The interface size and the place it was last time are set while the window is hidden, so it never shows
   // at another size or place first.
   win.once('ready-to-show', async () => {
@@ -209,6 +221,7 @@ function registerIpc(): void {
     return settings
   })
   ipcMain.handle('themes:get', () => loadThemes())
+  ipcMain.handle('tab:shown', (e, shown: boolean) => void (shown === true ? tabShown.add(e.sender.id) : tabShown.delete(e.sender.id)))
   ipcMain.handle('theme:zen-open', (e, open: boolean) => {
     zenOpen = open === true
     applyThemeSource()

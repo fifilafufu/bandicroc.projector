@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { usePane } from './pane'
 
 /** The key went to a text field, a list or editable text, which keeps it for itself. */
 export const isTyping = (e: KeyboardEvent): boolean => !!(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]')
@@ -9,8 +10,10 @@ export const dialogOpen = (): boolean => document.querySelector('.dialog-backdro
 /**
  * Listens to keys pressed anywhere in the window while the component is on screen. The handler always sees the
  * latest props and state. `capture`: hears the key before the element it went to. `enabled`: off, it isn't listening.
+ * Inside a viewer tab in the background, it isn't listening either.
  */
-export function useWindowKeys(onKey: (e: KeyboardEvent) => void, { capture = false, enabled = true }: { capture?: boolean; enabled?: boolean } = {}): void {
+export function useWindowKeys(onKey: (e: KeyboardEvent) => void, { capture = false, enabled: wanted = true }: { capture?: boolean; enabled?: boolean } = {}): void {
+  const enabled = wanted && usePane().active
   const latest = useRef(onKey)
   latest.current = onKey
   useEffect(() => {

@@ -71,16 +71,17 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Reset everything: pick which app folders go** Tick boxes for the three app folders (`resetFoldersToRemove`).
 - [x] **Theme follows the document** In the viewer, the app wears the open file's colours, and Save colours as theme keeps them (`shared/docTheme.ts`).
 - [x] **Reopen where I left off, Done ticks the block** The last file reopens where left; Done at its end ticks its block.
-- [x] **Late ticks and a Did line; Select with Ctrl and Shift** An over block's circle offers Done as planned, at other times or Didn't happen, with a Did line; Ctrl and Shift select (`lateClass`, `DidTimes.tsx`).
-- [x] **Shows as a break, spread before, delete all times** A block inside a longer one can show as a band in it and leave Time per block; Spread before; delete one or all times (`showsAsBreak`, `spreadFrom`).
-- [x] **Same note, topic, link and folder for every block of a name** A tick box in the block dialog shares them across separately made blocks of one name; one run of files (`byName`, `sharedDetails`).
+- [x] **Late ticks and a Did line; Select with Ctrl and Shift** (`lateClass`, `DidTimes.tsx`).
+- [x] **Shows as a break, spread before, delete all times** (`showsAsBreak`, `spreadFrom`).
+- [x] **Same note, topic, link and folder for every block of a name** (`byName`, `sharedDetails`).
 - [x] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`).
 - [x] **My time zone** Live on a chosen time zone; now, today and ticks follow it, blocks keep their times (`timeZone`, `ZonePicker.tsx`).
 - [x] **Week starts on any day** Any of the seven days starts the Week grid, month calendars, Time per block and moves from now on (`weekStart`).
 - [x] **Month view** Weeks of days listing key dates and blocks as coloured chips, "+N more", a click opens the week (`MonthView.tsx`).
 - [x] **Year view and Overview tiles** Twelve months of day cells with block dashes, key dates and today; click opens the week; stat tiles under it (`shared/year.ts`, `YearView.tsx`).
 
-- [x] **Shift hides panels** Lone Shift presses hide the Week or Zen view's parts step by step, up to almost full screen; right-click picks what the second press hides, None included, in Week and Zen; Z switches Week and Zen (`shared/focus.ts`, `zenShiftHides`, `weekShiftHides`, `zenWeek`).
+- [x] **File tabs** Opened files are browser-like tabs along the top, kept loaded and reopened after a restart (`openTabs`, `TabStrip.tsx`, `src/app/pane.ts`).
+- [x] **Shift hides panels** Shift hides Week or Zen parts step by step, right-click picks the second step; Z switches Week and Zen (`shared/focus.ts`).
 
 ## To do / known issues
 Reported, not fixed yet. Fix only when asked; each fix is its own commit, and a fixed item moves to `docs/history/plan-steps.md`.

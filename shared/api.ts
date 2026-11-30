@@ -100,6 +100,10 @@ export interface Api {
   watchMainFolders(mainFolders: string[]): Promise<void>
   /** Returns a function that removes the listener. */
   onFolderChanged(listener: () => void): () => void
+  /** Tells the main process whether a file tab is on screen, so Ctrl+W closes that tab instead of the window. */
+  setTabShown(shown: boolean): Promise<void>
+  /** Ctrl+W or Ctrl+F4 was pressed with a file tab on screen: close it. */
+  onCloseTab(listener: () => void): () => void
   /** A notification just went out with the app's own chime on: play it. */
   onChime(listener: () => void): () => void
   /** Full path of a file or folder dropped onto the window. */

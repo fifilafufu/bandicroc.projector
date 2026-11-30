@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { usePane } from '../app/pane'
 import { createPortal } from 'react-dom'
 import type { TourId } from '../../shared/tours'
 import { TOURS, type TourStep } from './tours'
@@ -87,7 +88,9 @@ function holeAt(spot: Box): string {
  */
 export function Tour({ id, inDialog = false }: { id: TourId; /** It explains a dialog, so it runs with that one dialog open (not with another on top). */ inDialog?: boolean }) {
   const context = useContext(TourContext)
-  const pending = context !== null && !context.seen.includes(id)
+  // A viewer tab in the background waits until it is on screen.
+  const onScreen = usePane().active
+  const pending = context !== null && !context.seen.includes(id) && onScreen
   // The steps whose parts were on screen when the tour started; null until it starts.
   const [steps, setSteps] = useState<TourStep[] | null>(null)
   const [index, setIndex] = useState(0)
