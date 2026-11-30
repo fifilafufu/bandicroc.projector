@@ -5172,6 +5172,13 @@ html.snip-card-window body {
 .as-tool {
   color: #444444;
 }
+/* The camera stays in sight, quietly, on every part. */
+.as-camera {
+  color: #6a6a6a;
+}
+.as-camera:hover {
+  color: #000000;
+}
 .as-box {
   position: relative;
   outline: none;

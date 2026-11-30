@@ -73,7 +73,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Toasts: a pill in the theme's colours (surface, text, the pill edge in border colour, popover shadow); an error toast has danger text and edge. A toast with Undo sits 24px above the bottom of the window with Undo as a small button (`UndoToast`)
 
 ## Answer sheets
-- The page: 794px white A4 sheet (padding 72px 96px) in the Word page frame (radius-sm, `--page-frame`), black Calibri 11pt; "Question N" 14pt bold black; the pasted question in a #f2f2f2 box with a 1px #bfbfbf border, as in Word; placeholders #8a8a8a; a focused box gets a 2px accent ring; + Question is a normal button under the last part; the bin per part shows on hover or focus
+- The page: 794px white A4 sheet (padding 72px 96px) in the Word page frame (radius-sm, `--page-frame`), black Calibri 11pt; "Question N" 14pt bold black; the pasted question in a #f2f2f2 box with a 1px #bfbfbf border, as in Word; placeholders #8a8a8a; a focused box gets a 2px accent ring; + Question is a normal button under the last part; the camera (a small icon button, #6a6a6a, black on hover) sits right after each heading, the bin per part at the right shows on hover or focus; the picture of a part is the same page look on white with 24px around it, at 2×
 - Toolbar: the viewer's floating toolbar; B, I and U in a serif face
 
 ## Settings and Appearance

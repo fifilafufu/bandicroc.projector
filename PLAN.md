@@ -59,7 +59,7 @@ Full notes and "done when" checks in `docs/in-progress.md`.
 - [ ] **H.1 Snip anywhere** A shortcut (while the app is open) dims the screens, a dragged box is saved at once as "<file>.MM.DD.YY.png" in Screenshots and copied (picture and path).
 - [ ] **H.2 Snip pop-up and Screenshots folder** A pop-up with the snip to drag onto an upload page, Rename and Open folder; Settings picks the folder.
 - [x] **H.3 Answer sheets** Word files made and typed in the app as numbered parts, with pasted text and pictures (`shared/answerSheet.ts`, `AnswerSheetViewer.tsx`, `electron/answerSheets.ts`).
-- [ ] **H.4 An answer as a picture** A camera button on each question saves just that question and answer as a snip.
+- [x] **H.4 An answer as a picture** A camera on each part saves it as a 2× picture, named and copied like a snip (`answerPicture.ts`).
 - [ ] **H.5 Sign my work** One switch (Settings, and in the snip pop-up) for my name in file names and on pages: Word copies, PDFs, snips.
 
 ## Extras

@@ -7,7 +7,8 @@ import { errorText } from '../app/errorText'
 import { usePane } from '../app/pane'
 import { pressed, tip } from '../app/shortcuts'
 import { Dialog } from '../components/Dialog'
-import { MinusIcon, PlusIcon, TrashIcon } from '../components/icons'
+import { CameraIcon, MinusIcon, PlusIcon, TrashIcon } from '../components/icons'
+import { partPicture } from './answerPicture'
 import { Toast, useToast } from '../components/Toast'
 import { blocksToHtml, htmlToBlocks, pictureBlock, pictureHtml, type ReadNote } from './answerHtml'
 import { DoneAtEnd, useScrollResume, type Resume } from './resume'
@@ -179,6 +180,17 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
     })
   }
 
+  /** The camera: just this part, as a picture named and copied like a snip, with the snip pop-up. */
+  async function picture(index: number) {
+    try {
+      const part = partsNowRef.current()[index]
+      const name = await window.api.saveAnswerPicture(file.path, await partPicture(part, index + 1, latest.current.owner))
+      setToast({ text: `Saved and copied ${name}`, error: false })
+    } catch (e) {
+      setToast({ text: `Couldn’t make the picture: ${errorText(e)}`, error: true })
+    }
+  }
+
   function removeQuestion(id: number) {
     setParts((list) => list.filter((p) => p.id !== id))
     boxes.current.delete(id)
@@ -305,6 +317,9 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
                 <section key={part.id} className="as-part" data-part={i + 1}>
                   <div className="as-head">
                     <h3 className="as-heading">Question {i + 1}</h3>
+                    <button className="icon-btn icon-btn-small as-tool as-camera" title={`Save question ${i + 1} and its answer as a picture, copied to paste or upload`} aria-label={`Picture of question ${i + 1}`} onClick={() => void picture(i)}>
+                      <CameraIcon />
+                    </button>
                     <span className="as-head-tools">
                       {parts.length > 1 && (
                         <button

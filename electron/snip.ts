@@ -1,13 +1,14 @@
 // Snips: the snip key (works over every program while the app is open) freezes every screen, lays a dimmed overlay on
 // each, and the box dragged on one is saved at once as a PNG in the Screenshots folder and put on the clipboard as the
 // picture and its full path. Nothing stays registered once the app quits.
-import { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, dialog, globalShortcut, ipcMain, screen, shell, type Display, type NativeImage } from 'electron'
+import { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, dialog, globalShortcut, ipcMain, nativeImage, screen, shell, type Display, type NativeImage } from 'electron'
 import { promises as fs } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { clockNow } from '../shared/clock'
 import { SCREENSHOTS_FOLDER, snipAccelerator, snipBase, snipCrop, snipDate, snipFileName, snipRenameProblem, type SnipBox, type SnipCardInfo } from '../shared/snip'
 import { appFolder, appFolderProblem } from './appFolder'
 import { popoutFileOf } from './popouts'
+import { isAnswerSheet } from './answerSheets'
 import { loadSettings, testDataDir, updateSettings } from './store'
 
 interface Shot {
@@ -57,6 +58,19 @@ export function startSnips(): void {
   })
   ipcMain.on('snip:done', (e, box: SnipBox) => void finish(e.sender, box))
   ipcMain.on('snip:cancel', () => closeAll())
+  // An answer sheet's part as a picture (H.4): named, saved, copied and shown like a snip, after its sheet.
+  ipcMain.handle('snip:save-picture', async (e, sheet: unknown, bytes: unknown) => {
+    if (typeof sheet !== 'string' || !(await isAnswerSheet(sheet))) throw new Error('This isn’t an answer sheet.')
+    if (!(bytes instanceof Uint8Array) || bytes[0] !== 0x89 || bytes[1] !== 0x50) throw new Error('This isn’t a picture.')
+    const png = Buffer.from(bytes)
+    const image = nativeImage.createFromBuffer(png)
+    if (image.isEmpty()) throw new Error('This isn’t a picture.')
+    const path = await saveSnip(png, sheet)
+    await copySnip(png, path)
+    const win = BrowserWindow.fromWebContents(e.sender)
+    showCard(path, image, win ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay())
+    return basename(path)
+  })
   registerCardIpc()
   app.on('will-quit', () => globalShortcut.unregisterAll())
   // A run on a test data folder can start a snip without the key, for checks driven from outside.
@@ -176,10 +190,10 @@ async function sourceFile(): Promise<string | null> {
 }
 
 /** Saves the picture in the Screenshots folder of the app folder as "<file>.MM.DD.YY.png" (never over another). */
-async function saveSnip(bytes: Buffer): Promise<string> {
+async function saveSnip(bytes: Buffer, source?: string): Promise<string> {
   const folder = await screenshotsFolder()
   await fs.mkdir(folder, { recursive: true })
-  const base = snipBase(await sourceFile())
+  const base = snipBase(source ?? (await sourceFile()))
   const date = snipDate(clockNow())
   for (let tries = 0; ; tries++) {
     const path = join(folder, snipFileName(base, date, await fs.readdir(folder).catch(() => [])))

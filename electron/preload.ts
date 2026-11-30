@@ -124,7 +124,8 @@ const api: Api = {
   newAnswerSheet: (bytes) => ipcRenderer.invoke('answers:new', bytes),
   saveAnswerSheet: (path, bytes) => ipcRenderer.invoke('answers:save', path, bytes),
   renameAnswerSheet: (path, name) => ipcRenderer.invoke('answers:rename', path, name),
-  openAnswerSheetsFolder: () => ipcRenderer.invoke('answers:open-folder')
+  openAnswerSheetsFolder: () => ipcRenderer.invoke('answers:open-folder'),
+  saveAnswerPicture: (sheet, bytes) => ipcRenderer.invoke('snip:save-picture', sheet, bytes)
 }
 
 contextBridge.exposeInMainWorld('api', api)

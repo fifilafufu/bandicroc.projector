@@ -169,6 +169,8 @@ export interface Api {
   renameAnswerSheet(path: string, name: string): Promise<FileEntry | null>
   /** Opens the Answer sheets folder in Explorer. */
   openAnswerSheetsFolder(): Promise<void>
+  /** Saves a picture of one part of an answer sheet as a snip named after the sheet, copies it and shows the snip pop-up. Resolves to its file name. */
+  saveAnswerPicture(sheet: string, png: Uint8Array): Promise<string>
 }
 
 declare global {

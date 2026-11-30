@@ -26,10 +26,6 @@ The daily routine this replaces: copy a question from the school site, answer it
   *Checked:* in the built app on a test data folder (display 2, driven over DevTools, no real mouse): the pop-up showed the snip and its name; Rename to "Question 3" renamed the file and the card; "a/b" was refused with the reason; a second snip reused the pop-up; Esc saved nothing; the pop-up closed by itself after 8 s; the Settings row showed the folder with Open and Change…; tests and typecheck pass.
   *Left to check by the user:* dragging the snip onto a real upload page, Change… to another folder (and a main folder refused), and the look on a light and a day theme.
 
-- [ ] **H.4 An answer as a picture**
-  Each question part of an answer sheet has a camera button: one click saves just that question and its answer as a picture (white page, the sheet's width, crisp at 2×), named and copied like a snip and with the same pop-up. No dragging needed.
-  *Done when:* the camera on question 2 of "Answers" saves "Answers.11.30.26.png" holding only question 2, sharp when zoomed; the picture and path are on the clipboard.
-
 - [ ] **H.5 Sign my work**
   One switch "Put my name on my work" (Settings → My name, and a toggle in the snip pop-up), default off. On: my name is in the file name of filled-in Word copies ("<my name> <file>.docx") and snips ("<my name> <file>.MM.DD.YY.png"), the first line of Word copies and answer sheets (`setOwnerLine`), a small line on top of exported PDFs (pdf-lib) and on answer pictures. Off: my name is nowhere, neither in file names nor on the page; Word copies are saved as "<file>.docx" in My notes (still recognised as the copy of their original, also when the switch is flipped: `worksheetPathFor` looks under both names). New setting `signWork`, in All settings under Other.
   *Done when:* off, a saved worksheet (file name and page), a snip, an exported PDF and an answer picture carry no name, and an existing "<my name> <file>.docx" copy still reopens; on, each has it once, also after saving again; the switch survives a restart.
