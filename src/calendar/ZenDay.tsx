@@ -357,7 +357,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
                   </span>
                 ))}
               </div>
-              <div className="zen-column">
+              <div className="zen-column has-now" style={{ '--now-row': 2 } as React.CSSProperties}>
                 {windowHours(win).map((hour) => (
                   <span key={hour} className="zen-hour-line" style={{ '--week-row': hour - win.start / 60 } as React.CSSProperties} />
                 ))}
@@ -380,7 +380,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
                   </span>
                 ))}
               </div>
-              <div className="zen-column">
+              <div className={`zen-column${nowShown ? ' has-now' : ''}`} style={nowShown ? ({ '--now-row': (minuteNow - first) / 60 } as React.CSSProperties) : undefined}>
                 {pastHours > 0 && <div className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
                 {pastHours > 0 && <PassedNet className="zen-past" style={{ '--block-height': pastHours } as React.CSSProperties} />}
                 {nothing && <p className="zen-empty">{blank ? `Your calendar starts on ${dayLabel(beginsOn!, now).replace(/^(Today|Tomorrow), /, '')}` : 'A free day'}</p>}

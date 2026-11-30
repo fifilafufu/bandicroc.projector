@@ -686,7 +686,7 @@ export function WeekGrid({
           {columnDays.map((weekday) => [days[weekday], weekday] as const).map(([day, weekday]) => (
             <div key={dayKey(day)} className={`week-column${dayKey(day) === today ? ' today' : ''}${isOff(weekday) ? ' off' : ''}`} style={{ gridColumn: columnOf(weekday) + 2 }} onPointerDown={editMode && weekday >= blankDays ? (e) => pressColumn(e, weekday) : undefined} />
           ))}
-          <div className="week-blocks">
+          <div className={`week-blocks${nowShown ? ' has-now' : ''}`} style={nowShown ? ({ '--now-row': (minuteNow - first) / 60 } as React.CSSProperties) : undefined}>
             {pastDays > 0 && <div className="week-past" style={{ '--block-day': 0, '--block-width': pastDays, '--block-height': hours.length - 1 } as React.CSSProperties} />}
             {todayShown && minuteNow > first && (
               <div className="week-past" style={{ '--block-day': columnOf(weekDates.indexOf(today)), '--block-width': 1, '--block-height': (Math.min(minuteNow, last) - first) / 60 } as React.CSSProperties} />
