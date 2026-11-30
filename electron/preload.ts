@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Api } from '../shared/api'
+import type { OpenTab } from '../shared/types'
 
 // The only bridge between the UI and the system. Grows one function at a time as steps need them.
 const api: Api = {
@@ -52,6 +53,22 @@ const api: Api = {
     const handler = () => listener()
     ipcRenderer.on('folder:changed', handler)
     return () => ipcRenderer.removeListener('folder:changed', handler)
+  },
+  popOut: (tab, at) => ipcRenderer.invoke('popout:open', tab, at),
+  popoutList: () => ipcRenderer.invoke('popout:list'),
+  popoutInfo: () => ipcRenderer.invoke('popout:info'),
+  popoutPlace: (at) => ipcRenderer.invoke('popout:place', at),
+  popoutPin: (pinned) => ipcRenderer.invoke('popout:pin', pinned),
+  popoutDock: () => ipcRenderer.invoke('popout:dock'),
+  onPopoutsChanged: (listener) => {
+    const handler = (_e: unknown, list: { path: string; notes: boolean }[]) => listener(list)
+    ipcRenderer.on('popouts:changed', handler)
+    return () => ipcRenderer.removeListener('popouts:changed', handler)
+  },
+  onDock: (listener) => {
+    const handler = (_e: unknown, tab: OpenTab) => listener(tab)
+    ipcRenderer.on('tab:dock', handler)
+    return () => ipcRenderer.removeListener('tab:dock', handler)
   },
   setTabShown: (shown) => ipcRenderer.invoke('tab:shown', shown),
   onCloseTab: (listener) => {

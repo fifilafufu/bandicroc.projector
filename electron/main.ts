@@ -21,6 +21,7 @@ import { watchMainFolders } from './watch'
 import { keepWindowState, restoreWindow } from './windowState'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
 import appIcon from '../build/icon.ico?asset'
+import { registerPopoutIpc, startPopouts } from './popouts'
 import { applyClock } from '../shared/clock'
 
 // The theme, read when the window starts and after every change to it.
@@ -159,6 +160,8 @@ function createWindow(): void {
   // other window opens. Class links go to the default browser through link:open only.
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  // Files pulled out into windows of their own open again with it, and close with it.
+  startPopouts(win, appIcon)
 
   // Ctrl+W (and Ctrl+F4) close the file tab on screen, as in a browser; with no tab on screen Ctrl+W closes the window as before.
   win.webContents.on('before-input-event', (e, input) => {
@@ -390,7 +393,8 @@ if (app.isPackaged) app.setAppUserModelId('com.fifilafufu.bandicrocprojector')
 const firstCopy = testDataDir() !== undefined || app.requestSingleInstanceLock()
 if (!firstCopy) app.quit()
 app.on('second-instance', () => {
-  const win = BrowserWindow.getAllWindows()[0]
+  // The main window: the first one made.
+  const win = BrowserWindow.getAllWindows().sort((a, b) => a.id - b.id)[0]
   if (!win) return
   if (win.isMinimized()) win.restore()
   win.show()
@@ -406,6 +410,7 @@ app.whenReady().then(async () => {
   await moveOldNotesIn().catch(() => {})
   await loadTheme().catch(() => {})
   registerIpc()
+  registerPopoutIpc()
   registerFileProtocol()
   registerThemeProtocol()
   createWindow()

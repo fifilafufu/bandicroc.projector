@@ -3,7 +3,7 @@ import type { TourId } from '../../shared/tours'
 import { applyClock, clockNow } from '../../shared/clock'
 import { applyInkPanel, applyThemePalette } from '../../shared/colors'
 import { TourContext } from '../tour/Tour'
-import type { Category, FileEntry, Settings } from '../../shared/types'
+import type { Category, FileEntry, OpenTab, SavedScreen, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
@@ -57,6 +57,8 @@ type Screen =
   | { name: 'calendar' }
   | { name: 'category'; category: Category; folder?: string }
   | { name: 'viewer'; tab: string }
+  // Every file was pulled out into a window of its own: nothing here until Home or a window comes back into the tabs.
+  | { name: 'empty' }
 
 /** The screen Back goes to from a tab. */
 const originOf = (tab: Tab): Screen => (tab.from === 'home' ? { name: 'home' } : tab.from === 'calendar' ? { name: 'calendar' } : { name: 'category', category: tab.category, folder: tab.folder })
@@ -274,31 +276,79 @@ export function App() {
    * Closes a tab, asking first about unsaved work (the tab comes on screen for that). The tab on screen goes to the
    * next one, as in a browser, or with `toOrigin` (Done) or none left, back where the file was opened from.
    */
+  /** Takes a tab away. If it was on screen: the next tab (`origin`: never), else where it was opened from, or `empty`. */
+  const removeTab = useCallback((id: string, none: 'origin' | 'empty', toOrigin = false) => {
+    const list = tabsRef.current
+    const index = list.findIndex((t) => t.id === id)
+    if (index < 0) return
+    const tab = list[index]
+    const rest = list.filter((t) => t.id !== id)
+    tabsRef.current = rest
+    setTabs(rest)
+    perTab.current.delete(id)
+    positions.current.delete(id)
+    setTabColors(({ [id]: _gone, ...others }) => others)
+    setScreen((s) => {
+      if (s.name !== 'viewer' || s.tab !== id) return s
+      const next = toOrigin ? undefined : (rest[index] ?? rest[index - 1])
+      return next ? { name: 'viewer', tab: next.id } : none === 'empty' ? { name: 'empty' } : originOf(tab)
+    })
+  }, [])
+
   const closeTab = useCallback((id: string, toOrigin = false) => {
     const tab = tabsRef.current.find((t) => t.id === id)
     if (!tab) return
-    const remove = () => {
-      const list = tabsRef.current
-      const index = list.findIndex((t) => t.id === id)
-      if (index < 0) return
-      const rest = list.filter((t) => t.id !== id)
-      tabsRef.current = rest
-      setTabs(rest)
-      perTab.current.delete(id)
-      positions.current.delete(id)
-      setTabColors(({ [id]: _gone, ...others }) => others)
-      setScreen((s) => {
-        if (s.name !== 'viewer' || s.tab !== id) return s
-        const next = toOrigin ? undefined : (rest[index] ?? rest[index - 1])
-        return next ? { name: 'viewer', tab: next.id } : originOf(tab)
-      })
-    }
+    const remove = () => removeTab(id, 'origin', toOrigin)
     if (perTab.current.get(id)?.guard.current?.(remove)) {
       setScreen({ name: 'viewer', tab: id })
       return
     }
     remove()
+  }, [removeTab])
+
+  /** Moves a tab to another place in the row. */
+  const moveTab = useCallback((id: string, to: number) => {
+    const list = tabsRef.current
+    const from = list.findIndex((t) => t.id === id)
+    if (from < 0 || from === to) return
+    const next = [...list]
+    const [tab] = next.splice(from, 1)
+    next.splice(Math.max(0, Math.min(to, next.length)), 0, tab)
+    tabsRef.current = next
+    setTabs(next)
   }, [])
+
+  /**
+   * Pulls a tab out into a window of its own at a point on the screen (unsaved work is asked about first: the window
+   * opens the saved file). The back window shows the next tab, or stays empty once none is left.
+   */
+  const popOutTab = useCallback(
+    (id: string, at: { x: number; y: number } | null) => {
+      const tab = tabsRef.current.find((t) => t.id === id)
+      if (!tab) return
+      const go = () => {
+        void window.api.popOut({ path: tab.file.path, notes: tab.notes, from: tab.from, classOf: tab.classOf, at: positions.current.get(id) ?? tab.startAt ?? 0 }, at)
+        removeTab(id, 'empty')
+      }
+      if (perTab.current.get(id)?.guard.current?.(go)) {
+        setScreen({ name: 'viewer', tab: id })
+        return
+      }
+      go()
+    },
+    [removeTab]
+  )
+
+  // The files in windows of their own. Shift then empties this window too, so only those windows are seen.
+  const [popouts, setPopouts] = useState<{ path: string; notes: boolean }[]>([])
+  useEffect(() => {
+    void window.api.popoutList().then(setPopouts)
+    return window.api.onPopoutsChanged(setPopouts)
+  }, [])
+  const [blank, setBlank] = useState(false)
+  useEffect(() => {
+    if (popouts.length === 0) setBlank(false)
+  }, [popouts.length])
 
   /** + or Ctrl+T: Home, where the next file opened gets a tab of its own; the tabs open now stay as they are. */
   const newTab = useCallback(() => setScreen({ name: 'home' }), [])
@@ -335,10 +385,16 @@ export function App() {
   const focusOn = focusView ? 'calendar' : null
   const focusLevel = focus.view === focusOn ? focus.level : 0
   useShiftTap(() => setFocus({ view: focusOn, level: nextFocus(focusLevel) }), focusView !== null && !settingsOpen)
+  // Elsewhere, with files in windows of their own, a lone Shift empties this window and brings it back.
+  useShiftTap(() => setBlank((b) => !b), (blank || popouts.length > 0) && focusView === null && !settingsOpen)
 
   useWindowKeys((e) => {
     // Esc in a dialog closes that dialog only.
     if (settingsOpen || dialogOpen()) return
+    if (blank) {
+      if (e.key === 'Escape') setBlank(false)
+      return
+    }
     // Tabs: next and previous (Ctrl+Tab, Ctrl+Shift+Tab unless changed), Ctrl+1 to Ctrl+8 one tab, Ctrl+9 the last.
     const next = pressed(e, 'nextTab')
     if (next || pressed(e, 'prevTab')) {
@@ -475,6 +531,31 @@ export function App() {
     [findFile, openTab]
   )
 
+  // A window let go over the tab bar (or its Back to tabs) comes back as a tab, at the place it was read to.
+  useEffect(
+    () =>
+      window.api.onDock((t: OpenTab) => {
+        setBlank(false)
+        void findFile(t.path).then((found) => found && openTab({ ...found, notes: t.notes, from: t.from, classOf: t.classOf, startAt: t.at }))
+      }),
+    [findFile, openTab]
+  )
+
+  /** The screen saved as `saved`, if its folder is still there; else Home. */
+  const screenFrom = useCallback(
+    async (saved: SavedScreen, popoutsOpen: number): Promise<Screen> => {
+      if (saved.name === 'calendar') return { name: 'calendar' }
+      if (saved.name === 'empty') return popoutsOpen > 0 ? { name: 'empty' } : { name: 'home' }
+      if (saved.name !== 'category' || !mainFolders) return { name: 'home' }
+      // A path inside it names the category (the category's own path would name its main folder).
+      const found = categoryOf(mainFolders, `${saved.path}\\_`)
+      if (!found || found.path.toLowerCase() !== saved.path.toLowerCase()) return { name: 'home' }
+      if ((await window.api.checkFolder(saved.folder ?? saved.path).catch(() => 'missing')) !== 'ok') return { name: 'home' }
+      return { name: 'category', category: { ...found, fileCount: 0 }, folder: saved.folder }
+    },
+    [mainFolders]
+  )
+
   // Reopening where the app was closed: the open tabs are remembered, each with how far down it is, and which one was
   // on screen. A tab is forgotten once it is closed or marked Done. At start they open again there.
   const reopened = useRef(false)
@@ -494,10 +575,26 @@ export function App() {
       tabsRef.current = [...kept, ...tabsRef.current]
       setTabs(tabsRef.current)
       const active = saved.active !== null ? list[saved.active] : null
-      if (active) setScreen((s) => (s.name === 'home' ? { name: 'viewer', tab: active.id } : s))
-      setRestored(true)
+      if (active) {
+        setScreen((s) => (s.name === 'home' ? { name: 'viewer', tab: active.id } : s))
+        setRestored(true)
+        return
+      }
+      // No tab was on screen: the screen that was (a folder, the Calendar, Home, or the empty back window).
+      void screenFrom(settings.lastScreen, settings.popouts.length).then((back) => {
+        setScreen((s) => (s.name === 'home' ? back : s))
+        setRestored(true)
+      })
     })
-  }, [settings, findFile])
+  }, [settings, findFile, screenFrom])
+  // The screen on now, when it isn't a tab, kept for next time.
+  const savedScreen: SavedScreen | null = screen.name === 'viewer' ? null : screen.name === 'category' ? { name: 'category', path: screen.category.path, ...(screen.folder ? { folder: screen.folder } : {}) } : { name: screen.name }
+  const savedScreenKey = savedScreen ? JSON.stringify(savedScreen) : ''
+  useEffect(() => {
+    if (!restored || !savedScreen || savedScreenKey === JSON.stringify(settings?.lastScreen)) return
+    void saveSettings({ lastScreen: savedScreen })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedScreenKey, restored])
   persistTabs.current = () => {
     if (!restored) return
     const list = tabsRef.current
@@ -574,7 +671,7 @@ export function App() {
       title={view ? `${view.file.name}${view.notes ? ' (notes)' : ''}` : current.name === 'calendar' ? 'Calendar' : undefined}
       back={
         // The category screen has its own Back beside its path bar.
-        current.name === 'calendar'
+        current.name === 'calendar' || current.name === 'empty'
           ? { label: 'Home', onClick: goBack }
           : view
             ? { label: view.from === 'home' ? 'Home' : view.from === 'calendar' ? 'Calendar' : view.folder ? view.folder.split(/[\\/]/).pop()! : shownCategory(view.category).name, onClick: goBack }
@@ -599,9 +696,10 @@ export function App() {
   return (
     <TourContext.Provider value={tours}>
       <div className="app">
-        {!barsHidden && !needsFolder && tabs.length > 0 && <TabStrip tabs={tabs.map((t) => ({ id: t.id, name: t.file.name, type: t.file.type, notes: t.notes }))} shown={view?.id ?? null} onShow={showTab} onClose={closeTab} onStep={stepTab} onNew={newTab} />}
-        {!barsHidden && topBar}
-        <div className="app-body">
+        {!barsHidden && !blank && !needsFolder && (tabs.length > 0 || popouts.length > 0) && <TabStrip tabs={tabs.map((t) => ({ id: t.id, name: t.file.name, type: t.file.type, notes: t.notes }))} shown={view?.id ?? null} onShow={showTab} onClose={closeTab} onStep={stepTab} onNew={newTab} onMove={moveTab} onPopOut={popOutTab} />}
+        {!barsHidden && !blank && topBar}
+        {blank && <p className="blank-hint">Press Shift to bring the app back</p>}
+        <div className={`app-body${blank ? ' app-body-blank' : ''}`}>
           {!needsFolder &&
             tabs.map((tab) => {
               const hooks = tabHooks(tab.id)
@@ -624,6 +722,13 @@ export function App() {
                 <CalendarFiles.Provider value={calendarFiles}>
                 <CalendarScreen key={`${plansImported}:${settings.timeFormat}:${settings.timeZone}:${settings.weekStart}`} focus={focusLevel} glossy={glossy} view={settings.calendarView} onViewChange={(calendarView) => void saveSettings({ calendarView })} zen={settings} onZenChange={saveSettings} range={{ start: settings.calendarStart, end: settings.calendarEnd }} onRangeChange={({ start, end }) => void saveSettings({ calendarStart: start, calendarEnd: end })} beginsOn={settings.calendarBeginsOn} onBeginsOnChange={(calendarBeginsOn) => void saveSettings({ calendarBeginsOn })} daysOff={settings.daysOff} onDaysOffChange={(daysOff) => void saveSettings({ daysOff })} hideDaysOff={settings.hideDaysOff} onHideDaysOffChange={(hideDaysOff) => void saveSettings({ hideDaysOff })} palette={settings.blockPalette} onPaletteChange={(blockPalette) => void saveSettings({ blockPalette })} onPlanImported={onPlanImported} />
                 </CalendarFiles.Provider>
+              ) : current.name === 'empty' ? (
+                <div className="empty-back">
+                  <p className="helper">Your files are in windows of their own. Let a window go over the tab bar up here, or click its Back to tabs, to bring it back.</p>
+                  <button className="btn" onClick={goHome}>
+                    Home
+                  </button>
+                </div>
               ) : current.name === 'category' ? (
                 <CategoryScreen
                   key={current.folder ?? current.category.path}

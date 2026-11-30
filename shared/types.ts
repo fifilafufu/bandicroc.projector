@@ -47,6 +47,16 @@ export interface OpenTab {
   at: number
 }
 
+/** The screen the app was on when no file tab was (`empty`: the back window left empty once every file was pulled out into its own window). */
+export type SavedScreen = { name: 'home' } | { name: 'calendar' } | { name: 'empty' } | { name: 'category'; path: string; folder?: string }
+
+/** A file pulled out of the tabs into a window of its own; `pinned` keeps it on top of every other window. */
+export interface Popout extends OpenTab {
+  id: string
+  pinned: boolean
+  bounds?: { x: number; y: number; width: number; height: number }
+}
+
 export interface Settings {
   /** The folders whose subfolders show on Home, in order. Empty until the first is picked. */
   mainFolders: string[]
@@ -73,6 +83,10 @@ export interface Settings {
   aeroZen: boolean
   /** The files open in viewer tabs, so the app reopens them at the same place; `active` is the tab on screen (null: another screen was). A tab goes once it is closed or marked Done. */
   openTabs: { tabs: OpenTab[]; active: number | null }
+  /** The screen the app was on when no tab was, to open there again. */
+  lastScreen: SavedScreen
+  /** Files pulled out into windows of their own; they open again with the app. */
+  popouts: Popout[]
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -160,6 +174,8 @@ export const DEFAULT_SETTINGS: Settings = {
   aeroGloss: false,
   aeroZen: true,
   openTabs: { tabs: [], active: null },
+  lastScreen: { name: 'home' },
+  popouts: [],
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,

@@ -254,6 +254,51 @@ code {
   height: 16px;
 }
 
+.file-tab.dragging {
+  cursor: grabbing;
+  border-color: var(--accent);
+}
+.file-tab.tearing {
+  opacity: 0.55;
+}
+/* Beside the mouse while a tab is dragged off the row. */
+.file-tab-tear-hint {
+  position: fixed;
+  z-index: 50;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--surface);
+  background: var(--text);
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* The back window once every file is in a window of its own: nothing but a line and Home. */
+.empty-back {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+/* Shift with files in windows of their own: this window shows only its background. */
+.app-body-blank {
+  visibility: hidden;
+}
+.blank-hint {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
 /* Spans the full window so the right-hand controls sit in the corner. */
 .topbar {
   display: grid;

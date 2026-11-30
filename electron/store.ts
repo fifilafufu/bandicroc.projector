@@ -6,7 +6,7 @@ import { withFileLists } from '../shared/folders'
 import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
-import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type SavedScreen, type Settings } from '../shared/types'
 import { WEEK_SHIFT_HIDES, ZEN_SHIFT_HIDES } from '../shared/focus'
 import { cleanWindowState } from '../shared/windowState'
 import { isTimeZone, TIME_FORMATS, WEEK_STARTS } from '../shared/clock'
@@ -159,6 +159,8 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.aeroGloss !== 'boolean') settings.aeroGloss = DEFAULT_SETTINGS.aeroGloss
   if (typeof settings.aeroZen !== 'boolean') settings.aeroZen = DEFAULT_SETTINGS.aeroZen
   settings.openTabs = cleanOpenTabs(saved.openTabs, saved.lastOpen)
+  settings.lastScreen = cleanScreen(saved.lastScreen)
+  settings.popouts = Array.isArray(saved.popouts) ? saved.popouts.filter(isPopout) : []
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
@@ -220,11 +222,27 @@ export function saveThemes(themes: Theme[]): Promise<void> {
 }
 
 /** The open viewer tabs as saved, without broken ones. An older settings file kept one file as `lastOpen`: it becomes the one tab. */
+const ok = (t: unknown): t is OpenTab => {
+  const tab = t as Partial<OpenTab> | null
+  return !!tab && typeof tab.path === 'string' && typeof tab.notes === 'boolean' && ['home', 'calendar', 'folder'].includes(tab.from as string) && typeof tab.at === 'number'
+}
+
+function isPopout(value: unknown): value is Popout {
+  if (!ok(value)) return false
+  const p = value as Partial<Popout>
+  if (typeof p.id !== 'string' || typeof p.pinned !== 'boolean') return false
+  const b = p.bounds
+  return b === undefined || (!!b && [b.x, b.y, b.width, b.height].every((n) => Number.isFinite(n)))
+}
+
+function cleanScreen(value: unknown): SavedScreen {
+  const s = value as Partial<{ name: string; path: unknown; folder: unknown }> | null
+  if (s?.name === 'calendar' || s?.name === 'empty') return { name: s.name }
+  if (s?.name === 'category' && typeof s.path === 'string') return typeof s.folder === 'string' ? { name: 'category', path: s.path, folder: s.folder } : { name: 'category', path: s.path }
+  return { name: 'home' }
+}
+
 function cleanOpenTabs(value: unknown, lastOpen: unknown): Settings['openTabs'] {
-  const ok = (t: unknown): t is OpenTab => {
-    const tab = t as Partial<OpenTab> | null
-    return !!tab && typeof tab.path === 'string' && typeof tab.notes === 'boolean' && ['home', 'calendar', 'folder'].includes(tab.from as string) && typeof tab.at === 'number'
-  }
   const saved = value as Partial<Settings['openTabs']> | null | undefined
   if (!saved || !Array.isArray(saved.tabs)) return ok(lastOpen) ? { tabs: [lastOpen], active: 0 } : { tabs: [], active: null }
   const tabs = saved.tabs.filter(ok)

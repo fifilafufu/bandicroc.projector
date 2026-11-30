@@ -80,7 +80,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Month view** Weeks of days listing key dates and blocks as coloured chips, "+N more", a click opens the week (`MonthView.tsx`).
 - [x] **Year view and Overview tiles** Twelve months of day cells with block dashes, key dates and today; click opens the week; stat tiles under it (`shared/year.ts`, `YearView.tsx`).
 
-- [x] **File tabs** Opened files are browser-like tabs along the top, kept loaded and reopened after a restart (`openTabs`, `TabStrip.tsx`, `src/app/pane.ts`).
+- [x] **File tabs** Browser-like tabs along the top, kept loaded, reordered or dragged out into pinned windows; the screen, tabs and windows reopen (`TabStrip.tsx`, `electron/popouts.ts`).
 - [x] **Shift hides panels** Shift hides Week or Zen parts step by step, right-click picks the second step; Z switches Week and Zen (`shared/focus.ts`).
 
 ## To do / known issues

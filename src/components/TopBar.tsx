@@ -14,7 +14,8 @@ export function TopBar({
   back?: { label: string; onClick: () => void }
   /** Shown next to the settings gear. */
   stat?: React.ReactNode
-  onOpenSettings: () => void
+  /** Without it (a pulled-out file window) there is no settings gear. */
+  onOpenSettings?: () => void
 }) {
   return (
     <header className={`topbar topbar-${kind}`}>
@@ -31,9 +32,11 @@ export function TopBar({
       </h1>
       <div className="topbar-right">
         {stat}
-        <button className="icon-btn" aria-label="Settings" title="Settings" onClick={onOpenSettings} data-tour="settings">
-          <GearIcon />
-        </button>
+        {onOpenSettings && (
+          <button className="icon-btn" aria-label="Settings" title="Settings" onClick={onOpenSettings} data-tour="settings">
+            <GearIcon />
+          </button>
+        )}
       </div>
     </header>
   )

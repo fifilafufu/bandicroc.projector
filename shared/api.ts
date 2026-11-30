@@ -1,7 +1,7 @@
 import type { BackupFile, BackupPart } from './backup'
 import type { PlanFile } from './plan'
 import type { Theme } from './theme'
-import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileEntry, FileSection, FolderCheck, Goal, NotesOpened, ResetFolders, Settings } from './types'
+import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileEntry, FileSection, FolderCheck, Goal, NotesOpened, OpenTab, Popout, ResetFolders, Settings } from './types'
 
 export interface Api {
   /** Running from the project, not from the installer: test tools may show. */
@@ -100,6 +100,21 @@ export interface Api {
   watchMainFolders(mainFolders: string[]): Promise<void>
   /** Returns a function that removes the listener. */
   onFolderChanged(listener: () => void): () => void
+  /** Pulls a tab out into a window of its own, pinned on top, at a point on the screen (null: under the mouse). */
+  popOut(tab: OpenTab, at: { x: number; y: number } | null): Promise<void>
+  /** The files in windows of their own now. */
+  popoutList(): Promise<{ path: string; notes: boolean }[]>
+  /** In a pulled-out window: its file, place and pin. Null in the main window. */
+  popoutInfo(): Promise<Popout | null>
+  /** In a pulled-out window: how far down it is read, to open there again. */
+  popoutPlace(at: number): Promise<void>
+  /** In a pulled-out window: on top of every other window, or not. */
+  popoutPin(pinned: boolean): Promise<void>
+  /** In a pulled-out window: back into the main window's tabs. */
+  popoutDock(): Promise<void>
+  onPopoutsChanged(listener: (list: { path: string; notes: boolean }[]) => void): () => void
+  /** A pulled-out window went back into the tabs: open its file as a tab. */
+  onDock(listener: (tab: OpenTab) => void): () => void
   /** Tells the main process whether a file tab is on screen, so Ctrl+W closes that tab instead of the window. */
   setTabShown(shown: boolean): Promise<void>
   /** Ctrl+W or Ctrl+F4 was pressed with a file tab on screen: close it. */
