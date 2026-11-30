@@ -427,6 +427,15 @@ code {
   max-width: 12em;
   opacity: 1;
 }
+/* A file's own window: "Back to tabs" puts it back in the main window, which a bare < wouldn't say, so its name shows. */
+.app-solo .topbar .back-btn {
+  gap: 4px;
+  padding-right: 12px;
+}
+.app-solo .topbar .back-label {
+  max-width: 12em;
+  opacity: 1;
+}
 
 @media (max-width: 900px) {
   .shell {
