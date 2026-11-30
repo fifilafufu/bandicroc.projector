@@ -10,6 +10,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'save', name: 'Save your notes', where: 'Notes mode', key: 'Ctrl+S' },
   { id: 'pan', name: 'Move the page (hold)', where: 'Notes mode', key: 'Space' },
   { id: 'zenWeek', name: 'Switch Zen and Week', where: 'Calendar', key: 'Z' },
+  { id: 'topBar', name: 'Hide or show the top bar (tabs, Home, settings)', where: 'Calendar', key: 'T' },
   { id: 'rotate', name: 'Turn the image a quarter to the right', where: 'Viewer (images)', key: 'R' },
   { id: 'fileCalendar', name: 'Switch between the file and the Calendar', where: 'Viewer, calendar', key: 'C' },
   { id: 'nextTab', name: 'Next file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Tab', also: ['Ctrl+PageDown'] },

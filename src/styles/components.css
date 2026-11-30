@@ -2977,8 +2977,13 @@ button.home-calendar {
   display: grid;
   grid-template-columns: var(--time-gutter) repeat(var(--week-days, 7), minmax(64px, 1fr));
   grid-template-rows: var(--week-head) calc(var(--week-hours) * var(--week-row-height));
-  column-gap: 1px;
-  padding-bottom: 8px;
+  /* The grid's own space is marked by lines of contrast (text toward border), never by hue alone: a frame round it,
+     a line between days and a firmer one under the day names. */
+  --grid-line: color-mix(in srgb, var(--text) 42%, var(--border));
+  border: 1.5px solid var(--grid-line);
+  border-radius: var(--radius-sm);
+  /* Room for the last hour's label, which sits half below the frame. */
+  margin-bottom: 8px;
 }
 .week-corner,
 .week-day {
@@ -2986,6 +2991,14 @@ button.home-calendar {
   top: 0;
   z-index: 2;
   background: var(--surface);
+  border-bottom: 1.5px solid var(--grid-line);
+}
+.week-corner {
+  border-top-left-radius: var(--radius-sm);
+}
+.week-day,
+.week-column {
+  border-left: 1px solid var(--grid-line);
 }
 .week-day {
   display: flex;
@@ -3037,7 +3050,6 @@ button.home-calendar {
   background-color: var(--surface-2);
   background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
   background-size: 100% var(--week-row-height);
-  border-bottom: 1px solid var(--border);
   cursor: cell;
 }
 .week-column.off {
@@ -3351,10 +3363,19 @@ button.home-calendar {
   position: relative;
   pointer-events: none;
 }
+/* The day lines again over passed time and the start-date shading, so the days stay apart everywhere. */
+.week-blocks::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / calc(100% / var(--week-days, 7)) 100% repeat-x;
+}
 .block {
   position: absolute;
-  left: calc(var(--block-day) * 100% / var(--week-days, 7) + 1px);
-  width: calc(var(--block-width) * 100% / var(--week-days, 7) - 3px);
+  /* 2px clear of the day lines on both sides. */
+  left: calc(var(--block-day) * 100% / var(--week-days, 7) + 3px);
+  width: calc(var(--block-width) * 100% / var(--week-days, 7) - 5px);
   top: calc(var(--block-top) * var(--week-row-height) + 1px);
   height: calc(var(--block-height) * var(--week-row-height) - 2px);
   container-type: size;

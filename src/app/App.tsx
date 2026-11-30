@@ -390,6 +390,13 @@ export function App() {
   const focusOn = focusView ? 'calendar' : null
   const focusLevel = focus.view === focusOn ? focus.level : 0
   useShiftTap(() => setFocus({ view: focusOn, level: nextFocus(focusLevel) }), focusView !== null && !settingsOpen)
+  // The top-bar key (T unless changed) hides the top bar at once anywhere in the Calendar, apart from the Shift steps.
+  // Leaving the Calendar shows it again.
+  const [barOff, setBarOff] = useState(false)
+  const inCalendar = screen.name === 'calendar'
+  useEffect(() => {
+    if (!inCalendar) setBarOff(false)
+  }, [inCalendar])
   // Elsewhere, with files in windows of their own, a lone Shift empties this window and brings it back.
   useShiftTap(() => setBlank((b) => !b), (blank || popouts.length > 0) && focusView === null && !settingsOpen)
 
@@ -430,6 +437,10 @@ export function App() {
       const back = list.find((t) => t.id === lastTab.current) ?? list[list.length - 1]
       if (back) showTab(back.id)
       return
+    }
+    if (pressed(e, 'topBar') && screenRef.current.name === 'calendar' && !isTyping(e) && !document.querySelector('.tour')) {
+      e.preventDefault()
+      return setBarOff((off) => !off)
     }
     if (e.key === 'Escape' || pressed(e, 'back')) goBack()
   })
@@ -734,7 +745,7 @@ export function App() {
   // The tab on screen, when the viewer is.
   const view = current.name === 'viewer' ? shownTab : undefined
   // Shift on the Week or Zen view can hide the tabs and the top bar.
-  const barsHidden = !!focusView && focusHides(focusLevel, focusView, settings).topBar
+  const barsHidden = (current.name === 'calendar' && barOff) || (!!focusView && focusHides(focusLevel, focusView, settings).topBar)
   const showFirstRun = needsFolder && current.name !== 'calendar'
   // The category as the app names it: its own name, the one set in the app, or dots.
   const shownCategory = (c: Category): Category => ({ ...c, name: categoryLabel(c, settings.folderNames, settings.hiddenNames) })
