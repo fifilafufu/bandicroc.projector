@@ -115,6 +115,12 @@ export interface Api {
   onPopoutsChanged(listener: (list: { path: string; notes: boolean }[]) => void): () => void
   /** A pulled-out window went back into the tabs: open its file as a tab. */
   onDock(listener: (tab: OpenTab) => void): () => void
+  /** Another window changed settings: what changed. */
+  onSettingsChanged(listener: (patch: Partial<Settings>) => void): () => void
+  /** Another window saved the themes: read them again. */
+  onThemesChanged(listener: () => void): () => void
+  /** Brings forward the window this file is open in. False when it isn't in one. */
+  popoutFocus(path: string, notes: boolean): Promise<boolean>
   /** Tells the main process whether a file tab is on screen, so Ctrl+W closes that tab instead of the window. */
   setTabShown(shown: boolean): Promise<void>
   /** Ctrl+W or Ctrl+F4 was pressed with a file tab on screen: close it. */

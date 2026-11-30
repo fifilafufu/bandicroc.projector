@@ -31,6 +31,7 @@ import { playChime } from './chime'
 import { pressed, setShortcutMap } from './shortcuts'
 import { dialogOpen, useShiftTap, useWindowKeys } from './keys'
 import { focusHides, nextFocus } from '../../shared/focus'
+import { useWindowsDark } from './useWindowsDark'
 
 /** Where Back goes from a file: Home, the Calendar (opened from a block) or its folder. */
 type From = 'home' | 'calendar' | 'folder'
@@ -87,22 +88,6 @@ function TabPane({ active, onReveal, children }: { active: boolean; onReveal: ()
 /** The folder `path` is in. */
 const parentOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '')
 
-
-/**
- * Whether the page is dark as far as light/dark goes. With Mode on System the main process leaves that to Windows,
- * so then this is what Windows is set to (the only time it's used).
- */
-function useWindowsDark(): boolean {
-  const query = '(prefers-color-scheme: dark)'
-  const [dark, setDark] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const list = window.matchMedia(query)
-    const onChange = () => setDark(list.matches)
-    list.addEventListener('change', onChange)
-    return () => list.removeEventListener('change', onChange)
-  }, [])
-  return dark
-}
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -204,7 +189,11 @@ export function App() {
 
   useEffect(() => {
     window.api.getThemes().then(setThemes)
+    // A file's own window can't save themes, but stays in step if one ever does.
+    return window.api.onThemesChanged(() => void window.api.getThemes().then(setThemes))
   }, [])
+  // A setting changed in a file's own window (the page sidebar, Grow, my name): kept here too, so it isn't saved back over.
+  useEffect(() => window.api.onSettingsChanged((patch) => setSettings((s) => s && { ...s, ...patch })), [])
 
   useEffect(() => {
     void window.api.setZenOpen(zenOpen)
@@ -345,9 +334,14 @@ export function App() {
     void window.api.popoutList().then(setPopouts)
     return window.api.onPopoutsChanged(setPopouts)
   }, [])
+  const popoutsRef = useRef(popouts)
+  popoutsRef.current = popouts
   const [blank, setBlank] = useState(false)
   useEffect(() => {
-    if (popouts.length === 0) setBlank(false)
+    if (popouts.length > 0) return
+    // Every window closed: nothing is out any more, so the empty back window goes Home.
+    setBlank(false)
+    setScreen((s) => (s.name === 'empty' ? { name: 'home' } : s))
   }, [popouts.length])
 
   /** + or Ctrl+T: Home, where the next file opened gets a tab of its own; the tabs open now stay as they are. */
@@ -367,7 +361,8 @@ export function App() {
   )
 
   // Ctrl+W and Ctrl+F4 close the tab on screen: the main process catches them, so the window doesn't close.
-  const tabOnScreen = !!shownTab
+  // Not while Shift has emptied this window: no tab is seen then.
+  const tabOnScreen = !!shownTab && !blank
   useEffect(() => void window.api.setTabShown(tabOnScreen), [tabOnScreen])
   useEffect(
     () =>
@@ -505,7 +500,14 @@ export function App() {
 
   /** Opens a file in a tab of its own, or shows its tab when it is open already (Back then goes where it was opened from this time). */
   const openTab = useCallback(
-    (tab: Omit<Tab, 'id'>) => {
+    (tab: Omit<Tab, 'id'>, docking = false) => {
+      // Already in a window of its own: that window comes forward, never a second copy whose saves would cross.
+      // (Not when that window is the one coming back: it is closing as this runs.)
+      const key = tab.file.path.toLowerCase()
+      if (!docking && popoutsRef.current.some((p) => p.path.toLowerCase() === key && p.notes === tab.notes)) {
+        void window.api.popoutFocus(tab.file.path, tab.notes)
+        return
+      }
       const same = tabsRef.current.find((t) => t.file.path.toLowerCase() === tab.file.path.toLowerCase() && t.notes === tab.notes)
       if (same) {
         setTabs((list) => list.map((t) => (t.id === same.id ? { ...t, category: tab.category, folder: tab.folder, from: tab.from, classOf: tab.classOf } : t)))
@@ -536,7 +538,7 @@ export function App() {
     () =>
       window.api.onDock((t: OpenTab) => {
         setBlank(false)
-        void findFile(t.path).then((found) => found && openTab({ ...found, notes: t.notes, from: t.from, classOf: t.classOf, startAt: t.at }))
+        void findFile(t.path).then((found) => found && openTab({ ...found, notes: t.notes, from: t.from, classOf: t.classOf, startAt: t.at }, true))
       }),
     [findFile, openTab]
   )
@@ -570,7 +572,9 @@ export function App() {
         return found && { ...found, id: `tab-${nextTabId.current++}`, notes: t.notes, from: t.from, classOf: t.classOf, startAt: t.at }
       })
     ).then((list) => {
-      const kept = list.filter((t): t is Tab => t !== null)
+      // A file that is in a window of its own isn't a tab too.
+      const out = new Set(settings.popouts.map((p) => `${p.path.toLowerCase()}|${p.notes}`))
+      const kept = list.filter((t): t is Tab => t !== null && !out.has(`${t.file.path.toLowerCase()}|${t.notes}`))
       for (const t of kept) positions.current.set(t.id, t.startAt ?? 0)
       tabsRef.current = [...kept, ...tabsRef.current]
       setTabs(tabsRef.current)

@@ -22,7 +22,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
 
 ```
 /electron
-  popouts.ts       files in windows of their own: opens them (`?popout=<id>`), keeps `popouts` (place, size, pin), docks one back into the tabs when let go over the tab bar (`tab:dock`), closes them with the main window
+  popouts.ts       files in windows of their own: opens them (`?popout=<id>`), keeps `popouts` (place, size, pin), docks one back into the tabs when let go over the tab bar (top 44px of the main window, `tab:dock`), keeps them on a screen, brings one forward when its file is opened again (`popout:focus`), closes them with the main window; main.ts sends `settings:changed` (the patch) and `themes:changed` to every other window
   main.ts          window, menu, IPC handlers; Ctrl+W and Ctrl+F4 go to the UI as `tab:close` while a file tab is on screen (`tab:shown`)
   preload.ts       safe bridge: exposes only the functions the UI needs
   files.ts         scan main folder, watch for changes, list PDF/PNG/JPG/DOCX only

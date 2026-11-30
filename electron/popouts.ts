@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { clampUiScale, type OpenTab, type Popout } from '../shared/types'
 import { loadSettings, updateSettings } from './store'
 
-/** How tall the tab bar is at the top of the main window: a window let go with the mouse over it goes back into the tabs. */
-const DOCK_BAND = 64
+/** The tab bar at the top of the main window (8px above the 32px tabs, a little below): a window let go with the mouse over it goes back into the tabs. Kept tight, so a window arranged near the top of the screen isn't docked by mistake. */
+const DOCK_BAND = 44
 const SIZE = { width: 900, height: 1000 }
 
 let mainWin: BrowserWindow | null = null
@@ -22,9 +22,20 @@ const tellMain = (): void => {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('popouts:changed', listNow().map(({ path, notes }) => ({ path, notes })))
 }
 
+/** Bounds that are on a screen now: a window left on a monitor that is gone, or pulled out at the edge, comes fully into view. */
+function onScreen(bounds: Popout['bounds']): Popout['bounds'] {
+  if (!bounds) return undefined
+  const area = screen.getDisplayMatching(bounds).workArea
+  const width = Math.min(bounds.width, area.width)
+  const height = Math.min(bounds.height, area.height)
+  const x = Math.min(Math.max(bounds.x, area.x), area.x + area.width - width)
+  const y = Math.min(Math.max(bounds.y, area.y), area.y + area.height - height)
+  return { x, y, width, height }
+}
+
 function openWindow(rec: Popout): void {
   const win = new BrowserWindow({
-    ...(rec.bounds ?? SIZE),
+    ...(onScreen(rec.bounds) ?? SIZE),
     minWidth: 360,
     minHeight: 300,
     title: rec.path.split(/[\\/]/).pop(),
@@ -86,6 +97,7 @@ function dock(id: number): void {
   const { path, notes, from, classOf, at } = entry.rec
   mainWin.webContents.send('tab:dock', { path, notes, from, classOf, at } satisfies OpenTab)
   entry.win.close()
+  if (mainWin.isMinimized()) mainWin.restore()
   mainWin.focus()
 }
 
@@ -112,7 +124,7 @@ export function registerPopoutIpc(): void {
   ipcMain.handle('popout:open', (_e, tab: OpenTab, at: { x: number; y: number } | null) => {
     const point = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? at : screen.getCursorScreenPoint()
     // Under the mouse, as if the tab were carried out by its top.
-    const rec: Popout = { ...tab, id: `pop-${Date.now()}-${Math.round(Math.random() * 1e6)}`, pinned: true, bounds: { x: Math.round(point.x - 120), y: Math.round(point.y - 16), ...SIZE } }
+    const rec: Popout = { ...tab, id: `pop-${Date.now()}-${Math.round(Math.random() * 1e6)}`, pinned: true, bounds: onScreen({ x: Math.round(point.x - 120), y: Math.round(point.y - 16), ...SIZE }) }
     openWindow(rec)
     void save()
     tellMain()
@@ -133,4 +145,12 @@ export function registerPopoutIpc(): void {
     void save()
   })
   ipcMain.handle('popout:dock', (e) => dock(e.sender.id))
+  // A file opened again while it is in a window of its own: that window comes forward (never a second copy to edit).
+  ipcMain.handle('popout:focus', (_e, path: string, notes: boolean) => {
+    const entry = [...open.values()].find((o) => o.rec.path.toLowerCase() === String(path).toLowerCase() && o.rec.notes === notes)
+    if (!entry) return false
+    if (entry.win.isMinimized()) entry.win.restore()
+    entry.win.focus()
+    return true
+  })
 }

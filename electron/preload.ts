@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Api } from '../shared/api'
-import type { OpenTab } from '../shared/types'
+import type { OpenTab, Settings } from '../shared/types'
 
 // The only bridge between the UI and the system. Grows one function at a time as steps need them.
 const api: Api = {
@@ -70,6 +70,17 @@ const api: Api = {
     ipcRenderer.on('tab:dock', handler)
     return () => ipcRenderer.removeListener('tab:dock', handler)
   },
+  onSettingsChanged: (listener) => {
+    const handler = (_e: unknown, patch: Partial<Settings>) => listener(patch)
+    ipcRenderer.on('settings:changed', handler)
+    return () => ipcRenderer.removeListener('settings:changed', handler)
+  },
+  onThemesChanged: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('themes:changed', handler)
+    return () => ipcRenderer.removeListener('themes:changed', handler)
+  },
+  popoutFocus: (path, notes) => ipcRenderer.invoke('popout:focus', path, notes),
   setTabShown: (shown) => ipcRenderer.invoke('tab:shown', shown),
   onCloseTab: (listener) => {
     const handler = () => listener()

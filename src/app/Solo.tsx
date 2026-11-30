@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { applyClock } from '../../shared/clock'
 import { cleanShortcuts } from '../../shared/shortcuts'
 import type { FileEntry, Popout, Settings } from '../../shared/types'
@@ -6,16 +6,48 @@ import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { TopBar } from '../components/TopBar'
 import { Viewer } from '../screens/Viewer'
 import { setShortcutMap } from './shortcuts'
+import { cleanThemeMode, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
+import { documentTheme, type DocColors } from '../../shared/docTheme'
+import { cleanLatitude } from '../../shared/sun'
+import { useDayMinute } from './dayClock'
+import { useWindowsDark } from './useWindowsDark'
 
 /**
  * A file pulled out of the tabs into a window of its own: only the file, with Back to tabs and the pin that keeps the
- * window on top. Its colours are the theme's as served when it opened.
+ * window on top. It wears the theme as the main window does, and follows every change made there.
  */
 export function Solo() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [rec, setRec] = useState<Popout | null>(null)
   const [file, setFile] = useState<FileEntry | null | 'gone'>(null)
   const leaveGuard = useRef<LeaveGuard | null>(null)
+  const [themes, setThemes] = useState<Theme[] | null>(null)
+  // Theme follows the document: this file's colours, once read.
+  const [docColors, setDocColors] = useState<DocColors | null>(null)
+
+  // Changes made in the main window (theme, Mode, interface size, keys, time format...) show here at once.
+  useEffect(() => window.api.onSettingsChanged((patch) => setSettings((s) => s && { ...s, ...patch })), [])
+  useEffect(() => {
+    void window.api.getThemes().then(setThemes)
+    return window.api.onThemesChanged(() => void window.api.getThemes().then(setThemes))
+  }, [])
+
+  // The theme as the main window shows it (never the zen scene's: this window shows a file), following the time of day.
+  const minute = useDayMinute(cleanLatitude(settings?.latitude))
+  const windowsDark = useWindowsDark()
+  useLayoutEffect(() => {
+    if (!settings || !themes) return
+    let style = document.getElementById('live-theme')
+    if (!style) {
+      style = document.createElement('style')
+      style.id = 'live-theme'
+      document.head.appendChild(style)
+      document.querySelector('link[href^="cmtheme:"]')?.remove()
+    }
+    const themeId = shownThemeId(settings.themeId, themes, settings.zenTheme, false, settings.zenScene)
+    const fixed = settings.docTheme && docColors ? documentTheme(themeFor(themeId, themes, 'light'), docColors) : null
+    style.textContent = themeCss({ themeId, saved: themes, palette: settings.blockPalette, minute, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), windowsDark, fixed, gloss: settings.aeroGloss })
+  }, [settings, themes, minute, windowsDark, docColors])
 
   useEffect(() => {
     void Promise.all([window.api.getSettings(), window.api.popoutInfo()]).then(async ([s, r]) => {
@@ -65,7 +97,7 @@ export function Solo() {
             <p className="helper">This file is no longer in your folders.</p>
           </div>
         ) : (
-          <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} />
+          <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} onColors={settings.docTheme ? setDocColors : undefined} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} />
         )}
       </div>
     </div>

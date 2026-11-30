@@ -201,10 +201,15 @@ function createWindow(): void {
   }
 }
 
-/** After a theme change: light or dark, and the window background behind the page. */
-async function updateTheme(sender: Electron.WebContents): Promise<void> {
+/** After a theme change: light or dark, and the window background behind every page (files in windows of their own too). */
+async function updateTheme(): Promise<void> {
   await loadTheme()
-  BrowserWindow.fromWebContents(sender)?.setBackgroundColor(themeBackground())
+  for (const win of BrowserWindow.getAllWindows()) win.setBackgroundColor(themeBackground())
+}
+
+/** Tells every other window (files in windows of their own, or the main one) what changed, so they show it at once. */
+function tellOthers(sender: Electron.WebContents, channel: string, ...args: unknown[]): void {
+  for (const win of BrowserWindow.getAllWindows()) if (win.webContents !== sender) win.webContents.send(channel, ...args)
 }
 
 /** The window an IPC call came from, for the dialogs it opens. */
@@ -219,8 +224,9 @@ function registerIpc(): void {
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
-    if (patch.uiScale !== undefined) e.sender.setZoomFactor(clampUiScale(settings.uiScale))
-    if (THEME_SETTINGS.some((key) => patch[key] !== undefined)) await updateTheme(e.sender)
+    if (patch.uiScale !== undefined) for (const win of BrowserWindow.getAllWindows()) win.webContents.setZoomFactor(clampUiScale(settings.uiScale))
+    if (THEME_SETTINGS.some((key) => patch[key] !== undefined)) await updateTheme()
+    tellOthers(e.sender, 'settings:changed', patch)
     return settings
   })
   ipcMain.handle('themes:get', () => loadThemes())
@@ -232,7 +238,8 @@ function registerIpc(): void {
   })
   ipcMain.handle('themes:save', async (e, themes: Theme[]) => {
     await saveThemes(themes)
-    await updateTheme(e.sender)
+    await updateTheme()
+    tellOthers(e.sender, 'themes:changed')
   })
   ipcMain.handle('themes:export', (e, t: Theme) => exportTheme(windowOf(e), t))
   ipcMain.handle('themes:import', (e) => importTheme(windowOf(e)))
