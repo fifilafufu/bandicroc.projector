@@ -47,25 +47,26 @@ The UI never touches the disk directly: it asks the main process through a small
 - [x] **5.1 Final installer** Version 1.0.0 with the bandicroc icon; installs over an older version and keeps all data.
 
 ## Calendar: block dialog and repeats
-- [x] **Block dialog in folding sections** This block, Time, Details, Links and files (`DialogSection.tsx`).
-- [x] **Every day, several times a day, typed length** (`withDayTimes` in `shared/blocks.ts`, `LengthInput.tsx`).
-- [x] **A web link on every block** (`blockLinkOn` in `shared/classes.ts`); a block's own link wins.
-- [x] **Blocks finished early** (`doneEarlyAt`, `DoneEarlyTail.tsx`), in Week and zen.
-- [x] **Breaks inside a block** (`breaksIn` in `shared/blocks.ts`, `BreakBands.tsx`).
+- [x] **Block dialog, repeats and links** Folding sections (`DialogSection.tsx`); every day, several times a day, typed length (`withDayTimes`, `LengthInput.tsx`); a web link on every block (`blockLinkOn`).
+- [x] **Finished early and breaks** Blocks finished early (`doneEarlyAt`, `DoneEarlyTail.tsx`); breaks inside a block (`breaksIn`, `BreakBands.tsx`).
 
 ## Homework worksheets
-- [x] **Word files in the folders** Listed and opened read-only (`DocxViewer.tsx`).
-- [x] **Fill in a worksheet** Saved as "<my name> <file>.docx" in "My notes" (`shared/docx.ts`, `src/viewer/worksheet.ts`).
-- [x] **Marks on a worksheet** Highlights and text colours inside the Word copy (`src/viewer/fillTools.ts`).
-- [x] **Homework as a goal with its file** (`useGoalFile` in `src/calendar/files.ts`).
+- [x] **Word worksheets** Listed and opened (`DocxViewer.tsx`), filled in as "<my name> <file>.docx" in "My notes" (`shared/docx.ts`, `src/viewer/worksheet.ts`) with highlights and text colours (`src/viewer/fillTools.ts`); homework as a key date with its file (`useGoalFile`).
+
+## Homework: answer sheets and snips
+Full notes and "done when" checks in `docs/in-progress.md`.
+- [ ] **H.1 Snip anywhere** A shortcut (while the app is open) dims the screens, a dragged box is saved at once as "<file>.MM.DD.YY.png" in Screenshots and copied (picture and path).
+- [ ] **H.2 Snip pop-up and Screenshots folder** A pop-up with the snip to drag onto an upload page, Rename and Open folder; Settings picks the folder.
+- [ ] **H.3 Answer sheets** A Word answer sheet in the app folder, typed in the app, one numbered question per part, pasted questions and pictures.
+- [ ] **H.4 An answer as a picture** A camera button on each question saves just that question and answer as a snip.
+- [ ] **H.5 Sign my work** One switch (Settings, and in the snip pop-up) for my name on Word copies, exported PDFs and snips.
 
 ## Extras
 Not part of the MVP. Picked up only when asked for.
 - [x] **Zen view and scenes; starter sets and presets** Pixel-art scenes, nights, mirroring, theme follows the scene, real moon (`shared/zen.ts`, `src/calendar/pixel/`); starter sets, presets files, Select tool (`shared/presets.ts`).
 - [x] **Block details and pinned folders** Note, pinned folder whose files go on the next blocks, Files dialog (`shared/folders.ts`, `FolderFilesDialog.tsx`); custom dates (`DatesPicker`); links with Repeat for (`link` in `classes.json`).
 - [x] **Folders** Folders inside a category as tiles, several main folders with names and eyes, search and sort (`shared/fileSort.ts`), one app folder for notes and import/export.
-- [x] **Hide days off** A switch that leaves the days off out of the Week view (`hideDaysOff`).
-- [x] **Time per block** Planned and actual time per block by day, week or month, from Calendar and Zen (`shared/timeSpent.ts`, `TimeDialog.tsx`).
+- [x] **Hide days off; Time per block** Days off left out of the Week (`hideDaysOff`); planned and actual time per block (`shared/timeSpent.ts`, `TimeDialog.tsx`).
 - [x] **Block parts: Repeats for the whole block, delete choices** Repeats, drags and deletes work on every part of a block (`shared/series.ts`).
 - [x] **All settings in one file** Export everything, import it whole or by part (`shared/backup.ts`).
 - [x] **Reset everything: pick which app folders go** Tick boxes for the three app folders (`resetFoldersToRemove`).
@@ -74,12 +75,8 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Late ticks and a Did line; Select with Ctrl and Shift** (`lateClass`, `DidTimes.tsx`).
 - [x] **Shows as a break, spread before, delete all times** (`showsAsBreak`, `spreadFrom`).
 - [x] **Same note, topic, link and folder for every block of a name** (`byName`, `sharedDetails`).
-- [x] **12-hour or 24-hour time** Settings → Calendar → Time; every time shown and typed follows it (`timeFormat`, `shared/clock.ts`, `TimeInput.tsx`).
-- [x] **My time zone** Live on a chosen time zone; now, today and ticks follow it, blocks keep their times (`timeZone`, `ZonePicker.tsx`).
-- [x] **Week starts on any day** Any of the seven days starts the Week grid, month calendars, Time per block and moves from now on (`weekStart`).
-- [x] **Month view** Weeks of days listing key dates and blocks as coloured chips, "+N more", a click opens the week (`MonthView.tsx`).
-- [x] **Year view and Overview tiles** Twelve months of day cells with block dashes, key dates and today; click opens the week; stat tiles under it (`shared/year.ts`, `YearView.tsx`).
-
+- [x] **Time settings** 12- or 24-hour time (`timeFormat`, `shared/clock.ts`), my time zone (`timeZone`, `ZonePicker.tsx`), week starts on any day (`weekStart`).
+- [x] **Month and Year views** Weeks of days with key dates and block chips (`MonthView.tsx`); the year as day cells with block dashes and overview tiles (`shared/year.ts`, `YearView.tsx`).
 - [x] **File tabs** Browser-like tabs along the top, kept loaded, reordered or dragged out into pinned windows; the screen, tabs and windows reopen (`TabStrip.tsx`, `electron/popouts.ts`).
 - [x] **Shift hides panels** Shift hides Week or Zen parts step by step, right-click picks the second step; Z switches Week and Zen (`shared/focus.ts`).
 
