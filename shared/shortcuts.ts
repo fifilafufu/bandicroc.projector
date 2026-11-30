@@ -15,7 +15,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'fileCalendar', name: 'Switch between the file and the Calendar', where: 'Viewer, calendar', key: 'C' },
   { id: 'nextTab', name: 'Next file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Tab', also: ['Ctrl+PageDown'] },
   { id: 'prevTab', name: 'Previous file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Shift+Tab', also: ['Ctrl+PageUp'] },
-  { id: 'snip', name: 'Snip a part of the screen', where: 'Over every program while the app is open (needs Ctrl or Alt)', key: 'Ctrl+Alt+S' }
+  { id: 'snip', name: 'Snip a part of the screen', where: 'Over every program while the app is open (Ctrl or Alt, not both)', key: 'Ctrl+Shift+S' }
 ] as const
 
 export type ShortcutId = (typeof SHORTCUT_ACTIONS)[number]['id']
@@ -61,10 +61,16 @@ export function fixedReason(key: string): string | null {
   return FIXED[key] ?? null
 }
 
-/** The snip key works over every program, so it must have Ctrl or Alt: a plain key would be taken from all of them. */
+/**
+ * The snip key works over every program, so it must have Ctrl or Alt (a plain key would be taken from all of them),
+ * but not both: Ctrl+Alt is AltGr, which types letters such as ś on a Polish keyboard.
+ */
 const ANYWHERE: readonly string[] = ['snip']
-const hasModifier = (key: string): boolean => /^(Ctrl|Alt)\+|\+(Ctrl|Alt)\+/.test(key)
-const fitsAction = (id: string, key: string): boolean => !key || !ANYWHERE.includes(id) || hasModifier(key)
+const fitsAnywhere = (key: string): boolean => {
+  const mods = key.split('+').slice(0, -1)
+  return mods.includes('Ctrl') !== mods.includes('Alt')
+}
+const fitsAction = (id: string, key: string): boolean => !key || !ANYWHERE.includes(id) || fitsAnywhere(key)
 
 interface KeyPress {
   key: string
@@ -126,7 +132,7 @@ export const releasesShortcut = (map: ShortcutMap, id: ShortcutId, e: KeyPress):
 export function assignShortcut(map: ShortcutMap, id: ShortcutId, key: string): { map: ShortcutMap } | { conflict: ShortcutId } | { fixed: string } {
   const fixed = fixedReason(key)
   if (fixed) return { fixed }
-  if (!fitsAction(id, key)) return { fixed: 'It works over every program, so it needs Ctrl or Alt.' }
+  if (!fitsAction(id, key)) return { fixed: 'It works over every program, so it needs Ctrl or Alt, but not both (Ctrl+Alt is AltGr, which types letters such as ś).' }
   const conflict = usedBy(map, key, id)
   if (conflict) return { conflict }
   return { map: { ...map, [id]: key } }

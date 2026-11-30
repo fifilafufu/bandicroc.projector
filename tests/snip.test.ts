@@ -35,22 +35,36 @@ describe('snip box', () => {
 
 describe('snip key', () => {
   it('becomes an accelerator only with Ctrl or Alt', () => {
-    expect(snipAccelerator('Ctrl+Alt+S')).toBe('Ctrl+Alt+S')
+    expect(snipAccelerator('Ctrl+Shift+S')).toBe('Ctrl+Shift+S')
+    expect(snipAccelerator('Ctrl+Alt+S')).toBeNull()
     expect(snipAccelerator('Ctrl++')).toBe('Ctrl+Plus')
     expect(snipAccelerator('Shift+S')).toBeNull()
     expect(snipAccelerator('')).toBeNull()
   })
 
-  it('defaults to Ctrl+Alt+S and refuses a key without Ctrl or Alt', () => {
-    expect(DEFAULT_SHORTCUTS.snip).toBe('Ctrl+Alt+S')
+  it('defaults to Ctrl+Shift+S and refuses a key without Ctrl or Alt, or with both (AltGr)', () => {
+    expect(DEFAULT_SHORTCUTS.snip).toBe('Ctrl+Shift+S')
     expect(assignShortcut(DEFAULT_SHORTCUTS, 'snip', 'S')).toHaveProperty('fixed')
+    expect(assignShortcut(DEFAULT_SHORTCUTS, 'snip', 'Ctrl+Alt+S')).toHaveProperty('fixed')
+    expect(cleanShortcuts({ snip: 'Ctrl+Alt+S' }).snip).toBe('Ctrl+Shift+S')
     expect(assignShortcut(DEFAULT_SHORTCUTS, 'snip', 'Alt+P')).toEqual({ map: { ...DEFAULT_SHORTCUTS, snip: 'Alt+P' } })
-    expect(cleanShortcuts({ snip: 'P' }).snip).toBe('Ctrl+Alt+S')
+    expect(cleanShortcuts({ snip: 'P' }).snip).toBe('Ctrl+Shift+S')
   })
 
   it('is left without a key rather than given a plain one in a swap', () => {
-    const map = swapShortcut(DEFAULT_SHORTCUTS, 'zenWeek', 'Ctrl+Alt+S')
-    expect(map.zenWeek).toBe('Ctrl+Alt+S')
+    const map = swapShortcut(DEFAULT_SHORTCUTS, 'zenWeek', 'Ctrl+Shift+S')
+    expect(map.zenWeek).toBe('Ctrl+Shift+S')
     expect(map.snip).toBe('')
+  })
+})
+
+describe('snip rename', () => {
+  it('allows a plain name and says why another can’t be used', async () => {
+    const { snipRenameProblem } = await import('../shared/snip')
+    expect(snipRenameProblem('Question 3 answers')).toBeNull()
+    expect(snipRenameProblem('')).toBe('Type a name.')
+    expect(snipRenameProblem('a/b')).toMatch(/can’t have/)
+    expect(snipRenameProblem('ends.')).toMatch(/dot or a space/)
+    expect(snipRenameProblem('CON')).toMatch(/Windows/)
   })
 })

@@ -50,7 +50,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   timeSpent.ts     planned and actual time per name of block over a day, week or month (countedClasses: the blocks as it counts them)
   year.ts          the Year view: months, each day's blocks as dashes, and the overview tiles' facts
   fileSort.ts      the Category screen's search (every word, any order, no case or accents) and file order
-  snip.ts          snip names ("<file>.MM.DD.YY.png", then " (2)"), the box in captured pixels, the snip key as an accelerator (Ctrl or Alt required)
+  snip.ts          snip names ("<file>.MM.DD.YY.png", then " (2)"), the box in captured pixels, the snip key as an accelerator (Ctrl or Alt, not both)
   clock.ts         how the app tells the time, set from settings in each process (applyClock): 12/24-hour labels (timeLabel, hourLabel), the time zone's clock (clockNow, wallDate: Dates whose local fields are that zone's clock; instantAt for stored ticks) and the first day of the week (weekdayOrder; weekPlace/weekdayAt in week.ts)
 /tests             vitest + playwright
 ```

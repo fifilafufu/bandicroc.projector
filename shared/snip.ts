@@ -30,13 +30,15 @@ export function snipFileName(base: string, date: string, taken: string[]): strin
 
 /**
  * A shortcut as kept in settings ("Ctrl+Alt+S", "Alt+Left", "+") written as an Electron accelerator for a key that
- * works over every program. Null for no key, or one without Ctrl or Alt, which would take that key from every program.
+ * works over every program. Null for no key, one without Ctrl or Alt (it would take that key from every program), or
+ * one with both (AltGr).
  */
 export function snipAccelerator(key: string): string | null {
   if (!key) return null
   const parts = key.endsWith('++') ? [...key.slice(0, -2).split('+'), '+'] : key.split('+')
   const main = parts.pop()!
-  if (!parts.includes('Ctrl') && !parts.includes('Alt')) return null
+  // Ctrl or Alt, not both: Ctrl+Alt is AltGr, which types letters such as ś.
+  if (parts.includes('Ctrl') === parts.includes('Alt')) return null
   return [...parts, main === '+' ? 'Plus' : main].join('+')
 }
 
@@ -61,4 +63,21 @@ export function snipCrop(box: SnipBox, image: { width: number; height: number })
   const bottom = Math.min(image.height, Math.round((box.y + box.height) * sy))
   if (right - left < 3 || bottom - top < 3) return null
   return { x: left, y: top, width: right - left, height: bottom - top }
+}
+
+/** What the pop-up after a snip shows: the file, its name and a small picture of it (a data URL). */
+export interface SnipCardInfo {
+  path: string
+  name: string
+  thumb: string
+}
+
+/** Why a snip can't be renamed to this (without .png), or null when it can. */
+export function snipRenameProblem(name: string): string | null {
+  if (!name) return 'Type a name.'
+  if (/[<>:"/\\|?*\u0000-\u001f]/.test(name)) return 'A name can’t have any of \\ / : * ? " < > |'
+  if (/[. ]$/.test(name)) return 'A name can’t end with a dot or a space.'
+  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name)) return 'Windows keeps that name for itself.'
+  if (name.length > 200) return 'That name is too long.'
+  return null
 }
