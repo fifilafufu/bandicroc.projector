@@ -3822,28 +3822,17 @@ button.class-state.done:hover {
 .zen-column {
   isolation: isolate;
 }
-/* Where the now line crosses a block: an outline of the block's own colour round it (2px above and below), over the
-   block's text and breaks, so small text it can't hide doesn't clutter the line, and the outline changes with each
-   block it passes. At the now row, measured from the block's own top; a block it doesn't cross clips it away. */
+/* Where the now line crosses a block: an empty 6px strip at the now row (the line and 2px each side), measured from
+   the block's own top, that BlockBody.tsx reads to move the name under the line and hide a time it crosses. Nothing is
+   drawn: the line itself is on top of everything (.week-now). */
 .has-now .block::before {
   content: '';
   position: absolute;
-  left: -3px;
+  left: 0;
   right: 0;
   top: calc((var(--now-row) - var(--block-top)) * var(--week-row-height) - 3px);
   height: 6px;
-  background: var(--block-color);
-  z-index: 3;
   pointer-events: none;
-}
-.has-now .block.past::before {
-  background: color-mix(in srgb, var(--block-color) 45%, var(--surface));
-}
-.has-now .block.one-time:not(.past)::before {
-  background: color-mix(in srgb, var(--block-color) 55%, var(--surface));
-}
-.has-now .block.cancelled::before {
-  background: color-mix(in srgb, var(--block-color) 10%, var(--surface));
 }
 /* A time the now line passes through is left out, rather than cut in half by the band (names stay). */
 .block [data-under-now] {

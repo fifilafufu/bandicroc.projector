@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 /** Sent on the window when the calendar's now line moves (WeekGrid, ZenDay). */
 export const NOW_MOVED = 'bandicroc-now-moved'
 
-/** How tall the now line's outline is in a block (the 2px line and 2px each side; `.has-now .block::before`). */
+/** The strip round the now line kept clear of a block's name (the 2px line and 2px each side; `.has-now .block::before`). */
 const NOW_BAND = 6
 
 const FULL = '0'
@@ -81,8 +81,8 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       }
     }
     settle()
-    // The now line's outline crossing the name: when there is room, the name, time and tick circle move down to just
-    // under it, so the line never cuts through the name; with no room they stay and the outline covers what it crosses.
+    // The now line crossing the name: when there is room, the name, time and tick circle move down to just under it, so
+    // the line never cuts through the name; with no room they stay where they are.
     const title = el.querySelector('.block-title')?.getBoundingClientRect()
     if (!Number.isNaN(nowBand) && title && title.height > 0) {
       const bandTop = box.top + block.clientTop + nowBand
@@ -106,7 +106,7 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       const label = b.querySelector('.block-break-label')?.getBoundingClientRect()
       if (label && text.some((t) => overlaps(t, label))) b.dataset.covered = 'full'
     }
-    // The time the now line's band passes through is left out (the name and tick circle stay) (the band is 6px: the line and 2px each side).
+    // The time the now line's band passes through is left out (the name and tick circle stay) (the strip is 6px: the line and 2px each side).
     for (const part of block.querySelectorAll<HTMLElement>(':scope > .block-body .block-time')) {
       delete part.dataset.underNow
       if (Number.isNaN(nowBand)) continue
