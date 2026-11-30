@@ -3822,16 +3822,16 @@ button.class-state.done:hover {
 .zen-column {
   isolation: isolate;
 }
-/* Where the now line crosses a block: a band of the block's own colour round it (3px above and below), over the
-   block's text and breaks, so the line has an outline that changes with each block it passes. At the now row,
-   measured from the block's own top; a block it doesn't cross clips it away. */
+/* Where the now line crosses a block: an outline of the block's own colour round it (2px above and below), over the
+   block's text and breaks, so small text it can't hide doesn't clutter the line, and the outline changes with each
+   block it passes. At the now row, measured from the block's own top; a block it doesn't cross clips it away. */
 .has-now .block::before {
   content: '';
   position: absolute;
   left: -3px;
   right: 0;
-  top: calc((var(--now-row) - var(--block-top)) * var(--week-row-height) - 4px);
-  height: 8px;
+  top: calc((var(--now-row) - var(--block-top)) * var(--week-row-height) - 3px);
+  height: 6px;
   background: var(--block-color);
   z-index: 3;
   pointer-events: none;
