@@ -16,6 +16,12 @@ const open = new Map<number, { win: BrowserWindow; rec: Popout }>()
 /** The main window is closing: windows closed now stay on the list, to open again next time. */
 let quitting = false
 
+/** The file shown in this window, when it's a file's own window. */
+export function popoutFileOf(win: BrowserWindow): string | null {
+  for (const o of open.values()) if (o.win === win) return o.rec.path
+  return null
+}
+
 const listNow = (): Popout[] => [...open.values()].map((o) => o.rec)
 const save = (): Promise<unknown> => updateSettings({ popouts: listNow() }).catch(() => undefined)
 const tellMain = (): void => {

@@ -31,6 +31,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   appFolder.ts     the app folder ("Bandicroc Projector"): where it is, each main folder's name in it, moving it, moving old "My notes" in
   exportFolder.ts  where plan, presets, goals, theme and all-settings files start (their own folder in Import-export settings)
   backup.ts        the all-settings file: export, pick, bring in the ticked parts and restart
+  snip.ts          the snip key (`globalShortcut`, only while the app runs): captures every screen (`desktopCapturer`), the dimmed overlay windows (a data: page with snipPreload.ts as its only bridge, `snip:done`/`snip:cancel`), cuts the box, saves it in Screenshots and writes picture + path to the clipboard; sends `snip:saved` (the path) to every window
 /src (UI, React)
   app/             routing between screens and file tabs (every tab's viewer stays mounted, hidden ones `visibility: hidden` and inert), global keyboard shortcuts; Solo.tsx: a file's own window (main.tsx shows it for `?popout`); pane.ts: which tab is on screen, so hidden viewers hear no keys and can bring themselves forward; dayClock.ts: the dev Test time and date (tickStamp stamps ticks with it), chime.ts: the notification sound
   calendar/        Week (WeekGrid, WeekBlock), Month, Year and Zen views, the block, key date, files and time dialogs, presets and starter sets; PassedNet.tsx: the passed-time net over the grid and blocks; useOpenOnDouble.ts: a click opens a block's details, a double-click its link or first file; pixel/ and aero/: the zen scenes
@@ -49,6 +50,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   timeSpent.ts     planned and actual time per name of block over a day, week or month (countedClasses: the blocks as it counts them)
   year.ts          the Year view: months, each day's blocks as dashes, and the overview tiles' facts
   fileSort.ts      the Category screen's search (every word, any order, no case or accents) and file order
+  snip.ts          snip names ("<file>.MM.DD.YY.png", then " (2)"), the box in captured pixels, the snip key as an accelerator (Ctrl or Alt required)
   clock.ts         how the app tells the time, set from settings in each process (applyClock): 12/24-hour labels (timeLabel, hourLabel), the time zone's clock (clockNow, wallDate: Dates whose local fields are that zone's clock; instantAt for stored ticks) and the first day of the week (weekdayOrder; weekPlace/weekdayAt in week.ts)
 /tests             vitest + playwright
 ```

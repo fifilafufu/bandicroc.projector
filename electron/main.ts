@@ -23,6 +23,8 @@ import { keepWindowState, restoreWindow } from './windowState'
 import appIcon from '../build/icon.ico?asset'
 import { registerPopoutIpc, startPopouts } from './popouts'
 import { applyClock } from '../shared/clock'
+import { setSnipKey, startSnips } from './snip'
+import { cleanShortcuts } from '../shared/shortcuts'
 
 // The theme, read when the window starts and after every change to it.
 let theme = { id: 'classic', saved: [] as Theme[], palette: 'Classic', scene: 'forest' as ZenScene, nights: 'crisp' as ZenNights, mode: 'system' as ThemeMode, latitude: 50, zenTheme: false, gloss: false }
@@ -226,6 +228,7 @@ function registerIpc(): void {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) for (const win of BrowserWindow.getAllWindows()) win.webContents.setZoomFactor(clampUiScale(settings.uiScale))
     if (THEME_SETTINGS.some((key) => patch[key] !== undefined)) await updateTheme()
+    if (patch.shortcuts !== undefined) setSnipKey(cleanShortcuts(settings.shortcuts).snip)
     tellOthers(e.sender, 'settings:changed', patch)
     return settings
   })
@@ -421,6 +424,10 @@ app.whenReady().then(async () => {
   registerFileProtocol()
   registerThemeProtocol()
   createWindow()
+  startSnips()
+  await loadSettings()
+    .then((s) => setSnipKey(cleanShortcuts(s.shortcuts).snip))
+    .catch(() => {})
   startReminders()
   followTheClock()
   app.on('activate', () => {

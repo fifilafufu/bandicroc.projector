@@ -3,12 +3,12 @@
 The shared visual system every screen is built from. Exact per-screen details (Calendar, Zen, Viewer, Settings, tours, time-of-day timings) are in `docs/visuals-screens.md`; read its section before changing that screen.
 
 ## Cohesion and customisation
-- The app must feel like one tool on every theme. Every colour comes from the theme tokens (or the block palette on the Calendar); no hard-coded colours except the white Word pages and the zen scene art
+- The app must feel like one tool on every theme. Every colour comes from the theme tokens (or the block palette on the Calendar); no hard-coded colours except the white Word pages, the zen scene art and the snip overlay
 - New UI reuses the primitives below (card, button, input, chip, popover, dialog, section rows) with their sizes and radii; no one-off styles
 - Everything a theme can set (4 colours, fonts, radius, overlay style, accent following the palette, time of day) must reach every new part of the UI. Check new UI on a dark, a light and a day theme
 
 ## Overall feel
-Calm, compact desktop tool. Flat surfaces with 1px borders, no heavy shadows or gradients. Rounded cards on a slightly darker background. 14px base type, line-height 1.45, tabular figures for numbers. One accent colour, only for primary buttons, selected states and focus rings: the theme's own, or the calendar palette's with "Accent follows the calendar palette" on (Classic). UI chrome is not text-selectable; PDF text in the viewer is. The one exception to flat is a theme with the gloss finish (Aero).
+Calm, compact desktop tool. Flat surfaces, 1px borders, no heavy shadows or gradients. Rounded cards on a slightly darker background. 14px base type, line-height 1.45, tabular figures for numbers. One accent colour, only for primary buttons, selected states and focus rings: the theme's own, or the calendar palette's with "Accent follows the calendar palette" on (Classic). UI chrome is not text-selectable; PDF text in the viewer is. The one exception to flat is a theme with the gloss finish (Aero).
 
 ## Themes
 Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), palettes and their accents in `shared/colors.ts`, fallback tokens in `src/theme/tokens.css`.

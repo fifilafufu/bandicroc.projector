@@ -31,7 +31,7 @@ export default defineConfig({
     build: { rollupOptions: { input: resolve(__dirname, 'electron/main.ts') } }
   },
   preload: {
-    build: { rollupOptions: { input: resolve(__dirname, 'electron/preload.ts') } }
+    build: { rollupOptions: { input: { preload: resolve(__dirname, 'electron/preload.ts'), snipPreload: resolve(__dirname, 'electron/snipPreload.ts') } } }
   },
   renderer: {
     root: 'src',

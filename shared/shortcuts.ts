@@ -14,7 +14,8 @@ export const SHORTCUT_ACTIONS = [
   { id: 'rotate', name: 'Turn the image a quarter to the right', where: 'Viewer (images)', key: 'R' },
   { id: 'fileCalendar', name: 'Switch between the file and the Calendar', where: 'Viewer, calendar', key: 'C' },
   { id: 'nextTab', name: 'Next file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Tab', also: ['Ctrl+PageDown'] },
-  { id: 'prevTab', name: 'Previous file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Shift+Tab', also: ['Ctrl+PageUp'] }
+  { id: 'prevTab', name: 'Previous file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Shift+Tab', also: ['Ctrl+PageUp'] },
+  { id: 'snip', name: 'Snip a part of the screen', where: 'Over every program while the app is open (needs Ctrl or Alt)', key: 'Ctrl+Alt+S' }
 ] as const
 
 export type ShortcutId = (typeof SHORTCUT_ACTIONS)[number]['id']
@@ -59,6 +60,11 @@ const action = (id: ShortcutId) => SHORTCUT_ACTIONS.find((a) => a.id === id)!
 export function fixedReason(key: string): string | null {
   return FIXED[key] ?? null
 }
+
+/** The snip key works over every program, so it must have Ctrl or Alt: a plain key would be taken from all of them. */
+const ANYWHERE: readonly string[] = ['snip']
+const hasModifier = (key: string): boolean => /^(Ctrl|Alt)\+|\+(Ctrl|Alt)\+/.test(key)
+const fitsAction = (id: string, key: string): boolean => !key || !ANYWHERE.includes(id) || hasModifier(key)
 
 interface KeyPress {
   key: string
@@ -120,6 +126,7 @@ export const releasesShortcut = (map: ShortcutMap, id: ShortcutId, e: KeyPress):
 export function assignShortcut(map: ShortcutMap, id: ShortcutId, key: string): { map: ShortcutMap } | { conflict: ShortcutId } | { fixed: string } {
   const fixed = fixedReason(key)
   if (fixed) return { fixed }
+  if (!fitsAction(id, key)) return { fixed: 'It works over every program, so it needs Ctrl or Alt.' }
   const conflict = usedBy(map, key, id)
   if (conflict) return { conflict }
   return { map: { ...map, [id]: key } }
@@ -128,7 +135,8 @@ export function assignShortcut(map: ShortcutMap, id: ShortcutId, key: string): {
 /** Gives `id` the key, and the action that had it gets the key `id` had. */
 export function swapShortcut(map: ShortcutMap, id: ShortcutId, key: string): ShortcutMap {
   const other = usedBy(map, key, id)
-  return other ? { ...map, [id]: key, [other]: map[id] } : { ...map, [id]: key }
+  // The snip key never gets a key without Ctrl or Alt in a swap: it's left without one instead.
+  return other ? { ...map, [id]: key, [other]: fitsAction(other, map[id]) ? map[id] : '' } : { ...map, [id]: key }
 }
 
 /** Keys that can be used, whatever is in the settings file: missing or broken ones are the default, and no key does two things. */
@@ -138,7 +146,7 @@ export function cleanShortcuts(value: unknown): ShortcutMap {
   // All at once, so keys that were swapped stay swapped.
   const changed = SHORTCUT_ACTIONS.map((a) => a.id).filter((id) => {
     const key = saved[id]
-    return typeof key === 'string' && key !== map[id] && (key === '' || !fixedReason(key))
+    return typeof key === 'string' && key !== map[id] && (key === '' || (!fixedReason(key) && fitsAction(id, key)))
   })
   for (const id of changed) map[id] = saved[id] as string
   // A changed key that another action also has goes back to its default, or to none if that's taken too.

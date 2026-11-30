@@ -79,6 +79,9 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Accent follows the calendar palette (Classic): the accent is grey with an all-colour palette, the complement with a one-family palette
 - Shortcuts: striped rows of name, where (muted) and key on a monospace button; clicking shows "Press a key…"; a taken key offers Swap or Cancel; a fixed key says why; changed rows get Reset, Reset all at the top
 
+## Snip overlay
+Neutral, not themed, as it lies over other programs (like Windows' own snipping): the whole screen dimmed with black at 35%, the dragged box clear with a 1px white outline and a thin dark line around it, its size in pixels in a small dark label above it (11.5px, tabular figures), and a dark pill at the top centre "Drag over what to snip · Esc cancels" (12.5px, Segoe UI) that hides while dragging. Crosshair cursor.
+
 ## Aero (gloss finish)
 - A vivid blue sky behind everything (the accent made deeper, darkest at the bottom left), with a bright burst and rays in the top right corner, a wide silk ribbon looping down the left side and silk ribbons (bright edges, see-through middle) sweeping across the bottom, thin streaks of light, specks of light and a few twinkles
 - See-through glass cards (surface 66%) and dialogs with a shine streak, in a thick light frame (the zen card too, around its scene; its glass bar clips its own blur to the top corners); glass calendar columns
