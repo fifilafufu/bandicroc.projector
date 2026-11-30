@@ -47,6 +47,20 @@ describe('slideFiles', () => {
     ])
   })
 
+  it('cancelling a missed class slides the files of later missed classes too, so the order stays', () => {
+    const b = block()
+    const records: ClassRecord[] = [
+      { blockId: 'b', date: '2026-10-22', files: ['Geo\\1.pdf'] },
+      { blockId: 'b', date: '2026-10-29', files: ['Geo\\2.pdf'] },
+      { blockId: 'b', date: '2026-11-05', files: ['Geo\\3.pdf'] }
+    ]
+    expect(onClasses(cancel(b, records, '2026-10-22'))).toEqual([
+      ['2026-10-29', ['Geo\\1.pdf']],
+      ['2026-11-05', ['Geo\\2.pdf']],
+      ['2026-11-12', ['Geo\\3.pdf']]
+    ])
+  })
+
   it('keeps several files per class together', () => {
     const b = block({ perClass: 2 })
     const start = assignFiles([b], [], WEEKENDS, b, files(4), TODAY)

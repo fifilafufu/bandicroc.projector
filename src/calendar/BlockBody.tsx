@@ -91,8 +91,8 @@ export function BlockBody({ children }: { children: React.ReactNode }) {
       const label = b.querySelector('.block-break-label')?.getBoundingClientRect()
       if (label && text.some((t) => overlaps(t, label))) b.dataset.covered = 'full'
     }
-    // The name, time or tick circle the now line's band passes through is left out (the band is 8px: the line and 3px each side).
-    for (const part of block.querySelectorAll<HTMLElement>(':scope > .block-body .block-title, :scope > .block-body .block-time, :scope > .progress-circle')) {
+    // The time the now line's band passes through is left out (the name and tick circle stay) (the band is 8px: the line and 3px each side).
+    for (const part of block.querySelectorAll<HTMLElement>(':scope > .block-body .block-time')) {
       delete part.dataset.underNow
       if (Number.isNaN(nowBand)) continue
       const r = part.getBoundingClientRect()

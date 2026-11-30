@@ -168,8 +168,8 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     },
 
     /** The next state of a class's circle: not started, started, done. */
-    advance(item: CalendarClass) {
-      changeClasses(advanceClass(classes, item, tickStamp()))
+    advance(item: CalendarClass, stamp = tickStamp()) {
+      changeClasses(advanceClass(classes, item, stamp))
     },
     /** The choice on the circle of a class that is over. */
     late(item: CalendarClass, choice: LateChoice) {

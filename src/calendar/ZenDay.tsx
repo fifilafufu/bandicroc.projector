@@ -5,7 +5,7 @@ import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, s
 import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
-import { dayKey, dayLabel } from '../../shared/lessons'
+import { dayKey, dayLabel, nextProgress } from '../../shared/lessons'
 import type { Goal, Settings, TimeBlock, ZenScene, ZenZoom } from '../../shared/types'
 import { hourLabel, hourMarks, weekDays } from '../../shared/week'
 import { moonSky } from '../../shared/moon'
@@ -408,6 +408,11 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
           marked={countsAsLesson(details.block, presets)}
           now={now}
           onClose={() => setDetails(null)}
+          onAdvance={() => {
+            const stamp = tickStamp()
+            changeClasses(advanceClass(classes, details, stamp))
+            setDetails({ ...details, ...nextProgress(details, stamp) })
+          }}
           onTimes={(from, to) => {
             changeClasses(lateClass(classes, details, { kind: 'times', from, to }))
             setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })

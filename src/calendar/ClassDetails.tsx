@@ -11,6 +11,8 @@ import { DidTimes } from './DidTimes'
 import type { ClassLink } from '../../shared/types'
 
 const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', started: 'Started', done: 'Done' }
+/** What a click on the state pill does, as the tick circle. */
+const NEXT: Record<ProgressState, string> = { 'not-started': 'Click to mark it started', started: 'Click to mark it done', done: 'Click to set it back to not started' }
 
 /** 2h 45 min, 1h, 30 min. */
 function lengthLabel(minutes: number): string {
@@ -28,6 +30,7 @@ export function ClassDetails({
   onClose,
   onTimes,
   onBringBack,
+  onAdvance,
   inside = []
 }: {
   item: CalendarClass
@@ -41,6 +44,8 @@ export function ClassDetails({
   onTimes?: (from: number, to: number) => void
   /** Takes back the cancelling of a cancelled block. */
   onBringBack?: () => void
+  /** The state pill as the tick circle: not started, started, done, and back. */
+  onAdvance?: () => void
 }) {
   const [changing, setChanging] = useState(false)
   const did = marked && !item.cancelled ? didTimes(item) : null
@@ -62,7 +67,14 @@ export function ClassDetails({
         {(topic || state) && (
           <div className="class-head">
             {topic && <p className="class-topic">{topic}</p>}
-            {state && <span className={`class-state ${state}`}>{state === 'cancelled' ? 'Cancelled' : STATES[state]}</span>}
+            {state === 'cancelled' && <span className="class-state cancelled">Cancelled</span>}
+            {state && state !== 'cancelled' && (onAdvance ? (
+              <button type="button" className={`class-state ${state}`} onClick={onAdvance} title={NEXT[state]}>
+                {STATES[state]}
+              </button>
+            ) : (
+              <span className={`class-state ${state}`}>{STATES[state]}</span>
+            ))}
           </div>
         )}
 

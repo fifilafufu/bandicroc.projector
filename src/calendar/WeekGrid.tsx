@@ -8,7 +8,7 @@ import { clamp, countsAsLesson, showsAsBreak, shownTitle, DAY_MINUTES, DRAG_STEP
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
-import { dayKey, dayLabel } from '../../shared/lessons'
+import { dayKey, dayLabel, nextProgress } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
 import { addWeeks, hourLabel, hourMarks, weekDays, weekdayAt, weekLabel, weekPlace, weekTitle, type TimeRange } from '../../shared/week'
 import { BackIcon, FileIcon, ForwardIcon, PencilIcon, TrashIcon, UndoIcon } from '../components/icons'
@@ -37,7 +37,7 @@ import { useBlocks } from './useBlocks'
 import { shifted, useWeekDrag, type Drag, type Span } from './useWeekDrag'
 import { PassedNet } from './PassedNet'
 import { WeekBlock } from './WeekBlock'
-import { useNow, useTestClock } from '../app/dayClock'
+import { tickStamp, useNow, useTestClock } from '../app/dayClock'
 import { clockNow } from '../../shared/clock'
 import { TestClock } from './TestClock'
 import { Tour } from '../tour/Tour'
@@ -882,6 +882,11 @@ export function WeekGrid({
           marked={countsAsLesson(details.block, presets)}
           now={now}
           onClose={() => setDetails(null)}
+          onAdvance={() => {
+            const stamp = tickStamp()
+            edits?.advance(details, stamp)
+            setDetails({ ...details, ...nextProgress(details, stamp) })
+          }}
           onTimes={(from, to) => {
             edits?.setTimes(details, from, to)
             setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })
