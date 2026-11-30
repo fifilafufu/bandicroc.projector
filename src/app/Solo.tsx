@@ -13,6 +13,7 @@ import { documentTheme, type DocColors } from '../../shared/docTheme'
 import { cleanLatitude } from '../../shared/sun'
 import { useDayMinute } from './dayClock'
 import { useWindowsDark } from './useWindowsDark'
+import { CopyMenu } from './CopyMenu'
 
 /**
  * A file pulled out of the tabs into a window of its own: only the file, with Back to tabs and the pin that keeps the
@@ -118,6 +119,7 @@ export function Solo() {
           <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} onColors={settings.docTheme ? setDocColors : undefined} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} signWork={settings.signWork} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} rotation={settings.imageRotation[file.path.toLowerCase()]} onRotate={(turn) => void save({ imageRotation: turned(settings.imageRotation, file.path, turn) })} />
         )}
       </div>
+      <CopyMenu />
     </div>
   )
 }

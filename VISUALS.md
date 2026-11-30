@@ -3,7 +3,7 @@
 The shared visual system every screen is built from. Exact per-screen details (Calendar, Zen, Viewer, Settings, tours, time-of-day timings) are in `docs/visuals-screens.md`; read its section before changing that screen.
 
 ## Cohesion and customisation
-- The app must feel like one tool on every theme. Every colour comes from the theme tokens (or the block palette on the Calendar); no hard-coded colours except the white Word pages, the zen scene art and the snip overlay
+- The app must feel like one tool on every theme. Every colour comes from the theme tokens (or the block palette on the Calendar); no hard-coded colours except white pages (with PDF selection and find marks), zen scene art and the snip overlay
 - New UI reuses the primitives below (card, button, input, chip, popover, dialog, section rows) with their sizes and radii; no one-off styles
 - Everything a theme can set (4 colours, fonts, radius, overlay style, accent following the palette, time of day) must reach every new part of the UI. Check new UI on a dark, a light and a day theme
 
@@ -18,7 +18,6 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Radius R (0–24, default 10): xs R-4, sm R-2, lg R+4. Cards lg, buttons and inputs sm, chips xs
 - Selected state: accent 24% over surface-2, accent border, accent-text
 - Marked (a high-priority key date pill, a new preset on import): accent 14% over surface-2, edge accent 65% toward border, text colour; never a bare thin line
-- Applied before first paint (`cmtheme://local/theme.css`), so there's no flash of default colours; the live sheet then replaces it
 - Follows the time of day: light themes can fade to a night version on the sun clock (`shared/sun.ts`), text always ≥ 7:1 (timings in `docs/visuals-screens.md`)
 - Fonts, bundled as woff2 (400/600/700): System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display
 

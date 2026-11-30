@@ -1429,6 +1429,7 @@ button.card {
   --min-font-size: 1;
   --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
   --min-font-size-inv: calc(1 / var(--min-font-size));
+  --select-shift: 0.085;
 }
 .textLayer :is(span, br) {
   position: absolute;
@@ -1445,7 +1446,9 @@ button.card {
   font-size: calc(var(--text-scale-factor) * var(--font-height));
   --scale-x: 1;
   --rotate: 0deg;
-  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  /* pdf.js lines the spans up by the fallback font's ascent, which puts the selection's band a little high: room
+     above the tall letters while g, p and y touch its bottom. This moves it down so the room is even. */
+  transform: rotate(var(--rotate)) translateY(calc(var(--select-shift) * 1em * var(--min-font-size-inv))) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
 }
 .textLayer .markedContent {
   display: contents;
@@ -1483,6 +1486,50 @@ button.card {
 }
 .textLayer.selecting .endOfContent {
   top: 0;
+}
+
+/* Ctrl+F finds on a PDF page: under the text layer, multiplied into the white page so the letters stay dark.
+   Like the selection blue, they are page colours (yellow, the one the arrows are on orange), not theme colours:
+   an accent can be grey or pale and vanish on white. */
+.pdf-finds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.pdf-find {
+  position: absolute;
+  border-radius: 2px;
+  background: rgba(255, 214, 0, 0.5);
+}
+.pdf-find.current {
+  background: rgba(255, 145, 0, 0.75);
+  box-shadow: 0 0 0 2px rgba(255, 120, 0, 0.9);
+}
+
+/* Ctrl+F box in a PDF: top right of the pages, the same overlay as the viewer toolbar. */
+.find-bar {
+  position: absolute;
+  top: 12px;
+  right: 22px;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+.find-bar .find-box {
+  flex: none;
+  width: 220px;
+  margin: 0 4px 0 0;
+}
+.find-count {
+  min-width: 64px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  text-align: center;
 }
 
 /* Spinner: 16px ring, accent top. */
@@ -2361,6 +2408,16 @@ button.home-calendar {
 .late-menu > button:hover,
 .late-menu > button:focus-visible {
   background: var(--surface-2);
+}
+/* Right-click on selected text (src/app/CopyMenu.tsx): Copy, with its key on the right. */
+.copy-menu {
+  min-width: 150px;
+}
+.copy-menu .menu-key {
+  margin-left: auto;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 /* A heading inside a popover menu, and the column for the tick of the chosen item (src/calendar/ZenHideMenu.tsx). */
 .late-menu .menu-label {

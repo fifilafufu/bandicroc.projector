@@ -1,7 +1,9 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { TextLayer, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { pdfLinks, type PdfLink } from './pdfLinks'
+import type { PageFind } from './pdfFind'
+import { pageText } from './pdfText'
 import type { Mark, Pen } from '../annotate/model'
 import type { MarkEdits } from '../annotate/useAnnotations'
 import { MAX_CANVAS_PIXELS } from './pdf'
@@ -26,13 +28,24 @@ interface Props {
   pen: Pen | null
   edits: MarkEdits
   selectedId: string | null
+  /** Ctrl+F finds on this page. */
+  finds?: PageFind[]
+}
+
+/** A find drawn on the page, in % of the page so it follows the zoom. */
+interface FindBox {
+  left: number
+  top: number
+  width: number
+  height: number
+  current: boolean
 }
 
 /**
  * One PDF page: a canvas drawn at screen resolution plus pdf.js's invisible text layer on top for selecting text.
  * While a new zoom level is drawing, the previous canvas stays visible, stretched to the new size.
  */
-export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, edits, selectedId }: Props) {
+export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, edits, selectedId, finds }: Props) {
   const canvasHolder = useRef<HTMLDivElement>(null)
   const textHolder = useRef<HTMLDivElement>(null)
   const textLayer = useRef<TextLayer | null>(null)
@@ -41,6 +54,9 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
   const [hasText, setHasText] = useState<boolean | null>(null)
   // The page's links (web links and links to another page), read once the page is near the screen.
   const [links, setLinks] = useState<PdfLink[]>([])
+  // Goes up each time the text layer has been built, so the finds are measured again on the new spans.
+  const [layerBuilt, setLayerBuilt] = useState(0)
+  const [findBoxes, setFindBoxes] = useState<FindBox[]>([])
   const scale = zoom * CSS_UNITS
   const pixelRatio = usePixelRatio()
 
@@ -89,11 +105,11 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     if (!active) return
     const container = textHolder.current!
     let cancelled = false
-    doc
-      .getPage(index + 1)
-      .then((page) => {
+    // The page's text with touching pieces joined, so a word whose Polish letters come from another font is one span.
+    Promise.all([doc.getPage(index + 1), pageText(doc, index)])
+      .then(([page, text]) => {
         if (cancelled) return
-        const layer = new TextLayer({ textContentSource: page.streamTextContent(), container, viewport: page.getViewport({ scale }) })
+        const layer = new TextLayer({ textContentSource: text, container, viewport: page.getViewport({ scale }) })
         textLayer.current = layer
         return layer.render().then(() => {
           if (cancelled) return
@@ -102,6 +118,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
           const end = document.createElement('div')
           end.className = 'endOfContent'
           container.append(end)
+          setLayerBuilt((n) => n + 1)
         })
       })
       .catch(() => {
@@ -116,6 +133,34 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
     }
     // `scale` is left out on purpose: a zoom change must not rebuild the layer.
   }, [doc, index, active])
+
+  // Measure the finds on the text layer's spans; stored in % of the page, so zooming doesn't need a new measure.
+  useLayoutEffect(() => {
+    const layer = textLayer.current
+    const page = textHolder.current?.parentElement
+    if (!active || !finds?.length || !layer || !page) return setFindBoxes([])
+    const pr = page.getBoundingClientRect()
+    const out: FindBox[] = []
+    for (const find of finds) {
+      for (const part of find.parts) {
+        const node = layer.textDivs[part.item]?.firstChild
+        if (!(node instanceof Text)) continue
+        const range = document.createRange()
+        range.setStart(node, Math.min(part.from, node.length))
+        range.setEnd(node, Math.min(part.to, node.length))
+        for (const r of range.getClientRects()) {
+          out.push({
+            left: ((r.left - pr.left) / pr.width) * 100,
+            top: ((r.top - pr.top) / pr.height) * 100,
+            width: (r.width / pr.width) * 100,
+            height: (r.height / pr.height) * 100,
+            current: find.current
+          })
+        }
+      }
+    }
+    setFindBoxes(out)
+  }, [finds, layerBuilt, active])
 
   useEffect(() => {
     if (!active) return
@@ -180,6 +225,13 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
       }
     >
       <div ref={canvasHolder} className="pdf-canvas" />
+      {findBoxes.length > 0 && (
+        <div className="pdf-finds" aria-hidden="true">
+          {findBoxes.map((b, i) => (
+            <div key={i} className={`pdf-find${b.current ? ' current' : ''}`} style={{ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` }} />
+          ))}
+        </div>
+      )}
       <div ref={textHolder} className="textLayer" onPointerDown={onPointerDown} />
       {active && !pen && links.length > 0 && (
         <div className="pdf-links">

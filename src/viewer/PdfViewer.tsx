@@ -14,6 +14,9 @@ import { MinusIcon, PlusIcon, SidebarIcon } from '../components/icons'
 import { openPdf } from './pdf'
 import { PdfPage } from './PdfPage'
 import { PdfThumbnails } from './PdfThumbnails'
+import { FindBar } from './FindBar'
+import { MAX_FINDS, findInPage, findPattern, type FindHit, type PageFind } from './pdfFind'
+import { pageText, textItems } from './pdfText'
 import { autoZoom, layoutPages, pageAt, pagesInView } from './pdfLayout'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type Size } from './zoom'
@@ -30,6 +33,15 @@ interface Anchor {
   px: number
   py: number
 }
+
+/** A Ctrl+F find, with the top left of its first letter on its page (PDF points, top-down) to scroll to. */
+interface Hit extends FindHit {
+  x: number
+  y: number
+}
+
+/** Pages read between updates of the find count while Ctrl+F works through a long file. */
+const FIND_BATCH = 8
 
 interface Props {
   file: FileEntry
@@ -115,6 +127,8 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
   const layout = useMemo(() => layoutPages(sizes, zoom ?? 1), [sizes, zoom])
   const layoutRef = useRef(layout)
   layoutRef.current = layout
+  const sizesRef = useRef(sizes)
+  sizesRef.current = sizes
   const columnWidth = Math.max(layout.width, stage.width)
   const pageLeft = (i: number) => Math.floor((columnWidth - layout.boxes[i].width) / 2)
 
@@ -192,7 +206,21 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
 
   // Keys from Settings: zoom in and out, fit, actual size. Arrows, Page Up/Down, Home/End scroll natively.
   useWindowKeys((e) => {
-    if (zoom === null || isTyping(e)) return
+    if (zoom === null) return
+    // Ctrl+F opens the find box (with the selected words in it, if any); F3 and Shift+F3 step through the finds.
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f' && !dialogOpen()) {
+      e.preventDefault()
+      const selected = window.getSelection()?.toString().trim().replace(/\s+/g, ' ') ?? ''
+      const picked = selected.length <= 100 && scrollRef.current?.contains(window.getSelection()?.anchorNode ?? null) ? selected : ''
+      setFind((f) => ({ open: true, query: picked || f.query, focus: f.focus + 1 }))
+      return
+    }
+    if (e.key === 'F3' && find.open) {
+      e.preventDefault()
+      stepFind(e.shiftKey ? -1 : 1)
+      return
+    }
+    if (isTyping(e)) return
     const actions: [ShortcutId, () => void][] = [
       ['zoomIn', () => zoomBy(ZOOM_STEP)],
       ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
@@ -206,10 +234,111 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     }
   })
 
+  // Esc closes the find box first, before it would go back from the file.
+  useWindowKeys(
+    (e) => {
+      if (e.key !== 'Escape' || !find.open || dialogOpen()) return
+      e.stopPropagation()
+      closeFind()
+    },
+    { capture: true }
+  )
+
   // Arrow keys and Page Up/Down work as soon as the PDF opens.
   useEffect(() => {
     if (doc) scrollRef.current?.focus({ preventScroll: true })
   }, [doc])
+
+  // Ctrl+F: the search, its finds across the file, and the one the arrows are on.
+  const [find, setFind] = useState({ open: false, query: '', focus: 0 })
+  const [hits, setHits] = useState<Hit[]>([])
+  const [hitIndex, setHitIndex] = useState(0)
+  const [searching, setSearching] = useState(false)
+  const currentPageRef = useRef(1)
+
+  /** Scrolls a find into view, unless it's already well on screen. */
+  const showHit = useCallback((hit: Hit) => {
+    const el = scrollRef.current
+    const { boxes, width } = layoutRef.current
+    const box = boxes[hit.page]
+    const size = sizesRef.current[hit.page]
+    if (!el || !box || !size) return
+    const s = box.height / size.height
+    const top = box.top + hit.y * s
+    if (top < el.scrollTop + 40 || top > el.scrollTop + el.clientHeight - 80) el.scrollTop = top - el.clientHeight / 3
+    const left = Math.floor((Math.max(width, el.clientWidth) - box.width) / 2) + hit.x * s
+    if (left < el.scrollLeft + 20 || left > el.scrollLeft + el.clientWidth - 80) el.scrollLeft = left - el.clientWidth / 3
+  }, [])
+
+  // Search every page, a few at a time, so the count grows while a long file is read. Starts at the page on screen.
+  useEffect(() => {
+    setHits([])
+    setHitIndex(0)
+    const pattern = find.open ? findPattern(find.query) : null
+    setSearching(!!(doc && pattern))
+    if (!doc || !pattern) return
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      const found: Hit[] = []
+      const from = currentPageRef.current - 1
+      let placed = false
+      for (let i = 0; i < doc.numPages && found.length < MAX_FINDS; i++) {
+        try {
+          const [text, page] = await Promise.all([pageText(doc, i), doc.getPage(i + 1)])
+          if (cancelled) return
+          const items = textItems(text)
+          const view = page.getViewport({ scale: 1 })
+          for (const hit of findInPage(items, pattern, i, MAX_FINDS - found.length)) {
+            const first = items[hit.parts[0].item]
+            const [x, y] = view.convertToViewportPoint(first.transform[4], first.transform[5] + first.height)
+            found.push({ ...hit, x, y })
+          }
+        } catch {
+          // A page whose text can't be read has no finds.
+        }
+        if (cancelled) return
+        const last = i === doc.numPages - 1 || found.length >= MAX_FINDS
+        if (i % FIND_BATCH === FIND_BATCH - 1 || last) {
+          setHits([...found])
+          // Go to the first find from the page on screen on, as soon as the search has got that far.
+          const next = found.findIndex((h) => h.page >= from)
+          if (!placed && (next >= 0 || (last && found.length))) {
+            placed = true
+            setHitIndex(Math.max(0, next))
+            showHit(found[Math.max(0, next)])
+          }
+        }
+      }
+      setSearching(false)
+    }, 150)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [doc, find.open, find.query, showHit])
+
+  function stepFind(by: 1 | -1) {
+    if (!hits.length) return
+    const next = (hitIndex + by + hits.length) % hits.length
+    setHitIndex(next)
+    showHit(hits[next])
+  }
+
+  function closeFind() {
+    setFind((f) => ({ ...f, open: false }))
+    scrollRef.current?.focus({ preventScroll: true })
+  }
+
+  // Each page gets only its own finds, so a step only redraws the pages it touches.
+  const findsByPage = useMemo(() => {
+    const out = new Map<number, PageFind[]>()
+    hits.forEach((hit, i) => {
+      const list = out.get(hit.page) ?? []
+      list.push({ parts: hit.parts, current: i === hitIndex })
+      out.set(hit.page, list)
+    })
+    return out
+  }, [hits, hitIndex])
 
   // Hold Space and drag to move the pages around (test mode), instead of drawing or selecting text.
   const dragFrom = useRef<{ x: number; y: number } | null>(null)
@@ -236,8 +365,6 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
 
   // Highlighter on text pages: select text as usual; letting go of the mouse turns the selection into a highlight.
   const highlightColor = a.pen?.kind === 'highlighter' ? a.pen.color : null
-  const sizesRef = useRef(sizes)
-  sizesRef.current = sizes
   useEffect(() => {
     if (!highlightColor) return
     let timer = 0
@@ -277,6 +404,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
   const lastActive = lastVisible + ahead
   const atBottom = scrollTop + stage.height >= layout.height - 2
   const currentPage = atBottom ? layout.boxes.length : pageAt(layout.boxes, scrollTop + stage.height / 2) + 1
+  currentPageRef.current = currentPage
 
   // Stable, so the thumbnails don't all re-render on every scroll.
   const goToPage = useCallback((page: number) => {
@@ -330,6 +458,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
                   pen={a.pen}
                   edits={a.edits}
                   selectedId={a.selection?.page === i ? a.selection.mark.id : null}
+                  finds={findsByPage.get(i)}
                 />
               ))}
             </div>
@@ -337,6 +466,18 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
           {ready && <DoneAtEnd done={resume.done} />}
         </div>
         {!ready && <div className="spinner stage-spinner" aria-label="Loading" />}
+        {ready && find.open && (
+          <FindBar
+            query={find.query}
+            onQuery={(query) => setFind((f) => ({ ...f, query }))}
+            count={hits.length}
+            current={hitIndex}
+            searching={searching}
+            focusKey={find.focus}
+            onStep={stepFind}
+            onClose={closeFind}
+          />
+        )}
         <SaveStatus copy={copy} />
         {ready && <Tour id="viewer" />}
         {ready && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}

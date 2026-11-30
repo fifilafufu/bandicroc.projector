@@ -77,6 +77,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Time settings** 12- or 24-hour time (`timeFormat`, `shared/clock.ts`), my time zone (`timeZone`, `ZonePicker.tsx`), week starts on any day (`weekStart`).
 - [x] **Month and Year views** Weeks of days with key dates and block chips (`MonthView.tsx`); the year as day cells with block dashes and overview tiles (`shared/year.ts`, `YearView.tsx`).
 - [x] **File tabs** Browser-like tabs along the top, kept loaded, reordered or dragged out into pinned windows; the screen, tabs and windows reopen (`TabStrip.tsx`, `electron/popouts.ts`).
+- [x] **PDF find and copy** Polish letters select whole (`textMerge.ts`), Ctrl+F (`pdfFind.ts`, `FindBar.tsx`), right-click Copy (`CopyMenu.tsx`).
 - [x] **Shift hides panels** Shift hides Week or Zen parts step by step, right-click picks the second step; Z switches Week and Zen (`shared/focus.ts`).
 
 ## To do / known issues

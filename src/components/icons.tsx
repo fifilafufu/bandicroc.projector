@@ -329,3 +329,19 @@ export function CameraIcon() {
     </Icon>
   )
 }
+
+export function ChevronUpIcon() {
+  return (
+    <Icon>
+      <path d="M6 15l6-6 6 6" />
+    </Icon>
+  )
+}
+
+export function ChevronDownIcon() {
+  return (
+    <Icon>
+      <path d="M6 9l6 6 6-6" />
+    </Icon>
+  )
+}

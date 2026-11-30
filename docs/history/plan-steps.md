@@ -421,6 +421,11 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   Done at the end of a file now also marks the file done (`doneFiles`), even when no block has it, after closing its tab (unsaved work asked about first), then goes back with an Undo toast; Undo restores the block's record as it was (`unmarkClassDone`), removes the mark and reopens the file at the same place. Folders show "✓ done" after a done file's name; right-click marks it done or not done.
   *Done when:* Done on a file with no block marks it done and shows "Marked <file> done" with Undo; Undo reopens it at the same page and removes the mark; right-click toggles the mark.
 
+- [x] **PDF: Polish letters, Ctrl+F and right-click Copy**
+  Touching pieces of a PDF line are joined (`textMerge.ts`, shared through `pdfText.ts`), so words whose Polish letters come from a second font select whole; the selection band is moved down 0.085em so it sits evenly around the letters; Ctrl+F finds words across the file (`pdfFind.ts`, `FindBar.tsx`); right-click on selected text gives Copy (`CopyMenu.tsx`).
+  *Done when:* a double-click on the ł of "kładzionego" selects the whole word; Ctrl+F counts the same finds as pdf.js's own text and steps through them across pages; right-click Copy puts the selection on the clipboard.
+  *Checked:* in the built app on a test data folder with "50.Słowniczek najważniejszych pojęć.pdf": the double-click selected "kładzionego", "sztuk" gave 6 finds (pdf.js counts 6) and Enter / Shift+Enter / Esc worked, Copy gave "rozbiciu plamy koloru, kładzionego na płótnie", and the band's room above and below measured even from 64% to 156% zoom.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.

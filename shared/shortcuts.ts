@@ -37,6 +37,7 @@ const FIXED: Record<string, string> = {
   'Ctrl+V': 'Ctrl+V pastes.',
   'Ctrl+X': 'Ctrl+X cuts.',
   'Ctrl+A': 'Ctrl+A selects everything.',
+  'Ctrl+F': 'Ctrl+F searches the folder, or the PDF on screen.',
   'Ctrl+R': 'Ctrl+R reloads the window, which would lose unsaved marks.',
   'Ctrl+Shift+R': 'Ctrl+Shift+R reloads the window, which would lose unsaved marks.',
   'Ctrl+Shift+I': 'Ctrl+Shift+I opens the developer tools.',

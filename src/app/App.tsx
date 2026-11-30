@@ -34,6 +34,7 @@ import { pressed, setShortcutMap } from './shortcuts'
 import { dialogOpen, isTyping, useShiftTap, useWindowKeys } from './keys'
 import { focusHides, nextFocus } from '../../shared/focus'
 import { useWindowsDark } from './useWindowsDark'
+import { CopyMenu } from './CopyMenu'
 
 /** Where Back goes from a file: Home, the Calendar (opened from a block) or its folder. */
 type From = 'home' | 'calendar' | 'folder'
@@ -907,6 +908,7 @@ export function App() {
             onClose={() => (setAppearanceOpen(false), setSettingsOpen(true))}
           />
         )}
+        <CopyMenu />
       </div>
     </TourContext.Provider>
   )
