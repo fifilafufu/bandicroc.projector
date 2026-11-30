@@ -9,7 +9,10 @@ import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToo
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
 import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
-import { MinusIcon, PlusIcon, RotateIcon } from '../components/icons'
+import { ExportIcon, MinusIcon, PlusIcon, RotateIcon } from '../components/icons'
+import { Toast, useToast } from '../components/Toast'
+import { exportNotes } from '../annotate/exportNotes'
+import { errorText } from '../app/errorText'
 import { nextTurn, turnedSize } from './rotation'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
@@ -50,6 +53,23 @@ export function ImageViewer({ file, annotations: a, session, resume = {}, rotati
   const viewRef = useRef(view)
   viewRef.current = view
   const copy = useSaveCopy(file, a, session)
+  // Export: a copy with the marks in, turned as shown, in "Import-export notes" (the original never changes).
+  const [exported, setExported] = useToast<{ text: string; error: boolean }>(null)
+  const [exporting, setExporting] = useState(false)
+  async function exportCopy() {
+    if (exporting) return
+    // Unsaved marks are saved first, so the copy has them (Save may ask about replacing notes; then it waits).
+    if (a.unsaved && !(await copy.save())) return
+    setExporting(true)
+    try {
+      setExported({ text: `Exported to ${await exportNotes({ ...file, path: session.original })}`, error: false })
+    } catch (e) {
+      const message = errorText(e)
+      setExported({ text: `Couldn’t export: ${/EBUSY|EPERM/.test(message) ? 'the exported file is open in another program. Close it and try again.' : message}`, error: true })
+    } finally {
+      setExporting(false)
+    }
+  }
 
   // Track the stage size.
   useLayoutEffect(() => {
@@ -218,6 +238,7 @@ export function ImageViewer({ file, annotations: a, session, resume = {}, rotati
         )}
       </div>
       <SaveStatus copy={copy} />
+      {exported && <Toast text={exported.text} error={exported.error} />}
       {image && <Tour id="viewer" />}
       {image && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
       {image && (
@@ -249,6 +270,9 @@ export function ImageViewer({ file, annotations: a, session, resume = {}, rotati
               </button>
             </>
           )}
+          <button className="overlay-btn" onClick={() => void exportCopy()} disabled={exporting} title="Export a copy with your notes, turned as shown, to Import-export notes (the file stays as it is)" aria-label="Export a copy">
+            <ExportIcon />
+          </button>
           {resume.done && (
             <>
               <span className="overlay-sep" />

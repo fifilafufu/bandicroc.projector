@@ -413,6 +413,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   The image toolbar has a turn button (and R, `rotate`) that turns a PNG or JPG a quarter to the right, remembered per file (`imageRotation`). Zoom, fit and pan work on the turned size (`turnedSize`); the picture and its marks sit in one box turned round its middle. The notes layer maps the mouse through its own screen transform (`getScreenCTM`), and text-box drags are turned back into page directions, so drawing, erasing, selecting and moving work at any turn while marks stay in the image's own units.
   *Done when:* R turns a wide image so its left edge is on top and it refits; a stroke drawn on the turned image lands under the mouse; the turn is there again after reopening.
 
+- [x] **Export turned images**
+  An image's exported copy comes out turned as it is shown (`annotatedImage` turns the finished picture by the saved turn). The image toolbar has an Export button that saves unsaved marks first and exports into Import-export notes; an image with no notes exports as it is, turned.
+  *Done when:* a 600×300 image turned 90° exports from the toolbar as a tall copy with its left edge on top.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.

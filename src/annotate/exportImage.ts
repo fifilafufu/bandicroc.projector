@@ -3,8 +3,8 @@ import { strokeCommands, type Mark, type PenMark, type Rect, type TextHighlightM
 import { exportScale } from './exportScale'
 import { baselineOffset, TEXT_FONT, TEXT_LINE_HEIGHT, TEXT_PADDING, textFontReady } from './textFont'
 
-/** The image with its marks flattened in, as PNG or JPG bytes. */
-export async function annotatedImage(original: Uint8Array, type: 'png' | 'jpeg', marks: Mark[]): Promise<Uint8Array> {
+/** The image with its marks flattened in, turned as it is shown (`rotation` degrees clockwise), as PNG or JPG bytes. */
+export async function annotatedImage(original: Uint8Array, type: 'png' | 'jpeg', marks: Mark[], rotation = 0): Promise<Uint8Array> {
   const bitmap = await createImageBitmap(new Blob([original as BlobPart], { type: `image/${type}` }))
   const { width, height } = bitmap
   const scale = exportScale(width, height)
@@ -16,8 +16,20 @@ export async function annotatedImage(original: Uint8Array, type: 'png' | 'jpeg',
   // The marks are kept in the image's own pixels; drawn at the export size, they stay smooth.
   ctx.scale(scale, scale)
   await drawMarks(ctx, marks, width, height, scale)
-  const blob = await canvas.convertToBlob({ type: `image/${type}`, quality: 0.92 })
+  const blob = await turnedCanvas(canvas, rotation).convertToBlob({ type: `image/${type}`, quality: 0.92 })
   return new Uint8Array(await blob.arrayBuffer())
+}
+
+/** The finished picture (marks and all) turned a quarter, half or three quarters clockwise; a quarter turn swaps its sides. */
+function turnedCanvas(canvas: OffscreenCanvas, rotation: number): OffscreenCanvas {
+  if (rotation !== 90 && rotation !== 180 && rotation !== 270) return canvas
+  const quarter = rotation !== 180
+  const out = new OffscreenCanvas(quarter ? canvas.height : canvas.width, quarter ? canvas.width : canvas.height)
+  const ctx = out.getContext('2d')!
+  ctx.translate(out.width / 2, out.height / 2)
+  ctx.rotate((rotation * Math.PI) / 180)
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2)
+  return out
 }
 
 /** Highlights (multiplied as one layer, so overlaps don't darken), then pen strokes, then text boxes. */
