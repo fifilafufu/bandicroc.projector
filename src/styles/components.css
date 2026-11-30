@@ -805,6 +805,27 @@ button.card {
   gap: 6px;
   cursor: pointer;
 }
+/* A thin divider between neighbours, left out beside the active one (it stands out by its raised look). */
+.segmented button {
+  position: relative;
+}
+.segmented button + button::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: color-mix(in srgb, var(--text) 22%, var(--border));
+}
+.segmented button.active::before,
+.segmented button.active + button::before {
+  visibility: hidden;
+}
+.segmented button:hover:not(.active):not(:disabled) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
 .segmented button svg {
   width: 15px;
   height: 15px;
@@ -2743,7 +2764,6 @@ button.home-calendar {
 
 /* Calendar: goals */
 .week-goals {
-  flex: 1 1 200px;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -2900,17 +2920,30 @@ button.home-calendar {
 }
 
 /* Calendar: weekly grid */
+/* Top to bottom: the countdown pills, centred over a thin line like the grid's, then the arrows and title, then the
+   buttons in groups (view, what is shown, Edit calendar), all on the left. */
 .week-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
+}
+.week-head > .week-goals {
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 42%, var(--border));
+}
+.week-arrows button {
+  padding: 4px 8px;
+}
+.segmented button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 /* The same width and height on every week, whatever its title and dates, so the header never wraps differently
    and the hours below keep the same height from week to week. */
 .week-nav {
-  flex: 0 0 min(100%, 500px);
+  flex: none;
+  width: min(100%, 500px);
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
@@ -2934,12 +2967,18 @@ button.home-calendar {
 .week-range {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: flex-end;
   gap: 8px;
-  margin-left: auto;
 }
 .week-days-off {
   align-self: flex-end;
+}
+/* Edit calendar as tall as the groups beside it. */
+.week-range > .btn {
+  height: 33px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 12.5px;
 }
 /* Lone Shift presses (shared/focus.ts): first the buttons row goes, then the week title, the countdowns or both; with all three gone, the head goes too. */
 .week-card.hide-tools .week-range,

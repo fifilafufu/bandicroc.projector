@@ -537,13 +537,26 @@ export function WeekGrid({
       }}
     >
       <div className="week-head" onContextMenu={editMode ? undefined : hideMenu.onContextMenu}>
+        {goalsToShow(goals, today, minuteNow).length > 0 && (
+          <div className="week-goals" data-tour="goal-pills">
+            {goalsToShow(goals, today, minuteNow).map((goal) => (
+              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => openGoal(goal)} title={[goal.highPriority && 'High priority', dayLabel(goal.date, now), goalTimeText(goal), goal.file && !editMode && `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
+                {goal.file && <FileIcon />}
+                {goal.title}
+                <strong>{daysLeftText(goal, today, minuteNow)}</strong>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="week-nav" data-tour="week-nav">
-          <button className="icon-btn" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
-            <BackIcon />
-          </button>
-          <button className="icon-btn" onClick={() => goToWeek(weeksFromNow + 1)} title="Next week" aria-label="Next week">
-            <ForwardIcon />
-          </button>
+          <div className="segmented week-arrows" role="group" aria-label="Week">
+            <button type="button" onClick={() => goToWeek(weeksFromNow - 1)} title="Previous week" aria-label="Previous week">
+              <BackIcon />
+            </button>
+            <button type="button" onClick={() => goToWeek(weeksFromNow + 1)} title="Next week" aria-label="Next week">
+              <ForwardIcon />
+            </button>
+          </div>
           <div>
             <h2 title={weekTitle(weeksFromNow)}>{weekTitle(weeksFromNow)}</h2>
             <p className="helper" title={weekLabel(days)}>
@@ -556,17 +569,6 @@ export function WeekGrid({
             </button>
           )}
         </div>
-        {goalsToShow(goals, today, minuteNow).length > 0 && (
-          <div className="week-goals" data-tour="goal-pills">
-            {goalsToShow(goals, today, minuteNow).map((goal) => (
-              <button key={goal.id} className={`goal-pill${goal.highPriority ? ' high' : ''}`} onClick={() => openGoal(goal)} title={[goal.highPriority && 'High priority', dayLabel(goal.date, now), goalTimeText(goal), goal.file && !editMode && `opens ${fileName(goal.file)}`].filter(Boolean).join(', ')}>
-                {goal.file && <FileIcon />}
-                {goal.title}
-                <strong>{daysLeftText(goal, today, minuteNow)}</strong>
-              </button>
-            ))}
-          </div>
-        )}
         <div className="week-range">
           {editMode && (
             <>
@@ -596,33 +598,37 @@ export function WeekGrid({
               </button>
             </>
           )}
-          <button
-            className={`btn week-days-off${hideDaysOff ? ' btn-selected' : ''}`}
-            onClick={() => onHideDaysOffChange(!hideDaysOff)}
-            aria-pressed={hideDaysOff}
-            disabled={daysOff.length === 0}
-            title={hideDaysOff ? 'Show the days off again' : 'Leave the days off out of the week'}
-          >
-            Hide days off
-          </button>
-          <button className="btn week-days-off" onClick={() => setShowingTime(true)} title="How much time each block takes, planned and actual">
-            Time
-          </button>
           {!editMode && (
-            <button className="btn week-days-off" onClick={onShowZen} title="Just one day, in a quiet scene" data-tour="zen-button">
-              Zen
-            </button>
+            <div className="segmented" role="group" aria-label="Calendar view">
+              <button type="button" className="active" aria-pressed="true" title="The week, hour by hour">
+                Week
+              </button>
+              <button type="button" onClick={onShowZen} title="Just one day, in a quiet scene" data-tour="zen-button">
+                Zen
+              </button>
+              <button type="button" onClick={onShowMonth} title="The month, day by day">
+                Month
+              </button>
+              <button type="button" onClick={onShowYear} title="The whole year at a glance">
+                Year
+              </button>
+            </div>
           )}
-          {!editMode && (
-            <button className="btn week-days-off" onClick={onShowMonth} title="The month, day by day">
-              Month
+          <div className="segmented" role="group" aria-label="Show">
+            <button
+              type="button"
+              className={hideDaysOff ? 'active' : undefined}
+              onClick={() => onHideDaysOffChange(!hideDaysOff)}
+              aria-pressed={hideDaysOff}
+              disabled={daysOff.length === 0}
+              title={hideDaysOff ? 'Show the days off again' : 'Leave the days off out of the week'}
+            >
+              Hide days off
             </button>
-          )}
-          {!editMode && (
-            <button className="btn week-days-off" onClick={onShowYear} title="The whole year at a glance">
-              Year
+            <button type="button" onClick={() => setShowingTime(true)} title="How much time each block takes, planned and actual">
+              Time
             </button>
-          )}
+          </div>
           <button className={`btn week-days-off${editMode ? ' btn-primary' : ''}`} onClick={toggleEditMode} data-tour="edit-calendar">
             {editMode ? 'Done editing' : 'Edit calendar'}
           </button>

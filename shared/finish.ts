@@ -146,13 +146,13 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .block:not(.cancelled):hover{filter:brightness(1.06) saturate(1.1);box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 80)},0 0 10px color-mix(in srgb, var(--block-color) 70%, transparent)}`,
     `html:root .dialog-backdrop{background:color-mix(in srgb, var(--accent) 18%, rgba(0,0,0,.4));backdrop-filter:blur(4px)}`,
     // One glass orb for buttons, pills, icon buttons (round, as in the Aero players) and the active segment.
-    `html:root .btn:not(.btn-ghost),html:root .file-tab,html:root .pill,html:root .segmented button.active,html:root .icon-btn:not(:disabled){${orb(plain, plainRim)}}`,
+    `html:root .btn:not(.btn-ghost),html:root .topbar .back-btn:hover,html:root .pill,html:root .segmented button.active,html:root .icon-btn:not(:disabled){${orb(plain, plainRim)}}`,
     // Round orbs at the usual roundness, squarer as Corner roundness goes down, square glass tiles at 0.
     `html:root .icon-btn,html:root .icon-btn:hover{border-radius:min(50%, calc(var(--radius) * 2))}`,
-    `html:root .btn.btn-selected,html:root .file-tab.shown{${orb(picked, strongRim)};color:var(--text)}`,
+    `html:root .btn.btn-selected{${orb(picked, strongRim)};color:var(--text)}`,
     `html:root .btn-primary:not(.btn-ghost){${orb('var(--accent)', strongRim)};color:var(--accent-ink);text-shadow:0 1px 0 ${hi(dark ? 25 : 55)}}`,
     `html:root .icon-btn:hover:not(:disabled){filter:brightness(1.07) saturate(1.15);box-shadow:inset 0 0 0 1px ${hi(dark ? 12 : 55)},0 0 10px var(--aero-glow)}`,
-    `html:root .btn:not(.btn-ghost):hover:not(:disabled),html:root .file-tab:hover{filter:brightness(1.07) saturate(1.15);box-shadow:inset 0 0 0 1px ${hi(dark ? 12 : 55)},0 0 10px var(--aero-glow),0 0 0 1px var(--aero-glow)}`,
+    `html:root .btn:not(.btn-ghost):hover:not(:disabled),html:root .topbar .back-btn:hover{filter:brightness(1.07) saturate(1.15);box-shadow:inset 0 0 0 1px ${hi(dark ? 12 : 55)},0 0 10px var(--aero-glow),0 0 0 1px var(--aero-glow)}`,
     `html:root .btn:not(.btn-ghost):active:not(:disabled),html:root .icon-btn:active:not(:disabled){filter:brightness(0.92)}`,
     // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised orb.
     `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,

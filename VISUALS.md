@@ -23,7 +23,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Fonts, bundled as woff2 (400/600/700): System, Inter, Nunito, Atkinson Hyperlegible, Lora, Playfair Display
 
 ## Typography
-- Top bar title, centred: the app name on Home 36px/700 (-0.01em), boldest, a screen name 28px, a file name 18px/600, body font, text colour. Back is a button
+- Top bar title, centred: the app name on Home 36px/700 (-0.01em), boldest, a screen name 28px, a file name 18px/600, body font, text colour. Back is a quiet < that shows its name on hover
 - Card and dialog headings (h2): 22px, UPPERCASE, letter-spacing 0.06em, text-2, weight 650
 - Field labels 12.5px/600 in the text colour (grey is only for explanations); helper text under settings 11.5px muted, line-height 1.5
 - One size scale: 10.5 (tiny uppercase labels), 11.5, 12.5, 14, 16, 22, 26 (stat numbers), 28/36 (titles); zen clocks 30/44/64. Blocks: 12px names, 11px times
@@ -36,7 +36,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Focus: 2px solid accent outline, offset 1px
 - Inputs: surface-2, 1px border, radius-sm, 6px 8px
 - Chips and pills: 999px, a 2px border edge (`--pill-edge`, every pill and chip alike), 4px 11px; selected chip = solid accent
-- Segmented control: surface-2 track, 3px padding; active = surface, shadow 0 1px 2px rgba(0,0,0,.25), 600
+- Segmented control: surface-2 track, 3px padding, 1px dividers; active = surface, shadow 0 1px 2px rgba(0,0,0,.25), 600
 - Icon buttons 34×34 (46×46 large); 18px line icons, stroke 1.7, round caps
 - Popovers: surface, border, radius, shadow 0 8px 24px rgba(0,0,0,.25). Dialogs: surface, border, radius-lg, padding 16, backdrop rgba(0,0,0,.5), max width 560–760px (1180px for the banded dialog `dialog-bands`, see docs/visuals-screens.md); drawn on the page itself (`OnPage`), so they always fit the window
 - Folding sections: border line above, heading with chevron, muted summary when folded; groups inside split by a dashed line
