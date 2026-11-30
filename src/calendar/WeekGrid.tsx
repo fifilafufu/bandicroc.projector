@@ -885,7 +885,9 @@ export function WeekGrid({
           onAdvance={() => {
             const stamp = tickStamp()
             edits?.advance(details, stamp)
-            setDetails({ ...details, ...nextProgress(details, stamp) })
+            // Done goes back to not started: the times are cleared, not just left out.
+            const next = nextProgress(details, stamp)
+            setDetails({ ...details, startedAt: next.startedAt, doneAt: next.doneAt })
           }}
           onTimes={(from, to) => {
             edits?.setTimes(details, from, to)

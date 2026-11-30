@@ -411,7 +411,9 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
           onAdvance={() => {
             const stamp = tickStamp()
             changeClasses(advanceClass(classes, details, stamp))
-            setDetails({ ...details, ...nextProgress(details, stamp) })
+            // Done goes back to not started: the times are cleared, not just left out.
+            const next = nextProgress(details, stamp)
+            setDetails({ ...details, startedAt: next.startedAt, doneAt: next.doneAt })
           }}
           onTimes={(from, to) => {
             changeClasses(lateClass(classes, details, { kind: 'times', from, to }))
