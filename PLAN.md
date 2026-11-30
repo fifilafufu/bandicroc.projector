@@ -38,9 +38,7 @@ The UI never touches the disk directly: it asks the main process through a small
 
 ## Phase 4 — Settings and appearance
 - [x] **4.1–4.5** Settings with interface size, editable shortcuts (`shared/shortcuts.ts`); theme engine (`shared/theme.ts`), fonts, Appearance.
-- [x] **4.6 Day themes** Koi, Forest, Mountains and time of day on the sun clock (`shared/sun.ts`); theme import/export.
-- [x] **4.7 First-use tours** (`src/tour/`, `toursSeen`), Show again in Settings.
-- [x] **4.8–4.9** Goals file (`shared/goals.ts`); Clear all goals; Reset everything (`electron/reset.ts`).
+- [x] **4.6–4.9** Day themes on the sun clock (`shared/sun.ts`), tours (`src/tour/`), goals file (`shared/goals.ts`), Reset everything.
 
 ## Phase 5 — Packaging
 - [x] **5.1 Final installer** Version 1.0.0 with the bandicroc icon; installs over an older version and keeps all data.
