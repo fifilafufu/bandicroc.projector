@@ -18,6 +18,8 @@ interface Props {
   edits: MarkEdits
   /** The mark picked with the Edit marks tool, if it's on this page. */
   selectedId: string | null
+  /** The page is turned on screen this far clockwise (an image); drags are turned back into page directions. */
+  rotation?: number
 }
 
 type Live = Omit<PenMark, 'id'>
@@ -33,7 +35,7 @@ interface Draft extends TextMark {
  * overlapping highlights don't add up to darker patches. Pen strokes go in the SVG above, which also takes the mouse
  * while drawing or placing text. Text boxes are HTML on top of both.
  */
-export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits, selectedId }: Props) {
+export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits, selectedId, rotation = 0 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [live, setLive] = useState<Live | null>(null)
   const liveRef = useRef(live)
@@ -60,11 +62,19 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     // Only a toolbar change should restyle the box, not a zoom change.
   }, [textStyle])
 
-  /** Page units per screen px, and the page point under the mouse. */
+  /**
+   * Page units per screen px, and the page point under the mouse. Through the layer's own on-screen transform, so it is
+   * right whatever the zoom and however the page is turned.
+   */
   function toPage(e: { clientX: number; clientY: number }) {
-    const rect = svgRef.current!.getBoundingClientRect()
-    const unit = size.width / rect.width
-    return { unit, x: (e.clientX - rect.left) * unit, y: (e.clientY - rect.top) * (size.height / rect.height) }
+    const ctm = svgRef.current!.getScreenCTM()
+    if (!ctm) {
+      const rect = svgRef.current!.getBoundingClientRect()
+      const unit = size.width / rect.width
+      return { unit, x: (e.clientX - rect.left) * unit, y: (e.clientY - rect.top) * (size.height / rect.height) }
+    }
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse())
+    return { unit: 1 / Math.hypot(ctm.a, ctm.b), x: p.x, y: p.y }
   }
 
   function onPointerDown(e: React.PointerEvent) {
@@ -126,11 +136,12 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   function touchesText(id: string, x: number, y: number, r: number) {
     const el = textEls.current.get(id)
     if (!el) return false
-    const area = svgRef.current!.getBoundingClientRect()
+    // Its corners on screen taken back to the page (a turned page turns the box by quarters, so it stays a box).
     const box = el.getBoundingClientRect()
-    const sx = size.width / area.width
-    const sy = size.height / area.height
-    return touchesRect({ x: (box.left - area.left) * sx, y: (box.top - area.top) * sy, width: box.width * sx, height: box.height * sy }, x, y, r)
+    const corners = [toPage({ clientX: box.left, clientY: box.top }), toPage({ clientX: box.right, clientY: box.bottom })]
+    const left = Math.min(corners[0].x, corners[1].x)
+    const top = Math.min(corners[0].y, corners[1].y)
+    return touchesRect({ x: left, y: top, width: Math.abs(corners[1].x - corners[0].x), height: Math.abs(corners[1].y - corners[0].y) }, x, y, r)
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -258,6 +269,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
               key={m.id}
               mark={m}
               scale={scale}
+              rotation={rotation}
               selected={m.id === selectedId}
               boxRef={(el) => {
                 if (el) textEls.current.set(m.id, el)
@@ -276,6 +288,14 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     </>
   )
 })
+
+/** A move on screen as a move on a page turned `rotation` degrees clockwise (quarter turns). */
+function unturn(dx: number, dy: number, rotation: number): [number, number] {
+  if (rotation === 90) return [dy, -dx]
+  if (rotation === 180) return [-dx, -dy]
+  if (rotation === 270) return [-dy, dx]
+  return [dx, dy]
+}
 
 /** A ring the size of the eraser, white with a dark line so it shows on light and dark pages. */
 function eraserCursor(radius: number): string {
@@ -296,6 +316,7 @@ const boxStyle = (m: TextMark, scale: number): React.CSSProperties => ({
 function TextBox({
   mark,
   scale,
+  rotation,
   selected,
   boxRef,
   onMove,
@@ -303,6 +324,8 @@ function TextBox({
 }: {
   mark: TextMark
   scale: number
+  /** The page is turned this far clockwise on screen: a drag on screen is turned back into a move on the page. */
+  rotation: number
   selected: boolean
   boxRef: (el: HTMLDivElement | null) => void
   onMove: (x: number, y: number) => void
@@ -321,8 +344,8 @@ function TextBox({
   function onPointerMove(e: React.PointerEvent) {
     if (!drag.current) return
     e.stopPropagation()
-    const dx = e.clientX - drag.current.x
-    const dy = e.clientY - drag.current.y
+    // The drag on screen, turned back into the page's own directions (the box is drawn inside the turned page).
+    const [dx, dy] = unturn(e.clientX - drag.current.x, e.clientY - drag.current.y, rotation)
     // A few pixels of wobble while clicking isn't a move.
     if (offset || Math.hypot(dx, dy) > 3) setOffset({ dx, dy })
   }

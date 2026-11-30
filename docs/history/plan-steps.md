@@ -409,6 +409,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   Fixed: docking by letting go over the tab row skipped the unsaved-work question (the window then refused to close while the file also opened as a tab), so it now goes through the window's own Back to tabs; a cancelled close of the main window no longer closes the file windows or stops later ones being saved (only `closed` closes them); a ghost no longer outlives the main window, a drag whose row went away, or the unsaved-work question when dragging out (and goes after 60s at most); windows reopened at start are reported to the main window; a reopened tab skipped for being in a window is never the one shown; a file window redraws its theme only when a theme setting changes.
   *Done when:* a window reopened at start is brought forward (no tab) when its file is opened again; Back to tabs docks; closing the main window with a window out quits the app and keeps the window for next time.
 
+- [x] **Turn images**
+  The image toolbar has a turn button (and R, `rotate`) that turns a PNG or JPG a quarter to the right, remembered per file (`imageRotation`). Zoom, fit and pan work on the turned size (`turnedSize`); the picture and its marks sit in one box turned round its middle. The notes layer maps the mouse through its own screen transform (`getScreenCTM`), and text-box drags are turned back into page directions, so drawing, erasing, selecting and moving work at any turn while marks stay in the image's own units.
+  *Done when:* R turns a wide image so its left edge is on top and it refits; a stroke drawn on the turned image lands under the mouse; the turn is there again after reopening.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.

@@ -1103,14 +1103,19 @@ button.card {
 .stage-zoom.dragging {
   cursor: grabbing;
 }
+/* An image and its marks, turned together round their middle (src/viewer/ImageViewer.tsx). */
+.image-turn {
+  position: absolute;
+  transform-origin: 50% 50%;
+}
 .zoom-image {
   border-radius: var(--radius-sm);
   box-shadow: var(--page-frame);
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  transform-origin: 0 0;
 }
 
 /* Done at the end of a file: centred under the last page, clear of the floating toolbar. */
@@ -1587,6 +1592,7 @@ button.card {
 }
 .image-annot {
   position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 

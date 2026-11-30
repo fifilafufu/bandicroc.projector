@@ -6,7 +6,7 @@ import { withFileLists } from '../shared/folders'
 import { cleanOwnerName } from '../shared/docx'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
-import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type SavedScreen, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type Rotation, ROTATIONS, type SavedScreen, type Settings } from '../shared/types'
 import { WEEK_SHIFT_HIDES, ZEN_SHIFT_HIDES } from '../shared/focus'
 import { cleanWindowState } from '../shared/windowState'
 import { isTimeZone, TIME_FORMATS, WEEK_STARTS } from '../shared/clock'
@@ -161,6 +161,7 @@ async function readSettings(): Promise<Settings> {
   settings.openTabs = cleanOpenTabs(saved.openTabs, saved.lastOpen)
   settings.lastScreen = cleanScreen(saved.lastScreen)
   settings.popouts = Array.isArray(saved.popouts) ? saved.popouts.filter(isPopout) : []
+  settings.imageRotation = cleanRotations(saved.imageRotation)
   // A scene that was removed (Street) falls back to the default.
   if (!ZEN_SCENES.includes(settings.zenScene)) settings.zenScene = DEFAULT_SETTINGS.zenScene
   if (!ZEN_NIGHTS.includes(settings.zenNights)) settings.zenNights = DEFAULT_SETTINGS.zenNights
@@ -248,4 +249,12 @@ function cleanOpenTabs(value: unknown, lastOpen: unknown): Settings['openTabs'] 
   const tabs = saved.tabs.filter(ok)
   const active = typeof saved.active === 'number' && saved.tabs[saved.active] && ok(saved.tabs[saved.active]) ? tabs.indexOf(saved.tabs[saved.active] as OpenTab) : null
   return { tabs, active }
+}
+
+/** Turned images as saved: only paths with a quarter turn, half turn or three quarters. */
+function cleanRotations(value: unknown): Record<string, Rotation> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  const out: Record<string, Rotation> = {}
+  for (const [path, turn] of Object.entries(value)) if (ROTATIONS.includes(turn as Rotation) && turn !== 0) out[path] = turn as Rotation
+  return out
 }

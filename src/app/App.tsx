@@ -4,6 +4,7 @@ import { applyClock, clockNow } from '../../shared/clock'
 import { applyInkPanel, applyThemePalette } from '../../shared/colors'
 import { TourContext } from '../tour/Tour'
 import type { Category, FileEntry, OpenTab, SavedScreen, Settings } from '../../shared/types'
+import { turned } from '../viewer/rotation'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { CalendarButton } from '../components/CalendarButton'
 import { DaysLeftPill } from '../components/DaysLeftPill'
@@ -731,7 +732,7 @@ export function App() {
               const doneRef = doneRefs[tab.id]
               return (
                 <TabPane key={tab.id} active={tab.id === view?.id} onReveal={() => showTab(tab.id)}>
-                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), closes the tab and goes back.` : 'Closes the tab and goes back. Next time, the app opens without this file.', onDone: () => void onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} />
+                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), closes the tab and goes back.` : 'Closes the tab and goes back. Next time, the app opens without this file.', onDone: () => void onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} />
                 </TabPane>
               )
             })}

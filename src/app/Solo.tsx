@@ -6,6 +6,7 @@ import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { TopBar } from '../components/TopBar'
 import { Viewer } from '../screens/Viewer'
 import { setShortcutMap } from './shortcuts'
+import { turned } from '../viewer/rotation'
 import { cleanThemeMode, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
 import { documentTheme, type DocColors } from '../../shared/docTheme'
 import { cleanLatitude } from '../../shared/sun'
@@ -104,7 +105,7 @@ export function Solo() {
             <p className="helper">This file is no longer in your folders.</p>
           </div>
         ) : (
-          <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} onColors={settings.docTheme ? setDocColors : undefined} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} />
+          <Viewer file={file} notes={rec.notes} leaveGuard={leaveGuard} onColors={settings.docTheme ? setDocColors : undefined} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void save({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void save({ fillGrows })} ownerName={settings.ownerName} onOwnerName={(ownerName) => save({ ownerName })} resume={{ startAt: rec.at, onPosition: (at) => void window.api.popoutPlace(at) }} rotation={settings.imageRotation[file.path.toLowerCase()]} onRotate={(turn) => void save({ imageRotation: turned(settings.imageRotation, file.path, turn) })} />
         )}
       </div>
     </div>

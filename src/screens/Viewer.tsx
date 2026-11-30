@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FileEntry, NotesOpened } from '../../shared/types'
+import type { FileEntry, NotesOpened, Rotation } from '../../shared/types'
 import type { PageMarks } from '../annotate/model'
 import { useAnnotations } from '../annotate/useAnnotations'
 import type { LeaveGuard, ViewerSession } from '../annotate/useSaveCopy'
@@ -30,6 +30,9 @@ interface Props {
   onColors?: (colors: DocColors | null) => void
   /** Reopening at the same place, and Done at the end of the file. */
   resume?: Resume
+  /** An image: how far it is turned on screen, and turning it (remembered for the file). */
+  rotation?: Rotation
+  onRotate?: (rotation: Rotation) => void
 }
 
 export function Viewer(props: Props) {
@@ -88,10 +91,12 @@ function FileViewer({
   leaveGuard,
   pdfSidebar,
   onPdfSidebarChange,
-  resume
+  resume,
+  rotation,
+  onRotate
 }: Props & { original: string; opened: ViewerSession['opened']; initialMarks?: PageMarks }) {
   const annotations = useAnnotations(initialMarks)
   const session = { opened, original, leaveGuard }
-  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} resume={resume} />
+  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} resume={resume} rotation={rotation} onRotate={onRotate} />
   return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} annotations={annotations} session={session} resume={resume} />
 }

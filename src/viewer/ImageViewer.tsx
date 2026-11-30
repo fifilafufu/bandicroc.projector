@@ -1,7 +1,7 @@
 import type { Resume } from './resume'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ShortcutId } from '../../shared/shortcuts'
-import { fileUrl, type FileEntry } from '../../shared/types'
+import { fileUrl, type FileEntry, type Rotation } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
@@ -9,7 +9,8 @@ import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToo
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
 import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
-import { MinusIcon, PlusIcon } from '../components/icons'
+import { MinusIcon, PlusIcon, RotateIcon } from '../components/icons'
+import { nextTurn, turnedSize } from './rotation'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, ZOOM_STEP, clampView, fitScale, fitView, minScale, panBy, zoomAt, type Size, type View } from './zoom'
 import { Tour } from '../tour/Tour'
@@ -23,12 +24,21 @@ interface Props {
   session: ViewerSession
   /** Done (an image has no end to scroll to: it sits on the toolbar). */
   resume?: Resume
+  /** How far it is turned on screen (the file is never changed), and turning it. */
+  rotation?: Rotation
+  onRotate?: (rotation: Rotation) => void
 }
 
-/** PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan. */
-export function ImageViewer({ file, annotations: a, session, resume = {} }: Props) {
+/**
+ * PNG/JPG viewer: opens fitted; Ctrl+wheel or +/− to zoom (25–400%), drag or wheel to pan; R or the turn button turns
+ * it a quarter to the right. Zoom and pan work on the turned size; the picture and its marks turn together, and marks
+ * stay in the picture's own units, so saved notes and exported copies don't depend on the turn.
+ */
+export function ImageViewer({ file, annotations: a, session, resume = {}, rotation = 0, onRotate }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
-  const [image, setImage] = useState<Size | null>(null)
+  // The picture's own size, and its size on screen once turned (what zoom and pan work with).
+  const [natural, setImage] = useState<Size | null>(null)
+  const image = natural && turnedSize(natural, rotation)
   const [stage, setStage] = useState<Size>({ width: 0, height: 0 })
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 })
   const [failed, setFailed] = useState(false)
@@ -51,11 +61,18 @@ export function ImageViewer({ file, annotations: a, session, resume = {} }: Prop
     return () => observer.disconnect()
   }, [])
 
-  // Fit on open, refit on resize while still fitted, otherwise just keep the image in bounds.
+  // Fit on open, refit on resize while still fitted, otherwise just keep the image in bounds. A new turn fits again.
+  const imageKey = image ? `${image.width}x${image.height}` : ''
+  const lastTurn = useRef(rotation)
   useLayoutEffect(() => {
     if (!image || !stage.width) return
+    if (lastTurn.current !== rotation) {
+      lastTurn.current = rotation
+      fitted.current = true
+    }
     setView((v) => (fitted.current ? fitView(image, stage) : clampView(v, image, stage)))
-  }, [image, stage])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imageKey, stage, rotation])
 
   const apply = useCallback(
     (next: (v: View) => View) => {
@@ -78,6 +95,7 @@ export function ImageViewer({ file, annotations: a, session, resume = {} }: Prop
   )
 
   const fit = useCallback(() => image && apply(() => fitView(image, stage)), [apply, image, stage])
+  const turn = useCallback(() => onRotate?.(nextTurn(rotation)), [onRotate, rotation])
   const actualSize = useCallback(() => zoomBy(1 / viewRef.current.scale), [zoomBy])
 
   // Wheel (with or without Ctrl) = zoom at the mouse; Shift+wheel = pan sideways. Needs a non-passive listener.
@@ -112,7 +130,8 @@ export function ImageViewer({ file, annotations: a, session, resume = {} }: Prop
       ['zoomIn', () => zoomBy(ZOOM_STEP)],
       ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
       ['fit', fit],
-      ['actualSize', actualSize]
+      ['actualSize', actualSize],
+      ['rotate', turn]
     ]
     const plain = !e.ctrlKey && !e.altKey && !e.metaKey
     const action = keys.find(([id]) => pressed(e, id))?.[1] ?? (plain ? arrows[e.key] : undefined)
@@ -174,29 +193,30 @@ export function ImageViewer({ file, annotations: a, session, resume = {} }: Prop
       onPointerCancel={onPointerUp}
       onDoubleClick={onDoubleClick}
     >
-      <img
-        className="zoom-image"
-        src={fileUrl(file.path)}
-        alt={file.name}
-        draggable={false}
-        style={{
-          width: image?.width,
-          height: image?.height,
-          transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
-          // Hidden until its size is known; never forced visible, so a tab in the background stays hidden.
-          visibility: image ? undefined : 'hidden'
-        }}
-        onLoad={(e) => setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
-        onError={() => setFailed(true)}
-      />
-      {image && (
-        <div
-          className="image-annot"
-          style={{ left: view.x, top: view.y, width: image.width * view.scale, height: image.height * view.scale }}
-        >
-          <AnnotationLayer page={0} size={image} scale={view.scale} marks={a.shownMarks[0]} pen={a.pen} edits={a.edits} selectedId={a.selection?.mark.id ?? null} />
-        </div>
-      )}
+      {/* The picture and its marks in one box at the picture's own proportions, turned round its middle, centred in
+          the turned size that zoom and pan work with. */}
+      <div
+        className="image-turn"
+        style={
+          natural && image
+            ? {
+                left: view.x + ((image.width - natural.width) * view.scale) / 2,
+                top: view.y + ((image.height - natural.height) * view.scale) / 2,
+                width: natural.width * view.scale,
+                height: natural.height * view.scale,
+                transform: rotation ? `rotate(${rotation}deg)` : undefined
+              }
+            : // Hidden until its size is known; never forced visible, so a tab in the background stays hidden.
+              { visibility: 'hidden' }
+        }
+      >
+        <img className="zoom-image" src={fileUrl(file.path)} alt={file.name} draggable={false} onLoad={(e) => setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })} onError={() => setFailed(true)} />
+        {natural && (
+          <div className="image-annot">
+            <AnnotationLayer page={0} size={natural} scale={view.scale} rotation={rotation} marks={a.shownMarks[0]} pen={a.pen} edits={a.edits} selectedId={a.selection?.mark.id ?? null} />
+          </div>
+        )}
+      </div>
       <SaveStatus copy={copy} />
       {image && <Tour id="viewer" />}
       {image && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
@@ -221,6 +241,14 @@ export function ImageViewer({ file, annotations: a, session, resume = {} }: Prop
           <button className="overlay-btn overlay-text-btn" onClick={actualSize} disabled={percent === 100} title={tip('actualSize', 'Actual size')} data-tour="zoom">
             100%
           </button>
+          {onRotate && (
+            <>
+              <span className="overlay-sep" />
+              <button className="overlay-btn" onClick={turn} title={tip('rotate', 'Turn a quarter to the right (the file stays as it is)')} aria-label="Turn the image" data-tour="rotate">
+                <RotateIcon />
+              </button>
+            </>
+          )}
           {resume.done && (
             <>
               <span className="overlay-sep" />

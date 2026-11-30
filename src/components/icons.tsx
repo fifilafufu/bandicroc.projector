@@ -277,6 +277,16 @@ export function EyeOffIcon() {
 }
 
 /** Two halves facing each other across a dashed line: mirror left to right. */
+/** Turn a quarter to the right: an arrow curving round clockwise. */
+export function RotateIcon() {
+  return (
+    <Icon>
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v5h-5" />
+    </Icon>
+  )
+}
+
 export function FlipIcon() {
   return (
     <Icon>

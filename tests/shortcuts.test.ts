@@ -37,7 +37,7 @@ describe('key names', () => {
 
 describe('defaults', () => {
   it('are what the app used before', () => {
-    expect(DEFAULT_SHORTCUTS).toEqual({ back: 'Alt+Left', zoomIn: '+', zoomOut: '-', fit: '0', actualSize: '1', undo: 'Ctrl+Z', redo: 'Ctrl+Y', save: 'Ctrl+S', pan: 'Space', zenWeek: 'Z', fileCalendar: 'C', nextTab: 'Ctrl+Tab', prevTab: 'Ctrl+Shift+Tab' })
+    expect(DEFAULT_SHORTCUTS).toEqual({ back: 'Alt+Left', zoomIn: '+', zoomOut: '-', fit: '0', actualSize: '1', undo: 'Ctrl+Z', redo: 'Ctrl+Y', save: 'Ctrl+S', pan: 'Space', zenWeek: 'Z', rotate: 'R', fileCalendar: 'C', nextTab: 'Ctrl+Tab', prevTab: 'Ctrl+Shift+Tab' })
     expect(cleanShortcuts(DEFAULT_SETTINGS.shortcuts)).toEqual(DEFAULT_SHORTCUTS)
   })
 

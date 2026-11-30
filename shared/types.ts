@@ -50,6 +50,10 @@ export interface OpenTab {
 /** The screen the app was on when no file tab was (`empty`: the back window left empty once every file was pulled out into its own window). */
 export type SavedScreen = { name: 'home' } | { name: 'calendar' } | { name: 'empty' } | { name: 'category'; path: string; folder?: string }
 
+/** How far an image is turned clockwise on screen, in degrees. The file itself is never changed. */
+export type Rotation = 0 | 90 | 180 | 270
+export const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270]
+
 /** A file pulled out of the tabs into a window of its own; `pinned` keeps it on top of every other window. */
 export interface Popout extends OpenTab {
   id: string
@@ -87,6 +91,8 @@ export interface Settings {
   lastScreen: SavedScreen
   /** Files pulled out into windows of their own; they open again with the app. */
   popouts: Popout[]
+  /** Images turned on screen, by path in lower case (only turned ones). */
+  imageRotation: Record<string, Rotation>
   /** First and last hour the weekly calendar shows. */
   calendarStart: number
   calendarEnd: number
@@ -176,6 +182,7 @@ export const DEFAULT_SETTINGS: Settings = {
   openTabs: { tabs: [], active: null },
   lastScreen: { name: 'home' },
   popouts: [],
+  imageRotation: {},
   calendarStart: 10,
   calendarEnd: 22,
   calendarBeginsOn: null,
