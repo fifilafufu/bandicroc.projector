@@ -569,6 +569,11 @@ export function WeekGrid({
             </button>
           )}
         </div>
+        {hidden > 0 && (
+          <span className="week-outside" title={`${hidden === 1 ? '1 block this week is' : `${hidden} blocks this week are`} outside the hours shown. Edit calendar → From and To shows more hours.`}>
+            +{hidden} outside these hours
+          </span>
+        )}
         <div className="week-range">
           {editMode && (
             <>
@@ -821,7 +826,6 @@ export function WeekGrid({
       )}
       <TestClock now={now} latitude={latitude} />
       {coveredShown && <p className="helper">Faint cancelled blocks have another block over them. They hide when you click Done editing; open one to bring it back.</p>}
-      {hidden > 0 && <p className="helper">{hidden === 1 ? '1 block is' : `${hidden} blocks are`} outside this time range this week.</p>}
       {editing && (
         <BlockDialog
           draft={{ ...editing.draft, color: presetColors.get(editing.draft.title) ?? editing.draft.color, countsAsLesson: countsAsLesson(editing.draft, presets), ...(showsAsBreak(editing.draft, presets) ? { asBreak: true } : {}) }}

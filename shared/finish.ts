@@ -157,6 +157,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     // The segmented track is recessed: no gloss, a shadow inside; its active button is the raised orb.
     `html:root .segmented{background:color-mix(in srgb, var(--accent) ${dark ? 14 : 8}%, var(--surface-2));border-color:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border));box-shadow:inset 0 1px 3px color-mix(in srgb, black ${dark ? 45 : 16}%, transparent)}`,
     `html:root .segmented button.active{color:var(--text)}`,
+    // The week grid's frame and day lines take the segmented track's edge, so the grid and its buttons match.
+    `html:root .week-card{--grid-line:color-mix(in srgb, black ${dark ? 20 : 12}%, var(--border))}`,
     // The app's and a screen's name get a reflection; a file's name doesn't.
     `html:root .topbar:not(.topbar-file) .app-title{-webkit-box-reflect:below -12px linear-gradient(transparent 58%, rgba(255,255,255,${dark ? 0.16 : 0.32}))}`
   ].join('\n') + '\n'

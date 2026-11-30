@@ -2965,6 +2965,12 @@ button.home-calendar {
   flex-shrink: 0;
 }
 /* Always on the right, also when it wraps under the title on a narrow window, as Zen's buttons are. */
+/* Blocks this week outside the hours shown: a small muted note in the header row, not a line of its own under the week. */
+.week-outside {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .week-range {
   display: flex;
   flex-wrap: wrap;
@@ -2998,7 +3004,7 @@ button.home-calendar {
 .week-card {
   /* The grid's lines and the one under the countdowns: contrast (text toward border), never hue alone, soft enough
      not to shout. */
-  --grid-line: color-mix(in srgb, var(--text) 22%, var(--border));
+  --grid-line: color-mix(in srgb, var(--text) 12%, var(--border));
   border-color: color-mix(in srgb, var(--border) 80%, var(--text));
 }
 /* In a very low window the page scrolls instead of the grid getting tiny. */
@@ -3018,7 +3024,7 @@ button.home-calendar {
 }
 .week {
   --week-head: 34px;
-  --week-row-height: max(32px, round(down, (100cqh - var(--week-head) - 8px) / var(--week-hours), 1px));
+  --week-row-height: max(32px, round(down, (100cqh - var(--week-head) - 2px) / var(--week-hours), 1px));
   display: grid;
   grid-template-columns: var(--time-gutter) repeat(var(--week-days, 7), minmax(64px, 1fr));
   grid-template-rows: var(--week-head) calc(var(--week-hours) * var(--week-row-height));
@@ -3026,8 +3032,6 @@ button.home-calendar {
      a line between days and a firmer one under the day names. */
   border: 1px solid var(--grid-line);
   border-radius: var(--radius-sm);
-  /* Room for the last hour's label, which sits half below the frame. */
-  margin-bottom: 8px;
 }
 .week-corner,
 .week-day {
@@ -3035,7 +3039,7 @@ button.home-calendar {
   top: 0;
   z-index: 2;
   background: var(--surface);
-  border-bottom: 1.5px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
 }
 .week-corner {
   border-top-left-radius: var(--radius-sm);
@@ -3087,6 +3091,10 @@ button.home-calendar {
 /* The days above would cover half of it. */
 .week-hour:first-child {
   transform: none;
+}
+/* The last hour sits just above the bottom edge, inside the frame. */
+.week-hour:last-child {
+  transform: translateY(-100%);
 }
 .week-column {
   grid-row: 2;
