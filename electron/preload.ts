@@ -80,6 +80,11 @@ const api: Api = {
     ipcRenderer.on('themes:changed', handler)
     return () => ipcRenderer.removeListener('themes:changed', handler)
   },
+  onDockRequest: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('popout:dock-request', handler)
+    return () => ipcRenderer.removeListener('popout:dock-request', handler)
+  },
   ghostShow: (look) => ipcRenderer.invoke('ghost:show', look),
   ghostHide: () => ipcRenderer.invoke('ghost:hide'),
   onDockHover: (listener) => {

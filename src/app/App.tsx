@@ -323,6 +323,8 @@ export function App() {
         removeTab(id, 'empty')
       }
       if (perTab.current.get(id)?.guard.current?.(go)) {
+        // The question about unsaved work comes first; the window then opens under the mouse.
+        void window.api.ghostHide()
         setScreen({ name: 'viewer', tab: id })
         return
       }
@@ -595,7 +597,8 @@ export function App() {
       for (const t of kept) positions.current.set(t.id, t.startAt ?? 0)
       tabsRef.current = [...kept, ...tabsRef.current]
       setTabs(tabsRef.current)
-      const active = saved.active !== null ? list[saved.active] : null
+      const shown = saved.active !== null ? list[saved.active] : null
+      const active = shown && kept.includes(shown) ? shown : null
       if (active) {
         setScreen((s) => (s.name === 'home' ? { name: 'viewer', tab: active.id } : s))
         setRestored(true)

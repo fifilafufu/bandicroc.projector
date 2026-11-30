@@ -32,9 +32,20 @@ export function Solo() {
     return window.api.onThemesChanged(() => void window.api.getThemes().then(setThemes))
   }, [])
 
+  // Back to tabs (or let go over the main window's tab row) asks about unsaved work first: the tab opens the saved file.
+  const dock = () => {
+    const go = () => void window.api.popoutDock()
+    if (!leaveGuard.current?.(go)) go()
+  }
+  const dockRef = useRef(dock)
+  dockRef.current = dock
+  useEffect(() => window.api.onDockRequest(() => dockRef.current()), [])
+
   // The theme as the main window shows it (never the zen scene's: this window shows a file), following the time of day.
   const minute = useDayMinute(cleanLatitude(settings?.latitude))
   const windowsDark = useWindowsDark()
+  // Only the settings the theme depends on redraw it (the main window saves its place often).
+  const look = settings && [settings.themeId, settings.themeMode, settings.blockPalette, settings.zenScene, settings.zenNights, settings.zenTheme, settings.aeroGloss, settings.docTheme, settings.latitude].join('|')
   useLayoutEffect(() => {
     if (!settings || !themes) return
     let style = document.getElementById('live-theme')
@@ -47,7 +58,8 @@ export function Solo() {
     const themeId = shownThemeId(settings.themeId, themes, settings.zenTheme, false, settings.zenScene)
     const fixed = settings.docTheme && docColors ? documentTheme(themeFor(themeId, themes, 'light'), docColors) : null
     style.textContent = themeCss({ themeId, saved: themes, palette: settings.blockPalette, minute, scene: settings.zenScene, nights: settings.zenNights, mode: cleanThemeMode(settings.themeMode), windowsDark, fixed, gloss: settings.aeroGloss })
-  }, [settings, themes, minute, windowsDark, docColors])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look, themes, minute, windowsDark, docColors])
 
   useEffect(() => {
     void Promise.all([window.api.getSettings(), window.api.popoutInfo()]).then(async ([s, r]) => {
@@ -72,11 +84,6 @@ export function Solo() {
   const setPinned = (pinned: boolean) => {
     setRec({ ...rec, pinned })
     void window.api.popoutPin(pinned)
-  }
-  // Back to tabs asks about unsaved work first: the tab opens the saved file.
-  const dock = () => {
-    const go = () => void window.api.popoutDock()
-    if (!leaveGuard.current?.(go)) go()
   }
 
   return (

@@ -119,6 +119,8 @@ export interface Api {
   onSettingsChanged(listener: (patch: Partial<Settings>) => void): () => void
   /** Another window saved the themes: read them again. */
   onThemesChanged(listener: () => void): () => void
+  /** In a file's own window: it was let go over the main window's tab row, so go back into the tabs (asking about unsaved work first). */
+  onDockRequest(listener: () => void): () => void
   /** While a tab is dragged off the row: an outline of the window it will become follows the mouse, in the theme's colours. */
   ghostShow(look: { title: string; accent: string; text: string; panel: string }): Promise<void>
   ghostHide(): Promise<void>

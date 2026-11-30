@@ -107,6 +107,14 @@ export function TabStrip({
     strip.current?.querySelector('.file-tab.shown')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [shown, tabs.length])
 
+  // The row going away mid-drag (Shift, a screen change) takes the ghost with it.
+  useEffect(
+    () => () => {
+      if (drag.current?.out) void window.api.ghostHide()
+    },
+    []
+  )
+
   // A non-passive listener, so the wheel can be kept from scrolling the page.
   useEffect(() => {
     const el = strip.current

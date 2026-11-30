@@ -80,7 +80,8 @@ function openWindow(rec: Popout): void {
     keepBounds()
     const drop = hovering && overTabBar(screen.getCursorScreenPoint())
     setHover(false)
-    if (drop) dock(id)
+    // The window's page does it, as with Back to tabs, so unsaved work is asked about first.
+    if (drop) win.webContents.send('popout:dock-request')
   })
   win.on('closed', () => {
     setHover(false)
@@ -116,6 +117,8 @@ interface GhostLook {
 // where it lands can be seen before letting go (also outside the main window).
 let ghost: BrowserWindow | null = null
 let ghostTimer: ReturnType<typeof setInterval> | undefined
+/** A ghost left by a drag that never ended (the page went away mid-drag) goes after this long. */
+const GHOST_MAX_MS = 60_000
 
 const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const cssColour = (value: string): string => (/^[#a-zA-Z0-9(),.%\s-]{1,60}$/.test(value) ? value : 'gray')
@@ -159,8 +162,9 @@ function showGhost(look: GhostLook): void {
   const shown = ghost
   shown.once('ready-to-show', () => !shown.isDestroyed() && shown.showInactive())
   void shown.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(ghostHtml(look))}`)
+  const until = Date.now() + GHOST_MAX_MS
   ghostTimer = setInterval(() => {
-    if (shown.isDestroyed()) return hideGhost()
+    if (shown.isDestroyed() || Date.now() > until) return hideGhost()
     shown.setBounds(boundsAt(screen.getCursorScreenPoint()))
   }, 16)
 }
@@ -180,18 +184,20 @@ function dock(id: number): void {
 export function startPopouts(win: BrowserWindow, appIcon: string): void {
   mainWin = win
   icon = appIcon
-  // Both: a window closed by its own page fires only `closed`.
-  const closeAll = (): void => {
+  // Only once it is really gone: `close` can still be cancelled (unsaved marks), and a window closed by its own page
+  // fires only `closed`. The ghost goes too, so nothing keeps the app running.
+  win.on('closed', () => {
     if (quitting) return
     quitting = true
+    hideGhost()
     void save()
     for (const { win: w } of open.values()) w.close()
-  }
-  win.on('close', closeAll)
-  win.on('closed', closeAll)
+  })
   win.webContents.once('did-finish-load', async () => {
     const { popouts } = await loadSettings().catch(() => ({ popouts: [] as Popout[] }))
     for (const rec of popouts) openWindow(rec)
+    // The main window may have asked for the list before these opened.
+    tellMain()
   })
 }
 

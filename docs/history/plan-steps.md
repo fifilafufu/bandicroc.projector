@@ -405,6 +405,10 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
   A theme whose accent is grey (a minimal palette taken from a PDF) gave an all-blue My theme tones, as a grey accent was swapped for blue. Now the family is eight greys with the accent's faint tint, told apart by lightness and leaning toward the theme's text and background; My theme (all colours) and the goal colour still use blue.
   *Done when:* accent #454545, text #221310, background #ffffff gives eight different greys, every block shade with text at 4.5:1 or more.
 
+- [x] **Tabs and file windows: second bug pass**
+  Fixed: docking by letting go over the tab row skipped the unsaved-work question (the window then refused to close while the file also opened as a tab), so it now goes through the window's own Back to tabs; a cancelled close of the main window no longer closes the file windows or stops later ones being saved (only `closed` closes them); a ghost no longer outlives the main window, a drag whose row went away, or the unsaved-work question when dragging out (and goes after 60s at most); windows reopened at start are reported to the main window; a reopened tab skipped for being in a window is never the one shown; a file window redraws its theme only when a theme setting changes.
+  *Done when:* a window reopened at start is brought forward (no tab) when its file is opened again; Back to tabs docks; closing the main window with a window out quits the app and keeps the window for next time.
+
 ## To do / known issues
 
 - [x] **A cancelled block with two breaks inside it disappeared.** Cancelled, it no longer holds its breaks as bands, so they stood over it, and two of them covered half its time, which hides a cancelled block outside Edit calendar.
