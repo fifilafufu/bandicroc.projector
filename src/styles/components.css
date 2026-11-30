@@ -1446,8 +1446,9 @@ button.card {
   font-size: calc(var(--text-scale-factor) * var(--font-height));
   --scale-x: 1;
   --rotate: 0deg;
-  /* pdf.js lines the spans up by the fallback font's ascent, which puts the selection's band a little high: room
-     above the tall letters while g, p and y touch its bottom. This moves it down so the room is even. */
+  /* pdf.js lines the spans up by the fallback font's ascent, which puts the browser's band a little high, with g, p
+     and y reaching past its bottom. Moved down, the band takes in every letter, which the drawn selection is fitted
+     to (src/viewer/pdfSelection.ts). */
   transform: rotate(var(--rotate)) translateY(calc(var(--select-shift) * 1em * var(--min-font-size-inv))) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
 }
 .textLayer .markedContent {
@@ -1457,24 +1458,30 @@ button.card {
   user-select: none;
   cursor: default;
 }
-/* The selection is solid inside the layer and the whole layer is see-through, so where the text spans overlap
-   (between words, on accented letters) the selection stays one even colour instead of doubling up. */
-.textLayer {
-  opacity: 0.3;
-}
+/* The browser's selection band stays invisible: the app draws its own, fitted to the selected letters
+   (src/viewer/pdfSelection.ts). The boxes are solid inside a see-through layer, so where two overlap the colour
+   stays one even blue instead of doubling up. */
 .textLayer ::selection {
-  background: #3b82f6;
+  background: transparent;
   color: transparent;
 }
+.pdf-selection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.3;
+}
+.pdf-selection > div {
+  position: absolute;
+  border-radius: 2px;
+  background: #3b82f6;
+}
 /* Highlighter picked: the selection already shows in the highlighter colour. */
-.pdf-scroll.highlighting .textLayer {
+.pdf-scroll.highlighting .pdf-selection {
   opacity: 0.55;
 }
-.pdf-scroll.highlighting .textLayer ::selection {
+.pdf-scroll.highlighting .pdf-selection > div {
   background: var(--highlight);
-}
-.textLayer br::selection {
-  background: transparent;
 }
 .textLayer .endOfContent {
   display: block;

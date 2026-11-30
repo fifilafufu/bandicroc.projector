@@ -4,6 +4,7 @@ import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { pdfLinks, type PdfLink } from './pdfLinks'
 import type { PageFind } from './pdfFind'
 import { pageText } from './pdfText'
+import type { SelectedBox } from './pdfSelection'
 import type { Mark, Pen } from '../annotate/model'
 import type { MarkEdits } from '../annotate/useAnnotations'
 import { MAX_CANVAS_PIXELS } from './pdf'
@@ -30,6 +31,8 @@ interface Props {
   selectedId: string | null
   /** Ctrl+F finds on this page. */
   finds?: PageFind[]
+  /** The selected text on this page, fitted to its letters (pdfSelection.ts). */
+  selected?: SelectedBox[]
 }
 
 /** A find drawn on the page, in % of the page so it follows the zoom. */
@@ -45,7 +48,7 @@ interface FindBox {
  * One PDF page: a canvas drawn at screen resolution plus pdf.js's invisible text layer on top for selecting text.
  * While a new zoom level is drawing, the previous canvas stays visible, stretched to the new size.
  */
-export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, edits, selectedId, finds }: Props) {
+export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, active, size, marks, pen, edits, selectedId, finds, selected }: Props) {
   const canvasHolder = useRef<HTMLDivElement>(null)
   const textHolder = useRef<HTMLDivElement>(null)
   const textLayer = useRef<TextLayer | null>(null)
@@ -229,6 +232,13 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
         <div className="pdf-finds" aria-hidden="true">
           {findBoxes.map((b, i) => (
             <div key={i} className={`pdf-find${b.current ? ' current' : ''}`} style={{ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` }} />
+          ))}
+        </div>
+      )}
+      {selected && (
+        <div className="pdf-selection" aria-hidden="true">
+          {selected.map((b, i) => (
+            <div key={i} style={{ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` }} />
           ))}
         </div>
       )}

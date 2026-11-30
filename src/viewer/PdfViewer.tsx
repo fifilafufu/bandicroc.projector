@@ -6,7 +6,7 @@ import type { FileEntry } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
-import { mergeLineRects, type Rect } from '../annotate/model'
+import { mergeLineRects } from '../annotate/model'
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
 import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
@@ -17,6 +17,7 @@ import { PdfThumbnails } from './PdfThumbnails'
 import { FindBar } from './FindBar'
 import { MAX_FINDS, findInPage, findPattern, type FindHit, type PageFind } from './pdfFind'
 import { pageText, textItems } from './pdfText'
+import { selectionBoxes, selectionRectsByPage } from './pdfSelection'
 import { autoZoom, layoutPages, pageAt, pagesInView } from './pdfLayout'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type Size } from './zoom'
@@ -249,6 +250,24 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     if (doc) scrollRef.current?.focus({ preventScroll: true })
   }, [doc])
 
+  // The selection, drawn by the app and fitted to the selected letters (pdfSelection.ts); redrawn as it changes and
+  // after a zoom, once the pages are drawn again at the new size.
+  const [selected, setSelected] = useState(() => selectionBoxes(null, null))
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => setSelected(selectionBoxes(window.getSelection(), scrollRef.current)))
+    }
+    document.addEventListener('selectionchange', update)
+    const timer = setTimeout(update, 400)
+    return () => {
+      document.removeEventListener('selectionchange', update)
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
+  }, [layout])
+
   // Ctrl+F: the search, its finds across the file, and the one the arrows are on.
   const [find, setFind] = useState({ open: false, query: '', focus: 0 })
   const [hits, setHits] = useState<Hit[]>([])
@@ -461,6 +480,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
                   edits={a.edits}
                   selectedId={a.selection?.page === i ? a.selection.mark.id : null}
                   finds={findsByPage.get(i)}
+                  selected={selected.get(i)}
                 />
               ))}
             </div>
@@ -522,53 +542,6 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
       </div>
     </div>
   )
-}
-
-/**
- * The selected text's rectangles, split per page and converted to that page's units (PDF points). Only rectangles
- * inside a page's text layer count, so the end-of-page filler and line breaks are left out.
- */
-function selectionRectsByPage(selection: Selection, scroller: HTMLElement, sizes: Size[]): Map<number, Rect[]> {
-  const pages = [...scroller.querySelectorAll<HTMLElement>('.pdf-page')].map((el) => ({
-    index: Number(el.dataset.page) - 1,
-    box: el.getBoundingClientRect()
-  }))
-  const out = new Map<number, Rect[]>()
-  for (let i = 0; i < selection.rangeCount; i++) {
-    const range = selection.getRangeAt(i)
-    for (const node of textNodesIn(range)) {
-      if (!node.parentElement?.closest('.textLayer')) continue
-      const piece = document.createRange()
-      piece.selectNodeContents(node)
-      if (node === range.startContainer) piece.setStart(node, range.startOffset)
-      if (node === range.endContainer) piece.setEnd(node, range.endOffset)
-      for (const r of piece.getClientRects()) {
-        const cx = r.left + r.width / 2
-        const cy = r.top + r.height / 2
-        const page = pages.find((p) => cx >= p.box.left && cx <= p.box.right && cy >= p.box.top && cy <= p.box.bottom)
-        const size = page && sizes[page.index]
-        if (!page || !size) continue
-        const sx = size.width / page.box.width
-        const sy = size.height / page.box.height
-        const list = out.get(page.index) ?? []
-        list.push({ x: (r.left - page.box.left) * sx, y: (r.top - page.box.top) * sy, width: r.width * sx, height: r.height * sy })
-        out.set(page.index, list)
-      }
-    }
-  }
-  return out
-}
-
-/** Text nodes touched by a range (only non-empty ones). */
-function textNodesIn(range: Range): Text[] {
-  const root = range.commonAncestorContainer
-  if (root.nodeType === Node.TEXT_NODE) return [root as Text]
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  const nodes: Text[] = []
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (range.intersectsNode(n) && n.textContent?.trim()) nodes.push(n as Text)
-  }
-  return nodes
 }
 
 /** "3 / 100": shows the current page; type a number and press Enter to jump there. */
