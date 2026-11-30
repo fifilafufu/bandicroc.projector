@@ -77,7 +77,8 @@ export function Solo() {
       setRec(r)
       if (!r) return setFile('gone')
       const level = await window.api.listFolder(r.path.replace(/[\\/][^\\/]*$/, '')).catch(() => null)
-      setFile(level?.files.find((f) => f.path.toLowerCase() === r.path.toLowerCase()) ?? 'gone')
+      const found = level?.files.find((f) => f.path.toLowerCase() === r.path.toLowerCase()) ?? (await window.api.answerSheetEntry(r.path).catch(() => null))
+      setFile(found ?? 'gone')
     })
   }, [])
   useEffect(() => {

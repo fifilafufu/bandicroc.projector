@@ -5102,3 +5102,124 @@ html.snip-card-window body {
 .docx-pages.filling a[href] {
   cursor: text;
 }
+
+/* Answer sheets (Home card and src/viewer/AnswerSheetViewer.tsx). */
+.answer-sheets .folder-bar h2 {
+  margin: 0;
+}
+.answer-sheets .tile {
+  min-height: 76px;
+}
+/* The sheet is a white A4 page like a Word file's, its text in black (VISUALS.md: the white Word pages). */
+.as-pages {
+  padding: 24px 24px 72px;
+  min-width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: text;
+}
+.as-page {
+  box-sizing: border-box;
+  width: 794px;
+  min-height: 1123px;
+  padding: 72px 96px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  color: #000000;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--page-frame);
+  font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
+  font-size: 11pt;
+  line-height: 1.32;
+}
+.as-owner {
+  margin: 0 0 8pt;
+  font-weight: 700;
+}
+.as-part {
+  margin-top: 18pt;
+}
+.as-part:first-of-type {
+  margin-top: 0;
+}
+.as-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6pt;
+}
+.as-heading {
+  margin: 0;
+  font: inherit;
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #000000;
+}
+.as-head-tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.as-part:hover .as-head-tools,
+.as-part:focus-within .as-head-tools {
+  opacity: 1;
+}
+.as-tool {
+  color: #444444;
+}
+.as-box {
+  position: relative;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  min-height: 1.32em;
+}
+.as-box p {
+  margin: 0 0 6pt;
+}
+.as-box ul,
+.as-box ol {
+  margin: 0 0 6pt;
+  padding-left: 0.5in;
+}
+.as-box img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: top;
+}
+/* The pasted question: a grey box, as it is in Word. */
+.as-ask {
+  background: #f2f2f2;
+  border: 1px solid #bfbfbf;
+  padding: 4px 6px;
+  margin-bottom: 8pt;
+}
+.as-answer {
+  padding: 2px 0;
+  border-radius: 2px;
+}
+.as-box.as-empty::before {
+  content: attr(data-placeholder);
+  color: #8a8a8a;
+  pointer-events: none;
+  position: absolute;
+}
+.as-box:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.as-add {
+  margin-top: 18pt;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+.viewer-toolbar .as-fmt {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+}

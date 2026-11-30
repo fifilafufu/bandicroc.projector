@@ -24,6 +24,7 @@ import appIcon from '../build/icon.ico?asset'
 import { registerPopoutIpc, startPopouts } from './popouts'
 import { applyClock } from '../shared/clock'
 import { setSnipKey, startSnips } from './snip'
+import { isAnswerSheet, registerAnswerSheetIpc } from './answerSheets'
 import { cleanShortcuts } from '../shared/shortcuts'
 
 // The theme, read when the window starts and after every change to it.
@@ -75,11 +76,11 @@ async function mainFolderOf(path: string): Promise<string | null> {
   return mainFolders.filter((m) => isInside(m, path)).sort((a, b) => b.length - a.length)[0] ?? null
 }
 
-/** The UI may only read the files it shows inside a main folder, and the copies in the app folder's notes folders. */
+/** The UI may only read the files it shows inside a main folder, the copies in the app folder's notes folders and the answer sheets. */
 async function checkReadable(path: string): Promise<'ok' | 'not-allowed' | 'not-found'> {
   const { mainFolders } = await loadSettings()
   const app = await appFolder()
-  if (!isSupportedFile(path) || !(mainFolders.some((m) => isInside(m, path)) || isNoteCopy(app, path))) return 'not-allowed'
+  if (!isSupportedFile(path) || !(mainFolders.some((m) => isInside(m, path)) || isNoteCopy(app, path) || (await isAnswerSheet(path)))) return 'not-allowed'
   return (await checkFolder(path)) === 'not-a-folder' ? 'ok' : 'not-found'
 }
 
@@ -384,7 +385,7 @@ function registerIpc(): void {
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     if (result.canceled || !result.filePaths[0]) return null
     const path = result.filePaths[0]
-    return isSupportedFile(path) && mainFolders.some((m) => isInside(m, path)) ? path : 'outside'
+    return isSupportedFile(path) && (mainFolders.some((m) => isInside(m, path)) || (await isAnswerSheet(path))) ? path : 'outside'
   })
   ipcMain.handle('folder:pick', async (e, asked?: { title: string; defaultPath?: string }) => {
     const win = BrowserWindow.fromWebContents(e.sender)
@@ -421,6 +422,7 @@ app.whenReady().then(async () => {
   await loadTheme().catch(() => {})
   registerIpc()
   registerPopoutIpc()
+  registerAnswerSheetIpc()
   registerFileProtocol()
   registerThemeProtocol()
   createWindow()

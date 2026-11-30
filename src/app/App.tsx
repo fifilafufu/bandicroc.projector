@@ -520,7 +520,11 @@ export function App() {
   const findFile = useCallback(
     async (path: string): Promise<Pick<Tab, 'category' | 'folder' | 'file'> | null> => {
       const found = mainFolders && categoryOf(mainFolders, path)
-      if (!found) return null
+      if (!found) {
+        // An answer sheet, in the app folder: Back from it goes Home.
+        const sheet = await window.api.answerSheetEntry(path).catch(() => null)
+        return sheet && { category: { name: 'Answer sheets', path: parentOf(path), fileCount: 0 }, file: sheet }
+      }
       const category = { ...found, fileCount: 0 }
       const folder = parentOf(path)
       const level = await window.api.listFolder(folder).catch(() => null)
@@ -540,6 +544,8 @@ export function App() {
         void window.api.popoutFocus(tab.file.path, tab.notes)
         return
       }
+      // An answer sheet has no folder screen to go back to.
+      if (tab.file.answerSheet && tab.from === 'folder') tab = { ...tab, from: 'home' }
       const same = tabsRef.current.find((t) => t.file.path.toLowerCase() === tab.file.path.toLowerCase() && t.notes === tab.notes)
       if (same) {
         setTabs((list) => list.map((t) => (t.id === same.id ? { ...t, category: tab.category, folder: tab.folder, from: tab.from, classOf: tab.classOf } : t)))
@@ -851,6 +857,7 @@ export function App() {
                   onToggleHidden={toggleHidden}
                   onOpenCategory={openCategory}
                   onOpenCalendar={() => setScreen({ name: 'calendar' })}
+                  onOpenAnswerSheet={(file) => openTab({ category: { name: 'Answer sheets', path: parentOf(file.path), fileCount: 0 }, file, notes: false, from: 'home' })}
                 />
               )}
             </main>

@@ -118,7 +118,13 @@ const api: Api = {
   screenshotFolder: () => ipcRenderer.invoke('screenshots:get'),
   chooseScreenshotFolder: () => ipcRenderer.invoke('screenshots:choose'),
   defaultScreenshotFolder: () => ipcRenderer.invoke('screenshots:default'),
-  openScreenshotFolder: () => ipcRenderer.invoke('screenshots:open')
+  openScreenshotFolder: () => ipcRenderer.invoke('screenshots:open'),
+  answerSheets: () => ipcRenderer.invoke('answers:list'),
+  answerSheetEntry: (path) => ipcRenderer.invoke('answers:entry', path),
+  newAnswerSheet: (bytes) => ipcRenderer.invoke('answers:new', bytes),
+  saveAnswerSheet: (path, bytes) => ipcRenderer.invoke('answers:save', path, bytes),
+  renameAnswerSheet: (path, name) => ipcRenderer.invoke('answers:rename', path, name),
+  openAnswerSheetsFolder: () => ipcRenderer.invoke('answers:open-folder')
 }
 
 contextBridge.exposeInMainWorld('api', api)

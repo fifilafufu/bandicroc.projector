@@ -157,6 +157,18 @@ export interface Api {
   defaultScreenshotFolder(): Promise<string>
   /** Opens the snips folder in Explorer. */
   openScreenshotFolder(): Promise<void>
+  /** The answer sheets in "Answer sheets" in the app folder, newest first. */
+  answerSheets(): Promise<FileEntry[]>
+  /** The answer sheet at `path`, or null when it isn't one (or is gone). */
+  answerSheetEntry(path: string): Promise<FileEntry | null>
+  /** Saves a new answer sheet as "Answers.docx" (then "Answers 2.docx"…) in the Answer sheets folder. */
+  newAnswerSheet(bytes: Uint8Array): Promise<FileEntry>
+  /** Writes an answer sheet over itself; anything outside the Answer sheets folder is refused. */
+  saveAnswerSheet(path: string, bytes: Uint8Array): Promise<void>
+  /** Renames an answer sheet (the name without .docx). */
+  renameAnswerSheet(path: string, name: string): Promise<FileEntry | null>
+  /** Opens the Answer sheets folder in Explorer. */
+  openAnswerSheetsFolder(): Promise<void>
 }
 
 declare global {

@@ -26,10 +26,6 @@ The daily routine this replaces: copy a question from the school site, answer it
   *Checked:* in the built app on a test data folder (display 2, driven over DevTools, no real mouse): the pop-up showed the snip and its name; Rename to "Question 3" renamed the file and the card; "a/b" was refused with the reason; a second snip reused the pop-up; Esc saved nothing; the pop-up closed by itself after 8 s; the Settings row showed the folder with Open and Change…; tests and typecheck pass.
   *Left to check by the user:* dragging the snip onto a real upload page, Change… to another folder (and a main folder refused), and the look on a light and a day theme.
 
-- [ ] **H.3 Answer sheets**
-  An answer sheet is a .docx the app makes in `<app folder>\Answer sheets` ("Answers.docx", then "Answers 2.docx"; renamable, e.g. after the subject), listed on Home as its own card with New answer sheet; it opens in a tab like any file and Word can open it too. In the app it's typed in like a page: + Question adds the next numbered part ("Question N" heading, a box for the pasted question, the answer under it); Ctrl+V of text keeps the words (bold, italic, lists), of a picture puts it in. Saved on Ctrl+S and when the tab closes. The app keeps its own formatting only: heavy Word formatting made in Word may come back simplified. Can be a key date's file, so homework opens on it.
-  *Done when:* a new sheet with 3 questions, text pasted from a website and a pasted picture, saved, reopens the same and opens in Word with the numbered parts; it never lands in a main folder; tests and typecheck pass.
-
 - [ ] **H.4 An answer as a picture**
   Each question part of an answer sheet has a camera button: one click saves just that question and its answer as a picture (white page, the sheet's width, crisp at 2×), named and copied like a snip and with the same pop-up. No dragging needed.
   *Done when:* the camera on question 2 of "Answers" saves "Answers.11.30.26.png" holding only question 2, sharp when zoomed; the picture and path are on the clipboard.

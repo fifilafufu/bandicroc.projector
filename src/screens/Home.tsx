@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import type { Category } from '../../shared/types'
+import { useEffect, useState } from 'react'
+import { emptySheet, writeSheet } from '../../shared/answerSheet'
+import type { Category, FileEntry } from '../../shared/types'
+import { errorText } from '../app/errorText'
 import { useFolderRefresh } from '../app/useFolderRefresh'
 import { CalendarButton } from '../components/CalendarButton'
 import { Dialog } from '../components/Dialog'
@@ -27,6 +29,7 @@ export function Home({
   onToggleHidden,
   onOpenCategory,
   onOpenCalendar,
+  onOpenAnswerSheet,
   goalPill
 }: {
   mainFolders: string[]
@@ -41,6 +44,8 @@ export function Home({
   onToggleHidden: (path: string) => void
   onOpenCategory: (category: Category) => void
   onOpenCalendar: () => void
+  /** Opens an answer sheet in a tab. */
+  onOpenAnswerSheet: (file: FileEntry) => void
   /** The days left to the nearest goal, shown on the Calendar tile. */
   goalPill?: React.ReactNode
 }) {
@@ -86,6 +91,7 @@ export function Home({
           onOpenCategory={onOpenCategory}
         />
       ))}
+      <AnswerSheets onOpen={onOpenAnswerSheet} />
       <div className="folder-add">
         <button className="btn btn-small" onClick={() => void add()}>
           Add a folder…
@@ -265,6 +271,126 @@ function RenameDialog({ shown, realName, onClose, onSave }: { shown: string; rea
           </button>
           <button className="btn btn-primary" type="submit">
             Save
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+/** "Answers.docx" as the tile shows it. */
+const sheetName = (file: FileEntry): string => file.name.replace(/\.docx$/i, '')
+
+/**
+ * The answer sheets: Word files the app makes in the app folder, each typed in as numbered questions and answers.
+ * New answer sheet makes one and opens it; Edit shows a pencil to rename each.
+ */
+function AnswerSheets({ onOpen }: { onOpen: (file: FileEntry) => void }) {
+  const [sheets, setSheets] = useState<FileEntry[] | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [renaming, setRenaming] = useState<FileEntry | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+
+  const load = () => void window.api.answerSheets().then(setSheets, () => setSheets([]))
+  // Read again when the window comes back, as a sheet may have been renamed or deleted in Explorer.
+  useEffect(() => {
+    load()
+    window.addEventListener('focus', load)
+    return () => window.removeEventListener('focus', load)
+  }, [])
+
+  async function create() {
+    setMessage(null)
+    try {
+      const file = await window.api.newAnswerSheet(await writeSheet(emptySheet()))
+      load()
+      onOpen(file)
+    } catch (error) {
+      setMessage(`Couldn’t make it: ${errorText(error)}`)
+    }
+  }
+
+  return (
+    <section className="card folder-section answer-sheets" data-tour="answer-sheets">
+      <div className="folder-bar">
+        <h2>Answer sheets</h2>
+        <span className="folder-bar-actions">
+          {editing && (
+            <button className="btn btn-small" onClick={() => void window.api.openAnswerSheetsFolder()}>
+              Open folder
+            </button>
+          )}
+          {sheets && sheets.length > 0 && (
+            <button className={`btn btn-small${editing ? ' btn-primary' : ''}`} onClick={() => setEditing(!editing)}>
+              {editing ? 'Done editing' : 'Edit'}
+            </button>
+          )}
+          <button className="btn btn-small btn-primary" onClick={() => void create()}>
+            New answer sheet
+          </button>
+        </span>
+      </div>
+      {message && <p className="helper error">{message}</p>}
+      {sheets && sheets.length === 0 && <p className="helper">A Word file you type your answers in: one numbered question per part, with the question pasted from the school site and your answer under it. Word opens it too.</p>}
+      {sheets && sheets.length > 0 && (
+        <div className="tile-grid">
+          {sheets.map((file) => (
+            <div key={file.path} className={`tile-wrap${editing ? ' editing' : ''}`}>
+              <button className="card card-clickable tile tile-sheet" onClick={() => onOpen(file)}>
+                <span className="tile-name" title={sheetName(file)}>
+                  {sheetName(file)}
+                </span>
+                <span className="pill-label">Edited {new Date(file.modified).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+              </button>
+              {editing && (
+                <span className="tile-tools">
+                  <button className="icon-btn icon-btn-small" onClick={() => setRenaming(file)} title="Rename" aria-label={`Rename ${sheetName(file)}`}>
+                    <PencilIcon />
+                  </button>
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {renaming && (
+        <SheetRenameDialog
+          file={renaming}
+          onClose={() => setRenaming(null)}
+          onDone={() => {
+            setRenaming(null)
+            load()
+          }}
+        />
+      )}
+    </section>
+  )
+}
+
+/** Renames an answer sheet on disk (.docx kept). */
+function SheetRenameDialog({ file, onClose, onDone }: { file: FileEntry; onClose: () => void; onDone: () => void }) {
+  const [name, setName] = useState(sheetName(file))
+  const [problem, setProblem] = useState<string | null>(null)
+  return (
+    <Dialog title="Rename answer sheet" onClose={onClose}>
+      <form
+        className="lesson-edit"
+        onSubmit={(e) => {
+          e.preventDefault()
+          window.api.renameAnswerSheet(file.path, name).then(onDone, (error) => setProblem(errorText(error)))
+        }}
+      >
+        <label className="lesson-field">
+          <span className="field-label">Name</span>
+          <input className="input" value={name} onChange={(e) => (setName(e.target.value), setProblem(null))} maxLength={200} autoFocus onFocus={(e) => e.currentTarget.select()} />
+        </label>
+        <p className={`helper${problem ? ' error' : ''}`}>{problem ?? 'Such as the subject: “Biology”. It stays a Word file (.docx). Close it in Word first.'}</p>
+        <div className="dialog-actions">
+          <button className="btn" type="button" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" type="submit" disabled={!name.trim()}>
+            Rename
           </button>
         </div>
       </form>

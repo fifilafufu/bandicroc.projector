@@ -8,6 +8,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 
 ## Home, first run, tours
 - Home: each main folder is a card; its tiles are on surface-2, name in the body font 15.5px/600 (at most 2 lines), count in stat-tile style; the Empty row is a folding-section head with a muted count and tiles with a muted 0
+- Answer sheets card: the same card as a main folder, an h2 "Answer sheets" with New answer sheet (primary, small) on the right; its tiles 76px high with the name and "Edited <day>" as a pill label
 - Category: the search box sits at the right end of the path strip (up to 260px, input look at 32px high, 12.5px, a muted 15px search icon inside on the left); the Files card head holds "Sort by" (12.5px text-2) with a 32px select, a small button with the order icon and its words, and the List/Grid segmented control, wrapping under the title on narrow windows
 - Dropzone: as wide as the Calendar button, fills the rest of the window, a folder icon in an accent circle and the content centred; 1.5px dashed border; drag-over = bg 80% with a 2px dashed accent box
 - Tour: the screen dims (rgba(0,0,0,.5)) except the highlighted part, which gets a 2px accent ring; a popover-style bubble (at most 320px) beside it with a step count (stat label style), a 16px/650 title, text-2 text, and Skip tour, Back and Next/Done (primary). A try-it step adds a 600-weight accent line and lets clicks through to the spot. The spot moves in 0.25s (none with reduced motion); faded toolbars stay shown during a tour
@@ -70,6 +71,10 @@ Scene art itself is in `docs/zen-scenes.md`.
 - Top bar over a file (main window and a file's own window): a soft shadow under it (0 1px 0 border, then 0 4px 14px rgba(0,0,0,.22)) so it stays apart from the page; no background of its own, so the Aero sky still shows
 - Theme follows the document: a small button "Save colours as theme" left of the settings gear in the top bar; its dialog shows the four colours as theme dots with their names (12.5px, text-2), then the name input with Cancel and Save theme
 - Toasts: a pill in the theme's colours (surface, text, the pill edge in border colour, popover shadow); an error toast has danger text and edge. A toast with Undo sits 24px above the bottom of the window with Undo as a small button (`UndoToast`)
+
+## Answer sheets
+- The page: 794px white A4 sheet (padding 72px 96px) in the Word page frame (radius-sm, `--page-frame`), black Calibri 11pt; "Question N" 14pt bold black; the pasted question in a #f2f2f2 box with a 1px #bfbfbf border, as in Word; placeholders #8a8a8a; a focused box gets a 2px accent ring; + Question is a normal button under the last part; the bin per part shows on hover or focus
+- Toolbar: the viewer's floating toolbar; B, I and U in a serif face
 
 ## Settings and Appearance
 - Settings is banded (`dialog-bands`, up to 980px, `steady`): one row per setting, darker than the panel (the background 7% toward black, radius-sm, 32px tall), with the name and, a fixed 11.5rem from the row's start, its control filling the rest of the row to the right edge, light (surface): never a gap to cross from a word to its button; switches and folder boxes on the same dark rows; typed values centred in their boxes; with the gloss finish the rows are clear glass instead (a light tint, a bright top edge and a thin light rim, `shared/finish.ts`); folders as boxes on surface-2 with the path cut to its last two folders (`shortPath`) and their buttons; Calendar settings inline; Done in the footer

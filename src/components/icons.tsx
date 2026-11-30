@@ -320,3 +320,12 @@ export function ForwardTwiceIcon() {
     </Icon>
   )
 }
+
+export function CameraIcon() {
+  return (
+    <Icon>
+      <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </Icon>
+  )
+}

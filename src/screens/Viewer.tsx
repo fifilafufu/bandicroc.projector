@@ -3,6 +3,7 @@ import type { FileEntry, NotesOpened, Rotation } from '../../shared/types'
 import type { PageMarks } from '../annotate/model'
 import { useAnnotations } from '../annotate/useAnnotations'
 import type { LeaveGuard, ViewerSession } from '../annotate/useSaveCopy'
+import { AnswerSheetViewer } from '../viewer/AnswerSheetViewer'
 import { DocxViewer } from '../viewer/DocxViewer'
 import { ImageViewer } from '../viewer/ImageViewer'
 import { PdfViewer } from '../viewer/PdfViewer'
@@ -39,6 +40,8 @@ export function Viewer(props: Props) {
   // Keyed by file, so test mode and marks start fresh for each file.
   const key = `${props.file.path}|${props.notes}`
   useFileColors(props.file, props.onColors)
+  // An answer sheet is typed in directly; it is the app's own file.
+  if (props.file.answerSheet) return <AnswerSheetViewer key={key} file={props.file} leaveGuard={props.leaveGuard} owner="" resume={props.resume} />
   // A Word file has no marks: it is filled in, as a copy.
   if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} resume={props.resume} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
@@ -48,7 +51,11 @@ export function Viewer(props: Props) {
 function useFileColors(file: FileEntry, onColors: Props['onColors']) {
   const wanted = !!onColors
   useEffect(() => {
-    if (!onColors || file.type === 'word') return
+    if (!onColors || file.type === 'word') {
+      // An answer sheet is a plain white page: the chosen theme stays.
+      if (onColors && file.answerSheet) onColors(null)
+      return
+    }
     let current = true
     void (async () => {
       try {

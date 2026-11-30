@@ -401,6 +401,8 @@ export interface FileEntry {
   added: number
   /** The annotated copy of this file in "My notes", if there is one. */
   notes?: NotesEntry
+  /** An answer sheet the app made, in "Answer sheets" in the app folder (typed in, not filled in as a copy). */
+  answerSheet?: boolean
 }
 
 export interface NotesOpened {
