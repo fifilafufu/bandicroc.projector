@@ -3689,6 +3689,13 @@ button.home-calendar {
 .block.one-time.past .block-body::after {
   border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
 }
+/* Too low for the dashes above and below the text: only the dashed sides, so they never run through the name. */
+@container (max-height: 21.9px) {
+  .block.one-time .block-body::after {
+    border-top: 0;
+    border-bottom: 0;
+  }
+}
 /* Over, but it happened: still solid, only quieter. */
 .block.past {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text));

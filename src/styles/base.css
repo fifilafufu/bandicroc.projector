@@ -375,7 +375,7 @@ code {
 
 .app-title {
   font-size: 36px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.01em;
   text-align: center;
   white-space: nowrap;
@@ -386,7 +386,7 @@ code {
 
 /* A screen's name (Calendar) is a step down from the app's name on Home. */
 .topbar-screen .app-title {
-  font-size: 28px;
+  font-size: 34px;
 }
 /* An open file's name: plain text, like a document title, so a long Word or PDF name reads calmly. */
 .topbar-file .app-title {
@@ -438,7 +438,7 @@ code {
     font-size: 28px;
   }
   .topbar-screen .app-title {
-    font-size: 22px;
+    font-size: 26px;
   }
   .topbar-file .app-title {
     font-size: 16px;
