@@ -232,6 +232,28 @@ code {
   border-color: var(--border);
 }
 
+.file-tab-new {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.file-tab-new:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.file-tab-new svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* Spans the full window so the right-hand controls sit in the corner. */
 .topbar {
   display: grid;

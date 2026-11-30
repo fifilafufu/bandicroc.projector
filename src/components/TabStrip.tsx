@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { FileEntry } from '../../shared/types'
 import { dialogOpen } from '../app/keys'
 import { tip } from '../app/shortcuts'
-import { CloseIcon, FileIcon, ImageIcon, WordIcon } from './icons'
+import { CloseIcon, FileIcon, ImageIcon, PlusIcon, WordIcon } from './icons'
 
 export interface TabInfo {
   id: string
@@ -18,7 +18,7 @@ const WHEEL_MS = 160
  * Open files as tabs along the very top, as in a browser. A click shows a tab, the × or a middle click closes it, and
  * the mouse wheel over the strip turns to the next or previous tab.
  */
-export function TabStrip({ tabs, shown, onShow, onClose, onStep }: { tabs: TabInfo[]; shown: string | null; onShow: (id: string) => void; onClose: (id: string) => void; onStep: (by: 1 | -1) => void }) {
+export function TabStrip({ tabs, shown, onShow, onClose, onStep, onNew }: { tabs: TabInfo[]; shown: string | null; onShow: (id: string) => void; onClose: (id: string) => void; onStep: (by: 1 | -1) => void; /** + after the tabs: Home, to pick another file for a new tab. */ onNew: () => void }) {
   const strip = useRef<HTMLDivElement>(null)
   const lastWheel = useRef(0)
 
@@ -90,6 +90,9 @@ export function TabStrip({ tabs, shown, onShow, onClose, onStep }: { tabs: TabIn
           </div>
         )
       })}
+      <button className="file-tab-new" aria-label="New tab" title="New tab: pick another file (Ctrl+T)" onClick={onNew}>
+        <PlusIcon />
+      </button>
     </div>
   )
 }

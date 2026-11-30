@@ -300,6 +300,9 @@ export function App() {
     remove()
   }, [])
 
+  /** + or Ctrl+T: Home, where the next file opened gets a tab of its own; the tabs open now stay as they are. */
+  const newTab = useCallback(() => setScreen({ name: 'home' }), [])
+
   /** The next (1) or previous (-1) tab, round the end; from another screen, the first or last. */
   const stepTab = useCallback(
     (by: 1 | -1) => {
@@ -341,6 +344,11 @@ export function App() {
     if (next || pressed(e, 'prevTab')) {
       e.preventDefault()
       stepTab(next ? 1 : -1)
+      return
+    }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === 'KeyT' && tabsRef.current.length > 0) {
+      e.preventDefault()
+      newTab()
       return
     }
     if (e.ctrlKey && !e.altKey && !e.shiftKey && /^Digit[1-9]$/.test(e.code) && tabsRef.current.length > 0) {
@@ -591,7 +599,7 @@ export function App() {
   return (
     <TourContext.Provider value={tours}>
       <div className="app">
-        {!barsHidden && !needsFolder && tabs.length > 0 && <TabStrip tabs={tabs.map((t) => ({ id: t.id, name: t.file.name, type: t.file.type, notes: t.notes }))} shown={view?.id ?? null} onShow={showTab} onClose={closeTab} onStep={stepTab} />}
+        {!barsHidden && !needsFolder && tabs.length > 0 && <TabStrip tabs={tabs.map((t) => ({ id: t.id, name: t.file.name, type: t.file.type, notes: t.notes }))} shown={view?.id ?? null} onShow={showTab} onClose={closeTab} onStep={stepTab} onNew={newTab} />}
         {!barsHidden && topBar}
         <div className="app-body">
           {!needsFolder &&

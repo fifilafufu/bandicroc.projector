@@ -38,6 +38,7 @@ const FIXED: Record<string, string> = {
   'Ctrl+Shift+I': 'Ctrl+Shift+I opens the developer tools.',
   'Ctrl+W': 'Ctrl+W closes the file tab on screen (the window when none is).',
   'Ctrl+F4': 'Ctrl+F4 closes the file tab on screen.',
+  'Ctrl+T': 'Ctrl+T goes Home to pick a file for a new tab.',
   'Ctrl+M': 'Ctrl+M minimises the window.',
   'Ctrl+0': 'Ctrl+0 resets the window zoom.',
   'Ctrl+-': 'Ctrl+- zooms the whole window.',
