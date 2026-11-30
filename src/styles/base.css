@@ -13,6 +13,9 @@ body,
 
 /* DAY_SWITCH: when a day theme switches between its day and night version (App.tsx adds .day-switch for a
    moment), the main colours crossfade instead of jumping. Registered so they can animate. */
+/* The hour row height is worked out once where it is set (from that element's container size) and inherited as a
+   length, so a block (a size container itself) never reads 100cqh as its own height. */
+@property --week-row-height { syntax: '<length>'; inherits: true; initial-value: 32px; }
 @property --bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --surface-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }

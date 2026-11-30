@@ -3439,7 +3439,9 @@ button.home-calendar {
   top: calc(var(--block-top) * var(--week-row-height) + 1px);
   height: calc(var(--block-height) * var(--week-row-height) - 2px);
   container-type: size;
-  overflow: hidden;
+  /* Cut at the outer edge (its coloured left edge included), so the now line's piece runs right across the block. */
+  overflow: clip;
+  overflow-clip-margin: border-box;
   font-size: 12px;
   line-height: 1.2;
   color: var(--block-ink);
@@ -3811,7 +3813,7 @@ button.home-calendar {
 .has-now .block::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: -3px;
   right: 0;
   top: calc((var(--now-row) - var(--block-top)) * var(--week-row-height) - 1px);
   height: 2px;
@@ -3897,7 +3899,8 @@ button.home-calendar {
 }
 .block-time {
   font-size: 11px;
-  color: color-mix(in srgb, var(--block-ink) 85%, var(--block-color));
+  /* The block's full ink, as the name: a mix toward the block's colour got lost on dark blocks under a gloss. */
+  color: var(--block-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;

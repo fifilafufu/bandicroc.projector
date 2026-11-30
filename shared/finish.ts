@@ -139,8 +139,9 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .week-now-dot{background:${aqua};box-shadow:0 0 6px ${aqua},inset 0 1px 1px ${hi(80)}}`,
     // Blocks keep their palette colour, with a glass gloss over it: a shine at the top, a light rim and a glow
     // from below. A halo in the block's own colour keeps its ink readable over the shine.
-    `html:root .block:not(.cancelled){background-image:radial-gradient(ellipse 54% 22px at 50% 0, ${hi(dark ? 40 : 80)} 0%, ${hi(dark ? 20 : 45)} 70%, ${hi(dark ? 10 : 22)} 97%, transparent 100%),radial-gradient(ellipse 65% 24px at 50% 100%, oklch(from var(--block-color) calc(l + 0.1) calc(c * 1.3) h / 0.85), transparent);box-shadow:inset 0 0 0 1px ${hi(dark ? 10 : 30)},0 1px 3px color-mix(in srgb, black ${dark ? 35 : 14}%, transparent)}`,
-    `html:root .block:not(.cancelled) .block-body{text-shadow:0 0 3px var(--block-color),0 0 1px var(--block-color)}`,
+    `html:root .block:not(.cancelled){background-image:radial-gradient(ellipse 54% 22px at 50% 0, ${hi(dark ? 28 : 55)} 0%, ${hi(dark ? 14 : 30)} 70%, ${hi(dark ? 7 : 15)} 97%, transparent 100%),radial-gradient(ellipse 65% 24px at 50% 100%, oklch(from var(--block-color) calc(l + 0.1) calc(c * 1.3) h / 0.85), transparent);box-shadow:inset 0 0 0 1px ${hi(dark ? 10 : 30)},0 1px 3px color-mix(in srgb, black ${dark ? 35 : 14}%, transparent)}`,
+    // A halo the opposite of the ink (dark under light ink, light under dark ink), so text stays clear on the gloss's shine.
+    `html:root .block:not(.cancelled) .block-body{text-shadow:0 0 1px oklch(from var(--block-ink) calc(1 - l) 0.02 h / 0.9),0 0 2px oklch(from var(--block-ink) calc(1 - l) 0.02 h / 0.7),0 0 6px oklch(from var(--block-ink) calc(1 - l) 0.02 h / 0.5)}`,
     `html:root .block.past{background-image:radial-gradient(ellipse 54% 22px at 50% 0, ${hi(dark ? 10 : 25)}, transparent);box-shadow:none}`,
     `html:root .block.past .block-body{text-shadow:none}`,
     `html:root .block:not(.cancelled):hover{filter:brightness(1.06) saturate(1.1);box-shadow:inset 0 1px 0 ${hi(dark ? 45 : 80)},0 0 10px color-mix(in srgb, var(--block-color) 70%, transparent)}`,
