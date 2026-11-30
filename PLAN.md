@@ -37,8 +37,7 @@ The UI never touches the disk directly: it asks the main process through a small
 **MVP from SPEC.md is reached here.**
 
 ## Phase 4 — Settings and appearance
-- [x] **4.1–4.2** Settings dialog with interface size; editable keyboard shortcuts with Swap (`shared/shortcuts.ts`).
-- [x] **4.3–4.5** Theme engine (`shared/theme.ts`), bundled fonts, Appearance dialog with theme served before first paint.
+- [x] **4.1–4.5** Settings with interface size, editable shortcuts (`shared/shortcuts.ts`); theme engine (`shared/theme.ts`), fonts, Appearance.
 - [x] **4.6 Day themes** Koi, Forest, Mountains and time of day on the sun clock (`shared/sun.ts`); theme import/export.
 - [x] **4.7 First-use tours** (`src/tour/`, `toursSeen`), Show again in Settings.
 - [x] **4.8–4.9** Goals file (`shared/goals.ts`); Clear all goals; Reset everything (`electron/reset.ts`).
@@ -52,6 +51,10 @@ The UI never touches the disk directly: it asks the main process through a small
 
 ## Homework worksheets
 - [x] **Word worksheets** Listed and opened (`DocxViewer.tsx`), filled in as "<my name> <file>.docx" in "My notes" (`shared/docx.ts`, `src/viewer/worksheet.ts`) with highlights and text colours (`src/viewer/fillTools.ts`); homework as a key date with its file (`useGoalFile`).
+
+## Calendar: days as rows
+Asked for before the homework steps; full notes in `docs/in-progress.md`.
+- [ ] **W.1 Days as rows** A Week layout setting: each day a row, the hours running left to right; viewing and editing both work.
 
 ## Homework: answer sheets and snips
 Full notes and "done when" checks in `docs/in-progress.md`.
