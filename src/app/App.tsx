@@ -390,13 +390,13 @@ export function App() {
   const focusOn = focusView ? 'calendar' : null
   const focusLevel = focus.view === focusOn ? focus.level : 0
   useShiftTap(() => setFocus({ view: focusOn, level: nextFocus(focusLevel) }), focusView !== null && !settingsOpen)
-  // The top-bar key (T unless changed) hides the top bar at once anywhere in the Calendar, apart from the Shift steps.
-  // Leaving the Calendar shows it again.
+  // The top-bar key (T unless changed) hides the tabs and the top bar at once in the Calendar and on a file, apart from
+  // the Shift steps. Switching between a file and the Calendar keeps it hidden; any other screen shows it again.
   const [barOff, setBarOff] = useState(false)
-  const inCalendar = screen.name === 'calendar'
+  const barScreen = screen.name === 'calendar' || screen.name === 'viewer'
   useEffect(() => {
-    if (!inCalendar) setBarOff(false)
-  }, [inCalendar])
+    if (!barScreen) setBarOff(false)
+  }, [barScreen])
   // Elsewhere, with files in windows of their own, a lone Shift empties this window and brings it back.
   useShiftTap(() => setBlank((b) => !b), (blank || popouts.length > 0) && focusView === null && !settingsOpen)
 
@@ -438,7 +438,7 @@ export function App() {
       if (back) showTab(back.id)
       return
     }
-    if (pressed(e, 'topBar') && screenRef.current.name === 'calendar' && !isTyping(e) && !document.querySelector('.tour')) {
+    if (pressed(e, 'topBar') && (screenRef.current.name === 'calendar' || screenRef.current.name === 'viewer') && !isTyping(e) && !document.querySelector('.tour')) {
       e.preventDefault()
       return setBarOff((off) => !off)
     }
@@ -745,7 +745,7 @@ export function App() {
   // The tab on screen, when the viewer is.
   const view = current.name === 'viewer' ? shownTab : undefined
   // Shift on the Week or Zen view can hide the tabs and the top bar.
-  const barsHidden = (current.name === 'calendar' && barOff) || (!!focusView && focusHides(focusLevel, focusView, settings).topBar)
+  const barsHidden = ((current.name === 'calendar' || !!view) && barOff) || (!!focusView && focusHides(focusLevel, focusView, settings).topBar)
   const showFirstRun = needsFolder && current.name !== 'calendar'
   // The category as the app names it: its own name, the one set in the app, or dots.
   const shownCategory = (c: Category): Category => ({ ...c, name: categoryLabel(c, settings.folderNames, settings.hiddenNames) })

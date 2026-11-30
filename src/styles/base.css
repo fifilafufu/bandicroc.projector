@@ -353,6 +353,13 @@ code {
   padding: 18px 22px 14px;
 }
 
+/* Over a file, the bar casts a soft shadow so it stays apart from the page under it. */
+.topbar-file {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--border), 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
 /* Spans the full window so the right-hand controls sit in the corner. */
 .topbar {
   display: grid;

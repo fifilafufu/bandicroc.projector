@@ -5,7 +5,8 @@ import type { FileEntry, Popout, Settings } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
 import { TopBar } from '../components/TopBar'
 import { Viewer } from '../screens/Viewer'
-import { setShortcutMap } from './shortcuts'
+import { pressed, setShortcutMap } from './shortcuts'
+import { dialogOpen, isTyping, useWindowKeys } from './keys'
 import { turned } from '../viewer/rotation'
 import { cleanThemeMode, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
 import { documentTheme, type DocColors } from '../../shared/docTheme'
@@ -25,6 +26,14 @@ export function Solo() {
   const [themes, setThemes] = useState<Theme[] | null>(null)
   // Theme follows the document: this file's colours, once read.
   const [docColors, setDocColors] = useState<DocColors | null>(null)
+  // The top-bar key (T unless changed) hides the top bar here too.
+  const [barOff, setBarOff] = useState(false)
+  useWindowKeys((e) => {
+    if (pressed(e, 'topBar') && !isTyping(e) && !dialogOpen()) {
+      e.preventDefault()
+      setBarOff((off) => !off)
+    }
+  })
 
   // Changes made in the main window (theme, Mode, interface size, keys, time format...) show here at once.
   useEffect(() => window.api.onSettingsChanged((patch) => setSettings((s) => s && { ...s, ...patch })), [])
@@ -89,7 +98,7 @@ export function Solo() {
 
   return (
     <div className="app app-solo">
-      <TopBar
+      {!barOff && <TopBar
         kind="file"
         title={file === 'gone' ? 'File not found' : `${file.name}${rec.notes ? ' (notes)' : ''}`}
         back={{ label: 'Back to tabs', onClick: dock }}
@@ -98,7 +107,7 @@ export function Solo() {
             {rec.pinned ? 'Pinned on top' : 'Pin on top'}
           </button>
         }
-      />
+      />}
       <div className="app-body">
         {file === 'gone' ? (
           <div className="empty-back">
