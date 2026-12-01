@@ -12,6 +12,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'zenWeek', name: 'Switch Zen and Week', where: 'Calendar', key: 'Z' },
   { id: 'topBar', name: 'Hide or show the top bar (tabs, Home, settings)', where: 'Calendar, viewer', key: 'T' },
   { id: 'rotate', name: 'Turn the image a quarter to the right', where: 'Viewer (images)', key: 'R' },
+  { id: 'onePage', name: 'One page at a time, or all pages in one scroll', where: 'Viewer (PDF)', key: 'P' },
   { id: 'fileCalendar', name: 'Switch between the file and the Calendar', where: 'Viewer, calendar', key: 'C' },
   { id: 'nextTab', name: 'Next file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Tab', also: ['Ctrl+PageDown'] },
   { id: 'prevTab', name: 'Previous file tab', where: 'Everywhere with tabs open', key: 'Ctrl+Shift+Tab', also: ['Ctrl+PageUp'] },

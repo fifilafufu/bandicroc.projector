@@ -29,12 +29,19 @@ export interface Part {
   answer: Block[]
 }
 
+/** The word each part's heading starts with: "Question 1", or in Polish "Zadanie 1". */
+export type PartWord = 'Question' | 'Zadanie'
+export const PART_WORDS: PartWord[] = ['Question', 'Zadanie']
+export const cleanPartWord = (word: unknown): PartWord => (word === 'Zadanie' ? 'Zadanie' : 'Question')
+
 export interface Sheet {
   parts: Part[]
+  /** The headings' word, kept in the file itself (read back from its first heading); Question when left out. */
+  word?: PartWord
 }
 
-/** A sheet with one empty question, as New answer sheet makes it. */
-export const emptySheet = (): Sheet => ({ parts: [{ question: [], answer: [] }] })
+/** A sheet with one empty question, as New answer sheet makes it, its headings in `word`. */
+export const emptySheet = (word: PartWord = 'Question'): Sheet => ({ parts: [{ question: [], answer: [] }], ...(word === 'Zadanie' ? { word } : {}) })
 
 /** "Answers.docx", or "Answers 2.docx" and up when that name is taken (any case). */
 export function newSheetName(taken: string[]): string {
@@ -164,7 +171,7 @@ export async function writeSheet(sheet: Sheet, owner = ''): Promise<Uint8Array> 
   const name = owner.trim()
   if (name) body += `<w:p><w:pPr><w:pStyle w:val="${STYLE.owner}"/></w:pPr><w:bookmarkStart w:id="1" w:name="${OWNER_MARK}"/><w:bookmarkEnd w:id="1"/>${runXml({ text: name })}</w:p>`
   sheet.parts.forEach((part, i) => {
-    body += pXml(STYLE.question, runXml({ text: `Question ${i + 1}` }))
+    body += pXml(STYLE.question, runXml({ text: `${sheet.word ?? 'Question'} ${i + 1}` }))
     body += blocksXml(part.question, STYLE.ask)
     body += blocksXml(part.answer, STYLE.answer)
   })
@@ -283,6 +290,8 @@ export async function readSheet(bytes: Uint8Array, parse: (xml: string) => Docum
     const pPr = kidsOf(p).find((k) => k.localName === 'pPr')
     const style = attr(pPr && kidsOf(pPr).find((k) => k.localName === 'pStyle'), 'val') ?? ''
     if (style === STYLE.question) {
+      // The first heading says which word the sheet uses.
+      if (sheet.parts.length === 0 && /^\s*zadanie(\s|\d|$)/i.test(p.textContent ?? '')) sheet.word = 'Zadanie'
       sheet.parts.push({ question: [], answer: [] })
       continue
     }

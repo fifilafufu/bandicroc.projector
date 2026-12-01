@@ -803,7 +803,7 @@ export function App() {
               const doneRef = doneRefs[tab.id]
               return (
                 <TabPane key={tab.id} active={tab.id === view?.id} onReveal={() => showTab(tab.id)}>
-                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), marks the file done, closes the tab and goes back.` : 'Marks the file done, closes the tab and goes back.', onDone: () => onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} signWork={settings.signWork} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} />
+                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} pdfOnePage={settings.pdfOnePage} onPdfOnePageChange={(pdfOnePage) => void saveSettings({ pdfOnePage })} onAnswerWord={(answerWord) => void saveSettings({ answerWord })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), marks the file done, closes the tab and goes back.` : 'Marks the file done, closes the tab and goes back.', onDone: () => onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} signWork={settings.signWork} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} />
                 </TabPane>
               )
             })}
@@ -858,6 +858,7 @@ export function App() {
                   onToggleHidden={toggleHidden}
                   onOpenCategory={openCategory}
                   onOpenCalendar={() => setScreen({ name: 'calendar' })}
+                  answerWord={settings.answerWord}
                   onOpenAnswerSheet={(file) => openTab({ category: { name: 'Answer sheets', path: parentOf(file.path), fileCount: 0 }, file, notes: false, from: 'home' })}
                 />
               )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CSS_UNITS, PAGE_GAP, PAGE_PAD, autoZoom, layoutPages, pageAt, pagesInView } from '../src/viewer/pdfLayout'
+import { CSS_UNITS, PAGE_GAP, PAGE_PAD, autoZoom, layoutPages, pageZoom, pageAt, pagesInView } from '../src/viewer/pdfLayout'
 
 const A4 = { width: 595, height: 842 }
 const SLIDE = { width: 720, height: 405 }
@@ -43,5 +43,23 @@ describe('autoZoom', () => {
 
   it('fits a whole landscape slide in the window', () => {
     expect(autoZoom(SLIDE, { width: 1200, height: 500 })).toBeCloseTo((500 - 2 * PAGE_PAD) / (405 * CSS_UNITS))
+  })
+})
+
+describe('one page at a time', () => {
+  const A4 = { width: 595, height: 842 }
+  it('fits the whole page in the window, portrait too', () => {
+    expect(pageZoom(A4, { width: 1600, height: 800 })).toBeCloseTo((800 - 2 * PAGE_PAD) / (842 * CSS_UNITS))
+    expect(pageZoom(A4, { width: 500, height: 2000 })).toBeCloseTo((500 - 2 * PAGE_PAD) / (595 * CSS_UNITS))
+  })
+  it('puts the pages a whole window apart, so a centred page never shows a neighbour', () => {
+    const stage = 800
+    const { boxes, height } = layoutPages([A4, A4], pageZoom(A4, { width: 1600, height: stage }), true, stage)
+    expect(boxes[0].top).toBe(stage / 2)
+    expect(boxes[1].top - (boxes[0].top + boxes[0].height)).toBe(stage)
+    // Centred, page 1 ends above the window's bottom edge and page 2 starts below it.
+    const scrollTop = boxes[0].top + boxes[0].height / 2 - stage / 2
+    expect(boxes[1].top).toBeGreaterThan(scrollTop + stage)
+    expect(height).toBe(boxes[1].top + boxes[1].height + stage / 2)
   })
 })

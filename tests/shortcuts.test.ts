@@ -37,7 +37,7 @@ describe('key names', () => {
 
 describe('defaults', () => {
   it('are what the app used before', () => {
-    expect(DEFAULT_SHORTCUTS).toEqual({ back: 'Alt+Left', zoomIn: '+', zoomOut: '-', fit: '0', actualSize: '1', undo: 'Ctrl+Z', redo: 'Ctrl+Y', save: 'Ctrl+S', pan: 'Space', zenWeek: 'Z', topBar: 'T', rotate: 'R', fileCalendar: 'C', nextTab: 'Ctrl+Tab', prevTab: 'Ctrl+Shift+Tab', snip: 'Ctrl+Shift+S' })
+    expect(DEFAULT_SHORTCUTS).toEqual({ back: 'Alt+Left', zoomIn: '+', zoomOut: '-', fit: '0', actualSize: '1', undo: 'Ctrl+Z', redo: 'Ctrl+Y', save: 'Ctrl+S', pan: 'Space', zenWeek: 'Z', topBar: 'T', rotate: 'R', onePage: 'P', fileCalendar: 'C', nextTab: 'Ctrl+Tab', prevTab: 'Ctrl+Shift+Tab', snip: 'Ctrl+Shift+S' })
     expect(cleanShortcuts(DEFAULT_SETTINGS.shortcuts)).toEqual(DEFAULT_SHORTCUTS)
   })
 
@@ -61,8 +61,8 @@ describe('defaults', () => {
 
 describe('changing a key', () => {
   it('works for a free key', () => {
-    const next = assignShortcut(DEFAULT_SHORTCUTS, 'zoomIn', 'P')
-    expect('map' in next && next.map.zoomIn).toBe('P')
+    const next = assignShortcut(DEFAULT_SHORTCUTS, 'zoomIn', 'Q')
+    expect('map' in next && next.map.zoomIn).toBe('Q')
   })
 
   it('names the action already using a key', () => {

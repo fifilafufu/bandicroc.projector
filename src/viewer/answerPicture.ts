@@ -1,6 +1,6 @@
 // An answer as a picture: one part of an answer sheet (its heading, question and answer) drawn on a white page as wide
 // as the sheet's text, at twice the size so it stays sharp, as a PNG.
-import { PAGE_TEXT_WIDTH, type Part } from '../../shared/answerSheet'
+import { PAGE_TEXT_WIDTH, type Part, type PartWord } from '../../shared/answerSheet'
 import { blocksToHtml } from './answerHtml'
 
 /** The room around the part on the picture. */
@@ -23,14 +23,14 @@ const CSS = `
 
 const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** The part `n` (1 for Question 1) as PNG bytes. `owner`: my name on top (Sign my work), or empty. */
-export async function partPicture(part: Part, n: number, owner: string): Promise<Uint8Array> {
+/** The part `n` (1 for Question 1) as PNG bytes. `owner`: my name on top (Sign my work), or empty. `word`: the heading's word. */
+export async function partPicture(part: Part, n: number, owner: string, word: PartWord = 'Question'): Promise<Uint8Array> {
   const host = document.createElement('div')
   host.style.cssText = 'position:fixed;left:-100000px;top:0;pointer-events:none'
   host.innerHTML =
     `<div class="as-shot"><style>${CSS}</style>` +
     (owner ? `<p class="shot-owner">${escapeHtml(owner)}</p>` : '') +
-    `<h3>Question ${n}</h3>` +
+    `<h3>${word} ${n}</h3>` +
     (part.question.length ? `<div class="shot-box shot-ask">${blocksToHtml(part.question)}</div>` : '') +
     (part.answer.length ? `<div class="shot-box shot-answer">${blocksToHtml(part.answer)}</div>` : '') +
     '</div>'

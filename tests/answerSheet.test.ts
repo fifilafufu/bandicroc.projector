@@ -67,6 +67,17 @@ describe('writeSheet and readSheet', () => {
     expect(await readSheet(await writeSheet(emptySheet()), parse)).toEqual(emptySheet())
   })
 
+  it('writes the headings in Polish when asked, and reads the word back from the file', async () => {
+    const polish: Sheet = { parts: [{ question: [], answer: [] }, { question: [], answer: [] }], word: 'Zadanie' }
+    const bytes = await writeSheet(polish)
+    const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+    expect(xml).toContain('Zadanie 1')
+    expect(xml).toContain('Zadanie 2')
+    expect(xml).not.toMatch(/>Question \d/)
+    expect((await readSheet(bytes, parse)).word).toBe('Zadanie')
+    expect((await readSheet(await writeSheet(emptySheet()), parse)).word).toBeUndefined()
+  })
+
   it('escapes XML letters', async () => {
     const odd: Sheet = { parts: [{ question: [{ kind: 'p', runs: [{ text: 'a < b & "c" > d' }] }], answer: [] }] }
     expect(await readSheet(await writeSheet(odd), parse)).toEqual(odd)

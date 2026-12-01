@@ -18,7 +18,7 @@ import { FindBar } from './FindBar'
 import { MAX_FINDS, findInPage, findPattern, type FindHit, type PageFind } from './pdfFind'
 import { pageText, textItems } from './pdfText'
 import { selectionBoxes, selectionRectsByPage } from './pdfSelection'
-import { autoZoom, layoutPages, pageAt, pagesInView } from './pdfLayout'
+import { autoZoom, layoutPages, pageAt, pageZoom, pagesInView } from './pdfLayout'
 import { useIdle } from './useIdle'
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type Size } from './zoom'
 import { Tour } from '../tour/Tour'
@@ -49,6 +49,9 @@ interface Props {
   /** Page thumbnails sidebar shown (remembered in settings). */
   sidebar: boolean
   onSidebarChange: (shown: boolean) => void
+  /** One page at a time (remembered in settings): each page fits the window; wheel and arrows go a whole page. */
+  onePage?: boolean
+  onOnePageChange?: (on: boolean) => void
   annotations: Annotations
   session: ViewerSession
   /** Reopening at the same place, and Done at the end. */
@@ -59,7 +62,7 @@ interface Props {
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
  * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, session, resume = {} }: Props) {
+export function PdfViewer({ file, sidebar, onSidebarChange, onePage = false, onOnePageChange, annotations: a, session, resume = {} }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -125,7 +128,10 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     return () => observer.disconnect()
   }, [error])
 
-  const layout = useMemo(() => layoutPages(sizes, zoom ?? 1), [sizes, zoom])
+  const layout = useMemo(() => layoutPages(sizes, zoom ?? 1, onePage, stage.height), [sizes, zoom, onePage, stage.height])
+  // The zoom that fits: the whole page in one-page mode (the page on screen), else the usual opening zoom.
+  const currentPageRef = useRef(1)
+  const fitZoom = (stageSize: Size) => (onePage ? pageZoom(sizes[currentPageRef.current - 1] ?? sizes[0], stageSize) : autoZoom(sizes[0], stageSize))
   const layoutRef = useRef(layout)
   layoutRef.current = layout
   const sizesRef = useRef(sizes)
@@ -151,11 +157,12 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
   useLayoutEffect(() => {
     if (!sizes.length || !stage.width) return
     if (zoom === null || fitted.current) {
-      if (zoom !== null) anchor.current = anchorAt(0, 0)
-      setZoom(autoZoom(sizes[0], stage))
+      // One page at a time keeps the page in the middle of the window; else the top of the view stays put.
+      if (zoom !== null) anchor.current ??= onePage ? anchorAt(stage.width / 2, stage.height / 2) : anchorAt(0, 0)
+      setZoom(fitZoom(stage))
     }
-    // Only window size and page sizes trigger a refit.
-  }, [sizes, stage])
+    // Only window size, page sizes and switching one page at a time trigger a refit.
+  }, [sizes, stage, onePage])
 
   // After a zoom change, scroll so the anchored point is back where it was.
   useLayoutEffect(() => {
@@ -185,17 +192,61 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
 
   const fit = useCallback(() => {
     if (!sizes.length) return
-    anchor.current = anchorAt(0, 0)
+    anchor.current = onePage ? anchorAt(stage.width / 2, stage.height / 2) : anchorAt(0, 0)
     fitted.current = true
-    setZoom(autoZoom(sizes[0], stage))
-  }, [anchorAt, sizes, stage])
+    setZoom(fitZoom(stage))
+  }, [anchorAt, sizes, stage, onePage])
 
-  // Ctrl+wheel zooms at the mouse; a plain wheel scrolls as usual. Needs a non-passive listener.
+  /**
+   * One page at a time: the page `by` pages on from the one in the middle of the window (or the first or last),
+   * centred; one taller than the window shows its top going on, its bottom going back. Past the last page goes to
+   * Done, when the file has it.
+   */
+  const hasDone = !!resume.done
+  const stepPage = useCallback(
+    (by: number | 'first' | 'last') => {
+      const el = scrollRef.current
+      const { boxes } = layoutRef.current
+      if (!el || !boxes.length) return
+      const last = boxes[boxes.length - 1]
+      const middle = el.scrollTop + el.clientHeight / 2
+      const now = middle > last.top + last.height ? boxes.length : pageAt(boxes, middle)
+      const to = by === 'first' ? 0 : by === 'last' ? boxes.length - 1 : now + by
+      if (to >= boxes.length) {
+        if (hasDone) el.scrollTop = el.scrollHeight
+        return
+      }
+      const box = boxes[Math.max(0, to)]
+      const back = typeof by === 'number' && by < 0
+      el.scrollTop = box.height > el.clientHeight ? (back ? box.top + box.height - el.clientHeight : box.top) : box.top + box.height / 2 - el.clientHeight / 2
+    },
+    [hasDone]
+  )
+
+  /** One page at a time, a page taller than the window: whether the view is at its top (going back) or bottom. */
+  const atPageEdge = (el: HTMLElement, back: boolean): boolean => {
+    const { boxes } = layoutRef.current
+    const box = boxes[pageAt(boxes, el.scrollTop + el.clientHeight / 2)]
+    if (!box || box.height <= el.clientHeight + 1) return true
+    return back ? el.scrollTop <= box.top + 1 : el.scrollTop + el.clientHeight >= box.top + box.height - 1
+  }
+
+  // Ctrl+wheel zooms at the mouse; a plain wheel scrolls as usual, or one page at a time a whole page per turn.
+  // Needs a non-passive listener.
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
+    let stepped = 0
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey) return
+      if (!e.ctrlKey) {
+        if (!onePage || e.shiftKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !atPageEdge(el, e.deltaY < 0)) return
+        e.preventDefault()
+        // One step per turn of the wheel: the small ticks after it (touchpads, fast wheels) wait a moment.
+        if (Math.abs(e.deltaY) < 4 || e.timeStamp - stepped < 300) return
+        stepped = e.timeStamp
+        stepPage(e.deltaY > 0 ? 1 : -1)
+        return
+      }
       e.preventDefault()
       const unit = e.deltaMode === 1 ? LINE_PX : 1
       const rect = el.getBoundingClientRect()
@@ -203,7 +254,15 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [zoomBy])
+  }, [zoomBy, onePage, stepPage])
+
+  /** Switches one page at a time on or off, keeping the page on screen in the middle. */
+  function toggleOnePage() {
+    const el = scrollRef.current
+    if (el) anchor.current = { index: currentPageRef.current - 1, fx: 0.5, fy: 0.5, px: el.clientWidth / 2, py: el.clientHeight / 2 }
+    fitted.current = true
+    onOnePageChange?.(!onePage)
+  }
 
   // Keys from Settings: zoom in and out, fit, actual size. Arrows, Page Up/Down, Home/End scroll natively.
   useWindowKeys((e) => {
@@ -222,7 +281,28 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
       return
     }
     if (isTyping(e)) return
+    // One page at a time: arrows, Page Up/Down and Space go a whole page (Up and Down scroll a page taller than the
+    // window first); Home and End go to the first and last page. Space stays the pan key in notes mode.
+    if (onePage && !e.ctrlKey && !e.altKey && !e.metaKey && !dialogOpen() && scrollRef.current) {
+      const space = e.key === ' ' && !a.testMode
+      const by =
+        e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || (space && !e.shiftKey)
+          ? 1
+          : e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || (space && e.shiftKey)
+            ? -1
+            : e.key === 'Home'
+              ? 'first'
+              : e.key === 'End'
+                ? 'last'
+                : null
+      if (by !== null && !((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !atPageEdge(scrollRef.current, by === -1))) {
+        e.preventDefault()
+        stepPage(by)
+        return
+      }
+    }
     const actions: [ShortcutId, () => void][] = [
+      ['onePage', toggleOnePage],
       ['zoomIn', () => zoomBy(ZOOM_STEP)],
       ['zoomOut', () => zoomBy(1 / ZOOM_STEP)],
       ['fit', fit],
@@ -273,7 +353,6 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
   const [hits, setHits] = useState<Hit[]>([])
   const [hitIndex, setHitIndex] = useState(0)
   const [searching, setSearching] = useState(false)
-  const currentPageRef = useRef(1)
 
   /** Scrolls a find into view, unless it's already well on screen. */
   const showHit = useCallback((hit: Hit) => {
@@ -430,8 +509,11 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
     const el = scrollRef.current
     const boxes = layoutRef.current.boxes
     const box = boxes[Math.min(boxes.length, Math.max(1, page)) - 1]
-    if (el && box) el.scrollTop = box.top - 8
+    if (!el || !box) return
+    el.scrollTop = onePageRef.current && box.height <= el.clientHeight ? box.top + box.height / 2 - el.clientHeight / 2 : box.top - 8
   }, [])
+  const onePageRef = useRef(onePage)
+  onePageRef.current = onePage
 
   const percent = Math.round((zoom ?? 1) * 100)
   const ready = doc && zoom !== null
@@ -453,7 +535,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
       <div className="pdf-main">
         <div
           ref={scrollRef}
-          className={`pdf-scroll${a.spaceHeld ? ' panning' : ''}${dragging ? ' dragging' : ''}${highlightColor ? ' highlighting' : ''}`}
+          className={`pdf-scroll${onePage ? ' one-page' : ''}${a.spaceHeld ? ' panning' : ''}${dragging ? ' dragging' : ''}${highlightColor ? ' highlighting' : ''}`}
           style={highlightColor ? ({ '--highlight': highlightColor } as React.CSSProperties) : undefined}
           tabIndex={0}
           onScroll={onScroll}
@@ -518,6 +600,17 @@ export function PdfViewer({ file, sidebar, onSidebarChange, annotations: a, sess
             >
               <SidebarIcon />
             </button>
+            {onOnePageChange && (
+              <button
+                className={`overlay-btn overlay-text-btn${onePage ? ' toggled' : ''}`}
+                onClick={toggleOnePage}
+                title={tip('onePage', onePage ? 'Show all pages in one scroll' : 'One page at a time: each page fits the window, and the wheel or arrows go a whole page')}
+                aria-pressed={onePage}
+                data-tour="one-page"
+              >
+                1 page
+              </button>
+            )}
             <span className="overlay-sep" />
             <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out" data-tour="zoom">
               <MinusIcon />

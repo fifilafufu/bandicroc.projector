@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { PartWord } from '../../shared/answerSheet'
 import type { FileEntry, NotesOpened, Rotation } from '../../shared/types'
 import type { PageMarks } from '../annotate/model'
 import { useAnnotations } from '../annotate/useAnnotations'
@@ -20,6 +21,11 @@ interface Props {
   fill?: boolean
   leaveGuard: React.RefObject<LeaveGuard | null>
   pdfSidebar: boolean
+  /** One page at a time in a PDF (remembered in settings). */
+  pdfOnePage?: boolean
+  onPdfOnePageChange?: (on: boolean) => void
+  /** An answer sheet's word was picked (Question or Zadanie): new sheets start with it. */
+  onAnswerWord?: (word: PartWord) => void
   onPdfSidebarChange: (shown: boolean) => void
   /** Fill in: answer boxes grow with each new line. */
   fillGrows: boolean
@@ -43,7 +49,7 @@ export function Viewer(props: Props) {
   const key = `${props.file.path}|${props.notes}`
   useFileColors(props.file, props.onColors)
   // An answer sheet is typed in directly; it is the app's own file.
-  if (props.file.answerSheet) return <AnswerSheetViewer key={key} file={props.file} leaveGuard={props.leaveGuard} owner={props.signWork ? props.ownerName : ''} resume={props.resume} />
+  if (props.file.answerSheet) return <AnswerSheetViewer key={key} file={props.file} leaveGuard={props.leaveGuard} owner={props.signWork ? props.ownerName : ''} onWord={props.onAnswerWord} resume={props.resume} />
   // A Word file has no marks: it is filled in, as a copy.
   if (props.file.type === 'word') return <DocxViewer key={key} file={props.file} notes={props.notes} startFilling={props.fill} leaveGuard={props.leaveGuard} ownerName={props.ownerName} onOwnerName={props.onOwnerName} signWork={props.signWork} grows={props.fillGrows} onGrowsChange={props.onFillGrowsChange} onColors={props.onColors} resume={props.resume} />
   return props.notes ? <NotesViewer key={key} {...props} /> : <FileViewer key={key} {...props} original={props.file.path} opened="original" />
@@ -100,6 +106,8 @@ function FileViewer({
   leaveGuard,
   pdfSidebar,
   onPdfSidebarChange,
+  pdfOnePage = false,
+  onPdfOnePageChange,
   resume,
   rotation,
   onRotate
@@ -107,5 +115,5 @@ function FileViewer({
   const annotations = useAnnotations(initialMarks)
   const session = { opened, original, leaveGuard }
   if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} resume={resume} rotation={rotation} onRotate={onRotate} />
-  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} annotations={annotations} session={session} resume={resume} />
+  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} onePage={pdfOnePage} onOnePageChange={onPdfOnePageChange} annotations={annotations} session={session} resume={resume} />
 }

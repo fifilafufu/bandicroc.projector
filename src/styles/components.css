@@ -1384,6 +1384,17 @@ button.card {
 .pdf-column {
   position: relative;
 }
+/* One page at a time (PdfViewer): the pages are a window apart, and scrolling (the scrollbar too) always comes to
+   rest with one page in the middle; a page taller than the window scrolls freely inside. */
+.pdf-scroll.one-page {
+  scroll-snap-type: y mandatory;
+}
+.pdf-scroll.one-page .pdf-page {
+  scroll-snap-align: center;
+}
+.pdf-scroll.one-page .viewer-done {
+  scroll-snap-align: end;
+}
 .pdf-page {
   position: absolute;
   background: #fff;

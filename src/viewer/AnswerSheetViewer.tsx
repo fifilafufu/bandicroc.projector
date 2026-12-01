@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { readSheet, writeSheet, type Block, type Part } from '../../shared/answerSheet'
+import { PART_WORDS, readSheet, writeSheet, type Block, type Part, type PartWord } from '../../shared/answerSheet'
 import type { ShortcutId } from '../../shared/shortcuts'
 import type { FileEntry } from '../../shared/types'
 import type { LeaveGuard } from '../annotate/useSaveCopy'
@@ -28,6 +28,8 @@ interface Props {
   leaveGuard: React.RefObject<LeaveGuard | null>
   /** My name as the sheet's first line, or empty for none (Sign my work). */
   owner: string
+  /** Picking Question or Zadanie on a sheet: remembered as the word new sheets start with. */
+  onWord?: (word: PartWord) => void
   resume?: Resume
 }
 
@@ -45,10 +47,13 @@ const isBlank = (el: HTMLElement): boolean => (el.textContent ?? '').trim() === 
  * under it. Pasting keeps the words with bold, italic, underline and lists, and pictures; saving (Ctrl+S, Save, or
  * closing the tab) writes the whole sheet as a Word file in Answer sheets.
  */
-export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Props) {
+export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {} }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [parts, setParts] = useState<PartView[]>([])
+  // The headings' word, as the file has it ("Question 1" or "Zadanie 1").
+  const [word, setWord] = useState<PartWord>('Question')
+  const lower = word.toLowerCase()
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
   const [zoom, setZoom] = useState(1)
@@ -59,8 +64,8 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
   const filled = useRef(new WeakSet<HTMLElement>())
   const nextId = useRef(1)
   const busy = useRef(false)
-  const latest = useRef({ dirty, ask, owner })
-  latest.current = { dirty, ask, owner }
+  const latest = useRef({ dirty, ask, owner, word })
+  latest.current = { dirty, ask, owner, word }
 
   useEffect(() => {
     let cancelled = false
@@ -72,6 +77,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
         if (cancelled) return
         boxes.current.clear()
         setParts(sheet.parts.map((initial) => ({ id: nextId.current++, initial })))
+        setWord(sheet.word ?? 'Question')
         setDirty(false)
         setState('ready')
       } catch {
@@ -98,7 +104,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
     busy.current = true
     setSaving(true)
     try {
-      const bytes = await writeSheet({ parts: partsNowRef.current() }, latest.current.owner)
+      const bytes = await writeSheet({ parts: partsNowRef.current(), word: latest.current.word }, latest.current.owner)
       await window.api.saveAnswerSheet(file.path, bytes)
       setDirty(false)
       setToast({ text: `Saved ${file.name}`, error: false })
@@ -184,7 +190,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
   async function picture(index: number) {
     try {
       const part = partsNowRef.current()[index]
-      const name = await window.api.saveAnswerPicture(file.path, await partPicture(part, index + 1, latest.current.owner))
+      const name = await window.api.saveAnswerPicture(file.path, await partPicture(part, index + 1, latest.current.owner, latest.current.word))
       setToast({ text: `Saved and copied ${name}`, error: false })
     } catch (e) {
       setToast({ text: `Couldn’t make the picture: ${errorText(e)}`, error: true })
@@ -316,16 +322,18 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
               {parts.map((part, i) => (
                 <section key={part.id} className="as-part" data-part={i + 1}>
                   <div className="as-head">
-                    <h3 className="as-heading">Question {i + 1}</h3>
-                    <button className="icon-btn icon-btn-small as-tool as-camera" title={`Save question ${i + 1} and its answer as a picture, copied to paste or upload`} aria-label={`Picture of question ${i + 1}`} onClick={() => void picture(i)}>
+                    <h3 className="as-heading">
+                      {word} {i + 1}
+                    </h3>
+                    <button className="icon-btn icon-btn-small as-tool as-camera" title={`Save ${lower} ${i + 1} and its answer as a picture, copied to paste or upload`} aria-label={`Picture of ${lower} ${i + 1}`} onClick={() => void picture(i)}>
                       <CameraIcon />
                     </button>
                     <span className="as-head-tools">
                       {parts.length > 1 && (
                         <button
                           className="icon-btn icon-btn-small as-tool"
-                          title={`Take out question ${i + 1}`}
-                          aria-label={`Take out question ${i + 1}`}
+                          title={`Take out ${lower} ${i + 1}`}
+                          aria-label={`Take out ${lower} ${i + 1}`}
                           onClick={() => {
                             const b = boxes.current.get(part.id)
                             if ((b?.ask && !isBlank(b.ask)) || (b?.answer && !isBlank(b.answer))) setAsk({ kind: 'remove', id: part.id, n: i + 1 })
@@ -342,7 +350,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
                 </section>
               ))}
               <button className="btn as-add" onClick={addQuestion}>
-                <PlusIcon /> Question {parts.length + 1}
+                <PlusIcon /> {word} {parts.length + 1}
               </button>
             </article>
             <DoneAtEnd done={resume.done} />
@@ -369,12 +377,31 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
             1. List
           </button>
           <span className="overlay-sep" />
-          <button className="overlay-btn overlay-text-btn" onClick={addQuestion} title="Add the next numbered question">
-            + Question
+          <button className="overlay-btn overlay-text-btn" onClick={addQuestion} title={`Add the next numbered ${lower}`}>
+            + {word}
           </button>
           <button className="overlay-btn overlay-text-btn" onClick={() => void saveNow()} disabled={!dirty || saving} title={tip('save', 'Save the answer sheet (it also saves when the tab closes)')}>
             {saving ? 'Saving…' : dirty ? 'Save' : 'Saved'}
           </button>
+          <span className="overlay-sep" />
+          <span className="as-word" role="group" aria-label="Headings in">
+            {PART_WORDS.map((w) => (
+              <button
+                key={w}
+                className={`overlay-btn overlay-text-btn${w === word ? ' toggled' : ''}`}
+                aria-pressed={w === word}
+                title={w === 'Zadanie' ? 'Headings in Polish: Zadanie 1, Zadanie 2… (new sheets start this way too)' : 'Headings in English: Question 1, Question 2… (new sheets start this way too)'}
+                onClick={() => {
+                  if (w === word) return
+                  setWord(w)
+                  setDirty(true)
+                  onWord?.(w)
+                }}
+              >
+                {w}
+              </button>
+            ))}
+          </span>
           <span className="overlay-sep" />
           <button className="overlay-btn" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM + 0.001} title={tip('zoomOut', 'Zoom out')} aria-label="Zoom out">
             <MinusIcon />
@@ -395,8 +422,8 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, resume = {} }: Prop
         </div>
       )}
       {ask?.kind === 'remove' && (
-        <Dialog title={`Take out question ${ask.n}?`} onClose={() => setAsk(null)}>
-          <p className="helper">Its question and answer go with it. The questions after it are numbered again.</p>
+        <Dialog title={`Take out ${lower} ${ask.n}?`} onClose={() => setAsk(null)}>
+          <p className="helper">Its question and answer go with it. The ones after it are numbered again.</p>
           <div className="dialog-actions">
             <button className="btn" onClick={() => setAsk(null)}>
               Cancel

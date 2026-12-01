@@ -23,17 +23,23 @@ export interface PageLayout {
   height: number
 }
 
-export function layoutPages(sizes: Size[], zoom: number): PageLayout {
+/**
+ * Pages in one column. `onePage`: one page at a time, so the pages are a whole window (`stageHeight`) apart, with half
+ * a window above the first and below the last; a page centred in the window then never shows a neighbour.
+ */
+export function layoutPages(sizes: Size[], zoom: number, onePage = false, stageHeight = 0): PageLayout {
   const scale = zoom * CSS_UNITS
-  let top = PAGE_PAD
+  const gap = onePage ? Math.max(PAGE_GAP, Math.ceil(stageHeight)) : PAGE_GAP
+  const pad = onePage ? Math.max(PAGE_PAD, Math.ceil(stageHeight / 2)) : PAGE_PAD
+  let top = pad
   let width = 0
   const boxes = sizes.map((size) => {
     const box = { top, width: Math.floor(size.width * scale), height: Math.floor(size.height * scale) }
-    top += box.height + PAGE_GAP
+    top += box.height + gap
     width = Math.max(width, box.width)
     return box
   })
-  return { boxes, width: width + 2 * PAGE_PAD, height: boxes.length ? top - PAGE_GAP + PAGE_PAD : 2 * PAGE_PAD }
+  return { boxes, width: width + 2 * PAGE_PAD, height: boxes.length ? top - gap + pad : 2 * pad }
 }
 
 /** Index of the last page that starts at or above `y` (0 if none). */
@@ -54,6 +60,14 @@ export function pagesInView(boxes: PageBox[], from: number, to: number): [number
   let first = pageAt(boxes, from)
   if (boxes[first].top + boxes[first].height < from && first < boxes.length - 1) first++
   return [first, Math.max(first, pageAt(boxes, to))]
+}
+
+/** One page at a time: the whole page fits in the window, whatever its shape. */
+export function pageZoom(page: Size, stage: Size): number {
+  if (!page.width || !page.height || !stage.width || !stage.height) return 1
+  const byWidth = (stage.width - 2 * PAGE_PAD) / (page.width * CSS_UNITS)
+  const byHeight = (stage.height - 2 * PAGE_PAD) / (page.height * CSS_UNITS)
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(byWidth, byHeight)))
 }
 
 /** Opening zoom: landscape pages (slides) fit whole in the window; portrait pages fit the width, capped at 125%. */

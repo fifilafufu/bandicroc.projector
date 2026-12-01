@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { emptySheet, writeSheet } from '../../shared/answerSheet'
+import { emptySheet, writeSheet, type PartWord } from '../../shared/answerSheet'
 import type { Category, FileEntry } from '../../shared/types'
 import { errorText } from '../app/errorText'
 import { useFolderRefresh } from '../app/useFolderRefresh'
@@ -30,6 +30,7 @@ export function Home({
   onOpenCategory,
   onOpenCalendar,
   onOpenAnswerSheet,
+  answerWord,
   goalPill
 }: {
   mainFolders: string[]
@@ -46,6 +47,8 @@ export function Home({
   onOpenCalendar: () => void
   /** Opens an answer sheet in a tab. */
   onOpenAnswerSheet: (file: FileEntry) => void
+  /** The word a new answer sheet's headings start with. */
+  answerWord: PartWord
   /** The days left to the nearest goal, shown on the Calendar tile. */
   goalPill?: React.ReactNode
 }) {
@@ -91,7 +94,7 @@ export function Home({
           onOpenCategory={onOpenCategory}
         />
       ))}
-      <AnswerSheets onOpen={onOpenAnswerSheet} />
+      <AnswerSheets onOpen={onOpenAnswerSheet} word={answerWord} />
       <div className="folder-add">
         <button className="btn btn-small" onClick={() => void add()}>
           Add a folder…
@@ -285,7 +288,7 @@ const sheetName = (file: FileEntry): string => file.name.replace(/\.docx$/i, '')
  * The answer sheets: Word files the app makes in the app folder, each typed in as numbered questions and answers.
  * New answer sheet makes one and opens it; Edit shows a pencil to rename each.
  */
-function AnswerSheets({ onOpen }: { onOpen: (file: FileEntry) => void }) {
+function AnswerSheets({ onOpen, word }: { onOpen: (file: FileEntry) => void; word: PartWord }) {
   const [sheets, setSheets] = useState<FileEntry[] | null>(null)
   const [editing, setEditing] = useState(false)
   const [renaming, setRenaming] = useState<FileEntry | null>(null)
@@ -302,7 +305,7 @@ function AnswerSheets({ onOpen }: { onOpen: (file: FileEntry) => void }) {
   async function create() {
     setMessage(null)
     try {
-      const file = await window.api.newAnswerSheet(await writeSheet(emptySheet()))
+      const file = await window.api.newAnswerSheet(await writeSheet(emptySheet(word)))
       load()
       onOpen(file)
     } catch (error) {

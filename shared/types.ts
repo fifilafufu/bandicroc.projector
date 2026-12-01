@@ -3,6 +3,7 @@ import type { WindowState } from './windowState'
 import type { TourId } from './tours'
 import type { ThemeMode } from './theme'
 import type { WeekShiftHides, ZenShiftHides } from './focus'
+import type { PartWord } from './answerSheet'
 
 export type CategoryView = 'list' | 'grid'
 /** How the files of a folder are ordered, as in Explorer. */
@@ -73,6 +74,10 @@ export interface Settings {
   fileSort: FileSort
   /** Page thumbnails sidebar in the PDF viewer is shown. */
   pdfSidebar: boolean
+  /** One page at a time in the PDF viewer: each page fills the window, the arrows and wheel go a whole page. */
+  pdfOnePage: boolean
+  /** The word a new answer sheet's headings start with ("Question 1" or "Zadanie 1"); the last one picked on a sheet. */
+  answerWord: PartWord
   /** Fill in: a worksheet's answer boxes grow with each new line; off, a new line uses the empty lines below instead. */
   fillGrows: boolean
   /** Dev mode: the Test time and Test date panel. Typed in Settings: DEV.NOW turns it on, DEV.GONE off. */
@@ -179,6 +184,8 @@ export const DEFAULT_SETTINGS: Settings = {
   categoryView: 'list',
   fileSort: { by: 'name', desc: false },
   pdfSidebar: true,
+  pdfOnePage: false,
+  answerWord: 'Question',
   fillGrows: false,
   devMode: false,
   docTheme: false,

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { EMPTY_CALENDAR, withLegacyPresets } from '../shared/blocks'
 import { withFileLists } from '../shared/folders'
 import { cleanOwnerName } from '../shared/docx'
+import { cleanPartWord } from '../shared/answerSheet'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
 import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type Rotation, ROTATIONS, type SavedScreen, type Settings } from '../shared/types'
@@ -163,6 +164,8 @@ async function readSettings(): Promise<Settings> {
   const sort = settings.fileSort as Partial<Settings['fileSort']> | null
   if (!sort || !FILE_SORTS.includes(sort.by!) || typeof sort.desc !== 'boolean') settings.fileSort = DEFAULT_SETTINGS.fileSort
   if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows
+  if (typeof settings.pdfOnePage !== 'boolean') settings.pdfOnePage = DEFAULT_SETTINGS.pdfOnePage
+  settings.answerWord = cleanPartWord(settings.answerWord)
   if (typeof settings.devMode !== 'boolean') settings.devMode = DEFAULT_SETTINGS.devMode
   if (typeof settings.docTheme !== 'boolean') settings.docTheme = DEFAULT_SETTINGS.docTheme
   if (typeof settings.blockTextPanel !== 'boolean') settings.blockTextPanel = DEFAULT_SETTINGS.blockTextPanel
