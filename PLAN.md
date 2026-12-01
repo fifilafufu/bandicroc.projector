@@ -57,6 +57,17 @@ Asked for before the homework steps; full notes in `docs/in-progress.md`.
 ## Homework: answer sheets and snips
 - [x] **H.1–H.5 Snips and answer sheets** A snip key over any program saves a box to Screenshots, copies it and shows a pop-up to drag it onto an upload page (`electron/snip.ts`); answer sheets typed in the app (`shared/answerSheet.ts`) with a camera per part; Sign my work (`signWork`).
 
+## Architecture: data safety and growth
+Fixes for the bottlenecks in `ARCHITECTURE.md`; notes in `docs/in-progress.md`.
+- [ ] **D.1 Main process owns calendar data** Small commands, one copy, broadcast to windows.
+- [ ] **D.2 Growth test** Three years of history within a time budget.
+- [ ] **D.3 Lighter saves** A write queue per file, newest save only, compact calendar files.
+- [ ] **D.4 Settings split** Preferences, session and per-file state apart; dead entries pruned.
+- [ ] **D.5 Reminders from memory** Timer to the next due block, no disk polling.
+- [ ] **D.6 Versions and backups** Numbered migrations; daily copy, last 7 kept.
+- [ ] **D.7 Sleeping tabs** Idle tabs drop their document, keep place and unsaved work.
+- [ ] **D.8 Export in a worker** Notes export off the UI thread.
+
 ## Extras
 Not part of the MVP. Picked up only when asked for.
 - [x] **Zen view and scenes; starter sets and presets** Pixel-art scenes, nights, mirroring, theme follows the scene, real moon (`shared/zen.ts`, `src/calendar/pixel/`); starter sets, presets files, Select tool (`shared/presets.ts`).
