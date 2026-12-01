@@ -51,6 +51,20 @@ These are not slow today (the data is small), but each grows with use.
 | B9 | **Hand-wired IPC and ad-hoc migrations.** Each feature touches `main.ts`, `preload.ts` and `shared/api.ts`; payloads (except settings) aren't checked at the door; data files have no version number, old shapes are fixed field by field | `electron/*`, `store.ts` | Easy to miss a place; schema changes get riskier over time |
 | B10 | **Very large components.** `WeekGrid.tsx` 1,096 lines, `BlockDialog.tsx` 1,047, `App.tsx` 921 (routing, tabs, keys and Done ticking in one) | `src/` | Hot spots where changes collide and re-renders are broad |
 
+### Grouped by kind
+
+About half is storage and memory, but not all of it:
+
+| Kind | Bottlenecks (and risks) | Shows up when |
+|---|---|---|
+| **Storage**, the biggest group | B1, B3, B4, B8 (R1, R2, R6, R8) | History grows over the years |
+| **Memory** | B6 (R5) | Large PDFs and many open tabs |
+| **Data safety**, the most important | B2 (R3) | Already possible today: two windows save their own copy of the calendar and the last one wins, so a tick can vanish. It depends on timing, not size |
+| **Responsiveness** (processor time) | B5, B7 (R4) | Big folders and big exports freeze the window |
+| **Code upkeep** | B9, B10 | Not slow; makes future changes riskier |
+
+None of the speed issues is felt at today's data size (~72 KB). If only one change is made, make it A1 (the main process owns the data): it fixes data safety and also makes every save small.
+
 ## 3. Problems ahead
 
 What breaks first as the app is used for longer and harder.

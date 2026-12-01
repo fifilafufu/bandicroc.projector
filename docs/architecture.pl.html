@@ -99,6 +99,13 @@ section[hidden] { display: none; }
 .keep { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 .keep div { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; color: var(--text-2); }
 .keep div::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.kind { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.kind.top { border-color: var(--danger); background: var(--danger-soft); }
+.kind b { display: block; font-size: 13.5px; }
+.kind .ids { font-size: 12px; font-weight: 700; color: var(--danger); margin: 2px 0 4px; }
+.kind p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+.note { margin: 10px 2px 0; color: var(--text-2); font-size: 13px; }
 footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
 .hint { color: var(--muted); font-size: 12.5px; margin: -4px 0 10px; }
 
@@ -160,6 +167,15 @@ footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
       <div class="sticky"><div class="diagram" id="d-bottle"></div></div>
       <div class="list" id="l-bottle"></div>
     </div>
+    <h2>Pogrupowane według rodzaju</h2>
+    <div class="kinds">
+        <div class="kind"><b>Zapis danych <span style="font-weight:500;color:var(--muted)">· największa grupa</span></b><div class="ids">B1 B3 B4 B8 · R1 R2 R6 R8</div><p>Zapis całych plików, jedna kolejka, przepisywane ustawienia, przypomnienia czytające dysk. Rośnie z latami historii.</p></div>
+        <div class="kind"><b>Pamięć</b><div class="ids">B6 · R5</div><p>Całe PDF-y kopiowane, każda karta trzymana w pamięci. Duże pliki i wiele kart.</p></div>
+        <div class="kind top"><b>Bezpieczeństwo danych <span style="font-weight:500;color:var(--muted)">· najważniejsze</span></b><div class="ids">B2 · R3</div><p>Dwa okna zapisują każde swoją kopię; wygrywa ostatnie i odhaczenie może zniknąć. Możliwe już dziś: zależy od momentu, nie od ilości danych.</p></div>
+        <div class="kind"><b>Płynność <span style="font-weight:500;color:var(--muted)">· czas procesora</span></b><div class="ids">B5 B7 · R4</div><p>Pełne skanowanie folderów i eksporty w wątku UI zawieszają okno przy dużych folderach lub plikach.</p></div>
+        <div class="kind"><b>Utrzymanie kodu</b><div class="ids">B9 B10</div><p>Nie spowalnia; ręcznie łączone IPC, brak wersji danych i ogromne komponenty sprawiają, że zmiany są bardziej ryzykowne.</p></div>
+    </div>
+    <p class="note">Mniej więcej połowa to zapis danych i pamięć. Przy dzisiejszych ~72 KB danych żaden problem z szybkością nie jest odczuwalny. Jeśli robić tylko jedną zmianę, to <b>A1</b> (proces główny właścicielem danych): naprawia bezpieczeństwo danych i sprawia, że każdy zapis jest mały.</p>
   </section>
 
   <!-- RISKS -->

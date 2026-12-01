@@ -99,6 +99,13 @@ section[hidden] { display: none; }
 .keep { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 .keep div { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; color: var(--text-2); }
 .keep div::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.kind { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.kind.top { border-color: var(--danger); background: var(--danger-soft); }
+.kind b { display: block; font-size: 13.5px; }
+.kind .ids { font-size: 12px; font-weight: 700; color: var(--danger); margin: 2px 0 4px; }
+.kind p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+.note { margin: 10px 2px 0; color: var(--text-2); font-size: 13px; }
 footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
 .hint { color: var(--muted); font-size: 12.5px; margin: -4px 0 10px; }
 
@@ -160,6 +167,15 @@ footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
       <div class="sticky"><div class="diagram" id="d-bottle"></div></div>
       <div class="list" id="l-bottle"></div>
     </div>
+    <h2>Grouped by kind</h2>
+    <div class="kinds">
+        <div class="kind"><b>Storage <span style="font-weight:500;color:var(--muted)">· the biggest group</span></b><div class="ids">B1 B3 B4 B8 · R1 R2 R6 R8</div><p>Whole-file saves, one queue, settings rewritten, reminders reread the disk. Grows with years of history.</p></div>
+        <div class="kind"><b>Memory</b><div class="ids">B6 · R5</div><p>Whole PDFs copied, every tab kept loaded. Large files and many tabs.</p></div>
+        <div class="kind top"><b>Data safety <span style="font-weight:500;color:var(--muted)">· the most important</span></b><div class="ids">B2 · R3</div><p>Two windows each save their own copy; the last one wins and a tick can vanish. Possible today: it depends on timing, not size.</p></div>
+        <div class="kind"><b>Responsiveness <span style="font-weight:500;color:var(--muted)">· processor time</span></b><div class="ids">B5 B7 · R4</div><p>Full folder rescans and exports on the UI thread freeze the window with big folders or files.</p></div>
+        <div class="kind"><b>Code upkeep</b><div class="ids">B9 B10</div><p>Not slow; hand-wired IPC, no data versions and huge components make changes riskier.</p></div>
+    </div>
+    <p class="note">About half is storage and memory. None of the speed issues is felt at today’s ~72 KB of data. If only one change is made, make it <b>A1</b> (main process owns the data): it fixes data safety and makes every save small.</p>
   </section>
 
   <!-- RISKS -->
