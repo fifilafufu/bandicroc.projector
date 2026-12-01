@@ -6,7 +6,7 @@ import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { clamp, countsAsLesson, showsAsBreak, shownTitle, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
-import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, sameSeries, type CalendarClass } from '../../shared/classes'
+import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, lateTimes, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel, nextProgress } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
@@ -888,6 +888,13 @@ export function WeekGrid({
             // Done goes back to not started: the times are cleared, not just left out.
             const next = nextProgress(details, stamp)
             setDetails({ ...details, startedAt: next.startedAt, doneAt: next.doneAt })
+          }}
+          late={hasPassed(details.shownOn, details.end, today, minuteNow) ? lateTimes(details) : undefined}
+          onLate={(choice) => {
+            edits?.late(details, choice)
+            const times = choice.kind === 'planned' ? lateTimes(details) : choice.kind === 'times' ? choice : null
+            setDetails(times ? { ...details, startedAt: isoAt(details.shownOn, times.from), doneAt: isoAt(details.shownOn, times.to) } : { ...details, cancelled: true, startedAt: undefined, doneAt: undefined })
+            setUndoNote(`${blockName(details.block)}: ${lateText(choice)}`)
           }}
           onTimes={(from, to) => {
             edits?.setTimes(details, from, to)

@@ -415,6 +415,14 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
             const next = nextProgress(details, stamp)
             setDetails({ ...details, startedAt: next.startedAt, doneAt: next.doneAt })
           }}
+          late={hasPassed(details.shownOn, details.end, today, minuteNow) ? lateTimes(details) : undefined}
+          onLate={(choice) => {
+            const next = lateClass(classes, details, choice)
+            changeClasses(choice.kind === 'skipped' ? slideFiles(data.blocks, classes, next, daysOff, details.block, details.date) : next)
+            const times = choice.kind === 'planned' ? lateTimes(details) : choice.kind === 'times' ? choice : null
+            setDetails(times ? { ...details, startedAt: isoAt(details.shownOn, times.from), doneAt: isoAt(details.shownOn, times.to) } : { ...details, cancelled: true, startedAt: undefined, doneAt: undefined })
+            setUndoNote(`${blockName(details.block)}: ${lateText(choice)}`)
+          }}
           onTimes={(from, to) => {
             changeClasses(lateClass(classes, details, { kind: 'times', from, to }))
             setDetails({ ...details, startedAt: isoAt(details.shownOn, from), doneAt: isoAt(details.shownOn, to) })

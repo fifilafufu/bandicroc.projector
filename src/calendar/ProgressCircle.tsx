@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import type { LateChoice } from '../../shared/classes'
 import { progressState, type Progress, type ProgressState } from '../../shared/lessons'
 import { OnPage } from '../components/OnPage'
@@ -26,6 +26,13 @@ function hint(state: ProgressState, { startedAt, doneAt }: Progress, late: boole
   return 'Not started. Click to start.'
 }
 
+/** A block that is over: its planned times and whether it can be cancelled ("Didn't happen"). */
+export interface Late {
+  from: number
+  to: number
+  skippable: boolean
+}
+
 /**
  * Empty ring, half full, or full with a check. A click moves it on. On a block that is already over (`late`, with
  * `planned` its times) and not done, a click asks instead: done as planned, done at other times, or it didn't happen
@@ -42,23 +49,14 @@ export function ProgressCircle({
   name: string
   onClick: () => void
   /** The block is over: its planned times and whether it can be cancelled. */
-  late?: { from: number; to: number; skippable: boolean }
+  late?: Late
   onLate?: (choice: LateChoice) => void
 }) {
   const state = progressState(progress)
   const asks = !!late && !!onLate && state !== 'done'
   const text = hint(state, progress, asks)
   const button = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState<{ left: number; top: number; times: boolean } | null>(null)
-
-  // A click elsewhere, Esc or scrolling closes the choice.
-  useDismiss(!!open, [menu, button], () => setOpen(null))
-
-  const choose = (choice: LateChoice) => {
-    setOpen(null)
-    onLate!(choice)
-  }
+  const [open, setOpen] = useState<{ left: number; top: number } | null>(null)
 
   return (
     <>
@@ -73,10 +71,7 @@ export function ProgressCircle({
         onClick={(e) => {
           e.stopPropagation()
           if (!asks) return onClick()
-          if (open) return setOpen(null)
-          const r = e.currentTarget.getBoundingClientRect()
-          // Under the circle, kept inside the window.
-          setOpen({ left: Math.max(8, Math.min(r.right - 220, window.innerWidth - 268)), top: Math.min(r.bottom + 6, window.innerHeight - 150), times: false })
+          setOpen(open ? null : lateMenuPlace(e.currentTarget))
         }}
         // On a block, a press here isn't a drag, and clicks don't open the block.
         onPointerDown={(e) => e.stopPropagation()}
@@ -95,39 +90,84 @@ export function ProgressCircle({
         </svg>
       </button>
       {open && late && (
-        <OnPage>
-          <div
-            ref={menu}
-            className="late-menu"
-            role="menu"
-            aria-label={`How ${name} went`}
-            style={{ left: open.left, top: open.top }}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            onDoubleClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-          >
-            {open.times ? (
-              <DidTimes from={late.from} to={late.to} onSave={(from, to) => choose({ kind: 'times', from, to })} onCancel={() => setOpen({ ...open, times: false })} />
-            ) : (
-              <>
-                <button type="button" role="menuitem" autoFocus onClick={() => choose({ kind: 'planned' })}>
-                  <CheckMark /> Done as planned
-                </button>
-                <button type="button" role="menuitem" onClick={() => setOpen({ ...open, times: true })}>
-                  <ClockMark /> Done at other times…
-                </button>
-                {late.skippable && (
-                  <button type="button" role="menuitem" onClick={() => choose({ kind: 'skipped' })}>
-                    <CloseIcon /> Didn’t happen
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        </OnPage>
+        <LateMenu
+          name={name}
+          late={late}
+          at={open}
+          anchor={button}
+          onChoose={(choice) => {
+            setOpen(null)
+            onLate!(choice)
+          }}
+          onClose={() => setOpen(null)}
+        />
       )}
     </>
+  )
+}
+
+/** Where the late menu opens: under `el`, right-aligned to it, kept inside the window. */
+export function lateMenuPlace(el: Element): { left: number; top: number } {
+  const r = el.getBoundingClientRect()
+  return { left: Math.max(8, Math.min(r.right - 220, window.innerWidth - 268)), top: Math.min(r.bottom + 6, window.innerHeight - 150) }
+}
+
+/**
+ * The choice for a block that is over and not done: done as planned, done at other times (two time boxes), or it
+ * didn't happen (only when `late.skippable`). A click elsewhere, Esc or scrolling closes it. Used by the tick circle
+ * and by the state pill in the block's details.
+ */
+export function LateMenu({
+  name,
+  late,
+  at,
+  anchor,
+  onChoose,
+  onClose
+}: {
+  name: string
+  late: Late
+  at: { left: number; top: number }
+  /** What opened it: a press there isn't a press elsewhere. */
+  anchor: RefObject<HTMLElement | null>
+  onChoose: (choice: LateChoice) => void
+  onClose: () => void
+}) {
+  const menu = useRef<HTMLDivElement>(null)
+  const [times, setTimes] = useState(false)
+  useDismiss(true, [menu, anchor], onClose)
+  return (
+    <OnPage>
+      <div
+        ref={menu}
+        className="late-menu"
+        role="menu"
+        aria-label={`How ${name} went`}
+        style={{ left: at.left, top: at.top }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        {times ? (
+          <DidTimes from={late.from} to={late.to} onSave={(from, to) => onChoose({ kind: 'times', from, to })} onCancel={() => setTimes(false)} />
+        ) : (
+          <>
+            <button type="button" role="menuitem" autoFocus onClick={() => onChoose({ kind: 'planned' })}>
+              <CheckMark /> Done as planned
+            </button>
+            <button type="button" role="menuitem" onClick={() => setTimes(true)}>
+              <ClockMark /> Done at other times…
+            </button>
+            {late.skippable && (
+              <button type="button" role="menuitem" onClick={() => onChoose({ kind: 'skipped' })}>
+                <CloseIcon /> Didn’t happen
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </OnPage>
   )
 }
 

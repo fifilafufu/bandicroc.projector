@@ -2,12 +2,14 @@ import { breaksIn, timeLabel } from '../../shared/blocks'
 import { didTimes, minutesLeft, minutesUntil, untilText, type CalendarClass } from '../../shared/classes'
 import { actualMinutes } from '../../shared/timeSpent'
 import { dayKey, dayLabel, progressState, type ProgressState } from '../../shared/lessons'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { fileName, shownTopic } from '../../shared/folders'
 import { Dialog } from '../components/Dialog'
 import { CalendarFiles } from './files'
 import { FileIcon, LinkIcon, PencilIcon } from '../components/icons'
 import { DidTimes } from './DidTimes'
+import { LateMenu, lateMenuPlace, type Late } from './ProgressCircle'
+import type { LateChoice } from '../../shared/classes'
 import type { ClassLink } from '../../shared/types'
 
 const STATES: Record<ProgressState, string> = { 'not-started': 'Not started', started: 'Started', done: 'Done' }
@@ -31,6 +33,8 @@ export function ClassDetails({
   onTimes,
   onBringBack,
   onAdvance,
+  late,
+  onLate,
   inside = []
 }: {
   item: CalendarClass
@@ -46,8 +50,14 @@ export function ClassDetails({
   onBringBack?: () => void
   /** The state pill as the tick circle: not started, started, done, and back. */
   onAdvance?: () => void
+  /** The block is over: its planned times, for the choice the state pill then asks instead of moving on. */
+  late?: Late
+  /** What was picked: done as planned, done at other times, or it didn't happen. */
+  onLate?: (choice: LateChoice) => void
 }) {
   const [changing, setChanging] = useState(false)
+  const pill = useRef<HTMLButtonElement>(null)
+  const [asking, setAsking] = useState<{ left: number; top: number } | null>(null)
   const did = marked && !item.cancelled ? didTimes(item) : null
   const { block } = item
   const left = item.cancelled ? null : minutesLeft(item.shownOn, item.start, item.end, dayKey(now), now.getHours() * 60 + now.getMinutes())
@@ -59,6 +69,7 @@ export function ClassDetails({
   const withInside = { ...item, block: { ...block, breaks: [...(block.breaks ?? []), ...inside.map((b) => ({ title: '', start: b.start - item.start, minutes: b.end - b.start }))] } }
   const didMinutes = did ? actualMinutes(withInside) : 0
   const didPaused = did ? Math.max(0, did.to - did.from - didMinutes) : 0
+  const asks = !!late && !!onLate && (state === 'not-started' || state === 'started')
   const paused = item.cancelled ? 0 : [...breaksIn(block.breaks, item.start, item.end), ...inside].reduce((sum, b) => sum + b.end - b.start, 0)
 
   return (
@@ -69,7 +80,16 @@ export function ClassDetails({
             {topic && <p className="class-topic">{topic}</p>}
             {state === 'cancelled' && <span className="class-state cancelled">Cancelled</span>}
             {state && state !== 'cancelled' && (onAdvance ? (
-              <button type="button" className={`class-state ${state}`} onClick={onAdvance} title={NEXT[state]}>
+              <button
+                ref={pill}
+                type="button"
+                className={`class-state ${state}`}
+                // Over and not done: ask how it went, as the tick circle does, instead of stamping now.
+                onClick={(e) => (asks ? setAsking(asking ? null : lateMenuPlace(e.currentTarget)) : onAdvance())}
+                title={asks ? 'It’s over: click to say how it went' : NEXT[state]}
+                aria-haspopup={asks ? 'menu' : undefined}
+                aria-expanded={asks ? !!asking : undefined}
+              >
                 {STATES[state]}
               </button>
             ) : (
@@ -140,6 +160,19 @@ export function ClassDetails({
             <p className="helper">To bring it back, click Edit calendar, select it and press the bring-back arrow (or open it and choose Bring back).</p>
           ))}
       </div>
+      {asking && asks && (
+        <LateMenu
+          name={title}
+          late={late!}
+          at={asking}
+          anchor={pill}
+          onChoose={(choice) => {
+            setAsking(null)
+            onLate!(choice)
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </Dialog>
   )
 }

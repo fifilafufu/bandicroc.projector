@@ -469,6 +469,8 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 - [x] **Muddy dark colours and grey edges.** Five values per hue (`blockShades` in `shared/colors.ts`): deeper values keep their colour strength, a block's edge is one value deeper and its breaks one value lighter.
 
+- [x] **Done in a block's details counted hours that never happened.** On a block that was over, the state pill moved it on at the click's time, so a 16:30–19:30 block marked Done at midnight said Did 16:30–24:00 (15h). The pill now asks like the circle: Done as planned, Done at other times…, Didn't happen (`LateMenu` in `ProgressCircle.tsx`, used by `ClassDetails.tsx` in Week and Zen).
+
 ## Calendar: block dialog and repeats
 
 - [x] **Block dialog in folding sections**
