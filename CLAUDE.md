@@ -10,7 +10,7 @@ At the start of every session, read these three files before doing anything else
 - `docs/visuals-screens.md`: exact look of each screen (Calendar, Zen, Viewer, Settings, tours, time of day). Open the section for the screen being changed
 - `docs/zen-scenes.md`: pixel-art scene details, only when working on the zen scenes
 - `docs/architecture.md`: tech stack, code layout, data file formats. Open when adding a module, data field or dependency
-- `ARCHITECTURE.md` (+ `docs/architecture.html`): big picture, bottlenecks and the proposed Architecture 2.0. Open when planning structural changes
+- `ARCHITECTURE.md` (+ `docs/architecture.html`, Polish copy `docs/architecture.pl.html`): big picture, bottlenecks and the proposed Architecture 2.0. Open when planning structural changes
 - `docs/in-progress.md`: full notes and "done when" checks of open PLAN.md steps. Open the step being worked on or checked
 - `docs/history/`: finished steps and older versions of docs. Only when the details of a finished step are needed
 
@@ -37,7 +37,7 @@ Docs must always match the code, so nothing is lost when the chat is cleared. Up
 - Details go to `docs/`; the start files keep only what is needed on almost every task, and point to where the rest is.
 - PLAN.md: a finished step keeps one sentence (related finished steps may share one line); an open step keeps one line, with its full notes in `docs/in-progress.md`. When a step is ticked, move its entry from `docs/in-progress.md` to `docs/history/plan-steps.md` under its phase, in the same commit. A fixed item under "To do / known issues" moves to history too.
 - Rough budget: PLAN.md under 8 KB, SPEC.md and VISUALS.md under 7 KB each. When one grows past it, move details into `docs/` and tell me.
-- All project docs (README.md, SPEC.md, PLAN.md, VISUALS.md, CLAUDE.md and `docs/`) are in English only.
+- All project docs (README.md, SPEC.md, PLAN.md, VISUALS.md, CLAUDE.md and `docs/`) are in English only, except `docs/architecture.pl.html` (keep it in step with `docs/architecture.html`).
 
 ## README.md
 - Do not update README.md during a phase.
