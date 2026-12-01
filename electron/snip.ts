@@ -221,7 +221,7 @@ export async function screenshotsFolder(): Promise<string> {
 
 // The pop-up after a snip: a small card in the bottom right of the screen it was taken on, on top of everything,
 // shown without taking the focus from the program in front.
-const CARD = { width: 380, height: 128 }
+const CARD = { width: 440, height: 132 }
 let card: BrowserWindow | null = null
 let current: { path: string; image: NativeImage } | null = null
 

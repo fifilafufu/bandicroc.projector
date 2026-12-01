@@ -89,7 +89,7 @@ Scene art itself is in `docs/zen-scenes.md`.
 
 ## Snip overlay
 Neutral, not themed, as it lies over other programs (like Windows' own snipping): the whole screen dimmed with black at 35%, the dragged box clear with a 1px white outline and a thin dark line around it, its size in pixels in a small dark label above it (11.5px, tabular figures), and a dark pill at the top centre "Drag over what to snip · Esc cancels" (12.5px, Segoe UI) that hides while dragging. Crosshair cursor.
-The pop-up after a snip is themed: a card (surface, border, radius-lg, a small shadow) 380×128 in a see-through window, a 92px snip on surface-2 at the left, then a tiny uppercase muted "Snip saved and copied", the name 12.5px/600, a muted 11.5px hint (or the problem in the danger colour), and small Rename and Open folder buttons; a 28px × in the corner.
+The pop-up after a snip is themed: a card (surface, border, radius-lg, a small shadow) 440×132 in a see-through window, a 92px snip on surface-2 at the left, then a tiny uppercase muted "Snip saved and copied", the name 12.5px/600, a muted 11.5px hint (or the problem in the danger colour), and small Rename and Open folder buttons, each on one line, then the My name check (12.5px, text-2); a 28px × in the corner.
 
 ## Aero (gloss finish)
 - A vivid blue sky behind everything (the accent made deeper, darkest at the bottom left), with a bright burst and rays in the top right corner, a wide silk ribbon looping down the left side and silk ribbons (bright edges, see-through middle) sweeping across the bottom, thin streaks of light, specks of light and a few twinkles
