@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Api } from '../shared/api'
+import type { CalendarPatch } from '../shared/calendarPatch'
 import type { OpenTab, Settings } from '../shared/types'
 
 // The only bridge between the UI and the system. Grows one function at a time as steps need them.
@@ -26,11 +27,14 @@ const api: Api = {
   exportWorksheet: (original) => ipcRenderer.invoke('worksheet:export', original),
   deleteWorksheet: (original) => ipcRenderer.invoke('worksheet:delete', original),
   getBlocks: () => ipcRenderer.invoke('blocks:get'),
-  saveBlocks: (data) => ipcRenderer.invoke('blocks:save', data),
   getClasses: () => ipcRenderer.invoke('classes:get'),
-  saveClasses: (classes) => ipcRenderer.invoke('classes:save', classes),
   getGoals: () => ipcRenderer.invoke('goals:get'),
-  saveGoals: (goals) => ipcRenderer.invoke('goals:save', goals),
+  changeCalendar: (patch, from) => ipcRenderer.invoke('calendar:change', patch, from),
+  onCalendarChanged: (listener) => {
+    const handler = (_e: unknown, patch: CalendarPatch, from: string | null) => listener(patch, from)
+    ipcRenderer.on('calendar:changed', handler)
+    return () => ipcRenderer.removeListener('calendar:changed', handler)
+  },
   exportPlan: () => ipcRenderer.invoke('plan:export'),
   pickPlan: () => ipcRenderer.invoke('plan:pick'),
   applyPlan: (plan) => ipcRenderer.invoke('plan:apply', plan),

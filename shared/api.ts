@@ -1,6 +1,7 @@
 import type { SnipCardInfo } from './snip'
 import type { BackupFile, BackupPart } from './backup'
 import type { PlanFile } from './plan'
+import type { CalendarPatch } from './calendarPatch'
 import type { Theme } from './theme'
 import type { BlockPreset, CalendarBlocks, Category, ClassRecord, FileEntry, FileSection, FolderCheck, Goal, NotesOpened, OpenTab, Popout, ResetFolders, Settings } from './types'
 
@@ -55,14 +56,15 @@ export interface Api {
   /** Moves my filled-in copy of a worksheet to the Recycle Bin, so it starts blank again. The original stays. */
   deleteWorksheet(original: string): Promise<void>
   getBlocks(): Promise<CalendarBlocks>
-  /** Replaces all saved blocks and presets. */
-  saveBlocks(data: CalendarBlocks): Promise<void>
   getClasses(): Promise<ClassRecord[]>
-  /** Replaces all saved classes. */
-  saveClasses(classes: ClassRecord[]): Promise<void>
   getGoals(): Promise<Goal[]>
-  /** Replaces all saved goals. */
-  saveGoals(goals: Goal[]): Promise<void>
+  /**
+   * Changes the calendar by the records that changed (shared/calendarPatch.ts). The main process keeps the one copy,
+   * saves it and sends the patch to every window; `from` names the sender, so it can skip its own.
+   */
+  changeCalendar(patch: CalendarPatch, from?: string | null): Promise<void>
+  /** The calendar changed (in any window, this one too): the patch, and who sent it. */
+  onCalendarChanged(listener: (patch: CalendarPatch, from: string | null) => void): () => void
   /** Saves the whole calendar as a file the user picks. Resolves to its name, or null if cancelled. */
   exportPlan(): Promise<string | null>
   /** Reads a plan file the user picks, changing nothing. Null if cancelled. */

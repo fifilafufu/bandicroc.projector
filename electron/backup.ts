@@ -4,7 +4,9 @@ import { basename } from 'node:path'
 import { backupChanges, makeBackup, readBackup, type BackupFile, type BackupPart } from '../shared/backup'
 import { isInside } from './files'
 import { numberedPath, pickJsonFile, saveJsonFile } from './exportFolder'
-import { loadBlocks, loadClasses, loadGoals, loadSettings, loadThemes, saveBlocks, saveClasses, saveGoals, saveThemes, updateSettings } from './store'
+import { loadSettings, loadThemes, saveThemes, updateSettings } from './store'
+import { changeCalendar, getCalendar } from './calendarStore'
+import { wholeCalendar } from '../shared/calendarPatch'
 
 const FILTERS = [{ name: 'Bandicroc all settings', extensions: ['json'] }]
 
@@ -12,7 +14,7 @@ const isFolder = (path: string) => fs.stat(path).then((s) => s.isDirectory(), ()
 
 /** Saves everything the app keeps as a file the user picks. Resolves to its name, or null if cancelled. */
 export async function exportBackup(win: BrowserWindow): Promise<string | null> {
-  const [settings, themes, calendar, classes, goals] = await Promise.all([loadSettings(), loadThemes(), loadBlocks(), loadClasses(), loadGoals()])
+  const [settings, themes, { calendar, classes, goals }] = await Promise.all([loadSettings(), loadThemes(), getCalendar()])
   const path = await saveJsonFile(win, 'backup', 'Export all settings', await numberedPath('backup', 'Bandicroc all settings'), FILTERS, makeBackup(settings, themes, calendar, classes, goals))
   return path && basename(path)
 }
@@ -27,7 +29,7 @@ export function pickBackup(win: BrowserWindow): Promise<BackupFile | 'unreadable
  * this PC are left out, and so is an app folder that isn't there or sits in or around a main folder.
  */
 export async function applyBackup(file: BackupFile, parts: BackupPart[]): Promise<void> {
-  const [calendar, goals] = await Promise.all([loadBlocks(), loadGoals()])
+  const { calendar, goals } = await getCalendar()
   const changes = backupChanges(file, parts, { calendar, goals })
   const { settings } = changes
   if (settings.mainFolders) {
@@ -45,9 +47,7 @@ export async function applyBackup(file: BackupFile, parts: BackupPart[]): Promis
     if (!ok) delete settings.screenshotFolder
   }
   if (changes.themes) await saveThemes(changes.themes)
-  if (changes.calendar) await saveBlocks(changes.calendar)
-  if (changes.classes) await saveClasses(changes.classes)
-  if (changes.goals) await saveGoals(changes.goals)
+  await changeCalendar(wholeCalendar({ calendar: changes.calendar, classes: changes.classes, goals: changes.goals }))
   await updateSettings(settings)
   app.relaunch()
   app.exit(0)

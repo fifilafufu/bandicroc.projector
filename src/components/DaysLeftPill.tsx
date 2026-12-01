@@ -17,6 +17,10 @@ export function DaysLeftPill({ onClick, onOpenFile }: { onClick: () => void; onO
 
   useEffect(() => {
     window.api.getGoals().then(setGoals)
+    // A key date changed in any window (a pop-out, a plan import): read them again.
+    return window.api.onCalendarChanged((patch) => {
+      if (patch.goals) window.api.getGoals().then(setGoals)
+    })
   }, [])
 
   const now = useNow()

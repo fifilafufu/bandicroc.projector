@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { classKey, diffList } from '../../shared/calendarPatch'
 import type { TourId } from '../../shared/tours'
 import { applyClock, clockNow } from '../../shared/clock'
 import { applyInkPanel, applyThemePalette } from '../../shared/colors'
@@ -708,7 +709,9 @@ export function App() {
           const { date } = tick
           before = records.find((r) => r.blockId === ref.blockId && r.date === date)
           blockName = block?.title ?? ''
-          await window.api.saveClasses(markClassDone(records, tick, tickStamp(), block))
+          // Only the one record is sent, so a Calendar open in another window keeps its own changes.
+          const classes = diffList(records, markClassDone(records, tick, tickStamp(), block), classKey)
+          if (classes) await window.api.changeCalendar({ classes })
         }
         setDoneUndo({
           text: ref ? `Ticked ${blockName || 'the block'} (${dayLabel(ref.date, clockNow())}) and marked the file done` : `Marked ${tab.file.name} done`,
@@ -718,7 +721,8 @@ export function App() {
             void (async () => {
               if (tick) {
                 const records = await window.api.getClasses()
-                await window.api.saveClasses(unmarkClassDone(records, tick, before))
+                const classes = diffList(records, unmarkClassDone(records, tick, before), classKey)
+                if (classes) await window.api.changeCalendar({ classes })
               }
               openTab({ category: tab.category, folder: tab.folder, file: tab.file, notes: tab.notes, from: tab.from, classOf: tab.classOf, startAt: at })
             })()

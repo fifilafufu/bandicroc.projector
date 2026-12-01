@@ -6,12 +6,14 @@ import type { PlanFile } from '../shared/plan'
 import { cleanThemeMode, shownThemeId, themeCss, themeSource, windowBackground, type Theme, type ThemeMode } from '../shared/theme'
 import { cleanLatitude, sunClock } from '../shared/sun'
 import { isWebLink } from '../shared/classes'
-import { clampUiScale, type BlockPreset, type CalendarBlocks, type ClassRecord, type FileEntry, type Goal, type ResetFolders, type Settings, type ZenNights, type ZenScene } from '../shared/types'
+import { clampUiScale, type BlockPreset, type FileEntry, type Goal, type ResetFolders, type Settings, type ZenNights, type ZenScene } from '../shared/types'
 import { checkFolder, isInside, isSupportedFile, listCategories, listCategoryFiles, listFolder } from './files'
 import { NOTES_IO_FOLDER, exportPathFor, isNoteCopy, isWordFile, notesPathFor, openNotes, shownNotesPath, withNotes, worksheetPathFor, writeNoteCopy, writeNoteMarks } from './notes'
 import { appFolder, appSubfolder, chooseAppFolder, moveOldNotesIn, notesRoots, openAppFolder } from './appFolder'
 import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan, pickPresets } from './plan'
-import { forgetNote, saveMoveReport, loadBlocks, loadClasses, loadGoals, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveBlocks, saveClasses, saveGoals, saveThemes, testDataDir, updateSettings } from './store'
+import { forgetNote, saveMoveReport, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveThemes, testDataDir, updateSettings } from './store'
+import { changeCalendar, getBlocks, getClasses, getGoals } from './calendarStore'
+import { isCalendarPatch } from '../shared/calendarPatch'
 import { startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
@@ -354,12 +356,14 @@ function registerIpc(): void {
     if (earlier && !samePath(earlier, target)) await rm(earlier, { force: true }).catch(() => {})
     return { path: target, shown: shownNotesPath(await appFolder(), target) }
   })
-  ipcMain.handle('blocks:get', () => loadBlocks())
-  ipcMain.handle('blocks:save', (_e, data: CalendarBlocks) => saveBlocks(data))
-  ipcMain.handle('classes:get', () => loadClasses())
-  ipcMain.handle('classes:save', (_e, classes: ClassRecord[]) => saveClasses(classes))
-  ipcMain.handle('goals:get', () => loadGoals())
-  ipcMain.handle('goals:save', (_e, goals: Goal[]) => saveGoals(goals))
+  ipcMain.handle('blocks:get', () => getBlocks())
+  ipcMain.handle('classes:get', () => getClasses())
+  ipcMain.handle('goals:get', () => getGoals())
+  // Windows send only the records they changed; the calendar is kept and saved here (electron/calendarStore.ts).
+  ipcMain.handle('calendar:change', (_e, patch: unknown, from: unknown) => {
+    if (!isCalendarPatch(patch)) throw new Error('That isn’t a calendar change.')
+    return changeCalendar(patch, typeof from === 'string' ? from : null)
+  })
   ipcMain.handle('plan:export', (e) => exportPlan(windowOf(e)))
   ipcMain.handle('plan:pick', (e) => pickPlan(windowOf(e)))
   ipcMain.handle('plan:apply', (_e, plan: PlanFile) => applyPlan(plan))

@@ -59,7 +59,7 @@ Asked for before the homework steps; full notes in `docs/in-progress.md`.
 
 ## Architecture: data safety and growth
 Fixes for the bottlenecks in `ARCHITECTURE.md`; notes in `docs/in-progress.md`.
-- [ ] **D.1 Main process owns calendar data** Small commands, one copy, broadcast to windows.
+- [ ] **D.1 Main process owns calendar data** One copy in main, windows send patches of changed records (`calendarStore.ts`, `shared/calendarPatch.ts`).
 - [ ] **D.2 Growth test** Three years of history within a time budget.
 - [ ] **D.3 Lighter saves** A write queue per file, newest save only, compact calendar files.
 - [ ] **D.4 Settings split** Preferences, session and per-file state apart; dead entries pruned.

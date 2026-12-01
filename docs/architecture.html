@@ -171,7 +171,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
     <div class="kinds">
         <div class="kind"><b>Storage <span style="font-weight:500;color:var(--muted)">· the biggest group</span></b><div class="ids">B1 B3 B4 B8 · R1 R2 R6 R8</div><p>Whole-file saves, one queue, settings rewritten, reminders reread the disk. Grows with years of history.</p></div>
         <div class="kind"><b>Memory</b><div class="ids">B6 · R5</div><p>Whole PDFs copied, every tab kept loaded. Large files and many tabs.</p></div>
-        <div class="kind top"><b>Data safety <span style="font-weight:500;color:var(--muted)">· the most important</span></b><div class="ids">B2 · R3</div><p>Two windows each save their own copy; the last one wins and a tick can vanish. Possible today: it depends on timing, not size.</p></div>
+        <div class="kind top"><b>Data safety <span style="font-weight:500;color:var(--muted)">· the most important</span></b><div class="ids">B2 · R3</div><p>Being fixed in D.1: the main process keeps the one copy and windows send only the records they changed, so a tick no longer vanishes.</p></div>
         <div class="kind"><b>Responsiveness <span style="font-weight:500;color:var(--muted)">· processor time</span></b><div class="ids">B5 B7 · R4</div><p>Full folder rescans and exports on the UI thread freeze the window with big folders or files.</p></div>
         <div class="kind"><b>Code upkeep</b><div class="ids">B9 B10</div><p>Not slow; hand-wired IPC, no data versions and huge components make changes riskier.</p></div>
     </div>
@@ -281,7 +281,7 @@ const COLS_V2 = [
 
 const BOTTLENECKS = [
   ['B1', 'Whole-file saves', 'One tick sends the whole classes/blocks array over IPC and rewrites the whole file.', ['calstate', 'ipc', 'store', 'caldata']],
-  ['B2', 'UI owns calendar data', 'useBlocks and App.tsx (Done) each save classes from their own copy; pop-outs hold more copies. Last write wins.', ['calstate', 'app', 'popouts']],
+  ['B2', 'UI owns calendar data', 'Being fixed in D.1: main keeps the one copy (calendarStore.ts); windows send patches of changed records and get each other’s at once.', ['calstate', 'app', 'popouts']],
   ['B3', 'One write queue for every file', 'A big calendar write delays a small settings write.', ['store']],
   ['B4', 'Settings mix preferences and live state', 'Tabs, scroll place, doneFiles, rotations beside theme and shortcuts; whole file rewritten; two maps never shrink.', ['settings', 'store']],
   ['B5', 'No file index', 'Every listing walks and stats the tree; tile counts are recursive; any change re-lists in every window and re-reads pinned folders.', ['files', 'screens', 'originals']],

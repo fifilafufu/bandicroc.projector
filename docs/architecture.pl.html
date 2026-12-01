@@ -171,7 +171,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
     <div class="kinds">
         <div class="kind"><b>Zapis danych <span style="font-weight:500;color:var(--muted)">· największa grupa</span></b><div class="ids">B1 B3 B4 B8 · R1 R2 R6 R8</div><p>Zapis całych plików, jedna kolejka, przepisywane ustawienia, przypomnienia czytające dysk. Rośnie z latami historii.</p></div>
         <div class="kind"><b>Pamięć</b><div class="ids">B6 · R5</div><p>Całe PDF-y kopiowane, każda karta trzymana w pamięci. Duże pliki i wiele kart.</p></div>
-        <div class="kind top"><b>Bezpieczeństwo danych <span style="font-weight:500;color:var(--muted)">· najważniejsze</span></b><div class="ids">B2 · R3</div><p>Dwa okna zapisują każde swoją kopię; wygrywa ostatnie i odhaczenie może zniknąć. Możliwe już dziś: zależy od momentu, nie od ilości danych.</p></div>
+        <div class="kind top"><b>Bezpieczeństwo danych <span style="font-weight:500;color:var(--muted)">· najważniejsze</span></b><div class="ids">B2 · R3</div><p>W naprawie (D.1): proces główny trzyma jedyną kopię, a okna wysyłają tylko zmienione rekordy, więc odhaczenie już nie znika.</p></div>
         <div class="kind"><b>Płynność <span style="font-weight:500;color:var(--muted)">· czas procesora</span></b><div class="ids">B5 B7 · R4</div><p>Pełne skanowanie folderów i eksporty w wątku UI zawieszają okno przy dużych folderach lub plikach.</p></div>
         <div class="kind"><b>Utrzymanie kodu</b><div class="ids">B9 B10</div><p>Nie spowalnia; ręcznie łączone IPC, brak wersji danych i ogromne komponenty sprawiają, że zmiany są bardziej ryzykowne.</p></div>
     </div>
@@ -281,7 +281,7 @@ const COLS_V2 = [
 
 const BOTTLENECKS = [
   ['B1', 'Zapis całych plików', 'Jedno odhaczenie wysyła przez IPC całą tablicę zajęć/bloków i przepisuje cały plik.', ['calstate', 'ipc', 'store', 'caldata']],
-  ['B2', 'UI właścicielem danych kalendarza', 'useBlocks i App.tsx (Done) zapisują zajęcia każdy ze swojej kopii; okna wyskakujące trzymają kolejne. Wygrywa ostatni zapis.', ['calstate', 'app', 'popouts']],
+  ['B2', 'UI właścicielem danych kalendarza', 'W naprawie (D.1): backend trzyma jedyną kopię (calendarStore.ts); okna wysyłają łatki zmienionych rekordów i od razu dostają cudze.', ['calstate', 'app', 'popouts']],
   ['B3', 'Jedna kolejka zapisu dla wszystkich plików', 'Duży zapis kalendarza opóźnia mały zapis ustawień.', ['store']],
   ['B4', 'Ustawienia mieszają preferencje ze stanem bieżącym', 'Karty, miejsce przewinięcia, doneFiles, obroty obok motywu i skrótów; cały plik przepisywany; dwie mapy nigdy nie maleją.', ['settings', 'store']],
   ['B5', 'Brak indeksu plików', 'Każda lista przechodzi drzewo i robi stat; liczniki kafelków są rekurencyjne; każda zmiana odświeża listy w każdym oknie i czyta od nowa przypięte foldery.', ['files', 'screens', 'originals']],

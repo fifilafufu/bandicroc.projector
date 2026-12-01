@@ -26,6 +26,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   main.ts          window, menu, IPC handlers; Ctrl+W and Ctrl+F4 go to the UI as `tab:close` while a file tab is on screen (`tab:shown`)
   preload.ts       safe bridge: exposes only the functions the UI needs
   files.ts         scan main folder, watch for changes, list PDF/PNG/JPG/DOCX only
+  calendarStore.ts the one copy of the calendar (blocks and presets, classes, goals) in memory: windows read it (`blocks:get`, `classes:get`, `goals:get`) and change it only with `calendar:change` (a patch of the records that changed, checked by `isCalendarPatch`); each patch is applied in turn, the touched files saved, and the patch sent to every window as `calendar:changed` with its sender, so changes from two windows (or the Week and Zen in one) never undo each other; plan and all-settings imports, reminders and exports go through it too
   store.ts         read/write JSON data files (atomic write: temp file + rename; one write at a time; an unreadable file is kept as `<name>.broken-<time>` before the defaults are used, and the same for a file's `.marks.json` in notes.ts)
   notes.ts         where notes, exports and filled-in worksheets go in the app folder; save them, keep the index
   appFolder.ts     the app folder ("Bandicroc Projector"): where it is, each main folder's name in it, moving it, moving old "My notes" in
@@ -43,6 +44,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
   theme/           fallback tokens, bundled font faces (the theme engine is shared/theme.ts; the theme is applied before first paint from `cmtheme://local/theme.css`, so there's no flash of default colours, and the live sheet then replaces it)
   components/      Button, Card, Pill, Tabs, TabStrip (the file tabs), Dialog, Tooltip, Toast, Spinner...; TimeInput (typed time box in 12- or 24-hour time), ZonePicker (time zone search)
 /shared            types used by both sides (Settings, Goal, NoteIndexEntry)
+  calendarPatch.ts calendar changes by record (`put`, `drop`, `order`, or `replace` for a whole list): `diffCalendar`/`applyCalendar`, used by useBlocks (which also applies other windows' patches to its undo steps, so Ctrl+Z only takes back its own changes), Done at the end of a file and calendarStore.ts
   series.ts        a block and the parts it was split into: a new Repeats from a week on, deleting from a date on
   fileDone.ts      the day's block a file belongs to (Done at the end of a file), and ticking it done
   backup.ts        the all-settings file format and what each part brings in
