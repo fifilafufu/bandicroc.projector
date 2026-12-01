@@ -298,6 +298,11 @@ export interface TimeBlock extends BlockLook {
   countsAsLesson?: boolean
   /** Inside a longer block it shows as a break of that block, with its own name and emoji. Not set: as its preset. */
   asBreak?: boolean
+  /**
+   * With `asBreak`, inside a longer block it is only a guide to what goes on then: its time stays part of that block,
+   * and it counts no time of its own.
+   */
+  guide?: boolean
   /** Free text about the block, such as the room or the teacher. */
   note?: string
   /** A web link on every class from its date on ("Every block" in the block dialog); a class's own link wins. */

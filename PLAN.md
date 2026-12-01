@@ -72,7 +72,7 @@ Not part of the MVP. Picked up only when asked for.
 - [x] **Theme follows the document** In the viewer, the app wears the open file's colours, and Save colours as theme keeps them (`shared/docTheme.ts`).
 - [x] **Reopen where I left off, Done ticks the block** The last file reopens where left; Done at its end ticks its block.
 - [x] **Late ticks and a Did line; Select with Ctrl and Shift** (`lateClass`, `DidTimes.tsx`).
-- [x] **Shows as a break, spread before, delete all times** (`showsAsBreak`, `spreadFrom`).
+- [x] **Shows as a break or guide, spread before, delete all times** (`showsAsBreak`, `spreadFrom`).
 - [x] **Same note, topic, link and folder for every block of a name** (`byName`, `sharedDetails`).
 - [x] **Time settings** 12- or 24-hour time (`timeFormat`, `shared/clock.ts`), my time zone (`timeZone`, `ZonePicker.tsx`), week starts on any day (`weekStart`).
 - [x] **Month and Year views** Weeks of days with key dates and block chips (`MonthView.tsx`); the year as day cells with block dashes and overview tiles (`shared/year.ts`, `YearView.tsx`).

@@ -26,7 +26,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Themes: my own themes and edits of the built-in ones
 - App folder ("Bandicroc Projector", Documents unless I move it in Settings): "My notes" (per main folder, mirroring its folders: the marks of each file as a small file, and filled-in Word worksheets), "Screenshots" (snips), "Answer sheets" (the Word files typed in the app), "Import-export notes" (exported copies merged with their notes) and "Import-export settings" (where plan, presets, key dates and theme files go by default, each kind in its own folder); never inside or around a main folder
 - Annotation index: original path, copy path, last edited
-- Time blocks (with note, every-block link and topic, pinned folder, "shows as a break" and "same for every block of this name") and presets; each day's block (topic, link, files, started, done, cancelled, moved); key dates (title, date, high priority, optional times, optional file)
+- Time blocks (with note, every-block link and topic, pinned folder, "shows as a break" (or guide) and "same for every block of a name") and presets; each day's block (topic, link, files, started, done, cancelled, moved); key dates (title, date, high priority, optional times, optional file)
 Exact file formats are in `docs/architecture.md`.
 
 ## 4. Definition of done (MVP)

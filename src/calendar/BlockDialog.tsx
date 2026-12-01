@@ -59,7 +59,7 @@ export function BlockDialog({
 }: {
   draft: BlockDraft
   /** Blocks shown as a break inside this one on the day it was opened from: listed with the breaks, and left out of its time. */
-  inside?: { key: string; name: string; emoji: string; start: number; end: number }[]
+  inside?: { key: string; name: string; emoji: string; start: number; end: number; guide?: boolean }[]
   /** The class that was clicked to get here. */
   item?: CalendarClass
   /** The block has a preset, which holds its name and emoji. */
@@ -206,7 +206,8 @@ export function BlockDialog({
   const blockLength = block.end - block.start
   // Blocks shown as a break inside this one, as long as they are still inside it with the times set here.
   const insideNow = inside.filter((b) => b.start >= block.start && b.end <= block.end && b.end - b.start < blockLength)
-  const pausedMinutes = breaks.reduce((sum, b) => sum + b.minutes, 0) + insideNow.reduce((sum, b) => sum + b.end - b.start, 0)
+  // A guide inside it keeps its time in this block.
+  const pausedMinutes = breaks.reduce((sum, b) => sum + b.minutes, 0) + insideNow.reduce((sum, b) => sum + (b.guide ? 0 : b.end - b.start), 0)
   const breaksOk = breaks.every((b) => b.start >= 0 && b.minutes > 0 && b.start + b.minutes <= blockLength)
   /** A new break: in the middle of what's free after the last one, 30 minutes or less. */
   function addBreak() {
@@ -432,6 +433,13 @@ export function BlockDialog({
         Shows as a break inside a longer block
         <Help>Wholly inside a longer block (a meal in a work day), it shows as a band in it with its name and emoji, and its time comes out of that block’s time. Click the band to open it.</Help>
       </label>
+      {block.asBreak === true && (
+        <label className="check-row check-row-sub">
+          <input type="checkbox" checked={block.guide === true} onChange={(e) => set({ guide: e.target.checked })} />
+          Just a guide to what goes on then
+          <Help>The band only shows what you do at that point of the longer block (a part of a lesson). Its time stays part of the longer block, and it counts no time of its own in Time per block.</Help>
+        </label>
+      )}
       <label className="check-row">
         <input type="checkbox" checked={block.byName ?? (!draft.id && namedShare)} onChange={(e) => set({ byName: e.target.checked })} />
         Same note, topic, link and folder for every {block.title.trim() || 'block'} block
@@ -730,7 +738,7 @@ export function BlockDialog({
                       <span className="break-inside-time">
                         {timeLabel(b.start)}–{timeLabel(b.end)} · {lengthLabel(b.end - b.start)}
                       </span>
-                      <span className="break-inside-note">its own block, shown as a break</span>
+                      <span className="break-inside-note">{b.guide ? 'its own block, a guide: its time stays in this one' : 'its own block, shown as a break'}</span>
                     </div>
                   ))}
                   {pausedMinutes > 0 && breaksOk && (

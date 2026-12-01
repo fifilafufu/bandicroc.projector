@@ -59,3 +59,31 @@ describe('Time per block with a block shown as a break', () => {
     expect([...insideKeys(breakBlocks(classes([own, later]), (c) => showsAsBreak(c.block, [])))]).toEqual([`m1:${DAY}`])
   })
 })
+
+describe('a block inside another that is just a guide', () => {
+  // Art 10:00–12:30 with Chores 10:00–10:30 and Exam prep 11:30–12:30 drawn inside it.
+  const art = block('a', 'Art', 600, 750)
+  const chores = block('c', 'Chores', 600, 630, { asBreak: true, guide: true, countsAsLesson: false })
+  const prep = block('e', 'Exam prep', 690, 750, { asBreak: true, guide: true, countsAsLesson: true })
+
+  it('keeps its time in the longer block and counts none of its own', () => {
+    const rows = timeSpent([art, chores, prep], [], [], [], [DAY])
+    expect(rows.find((r) => r.title === 'Art')?.planned).toBe(150)
+    expect(rows.map((r) => r.title)).toEqual(['Art'])
+  })
+
+  it('still shows as a band in it', () => {
+    expect([...insideKeys(breakBlocks(classes([art, chores, prep]), (c) => showsAsBreak(c.block, [])))].sort()).toEqual([`c:${DAY}`, `e:${DAY}`])
+  })
+
+  it('leaves a real break beside it as it was', () => {
+    const rows = timeSpent([art, { ...chores, guide: false }, prep], [], [], [], [DAY])
+    expect(rows.find((r) => r.title === 'Art')?.planned).toBe(120)
+    expect(rows.find((r) => r.title === 'Chores')?.planned).toBe(30)
+    expect(rows.find((r) => r.title === 'Exam prep')).toBeUndefined()
+  })
+
+  it('counts its own time when it stands alone, inside no longer block', () => {
+    expect(timeSpent([prep], [], [], [], [DAY]).find((r) => r.title === 'Exam prep')?.planned).toBe(60)
+  })
+})

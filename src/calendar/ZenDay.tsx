@@ -1,7 +1,7 @@
 import { useOpenOnDouble } from './useOpenOnDouble'
 import { PassedNet } from './PassedNet'
 import { useEffect, useState } from 'react'
-import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle } from '../../shared/blocks'
+import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle, cutsTime } from '../../shared/blocks'
 import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -403,7 +403,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
       {details && (
         <ClassDetails
           item={details}
-          inside={breakHosts.get(details.key)}
+          inside={breakHosts.get(details.key)?.filter(cutsTime)}
           title={blockName(details.block)}
           marked={countsAsLesson(details.block, presets)}
           now={now}

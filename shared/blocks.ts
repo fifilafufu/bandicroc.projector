@@ -52,6 +52,9 @@ export function countsAsLesson(block: { title: string; countsAsLesson?: boolean 
 }
 
 /** Whether a block shows as a break inside a longer block: its own setting, else its preset's. */
+/** A block shown inside a longer one that takes time out of it: a break, not a guide (`guide`). */
+export const cutsTime = (c: { block: { guide?: boolean } }): boolean => c.block.guide !== true
+
 export function showsAsBreak(block: { title: string; asBreak?: boolean }, presets: BlockPreset[]): boolean {
   if (block.asBreak !== undefined) return block.asBreak
   return presets.find((p) => p.title === block.title)?.asBreak === true
@@ -99,8 +102,8 @@ export function withDayTimes(all: TimeBlock[], block: TimeBlock, times: DayTime[
     for (const key of ['group', 'part', 'date', 'schedule'] as const) if (out[key] === undefined) delete out[key]
     return out
   }
-  const { title, emoji, color, countsAsLesson, asBreak, note, link } = block
-  const look = { title, emoji, color, countsAsLesson, asBreak, note, link }
+  const { title, emoji, color, countsAsLesson, asBreak, guide, note, link } = block
+  const look = { title, emoji, color, countsAsLesson, asBreak, guide, note, link }
   const when = { weekday: block.weekday, date: block.date, schedule: block.schedule }
   const { id: _id, series: _series, folder: _folder, folderStart: _start, perClass: _perClass, leftOut: _leftOut, breaks: _breaks, ...fresh } = block
   let blocks = all.filter((b) => !removed.includes(b.id))

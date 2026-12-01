@@ -1,4 +1,4 @@
-import { breaksIn, countsAsLesson, showsAsBreak } from './blocks'
+import { breaksIn, countsAsLesson, cutsTime, showsAsBreak } from './blocks'
 import { addDays, breakBlocks, classesInWeek, insideKeys, type CalendarClass } from './classes'
 import type { BlockPreset, ClassRecord, TimeBlock } from './types'
 import { weekStartOf } from './series'
@@ -61,7 +61,8 @@ export function actualMinutes(c: Pick<CalendarClass, 'block' | 'shownOn' | 'star
 
 /**
  * The blocks on these dates that aren't cancelled (or removed), as Time per block counts them: a block shown as a
- * break inside a longer one has its time added to that one's breaks. `inside` holds the keys of those break blocks.
+ * break inside a longer one has its time added to that one's breaks; one that is only a guide there (`guide`) keeps
+ * its time in that one and isn't counted itself. `inside` holds the keys of all the blocks inside another.
  */
 export function countedClasses(blocks: TimeBlock[], records: ClassRecord[], daysOff: number[], presets: BlockPreset[], dates: string[]): { classes: CalendarClass[]; inside: Set<string> } {
   if (dates.length === 0) return { classes: [], inside: new Set() }
@@ -70,9 +71,10 @@ export function countedClasses(blocks: TimeBlock[], records: ClassRecord[], days
   const found = classesInWeek(blocks, records, daysOff, sorted).filter((c) => inPeriod.has(c.shownOn) && !c.cancelled)
   // A block shown as a break inside a longer one counts as a break of it: the longer one leaves its time out.
   const hosts = breakBlocks(found, (c) => showsAsBreak(c.block, presets))
-  const classes = found.map((c) => {
-    const inside = hosts.get(c.key)
-    if (!inside) return c
+  const guides = new Set([...hosts.values()].flat().filter((c) => !cutsTime(c)).map((c) => c.key))
+  const classes = found.filter((c) => !guides.has(c.key)).map((c) => {
+    const inside = hosts.get(c.key)?.filter(cutsTime)
+    if (!inside?.length) return c
     const breaks = [...(c.block.breaks ?? []), ...inside.map((i) => ({ title: i.block.title, start: i.start - c.start, minutes: i.end - i.start }))]
     return { ...c, block: { ...c.block, breaks } }
   })

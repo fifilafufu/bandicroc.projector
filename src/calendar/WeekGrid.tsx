@@ -4,7 +4,7 @@ import { ShiftHideMenu, useShiftHideMenu } from './ShiftHideMenu'
 import { useEffect, useRef, useState } from 'react'
 import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
-import { clamp, countsAsLesson, showsAsBreak, shownTitle, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel } from '../../shared/blocks'
+import { clamp, countsAsLesson, showsAsBreak, shownTitle, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel, cutsTime } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, lateTimes, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
@@ -460,6 +460,7 @@ export function WeekGrid({
       emoji: c.block.emoji,
       start: c.start,
       end: c.end,
+      ...(!cutsTime(c) && { guide: true }),
       onOpen: () => (editMode ? setEditing({ draft: c.block, item: c }) : setDetails(c)),
       ...(editMode && { onPress: (e: React.PointerEvent) => pressBlock(e, c, 'move'), selected: selected.includes(c.key) })
     }))
@@ -877,7 +878,7 @@ export function WeekGrid({
       {details && (
         <ClassDetails
           item={details}
-          inside={breakHosts.get(details.key)}
+          inside={breakHosts.get(details.key)?.filter(cutsTime)}
           title={blockName(details.block)}
           marked={countsAsLesson(details.block, presets)}
           now={now}

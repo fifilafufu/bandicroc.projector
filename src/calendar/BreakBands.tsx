@@ -15,6 +15,8 @@ export interface InsideBlock {
   emoji: string
   start: number
   end: number
+  /** Only a guide to what goes on then (`guide`): its time stays part of the longer block. */
+  guide?: boolean
   onOpen: () => void
   /** Edit calendar: a press here moves or selects it like any block, and a double-click opens it. */
   onPress?: (e: React.PointerEvent) => void
