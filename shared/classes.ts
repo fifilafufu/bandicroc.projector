@@ -48,7 +48,7 @@ export interface TopicEdit {
 }
 
 /** What a one-time block's record is kept under: its date changes when it's dragged to another day. */
-const ONE_TIME_RECORD = 'once'
+export const ONE_TIME_RECORD = 'once'
 
 /** How far ahead to look for classes: a block without an end has no last one. */
 const MAX_LOOK_AHEAD_DAYS = 4000

@@ -1,5 +1,6 @@
 // Done with a file: the block it belongs to on the calendar gets ticked done.
 
+import { asPlanned, isoAt, ONE_TIME_RECORD } from './classes'
 import type { ClassRecord, TimeBlock } from './types'
 
 /** One day's block: which block, on which date. */
@@ -24,11 +25,24 @@ export function classOfFile(blocks: TimeBlock[], records: ClassRecord[], path: s
   return found ? { blockId: found.blockId, date: found.date } : null
 }
 
-/** The records with one day's block ticked done at `now` (and started then too, when it wasn't yet). */
-export function markClassDone(records: ClassRecord[], ref: ClassRef, now: string): ClassRecord[] {
+/** Where a day's block keeps its started and done times: a one-time block keeps them under `ONE_TIME_RECORD`, as the calendar reads them. */
+export function tickRef(ref: ClassRef, block: TimeBlock | undefined): ClassRef {
+  return block?.date ? { blockId: ref.blockId, date: ONE_TIME_RECORD } : ref
+}
+
+/**
+ * The records with one day's block ticked done at `now` (and started then too, when it wasn't yet). When `block` is
+ * given and `now` is past that day's planned end, it is done as planned instead (`asPlanned`): a file finished the next
+ * morning doesn't count the night as time spent on the block.
+ */
+export function markClassDone(records: ClassRecord[], ref: ClassRef, now: string, block?: TimeBlock): ClassRecord[] {
   const at = records.findIndex((r) => r.blockId === ref.blockId && r.date === ref.date)
-  if (at < 0) return [...records, { blockId: ref.blockId, date: ref.date, startedAt: now, doneAt: now }]
-  return records.map((r, i) => (i === at ? { ...r, startedAt: r.startedAt ?? now, doneAt: now } : r))
+  const record = at < 0 ? undefined : records[at]
+  const place = block && (record?.movedTo ?? { date: block.date ?? ref.date, start: block.start, end: block.end })
+  const over = place && Date.parse(now) > Date.parse(isoAt(place.date, place.end))
+  const times = over ? asPlanned({ shownOn: place.date, start: place.start, end: place.end, startedAt: record?.startedAt }) : { startedAt: record?.startedAt ?? now, doneAt: now }
+  if (!record) return [...records, { blockId: ref.blockId, date: ref.date, ...times }]
+  return records.map((r, i) => (i === at ? { ...r, ...times } : r))
 }
 
 /** Undo of `markClassDone`: that day's block as it was before (`before`), or no record at all when it had none. */

@@ -16,7 +16,7 @@ import { SaveDocThemeDialog } from '../dialogs/SaveDocThemeDialog'
 import { SettingsDialog } from '../dialogs/SettingsDialog'
 import { cleanThemeMode, nightSide, savedTheme, shownPanel, shownThemeId, themeCss, themeFor, type Theme } from '../../shared/theme'
 import { documentTheme, savedDocTheme, type DocColors } from '../../shared/docTheme'
-import { classOfFile, markClassDone, unmarkClassDone, type ClassRef } from '../../shared/fileDone'
+import { classOfFile, markClassDone, tickRef, unmarkClassDone, type ClassRef } from '../../shared/fileDone'
 import { UndoToast, UNDO_TOAST_MS, useToast } from '../components/Toast'
 import { dayKey, dayLabel } from '../../shared/lessons'
 import { CalendarFiles } from '../calendar/files'
@@ -699,11 +699,16 @@ export function App() {
         setFileDone(tab.file.path, dayKey(clockNow()))
         let before: ClassRecord | undefined
         let blockName = ''
+        // Where the ticks are kept (a one-time block's under its own key), for Done and its Undo.
+        let tick: ClassRef | null = null
         if (ref) {
           const [records, data] = await Promise.all([window.api.getClasses(), window.api.getBlocks()])
-          before = records.find((r) => r.blockId === ref.blockId && r.date === ref.date)
-          blockName = data.blocks.find((b) => b.id === ref.blockId)?.title ?? ''
-          await window.api.saveClasses(markClassDone(records, ref, tickStamp()))
+          const block = data.blocks.find((b) => b.id === ref.blockId)
+          tick = tickRef(ref, block)
+          const { date } = tick
+          before = records.find((r) => r.blockId === ref.blockId && r.date === date)
+          blockName = block?.title ?? ''
+          await window.api.saveClasses(markClassDone(records, tick, tickStamp(), block))
         }
         setDoneUndo({
           text: ref ? `Ticked ${blockName || 'the block'} (${dayLabel(ref.date, clockNow())}) and marked the file done` : `Marked ${tab.file.name} done`,
@@ -711,9 +716,9 @@ export function App() {
             setDoneUndo(null)
             setFileDone(tab.file.path, wasDone)
             void (async () => {
-              if (ref) {
+              if (tick) {
                 const records = await window.api.getClasses()
-                await window.api.saveClasses(unmarkClassDone(records, ref, before))
+                await window.api.saveClasses(unmarkClassDone(records, tick, before))
               }
               openTab({ category: tab.category, folder: tab.folder, file: tab.file, notes: tab.notes, from: tab.from, classOf: tab.classOf, startAt: at })
             })()

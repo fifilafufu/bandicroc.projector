@@ -471,6 +471,8 @@ The full notes of every finished PLAN.md step, moved here so PLAN.md stays short
 
 - [x] **Done in a block's details counted hours that never happened.** On a block that was over, the state pill moved it on at the click's time, so a 16:30–19:30 block marked Done at midnight said Did 16:30–24:00 (15h). The pill now asks like the circle: Done as planned, Done at other times…, Didn't happen (`LateMenu` in `ProgressCircle.tsx`, used by `ClassDetails.tsx` in Week and Zen).
 
+- [x] **Done at the end of a file counted the night too, and missed one-time blocks.** Finishing a block's file after its time stamped done now, so yesterday's block finished this morning counted every hour between. Now a block that is over is done as planned (`markClassDone` with the block); a one-time block's ticks go under its own key, where the calendar reads them (`tickRef` in `shared/fileDone.ts`), so it shows ticked and Undo puts it back.
+
 ## Calendar: block dialog and repeats
 
 - [x] **Block dialog in folding sections**
