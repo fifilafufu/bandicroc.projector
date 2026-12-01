@@ -10,6 +10,7 @@ At the start of every session, read these three files before doing anything else
 - `docs/visuals-screens.md`: exact look of each screen (Calendar, Zen, Viewer, Settings, tours, time of day). Open the section for the screen being changed
 - `docs/zen-scenes.md`: pixel-art scene details, only when working on the zen scenes
 - `docs/architecture.md`: tech stack, code layout, data file formats. Open when adding a module, data field or dependency
+- `ARCHITECTURE.md` (+ `docs/architecture.html`): big picture, bottlenecks and the proposed Architecture 2.0. Open when planning structural changes
 - `docs/in-progress.md`: full notes and "done when" checks of open PLAN.md steps. Open the step being worked on or checked
 - `docs/history/`: finished steps and older versions of docs. Only when the details of a finished step are needed
 

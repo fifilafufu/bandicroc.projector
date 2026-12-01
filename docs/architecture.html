@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandicroc Architecture Map</title>
+<style>
+:root {
+  --bg: #f3f1f5; --panel: #ffffff; --surface-2: #f6f4f8; --border: #dedae3; --text: #1b1a1f; --text-2: #4a4752; --muted: #6e6a76;
+  --accent: #6c4ee0; --accent-soft: #ece7fd; --danger: #c2373a; --danger-soft: #fbe9e9; --ok: #1f8a5b; --ok-soft: #e3f4ec;
+  --c-renderer: #3b74d9; --c-bridge: #b7791f; --c-main: #7a4fd0; --c-disk: #2c8a6e;
+  --radius: 10px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131217; --panel: #1c1b21; --surface-2: #24232a; --border: #34323b; --text: #ecebf0; --text-2: #c2bfca; --muted: #9894a1;
+    --accent: #a08bff; --accent-soft: #2c2645; --danger: #ff7b7e; --danger-soft: #3a1f22; --ok: #5fd1a0; --ok-soft: #1a3329;
+    --c-renderer: #74a3ff; --c-bridge: #e5b45a; --c-main: #b493ff; --c-disk: #5fcfae; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131217; --panel: #1c1b21; --surface-2: #24232a; --border: #34323b; --text: #ecebf0; --text-2: #c2bfca; --muted: #9894a1;
+  --accent: #a08bff; --accent-soft: #2c2645; --danger: #ff7b7e; --danger-soft: #3a1f22; --ok: #5fd1a0; --ok-soft: #1a3329;
+  --c-renderer: #74a3ff; --c-bridge: #e5b45a; --c-main: #b493ff; --c-disk: #5fcfae; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 28px; margin: 0 0 4px; font-weight: 800; }
+.lead { color: var(--text-2); margin: 0 0 20px; max-width: 760px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 28px 0 12px; font-weight: 650; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px; width: fit-content; max-width: 100%; position: sticky; top: 8px; z-index: 5; }
+.tabs button { border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 600; padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.tabs button:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+section[hidden] { display: none; }
+
+/* Diagram */
+.diagram { display: grid; grid-template-columns: 1fr 34px 0.8fr 34px 1fr 34px 1fr; gap: 0; align-items: stretch; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.col-head { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; padding: 6px 10px; border-radius: 8px; color: var(--panel); }
+.col-head small { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; opacity: .9; font-size: 11.5px; }
+.gutter { display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--muted); font-size: 18px; gap: 40px; user-select: none; }
+.box { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--edge, var(--border)); border-radius: 8px; padding: 8px 10px; transition: background .15s, border-color .15s, opacity .15s, transform .15s; }
+.box b { display: block; font-size: 13px; font-weight: 650; }
+.box span.d { display: block; font-size: 12px; color: var(--muted); }
+.box .badges { position: absolute; top: -8px; right: 6px; display: flex; gap: 3px; }
+.badge { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--danger); color: var(--panel); }
+.badge.fix { background: var(--ok); }
+.diagram.dim .box { opacity: .35; }
+.diagram.dim .box.on { opacity: 1; background: var(--danger-soft); border-color: var(--danger); transform: scale(1.02); }
+.diagram.fixmode.dim .box.on { background: var(--ok-soft); border-color: var(--ok); }
+.r { --edge: var(--c-renderer); } .br { --edge: var(--c-bridge); } .m { --edge: var(--c-main); } .dk { --edge: var(--c-disk); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 2px 0; color: var(--muted); font-size: 12.5px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* Lists */
+.grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+.list { display: flex; flex-direction: column; gap: 6px; }
+.item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; cursor: pointer; display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; }
+.item:hover, .item.on { border-color: var(--muted); }
+.item.on { background: var(--accent-soft); border-color: var(--accent); }
+.item .id { grid-row: span 2; font-weight: 800; color: var(--danger); font-size: 14px; }
+.item.fixer .id { color: var(--ok); }
+.item.risk .id { color: var(--accent); }
+.item b { font-size: 13.5px; font-weight: 650; }
+.item p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.chip { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; border: 2px solid var(--border); color: var(--text-2); }
+.chip.b { border-color: var(--danger); color: var(--danger); }
+.chip.a { border-color: var(--ok); color: var(--ok); }
+.sticky { position: sticky; top: 64px; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.stat .n { font-size: 26px; font-weight: 650; }
+.stat .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.flow { margin: 0; padding-left: 20px; color: var(--text-2); }
+.flow li { margin: 4px 0; }
+.flow b { color: var(--text); }
+
+/* Growth chart */
+.chart-wrap { margin-top: 8px; }
+.chart-wrap svg { width: 100%; height: auto; display: block; }
+.axis { stroke: var(--border); }
+.axis-t { fill: var(--muted); font-size: 11px; }
+.ctrl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); margin-top: 6px; }
+.ctrl input { accent-color: var(--accent); }
+.ctrl output { font-weight: 700; color: var(--text); min-width: 2ch; }
+
+/* Roadmap */
+.road { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: s; }
+.step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; position: relative; }
+.step::before { counter-increment: s; content: counter(s); position: absolute; top: 10px; right: 12px; font-size: 22px; font-weight: 800; color: var(--accent); opacity: .5; }
+.step b { display: block; font-size: 13px; margin-bottom: 4px; padding-right: 22px; }
+.step p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+.keep { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.keep div { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; color: var(--text-2); }
+.keep div::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: -4px 0 10px; }
+
+@media (max-width: 1240px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .sticky { position: static; }
+}
+@media (max-width: 980px) {
+  .diagram { grid-template-columns: 1fr; gap: 6px; }
+  .gutter { flex-direction: row; gap: 8px; transform: rotate(90deg); height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bandicroc Projector architecture</h1>
+  <p class="lead">What the app is made of today, where it strains, what breaks first as use grows, and the proposed Architecture 2.0. Hover or click any item to see where it sits in the diagram. Full text in <code>ARCHITECTURE.md</code>.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="now">Today</button>
+    <button role="tab" aria-selected="false" data-tab="bottle">Bottlenecks</button>
+    <button role="tab" aria-selected="false" data-tab="risks">Problems ahead</button>
+    <button role="tab" aria-selected="false" data-tab="v2">Architecture 2.0</button>
+  </div>
+
+  <!-- TODAY -->
+  <section id="now">
+    <h2>In numbers (version 1.4.1)</h2>
+    <div class="stats">
+      <div class="stat"><div class="n">19.7k</div><div class="l">Frontend lines · 132 files</div></div>
+      <div class="stat"><div class="n">2.4k</div><div class="l">Backend lines · 19 files</div></div>
+      <div class="stat"><div class="n">6.8k</div><div class="l">Shared logic lines · 37 files</div></div>
+      <div class="stat"><div class="n">74</div><div class="l">IPC channels</div></div>
+      <div class="stat"><div class="n">6</div><div class="l">JSON data files</div></div>
+      <div class="stat"><div class="n">73</div><div class="l">Test files</div></div>
+    </div>
+    <h2>Frontend, bridge, backend, disk</h2>
+    <div class="diagram" id="d-now"></div>
+    <div class="legend"><span><i style="background:var(--c-renderer)"></i>Frontend: renderer (React)</span><span><i style="background:var(--c-bridge)"></i>Bridge: preload and protocols</span><span><i style="background:var(--c-main)"></i>Backend: main process (Node)</span><span><i style="background:var(--c-disk)"></i>Disk</span></div>
+    <h2>How data flows</h2>
+    <div class="card">
+      <ol class="flow">
+        <li><b>Start:</b> main reads <code>settings.json</code> once and keeps it; theme CSS is served before first paint; the UI then asks for settings, blocks, classes, goals and themes.</li>
+        <li><b>Browsing:</b> each listing walks the folder tree and <code>stat</code>s every file; a recursive watcher sends <code>folder:changed</code> (300 ms debounce) and the UI asks again.</li>
+        <li><b>Opening a file:</b> PDFs and Word files are read whole and copied over IPC; images stream via <code>cm-file://</code>; every tab stays mounted.</li>
+        <li><b>Editing the calendar:</b> the renderer owns the state and sends the whole array back; main rewrites the whole file through one shared write queue.</li>
+        <li><b>Reminders:</b> every 20 s main re-reads blocks, classes and goals from disk.</li>
+        <li><b>Pop-outs:</b> each is a full copy of the React app; settings changes are broadcast as patches.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- BOTTLENECKS -->
+  <section id="bottle" hidden>
+    <h2>Current bottlenecks</h2>
+    <p class="hint">Not slow yet, since the data is small; each grows with use. Red badges mark where each one sits.</p>
+    <div class="grid2">
+      <div class="sticky"><div class="diagram" id="d-bottle"></div></div>
+      <div class="list" id="l-bottle"></div>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section id="risks" hidden>
+    <h2>How the calendar history grows</h2>
+    <div class="card">
+      <div class="ctrl">Blocks ticked a day <input type="range" id="perDay" min="2" max="16" value="8"><output id="perDayOut">8</output>
+        <span style="margin-left:auto">Bytes rewritten on <b>every single tick</b> today vs. with 2.0</span></div>
+      <div class="chart-wrap" id="chart"></div>
+      <div class="legend"><span><i style="background:var(--danger)"></i>Today: whole <code>classes.json</code> rewritten (~230 B per record, pretty JSON, as measured)</span><span><i style="background:var(--ok)"></i>2.0: one row (~0.2 KB)</span></div>
+    </div>
+    <h2>Problems ahead</h2>
+    <div class="list" id="l-risks"></div>
+  </section>
+
+  <!-- V2 -->
+  <section id="v2" hidden>
+    <h2>Architecture 2.0: still local, one owner of data, small saves</h2>
+    <p class="hint">Click a change to see which parts it touches; green badges show the bottlenecks it removes.</p>
+    <div class="grid2">
+      <div class="sticky"><div class="diagram fixmode" id="d-v2"></div>
+        <div class="legend"><span><i style="background:var(--c-renderer)"></i>Frontend</span><span><i style="background:var(--c-bridge)"></i>Contract</span><span><i style="background:var(--c-main)"></i>Backend</span><span><i style="background:var(--c-disk)"></i>Disk</span></div>
+      </div>
+      <div class="list" id="l-v2"></div>
+    </div>
+    <h2>Order to do it in</h2>
+    <div class="road">
+      <div class="step"><b>Split settings, reminders from memory</b><p>A3, A9 and a write queue per file. No new dependencies.</p></div>
+      <div class="step"><b>Commands, main owns data</b><p>A1 on today's JSON files. Ends lost updates between windows.</p></div>
+      <div class="step"><b>SQLite with migrations</b><p>A2, A8. Small saves, daily backups; old JSON imported once.</p></div>
+      <div class="step"><b>Streaming and workers</b><p>A5, A6. Memory and freezes on big files.</p></div>
+      <div class="step"><b>File index</b><p>A4, once folders get large.</p></div>
+      <div class="step"><b>Typed IPC, smaller components</b><p>A7, A10, alongside the rest.</p></div>
+    </div>
+    <h2>What stays the same</h2>
+    <div class="keep">
+      <div>Electron, React, TypeScript, pdf.js, docx-preview, pdf-lib</div>
+      <div>Strict door between UI and disk; originals never written</div>
+      <div>No cloud, accounts, server or background service</div>
+      <div>Plan and all-settings files stay portable JSON</div>
+    </div>
+  </section>
+
+  <footer>Measured on the code at version 1.4.1, December 2026. Exact layout and data formats: <code>docs/architecture.md</code>.</footer>
+</main>
+
+<script>
+// Diagram content: columns of boxes. Box ids are used by the lists to highlight.
+const COLS_NOW = [
+  { head: 'Frontend', sub: 'renderer · src/', color: '--c-renderer', cls: 'r', boxes: [
+    ['screens', 'Screens', 'Home, Category, Viewer, Calendar, Settings'],
+    ['app', 'App.tsx', 'routing, file tabs, keys, Done ticking'],
+    ['calstate', 'Calendar state + undo', 'useBlocks: owns blocks, classes, goals'],
+    ['viewers', 'Viewers', 'pdf.js, docx-preview, notes, pdf-lib export'],
+    ['popouts', 'Pop-out windows', 'a full copy of the app each'],
+  ]},
+  { head: 'Bridge', sub: 'preload', color: '--c-bridge', cls: 'br', boxes: [
+    ['ipc', 'preload.ts', '74 IPC channels, whole arrays in and out'],
+    ['cmfile', 'cm-file://', 'images streamed read-only'],
+    ['cmtheme', 'cmtheme://', 'theme CSS before first paint'],
+  ]},
+  { head: 'Backend', sub: 'main process · electron/', color: '--c-main', cls: 'm', boxes: [
+    ['store', 'store.ts', 'JSON read/write, one queue for all files'],
+    ['files', 'files.ts + watch.ts', 'walk and stat on every listing; recursive watch'],
+    ['notes', 'notes.ts, answerSheets.ts', 'My notes, worksheets, notes index'],
+    ['reminders', 'reminders.ts', 'reads 3 files every 20 s'],
+    ['snip', 'snip.ts, popouts.ts', 'snip key, overlay, extra windows'],
+  ]},
+  { head: 'Disk', sub: 'local only', color: '--c-disk', cls: 'dk', boxes: [
+    ['settings', 'settings.json', 'preferences + tabs + doneFiles + rotations'],
+    ['caldata', 'blocks.json · classes.json · goals.json', 'whole-file rewrites; blocks 47 KB'],
+    ['appfolder', 'App folder (Documents)', 'My notes, Screenshots, Answer sheets'],
+    ['originals', 'Main folders', 'read only, never written'],
+  ]},
+];
+const COLS_V2 = [
+  { head: 'Frontend', sub: 'view state only', color: '--c-renderer', cls: 'r', boxes: [
+    ['v-screens', 'Screens, smaller pieces', 'router, tab manager, split WeekGrid/BlockDialog'],
+    ['v-sub', 'subscribe(query)', 'each view reads only its date range'],
+    ['v-tabs', 'Sleeping tabs', 'idle tabs drop their document'],
+    ['v-workers', 'Web Workers', 'pdf.js, pdf-lib export, doc colours'],
+  ]},
+  { head: 'Contract', sub: 'shared/', color: '--c-bridge', cls: 'br', boxes: [
+    ['v-cmd', 'Typed commands', 'defined once, checked at the door'],
+    ['v-patch', 'Patches out', 'every window kept in step'],
+    ['v-range', 'cm-file:// range reads', 'PDFs streamed, not copied'],
+  ]},
+  { head: 'Backend', sub: 'single owner of data', color: '--c-main', cls: 'm', boxes: [
+    ['v-router', 'Command router', 'applies shared pure functions'],
+    ['v-cal', 'Calendar store + undo', 'commands with inverses'],
+    ['v-set', 'Settings / session / file state', 'split by how often they change'],
+    ['v-rem', 'Reminders in memory', 'wake at next due time'],
+    ['v-index', 'File index', 'incremental from watcher paths'],
+    ['v-util', 'Utility process', 'folder scans, thumbnails, big exports'],
+  ]},
+  { head: 'Disk', sub: 'local only', color: '--c-disk', cls: 'dk', boxes: [
+    ['v-db', 'data.db (SQLite, WAL)', 'blocks, classes by date, goals, settings, file state, index'],
+    ['v-backup', 'Daily backups ×7', 'plus versioned migrations'],
+    ['v-json', 'Portable JSON files', 'plan, presets, key dates, themes, all settings'],
+    ['v-app', 'App folder + main folders', 'unchanged; originals read only'],
+  ]},
+];
+
+const BOTTLENECKS = [
+  ['B1', 'Whole-file saves', 'One tick sends the whole classes/blocks array over IPC and rewrites the whole file.', ['calstate', 'ipc', 'store', 'caldata']],
+  ['B2', 'UI owns calendar data', 'useBlocks and App.tsx (Done) each save classes from their own copy; pop-outs hold more copies. Last write wins.', ['calstate', 'app', 'popouts']],
+  ['B3', 'One write queue for every file', 'A big calendar write delays a small settings write.', ['store']],
+  ['B4', 'Settings mix preferences and live state', 'Tabs, scroll place, doneFiles, rotations beside theme and shortcuts; whole file rewritten; two maps never shrink.', ['settings', 'store']],
+  ['B5', 'No file index', 'Every listing walks and stats the tree; tile counts are recursive; any change re-lists in every window and re-reads pinned folders.', ['files', 'screens', 'originals']],
+  ['B6', 'Whole-file reads, tabs kept alive', 'PDFs and Word files read fully, then copied into the renderer; hidden tabs keep their document.', ['viewers', 'ipc', 'popouts']],
+  ['B7', 'Heavy work on the UI thread', 'pdf-lib export, document colours and text joining freeze the window on big files.', ['viewers']],
+  ['B8', 'Reminders poll the disk', 'Three JSON files read and parsed every 20 s.', ['reminders', 'caldata']],
+  ['B9', 'Hand-wired IPC, ad-hoc migrations', 'Each feature touches main, preload and api types; payloads mostly unchecked; data files have no version.', ['ipc', 'store']],
+  ['B10', 'Very large components', 'WeekGrid 1,096 lines, BlockDialog 1,047, App.tsx 921.', ['app', 'screens']],
+];
+const RISKS = [
+  ['R1', 'Years of history', '~8 blocks a day for 3 years is ~8,700 class records (~2 MB); every tick rewrites all of it, Year view and reminders re-read it.', ['B1', 'B8']],
+  ['R2', 'Too much input at once', 'Fast drags, holding Ctrl+Z, bulk ticks: full-file writes pile up in one queue; a crash loses what is still queued.', ['B1', 'B3']],
+  ['R3', 'Many windows editing', 'Calendar open while a pop-out ticks Done, or a plan imported mid-edit: one copy saves over the other.', ['B2']],
+  ['R4', 'A huge materials folder', 'Tens of thousands of files or a synced cloud folder: each event re-scans everything, in every window.', ['B5']],
+  ['R5', 'Large or many PDFs', '300 MB scans, 15 tabs, 3 pop-outs: memory in gigabytes, exports freeze the window.', ['B6', 'B7']],
+  ['R6', 'Heavy notes', 'Thousands of strokes: each save rewrites the whole marks file and the notes index.', ['B1']],
+  ['R7', 'Growing settings', 'Every feature adds a field to one flat file; longer clean-up code, more misreads of old files.', ['B4', 'B9']],
+  ['R8', 'Disk trouble', 'Atomic writes protect one file, but there is no rolling backup to go back a day.', ['B1']],
+];
+const CHANGES = [
+  ['A1', 'Main process owns the data', 'UI sends small commands (class.tick, block.move); main applies, saves and broadcasts a patch. Undo is commands with inverses.', ['v-cmd', 'v-router', 'v-cal', 'v-patch', 'v-sub'], ['B1', 'B2']],
+  ['A2', 'SQLite storage (WAL)', 'One small transaction per edit, a burst as one batch; classes indexed by date. Plan files stay JSON.', ['v-db', 'v-cal', 'v-json'], ['B1', 'B3']],
+  ['A3', 'Split settings by change rate', 'Preferences / session (throttled) / per-file state with pruning.', ['v-set', 'v-db'], ['B4']],
+  ['A4', 'File index', 'Built once in a utility process, updated from changed paths only; running tile counts.', ['v-index', 'v-util', 'v-db'], ['B5']],
+  ['A5', 'Stream files, sleep idle tabs', 'pdf.js range reads from cm-file://; idle tabs keep only place and unsaved work.', ['v-range', 'v-tabs'], ['B6']],
+  ['A6', 'Heavy work in workers', 'Exports, doc colours, text joining in Web Workers; scans and thumbnails in the utility process.', ['v-workers', 'v-util'], ['B7']],
+  ['A7', 'One typed IPC contract', 'Each command defined once with a payload checker; preload and handlers generated.', ['v-cmd', 'v-router'], ['B9']],
+  ['A8', 'Versioned data, daily backups', 'Numbered migrations at start; last 7 daily copies of data.db.', ['v-db', 'v-backup'], ['B9']],
+  ['A9', 'Reminders from memory', 'Reads the in-memory calendar store, wakes at the next due time.', ['v-rem', 'v-cal'], ['B8']],
+  ['A10', 'Smaller UI pieces', 'App.tsx split; WeekGrid/BlockDialog by section; views subscribe to date ranges; Year totals as queries.', ['v-screens', 'v-sub'], ['B10']],
+];
+
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+function drawDiagram(root, cols, badges, fix) {
+  cols.forEach((c, i) => {
+    if (i > 0) { const g = el('div', 'gutter', '→<br>←'); g.setAttribute('aria-hidden', 'true'); root.append(g); }
+    const col = el('div', 'col');
+    const head = el('div', 'col-head', `${c.head}<small>${c.sub}</small>`);
+    head.style.background = `var(${c.color})`;
+    col.append(head);
+    for (const [id, title, desc] of c.boxes) {
+      const b = el('div', `box ${c.cls}`, `<b>${title}</b><span class="d">${desc}</span>`);
+      b.dataset.id = id;
+      const mine = (badges || []).filter(([, , , ids]) => ids.includes(id)).map(([bid]) => bid);
+      if (mine.length) {
+        const wrap = el('div', 'badges');
+        mine.forEach((m) => wrap.append(el('span', `badge${fix ? ' fix' : ''}`, m)));
+        b.append(wrap);
+      }
+      col.append(b);
+    }
+    root.append(col);
+  });
+}
+
+function highlight(diagram, ids) {
+  diagram.classList.toggle('dim', !!ids);
+  diagram.querySelectorAll('.box').forEach((b) => b.classList.toggle('on', !!ids && ids.includes(b.dataset.id)));
+}
+
+function drawList(root, items, diagram, kind) {
+  let locked = null;
+  for (const it of items) {
+    const [id, title, text] = it;
+    const ids = kind === 'risk' ? null : it[3];
+    const item = el('div', `item${kind === 'fix' ? ' fixer' : kind === 'risk' ? ' risk' : ''}`, `<span class="id">${id}</span><b>${title}</b><p>${text}</p>`);
+    item.tabIndex = 0;
+    const links = kind === 'risk' ? it[3] : kind === 'fix' ? it[4] : null;
+    if (links) {
+      const chips = el('div', 'chips');
+      links.forEach((l) => chips.append(el('span', `chip ${kind === 'fix' ? 'a' : 'b'}`, kind === 'fix' ? `fixes ${l}` : `from ${l}`)));
+      item.querySelector('p').append(chips);
+    }
+    if (diagram) {
+      const show = () => highlight(diagram, ids);
+      item.addEventListener('mouseenter', show);
+      item.addEventListener('focus', show);
+      item.addEventListener('mouseleave', () => highlight(diagram, locked && locked.ids));
+      item.addEventListener('click', () => {
+        const same = locked && locked.item === item;
+        root.querySelectorAll('.item').forEach((x) => x.classList.remove('on'));
+        locked = same ? null : { item, ids };
+        if (!same) item.classList.add('on');
+        highlight(diagram, locked && locked.ids);
+      });
+    }
+    root.append(item);
+  }
+}
+
+drawDiagram(document.getElementById('d-now'), COLS_NOW);
+const dB = document.getElementById('d-bottle');
+drawDiagram(dB, COLS_NOW, BOTTLENECKS);
+drawList(document.getElementById('l-bottle'), BOTTLENECKS, dB, 'b');
+drawList(document.getElementById('l-risks'), RISKS, null, 'risk');
+const d2 = document.getElementById('d-v2');
+drawDiagram(d2, COLS_V2, CHANGES.map(([id, t, x, ids]) => [id, t, x, ids]), true);
+drawList(document.getElementById('l-v2'), CHANGES, d2, 'fix');
+
+// Growth chart: bytes rewritten per tick over 3 school years.
+function drawChart() {
+  const perDay = +document.getElementById('perDay').value;
+  document.getElementById('perDayOut').textContent = perDay;
+  const W = 760, H = 240, L = 56, R = 16, T = 14, B = 34, years = 3, rec = 230;
+  const maxBytes = 16 * 365 * years * rec; // fixed axis so the slider visibly moves the line
+  const x = (y) => L + (y / years) * (W - L - R);
+  const yv = (b) => T + (1 - b / maxBytes) * (H - T - B);
+  const pts = [];
+  for (let m = 0; m <= years * 12; m++) { const yr = m / 12; pts.push([x(yr), yv(perDay * 365 * yr * rec)]); }
+  const css = getComputedStyle(document.documentElement);
+  const fmt = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1e3) + ' KB');
+  let grid = '';
+  for (let i = 0; i <= 4; i++) { const b = (maxBytes / 4) * i; grid += `<line class="axis" x1="${L}" x2="${W - R}" y1="${yv(b)}" y2="${yv(b)}"/><text class="axis-t" x="${L - 6}" y="${yv(b) + 4}" text-anchor="end">${fmt(b)}</text>`; }
+  for (let y = 0; y <= years; y++) grid += `<text class="axis-t" x="${x(y)}" y="${H - 12}" text-anchor="middle">${y === 0 ? 'start' : 'year ' + y}</text>`;
+  const end = perDay * 365 * years * rec;
+  document.getElementById('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bytes rewritten per tick grows to ${fmt(end)} after 3 school years today; stays about 0.2 KB with 2.0">
+    ${grid}
+    <polyline fill="none" stroke="var(--danger)" stroke-width="2.5" points="${pts.map((p) => p.join(',')).join(' ')}"/>
+    <line x1="${L}" x2="${W - R}" y1="${yv(200)}" y2="${yv(200)}" stroke="var(--ok)" stroke-width="2.5"/>
+    <circle cx="${x(years)}" cy="${yv(end)}" r="4" fill="var(--danger)"/>
+    <text x="${x(years) - 8}" y="${yv(end) - 8}" text-anchor="end" fill="var(--text)" font-size="12" font-weight="700">${fmt(end)} per tick · ${(perDay * 365 * years).toLocaleString()} records</text>
+  </svg>`;
+}
+document.getElementById('perDay').addEventListener('input', drawChart);
+drawChart();
+
+// Tabs
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach((t) => t.addEventListener('click', () => {
+  tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+  document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== t.dataset.tab));
+  try { localStorage.setItem('arch-tab', t.dataset.tab); } catch (e) {}
+}));
+try { const saved = localStorage.getItem('arch-tab'); if (saved) document.querySelector(`[data-tab="${saved}"]`)?.click(); } catch (e) {}
+</script>
+</body>
+</html>
