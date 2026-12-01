@@ -55,10 +55,7 @@ Asked for before the homework steps; full notes in `docs/in-progress.md`.
 - [ ] **W.1 Days as rows** A Week layout setting: each day a row, the hours running left to right; viewing and editing both work.
 
 ## Homework: answer sheets and snips
-Full notes and "done when" checks in `docs/in-progress.md`.
-- [ ] **H.1 Snip anywhere** A shortcut (while the app is open) dims the screens, a dragged box is saved at once as "<file>.MM.DD.YY.png" in Screenshots and copied (picture and path).
-- [ ] **H.2 Snip pop-up and Screenshots folder** A pop-up with the snip to drag onto an upload page, Rename and Open folder; Settings picks the folder.
-- [x] **H.3–H.5** Answer sheets typed in the app (`shared/answerSheet.ts`); a camera per part saves it as a snip; Sign my work (`signWork`) puts my name on my work or nowhere.
+- [x] **H.1–H.5 Snips and answer sheets** A snip key over any program saves a box to Screenshots, copies it and shows a pop-up to drag it onto an upload page (`electron/snip.ts`); answer sheets typed in the app (`shared/answerSheet.ts`) with a camera per part; Sign my work (`signWork`).
 
 ## Extras
 Not part of the MVP. Picked up only when asked for.
