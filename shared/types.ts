@@ -67,6 +67,8 @@ export interface Settings {
   mainFolders: string[]
   /** Names shown in the app instead of a category folder's real name, by the folder's path. */
   folderNames: Record<string, string>
+  /** The heading a main folder's card shows on Home, by the main folder's path. Missing: the folder's own name. */
+  mainFolderNames: Record<string, string>
   /** Category folders whose names show as dots, by path. */
   hiddenNames: string[]
   categoryView: CategoryView
@@ -180,6 +182,7 @@ export function clampUiScale(value: unknown): number {
 export const DEFAULT_SETTINGS: Settings = {
   mainFolders: [],
   folderNames: {},
+  mainFolderNames: {},
   hiddenNames: [],
   categoryView: 'list',
   fileSort: { by: 'name', desc: false },

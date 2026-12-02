@@ -479,6 +479,39 @@
 .folder-bar .helper {
   min-width: 0;
 }
+/* A main folder's card: its name as the heading (pencil in Edit), the path row under it only in Edit. */
+.folder-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.folder-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.folder-title h2 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-title-form {
+  display: flex;
+  min-width: 0;
+}
+/* The box takes the heading's type so the name stays where it was. */
+.folder-title-input {
+  width: min(520px, 100%);
+  font-size: 22px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+  padding: 2px 8px;
+}
 
 /* Home: one section per main folder (src/screens/Home.tsx). */
 .home {

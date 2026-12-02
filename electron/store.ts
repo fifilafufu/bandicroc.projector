@@ -155,6 +155,7 @@ async function readSettings(): Promise<Settings> {
   if (!Array.isArray(saved.mainFolders)) settings.mainFolders = typeof oldMainFolder === 'string' && oldMainFolder ? [oldMainFolder] : []
   settings.mainFolders = settings.mainFolders.filter((f) => typeof f === 'string' && f !== '')
   if (typeof settings.folderNames !== 'object' || settings.folderNames === null || Array.isArray(settings.folderNames)) settings.folderNames = {}
+  if (typeof settings.mainFolderNames !== 'object' || settings.mainFolderNames === null || Array.isArray(settings.mainFolderNames)) settings.mainFolderNames = {}
   if (!Array.isArray(settings.hiddenNames)) settings.hiddenNames = []
   if (typeof settings.hideDaysOff !== 'boolean') settings.hideDaysOff = false
   if (typeof settings.notificationSound !== 'boolean') settings.notificationSound = DEFAULT_SETTINGS.notificationSound

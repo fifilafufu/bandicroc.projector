@@ -21,6 +21,8 @@ export function categoryLabel(category: { name: string; path: string }, folderNa
 export function Home({
   mainFolders,
   folderNames,
+  mainFolderNames,
+  onRenameMainFolder,
   hiddenNames,
   onAddFolder,
   onChangeFolder,
@@ -35,6 +37,10 @@ export function Home({
 }: {
   mainFolders: string[]
   folderNames: Record<string, string>
+  /** The heading of each main folder's card, by its path. */
+  mainFolderNames: Record<string, string>
+  /** An empty name brings back the folder's own. */
+  onRenameMainFolder: (path: string, name: string) => void
   hiddenNames: string[]
   /** Adds a main folder (picked when no path is given). Resolves to a message when it can't be added. */
   onAddFolder: (path?: string) => Promise<string | null>
@@ -86,6 +92,8 @@ export function Home({
           folder={folder}
           first={index === 0}
           folderNames={folderNames}
+          title={mainFolderNames[folder] || folderName(folder)}
+          onRetitle={(name) => onRenameMainFolder(folder, name === folderName(folder) ? '' : name)}
           hiddenNames={hiddenNames}
           onChange={() => onChangeFolder(index)}
           onRemove={() => onRemoveFolder(index)}
@@ -122,11 +130,16 @@ export function Home({
   )
 }
 
+/** A folder's own name, the last part of its path. */
+const folderName = (folder: string): string => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!
+
 /** One main folder: its bar and the tiles of its subfolders. */
 function FolderSection({
   folder,
   first,
   folderNames,
+  title,
+  onRetitle,
   hiddenNames,
   onChange,
   onRemove,
@@ -138,6 +151,10 @@ function FolderSection({
   /** The first section carries the tour's marks. */
   first: boolean
   folderNames: Record<string, string>
+  /** The card's heading: the name set in the app, else the folder's own. */
+  title: string
+  /** Saves the heading; empty brings back the folder's own name. */
+  onRetitle: (name: string) => void
   hiddenNames: string[]
   onChange: () => void
   onRemove: () => void
@@ -149,12 +166,19 @@ function FolderSection({
   const [missing, setMissing] = useState(false)
   const [editing, setEditing] = useState(false)
   const [emptyOpen, setEmptyOpen] = useState(false)
+  // The heading being typed (pencil in Edit); null when not renaming.
+  const [draft, setDraft] = useState<string | null>(null)
+
+  function saveTitle() {
+    if (draft !== null && draft.trim() !== title) onRetitle(draft.trim())
+    setDraft(null)
+  }
 
   // Its subfolders are tiles; files lying right in it get one tile of their own, named after the main folder.
   useFolderRefresh(() => {
     window.api.listFolder(folder).then(
       ({ folders, files }) => {
-        const loose: Category[] = files.length > 0 ? [{ name: folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!, path: folder, fileCount: files.length }] : []
+        const loose: Category[] = files.length > 0 ? [{ name: folderName(folder), path: folder, fileCount: files.length }] : []
         setCategories([...loose, ...folders])
         setMissing(false)
       },
@@ -196,9 +220,49 @@ function FolderSection({
   return (
     <section className="card folder-section">
       <div className="folder-bar" data-tour={first ? 'main-folder' : undefined}>
-        <span className="helper">
-          Folder: <HiddenPath path={folder} />
-        </span>
+        <div className="folder-head">
+          {draft !== null ? (
+            <form
+              className="folder-title-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                saveTitle()
+              }}
+            >
+              <input
+                className="input folder-title-input"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={saveTitle}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.stopPropagation()
+                    setDraft(null)
+                  }
+                }}
+                placeholder={folderName(folder)}
+                aria-label="Name of this folder in the app"
+                maxLength={200}
+                autoFocus
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            </form>
+          ) : (
+            <span className="folder-title">
+              <h2 title={title}>{title}</h2>
+              {editing && (
+                <button className="icon-btn icon-btn-small" onClick={() => setDraft(title)} title="Rename in the app" aria-label={`Rename ${title} in the app`}>
+                  <PencilIcon />
+                </button>
+              )}
+            </span>
+          )}
+          {editing && (
+            <span className="helper">
+              Folder: <HiddenPath path={folder} />
+            </span>
+          )}
+        </div>
         <span className="folder-bar-actions">
           {editing && (
             <>
@@ -210,7 +274,13 @@ function FolderSection({
               </button>
             </>
           )}
-          <button className={`btn btn-small${editing ? ' btn-primary' : ''}`} onClick={() => setEditing(!editing)} data-tour={first ? 'folder-edit' : undefined}>
+          <button
+            className={`btn btn-small${editing ? ' btn-primary' : ''}`}
+            // Done editing also saves a name being typed (mousedown keeps the box's blur from saving it first).
+            onMouseDown={(e) => draft !== null && e.preventDefault()}
+            onClick={() => (saveTitle(), setEditing(!editing))}
+            data-tour={first ? 'folder-edit' : undefined}
+          >
             {editing ? 'Done editing' : 'Edit'}
           </button>
         </span>

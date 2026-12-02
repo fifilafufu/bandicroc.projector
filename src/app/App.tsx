@@ -483,17 +483,26 @@ export function App() {
     const old = settings!.mainFolders[index]
     const path = await window.api.pickFolder({ title: 'Change this main folder', defaultPath: old })
     if (!path || (await cantAdd(path, old))) return
-    // Open tabs stay open, with their unsaved marks.
+    // Open tabs stay open, with their unsaved marks. The card keeps the name it was given.
+    const { [old]: name, ...names } = settings!.mainFolderNames
+    if (name) void saveSettings({ mainFolderNames: { ...names, [path]: name } })
     void setMainFolders(settings!.mainFolders.map((f, i) => (i === index ? path : f)))
   }
 
   function removeFolder(index: number) {
+    const { [settings!.mainFolders[index]]: _name, ...names } = settings!.mainFolderNames
+    void saveSettings({ mainFolderNames: names })
     void setMainFolders(settings!.mainFolders.filter((_, i) => i !== index))
   }
 
   function renameCategory(path: string, name: string) {
     const { [path]: _old, ...others } = settings!.folderNames
     void saveSettings({ folderNames: name ? { ...others, [path]: name } : others })
+  }
+
+  function renameMainFolder(path: string, name: string) {
+    const { [path]: _old, ...others } = settings!.mainFolderNames
+    void saveSettings({ mainFolderNames: name ? { ...others, [path]: name } : others })
   }
 
   function toggleHidden(path: string) {
@@ -859,6 +868,8 @@ export function App() {
                 <Home
                   mainFolders={settings.mainFolders}
                   folderNames={settings.folderNames}
+                  mainFolderNames={settings.mainFolderNames}
+                  onRenameMainFolder={renameMainFolder}
                   hiddenNames={settings.hiddenNames}
                   onAddFolder={addFolder}
                   onChangeFolder={(index) => void changeFolder(index)}

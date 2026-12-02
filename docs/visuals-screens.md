@@ -7,7 +7,7 @@ The exact look of each screen. VISUALS.md holds the shared system (tokens, primi
 - The Week view's card wears the app's colours at every time of day; its edge is the border 20% toward text, so it stays apart from the card and the page
 
 ## Home, first run, tours
-- Home: each main folder is a card; its tiles are on surface-2, name in the body font 15.5px/600 (at most 2 lines), count in stat-tile style; the Empty row is a folding-section head with a muted count and tiles with a muted 0
+- Home: each main folder is a card headed with its name as an h2 (as Answer sheets; one line, cut with …), Edit on the right; in Edit a small pencil beside it (the box keeps the h2 type) and the hidden-path row (helper text, eye) under it; its tiles are on surface-2, name in the body font 15.5px/600 (at most 2 lines), count in stat-tile style; the Empty row is a folding-section head with a muted count and tiles with a muted 0
 - Answer sheets card: the same card as a main folder, an h2 "Answer sheets" with New answer sheet (primary, small) on the right; its tiles 76px high with the name and "Edited <day>" as a pill label
 - Category: the search box sits at the right end of the path strip (up to 260px, input look at 32px high, 12.5px, a muted 15px search icon inside on the left); the Files card head holds "Sort by" (12.5px text-2) with a 32px select, a small button with the order icon and its words, and the List/Grid segmented control, wrapping under the title on narrow windows
 - Dropzone: as wide as the Calendar button, fills the rest of the window, a folder icon in an accent circle and the content centred; 1.5px dashed border; drag-over = bg 80% with a 2px dashed accent box
