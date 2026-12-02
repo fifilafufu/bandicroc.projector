@@ -55,7 +55,9 @@ function openWindow(rec: Popout): void {
       preload: join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      // No red spell-check underlines: they mark Polish and pasted words as mistakes and don't help.
+      spellcheck: false
     }
   })
   const id = win.webContents.id
@@ -163,7 +165,7 @@ function showGhost(look: GhostLook): void {
     hasShadow: false,
     alwaysOnTop: true,
     show: false,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false }
+    webPreferences: { sandbox: true, spellcheck: false, contextIsolation: true, nodeIntegration: false, javascript: false }
   })
   ghost.setAlwaysOnTop(true, 'screen-saver')
   ghost.setIgnoreMouseEvents(true)

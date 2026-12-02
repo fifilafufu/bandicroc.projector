@@ -6,7 +6,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
 
 | Part | Choice | Why |
 |---|---|---|
-| App shell | **Electron** + **electron-vite** | Windows desktop app built with web tech; only needs Node.js to build (no Rust/C# toolchain). Gives real file system access, folder watching, native folder picker. |
+| App shell | **Electron** + **electron-vite** | Windows desktop app built with web tech; only needs Node.js to build (no Rust/C# toolchain). Gives real file system access, folder watching, native folder picker. Every window has the spell-checker off (`spellcheck: false`): no red underlines under typed or pasted words. |
 | UI | **React** + **TypeScript** | Component model fits the screen list; types catch mistakes early. |
 | Styling | Plain CSS with CSS variables | VISUALS.md is written as CSS tokens; no framework needed. |
 | PDF viewing | **pdfjs-dist** (Mozilla pdf.js) | Same engine as Firefox; renders pages lazily and has a selectable text layer. |

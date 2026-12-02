@@ -160,6 +160,8 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // No red spell-check underlines: they mark Polish and pasted words as mistakes and don't help.
+      spellcheck: false,
       // The notification chime plays while another app (a game) is in front, with no click in the app first.
       autoplayPolicy: 'no-user-gesture-required'
     }

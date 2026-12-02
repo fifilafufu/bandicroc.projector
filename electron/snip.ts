@@ -114,7 +114,7 @@ function overlay(display: Display): BrowserWindow {
     hasShadow: false,
     alwaysOnTop: true,
     show: false,
-    webPreferences: { preload: join(__dirname, '../preload/snipPreload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: join(__dirname, '../preload/snipPreload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
   })
   win.setAlwaysOnTop(true, 'screen-saver')
   win.webContents.on('will-navigate', (e) => e.preventDefault())
@@ -253,7 +253,7 @@ function showCard(path: string, image: NativeImage, display: Display): void {
     alwaysOnTop: true,
     show: false,
     title: 'Snip saved',
-    webPreferences: { preload: join(__dirname, '../preload/preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: join(__dirname, '../preload/preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
   })
   card = win
   win.webContents.on('will-navigate', (e) => e.preventDefault())
