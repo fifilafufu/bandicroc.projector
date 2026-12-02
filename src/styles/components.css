@@ -3580,17 +3580,31 @@ button.class-state.done:hover {
 .block-break-label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  /* One line only: when the name and time don't fit side by side, the time wraps onto a second line that is cut off,
+     so the time goes first and the name stays (cut short with … when even it is too long). */
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2em 4px;
   max-width: 100%;
+  max-height: 1.35em;
   padding: 0 6px;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 11px;
   line-height: 1.15;
 }
+/* The pause mark or emoji and the name: one piece that shrinks, never split from each other. */
+.block-break-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.block-break-head > [aria-hidden] {
+  flex: none;
+}
 /* A pause mark (two bars) before the name, so a break reads as a break at a glance. */
-.block-break-label::before {
+.block-break-head::before {
   content: '';
   flex: none;
   width: 7px;
@@ -3599,6 +3613,9 @@ button.class-state.done:hover {
   box-sizing: border-box;
 }
 .block-break-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
 }
 /* A block shown as a break: its emoji instead of the pause mark, and a click opens it. */
@@ -3612,7 +3629,7 @@ button.class-state.done:hover {
 .week:not(.viewing) .block-break-block {
   cursor: grab;
 }
-.block-break-block .block-break-label::before {
+.block-break-block .block-break-head::before {
   display: none;
 }
 .block-break-block:hover,
@@ -3647,6 +3664,7 @@ button.class-state.done:hover {
   color: var(--muted);
 }
 .block-break-time {
+  flex: none;
   font-variant-numeric: tabular-nums;
 }
 /* The block's own name and time reach into this band (no room above it): the break keeps its time, on the right. */
@@ -3660,18 +3678,15 @@ button.class-state.done:hover {
 .block-break[data-covered='full'] .block-break-label {
   visibility: hidden;
 }
-/* Short: only the time, smaller. Shorter still: no text (the block's tooltip names it). */
+/* Short: the same text, smaller. Shorter still: no text (the block's tooltip names it). */
 @container (max-height: 15.9px) {
   .block-break-label {
     font-size: 9.5px;
   }
-  .block-break-label::before {
+  .block-break-head::before {
     width: 6px;
     height: 7px;
     border-inline-width: 2px;
-  }
-  .block-break-name {
-    display: none;
   }
 }
 @container (max-height: 10.9px) {

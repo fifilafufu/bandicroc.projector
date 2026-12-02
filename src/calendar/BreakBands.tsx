@@ -42,7 +42,9 @@ export function BreakBands({ breaks, start, end, inside = [] }: { breaks?: Block
           title={`${b.title || 'Break'}, ${timeLabel(b.start)}–${timeLabel(b.end)}`}
         >
           <span className="block-break-label">
-            <span className="block-break-name">{b.title || 'Break'}</span>{' '}
+            <span className="block-break-head">
+              <span className="block-break-name">{b.title || 'Break'}</span>
+            </span>{' '}
             <span className="block-break-time">
               {timeLabel(b.start)}–{timeLabel(b.end)}
             </span>
@@ -78,8 +80,10 @@ export function BreakBands({ breaks, start, end, inside = [] }: { breaks?: Block
           }}
         >
           <span className="block-break-label">
-            {b.emoji && <span aria-hidden="true">{b.emoji}</span>}
-            <span className="block-break-name">{b.name}</span>{' '}
+            <span className="block-break-head">
+              {b.emoji && <span aria-hidden="true">{b.emoji}</span>}
+              <span className="block-break-name">{b.name}</span>
+            </span>{' '}
             <span className="block-break-time">
               {timeLabel(b.start)}–{timeLabel(b.end)}
             </span>
