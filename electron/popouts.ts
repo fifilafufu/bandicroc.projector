@@ -1,5 +1,6 @@
 // Files pulled out of the tabs into windows of their own. The main process keeps the list (settings `popouts`), so
 // they open again with the app, and tells the main window which files are out.
+import { watchCrashes } from './crashLog'
 import { BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import { clampUiScale, type OpenTab, type Popout } from '../shared/types'
@@ -61,6 +62,7 @@ function openWindow(rec: Popout): void {
   open.set(id, { win, rec })
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  watchCrashes(win.webContents, 'file window')
   win.once('ready-to-show', async () => {
     const { uiScale } = await loadSettings().catch(() => ({ uiScale: 1 }))
     win.webContents.setZoomFactor(clampUiScale(uiScale))

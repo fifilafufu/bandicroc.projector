@@ -15,7 +15,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Month view: weeks of days, each listing its key dates and blocks (time and name in their colour, done ticked) with "+N more"; a click opens that week
 - Year view: the whole year as month rows of day cells with each block as a coloured dash (done filled), key dates, today; a click opens that week; overview tiles under it (most active month and weekday, most-done block, hours planned and done, key dates)
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi; smooth glossy Aero scenes on the Aero theme) following the real time of day, with clock, what's next, a calm line and box breathing; right-click picks what the second Shift hides
-- Answer sheets: a Word file typed in the app as numbered parts (pasted question, answer), headed Question or Zadanie, saved on Ctrl+S and tab close; a camera per part saves it as a snip
+- Answer sheets: a Word file typed in the app as numbered parts (pasted question, answer), headed Question or Zadanie, saved by itself 2 seconds after typing stops, on Ctrl+S and on tab close; a camera per part saves it as a snip
 - Snips: a key over any program while the app is open; a dragged box is saved in Screenshots and copied with its path
 - Tours: a short spotlight tour on each screen's first open, only on a new install
 - Settings: Appearance, Calendar (12- or 24-hour time, my time zone, week starts on any day, latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name and Put my name on my work (off: my name is nowhere; also in the snip pop-up), Main folders, App folder (open, Change… moves it), All settings (one file to export, and import whole or by part), Reset everything

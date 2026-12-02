@@ -24,6 +24,7 @@ import { keepWindowState, restoreWindow } from './windowState'
 // The bandicroc icon (made from build/icon-48.png by `npm run icon`); the installed exe carries it too.
 import appIcon from '../build/icon.ico?asset'
 import { registerPopoutIpc, startPopouts } from './popouts'
+import { logCrash, watchCrashes } from './crashLog'
 import { applyClock } from '../shared/clock'
 import { setSnipKey, startSnips } from './snip'
 import { isAnswerSheet, registerAnswerSheetIpc } from './answerSheets'
@@ -168,6 +169,8 @@ function createWindow(): void {
   // other window opens. Class links go to the default browser through link:open only.
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  // A crashed page loads again on its screen and tabs instead of staying blank; what happened goes in crash-log.txt.
+  watchCrashes(win.webContents, 'main window')
   // Files pulled out into windows of their own open again with it, and close with it.
   startPopouts(win, appIcon)
 
@@ -405,6 +408,12 @@ function registerIpc(): void {
 
 // Windows shows notifications under this name. It's the installer's, so a dev run keeps the default.
 if (app.isPackaged) app.setAppUserModelId('com.fifilafufu.bandicrocprojector')
+
+// The app's own errors go in crash-log.txt too; watching them changes nothing about how they are handled.
+process.on('uncaughtExceptionMonitor', (e) => void logCrash(`app error: ${e.stack ?? e}`))
+app.on('child-process-gone', (_e, details) => {
+  if (details.reason !== 'clean-exit') void logCrash(`${details.type} process gone (${details.reason}, exit code ${details.exitCode})`)
+})
 
 // One copy of the app at a time: each copy keeps the calendar in memory and saves all of it on a change, so a second
 // copy would write its older calendar over changes made in the first. Starting it again brings the open window forward.

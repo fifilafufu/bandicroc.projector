@@ -16,6 +16,8 @@ import { useIdle } from './useIdle'
 import { ZOOM_STEP } from './zoom'
 
 const IDLE_MS = 2000
+/** The sheet saves by itself this long after the last change. */
+const AUTOSAVE_MS = 2000
 const MIN_ZOOM = 0.5
 const MAX_ZOOM = 3
 /** The page's width at 100% (A4) and the room around it. */
@@ -64,6 +66,9 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
   const filled = useRef(new WeakSet<HTMLElement>())
   const nextId = useRef(1)
   const busy = useRef(false)
+  /** Counts changes, so a save only marks the sheet saved when nothing changed while it was being written. */
+  const edits = useRef(0)
+  const autoTimer = useRef<number | undefined>(undefined)
   const latest = useRef({ dirty, ask, owner, word })
   latest.current = { dirty, ask, owner, word }
 
@@ -99,15 +104,20 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
   const partsNowRef = useRef(partsNow)
   partsNowRef.current = partsNow
 
-  const save = useCallback(async (): Promise<boolean> => {
+  /** Writes the sheet. `quiet`: a save by itself, which shows no "Saved" note (the Save button says it). */
+  const save = useCallback(async (quiet = false): Promise<boolean> => {
     if (busy.current) return false
     busy.current = true
     setSaving(true)
+    window.clearTimeout(autoTimer.current)
+    const at = edits.current
     try {
       const bytes = await writeSheet({ parts: partsNowRef.current(), word: latest.current.word }, latest.current.owner)
       await window.api.saveAnswerSheet(file.path, bytes)
-      setDirty(false)
-      setToast({ text: `Saved ${file.name}`, error: false })
+      // Typed while it was being written: that is still to save.
+      if (edits.current === at) setDirty(false)
+      else autoTimer.current = window.setTimeout(() => void autoSaveRef.current(), AUTOSAVE_MS)
+      if (!quiet) setToast({ text: `Saved ${file.name}`, error: false })
       return true
     } catch (e) {
       const message = errorText(e)
@@ -117,6 +127,31 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
       setSaving(false)
     }
   }, [file.path, file.name, setToast])
+
+  /** A save by itself: when it fails, it says so once and tries again after the next change. */
+  const autoSave = async () => {
+    if (!latest.current.dirty) return
+    if (busy.current) {
+      autoTimer.current = window.setTimeout(() => void autoSaveRef.current(), AUTOSAVE_MS)
+      return
+    }
+    try {
+      await save(true)
+    } catch (e) {
+      setToast({ text: `Couldn’t save: ${errorText(e)}`, error: true })
+    }
+  }
+  const autoSaveRef = useRef(autoSave)
+  autoSaveRef.current = autoSave
+  /** Every change: the sheet is unsaved, and saves by itself once the typing stops. */
+  const changed = useCallback(() => {
+    edits.current++
+    latest.current.dirty = true
+    setDirty(true)
+    window.clearTimeout(autoTimer.current)
+    autoTimer.current = window.setTimeout(() => void autoSaveRef.current(), AUTOSAVE_MS)
+  }, [])
+  useEffect(() => () => window.clearTimeout(autoTimer.current), [])
 
   const saveNow = useCallback(async (): Promise<boolean> => {
     try {
@@ -177,7 +212,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
   function addQuestion() {
     const id = nextId.current++
     setParts((list) => [...list, { id, initial: { question: [], answer: [] } }])
-    setDirty(true)
+    changed()
     // The new question's box takes the typing, once it is on the page.
     requestAnimationFrame(() => {
       const box = boxes.current.get(id)?.ask
@@ -200,7 +235,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
   function removeQuestion(id: number) {
     setParts((list) => list.filter((p) => p.id !== id))
     boxes.current.delete(id)
-    setDirty(true)
+    changed()
   }
 
   // Keys: save, zoom; while typing, plain keys are letters, Tab is a tab.
@@ -278,7 +313,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
   function onInput(e: React.FormEvent<HTMLDivElement>) {
     const box = e.currentTarget
     box.classList.toggle('as-empty', isBlank(box))
-    setDirty(true)
+    changed()
   }
 
   /** A box's ref: filled once with what the part was loaded with, then left to the typing. */
@@ -300,7 +335,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
     const inBox = at && (at instanceof Element ? at : at.parentElement)?.closest('.as-box')
     if (!inBox) return setToast({ text: 'Click into a question or an answer first.', error: false })
     document.execCommand(command)
-    setDirty(true)
+    changed()
   }
 
   if (state === 'failed') {
@@ -394,7 +429,7 @@ export function AnswerSheetViewer({ file, leaveGuard, owner, onWord, resume = {}
                 onClick={() => {
                   if (w === word) return
                   setWord(w)
-                  setDirty(true)
+                  changed()
                   onWord?.(w)
                 }}
               >
