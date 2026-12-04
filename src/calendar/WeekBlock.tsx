@@ -9,6 +9,7 @@ import { DoneEarlyTail } from './DoneEarlyTail'
 import { ProgressCircle } from './ProgressCircle'
 import type { Drag } from './useWeekDrag'
 import { BlockBody } from './BlockBody'
+import { PassedPart } from './PassedPart'
 
 /** One class on the week grid. In Edit calendar it moves and resizes; otherwise a click opens it to read. */
 export function WeekBlock({
@@ -16,6 +17,7 @@ export function WeekBlock({
   style,
   covered,
   passed,
+  passedShare,
   selected,
   dragging,
   circle,
@@ -34,6 +36,8 @@ export function WeekBlock({
   /** Cancelled with another block over it: shown faint in Edit calendar only. */
   covered: boolean
   passed: boolean
+  /** How much of it is over, 0 to 1 (part of a running block, up to the now line). */
+  passedShare: number
   selected: boolean
   dragging: boolean
   /** It counts as a lesson, so it has the not started / started / done circle. */
@@ -75,6 +79,7 @@ export function WeekBlock({
       {/* A cancelled block hides its own breaks but keeps the blocks shown as a break inside it, which still happen. */}
       <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={inside} />
       <DoneEarlyTail from={early} start={item.start} end={item.end} />
+      {!item.cancelled && <PassedPart share={passedShare} />}
       <BlockBody>
         <BlockTitle block={block} topic={topic} />
         <span className="block-time">

@@ -2,7 +2,7 @@ import { useOpenOnDouble } from './useOpenOnDouble'
 import { PassedNet } from './PassedNet'
 import { useEffect, useState } from 'react'
 import { countsAsLesson, showsAsBreak, coveredCancelled, layoutDay, timeLabel, shownTitle, cutsTime } from '../../shared/blocks'
-import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, type CalendarClass } from '../../shared/classes'
+import { addDays, advanceClass, breakBlocks, doneEarlyAt, classesInWeek, changeClass, insideKeys, hasPassed, isoAt, lateClass, lateText, lateTimes, passedShare, type CalendarClass } from '../../shared/classes'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel, nextProgress } from '../../shared/lessons'
@@ -28,6 +28,7 @@ import { blockName, classTitle } from './blockText'
 import { BreakBands, breaksText, type InsideBlock } from './BreakBands'
 import { BlockTitle } from './BlockTitle'
 import { DoneEarlyTail } from './DoneEarlyTail'
+import { PassedPart } from './PassedPart'
 import { useNow } from '../app/dayClock'
 import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
@@ -205,6 +206,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
       >
         <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} />
         <DoneEarlyTail from={early} start={item.start} end={item.end} />
+        {!item.cancelled && <PassedPart share={passedShare(item.shownOn, item.start, item.end, today, minuteNow)} />}
         <BlockBody>
           <BlockTitle block={block} topic={shownTopic(item)} />
           <span className="block-time">

@@ -6,7 +6,7 @@ import { pressed } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { clamp, countsAsLesson, showsAsBreak, shownTitle, DAY_MINUTES, DRAG_STEP, DEFAULT_BLOCK_COLOR, coveredCancelled, layoutDay, sidesAfterDrop, SNAP_MINUTES, timeLabel, cutsTime } from '../../shared/blocks'
 import { blockShades, blockVars, goalColor } from '../../shared/colors'
-import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, lateTimes, sameSeries, type CalendarClass } from '../../shared/classes'
+import { classesFrom, classesInWeek, linkRun, topicRun, breakBlocks, hasPassed, insideKeys, isoAt, lateText, lateTimes, passedShare, sameSeries, type CalendarClass } from '../../shared/classes'
 import { daysLeftText, goalsInWeek, goalsToShow, goalTimeText } from '../../shared/goals'
 import { dayKey, dayLabel, nextProgress } from '../../shared/lessons'
 import type { BlockPreset, Goal, Settings, TimeBlock } from '../../shared/types'
@@ -714,6 +714,7 @@ export function WeekGrid({
                   style={{ ...position(item, lane, count, span), ...colored(colorOf(item.block)) } as React.CSSProperties}
                   covered={covered.has(item.key)}
                   passed={hasPassed(weekDates[item.weekday], item.end, today, minuteNow)}
+                  passedShare={passedShare(weekDates[item.weekday], item.start, item.end, today, minuteNow)}
                   selected={selected.includes(item.key)}
                   dragging={beingDragged(item)}
                   circle={!item.cancelled && countsAsLesson(item.block, presets)}

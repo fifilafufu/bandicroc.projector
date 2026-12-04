@@ -3727,10 +3727,9 @@ button.class-state.done:hover {
     display: none;
   }
 }
-/* Over: the break quiets down with its block. */
+/* Over: the break's name greys with its block (its colour is drained by .block-passed). */
 .block.past .block-break {
-  color: color-mix(in srgb, var(--block-color) 25%, var(--text));
-  background: color-mix(in srgb, var(--break-color, var(--block-color)) 60%, var(--surface));
+  color: var(--text-2);
 }
 /* Ticked done before its planned end: from the tick on, the block is washed out toward the page, so it still shows through and can't be taken for a break. */
 .block-done-early {
@@ -3835,13 +3834,36 @@ button.class-state.done:hover {
     border-bottom: 0;
   }
 }
-/* Over, but it happened: still solid, only quieter. */
+/* Over: the part above the now line (all of it once it has ended) is drained to grey and washed toward the panel,
+   breaks and all; only the coloured left edge keeps its hue (PassedPart.tsx). Inside the block's own isolation, so the
+   blend only reaches the block, and under its name and time (z-index 1). */
+.block-passed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: grey;
+  mix-blend-mode: saturation;
+}
+.block-passed.wash {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  mix-blend-mode: normal;
+}
 .block.past {
+  color: var(--text-2);
+}
+.block.past .block-time {
+  color: var(--muted);
+}
+/* A key date has no drained part: it only quiets down. */
+.block.goal.past {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text));
   background: color-mix(in srgb, var(--block-color) 45%, var(--surface));
   border-color: color-mix(in srgb, var(--block-color) 75%, var(--surface));
 }
-.block.past .block-time {
+.block.goal.past .block-time {
   color: color-mix(in srgb, var(--block-color) 25%, var(--text-2));
 }
 /* Didn't happen: only a trace of its colour, crossed out. */

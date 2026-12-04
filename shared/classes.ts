@@ -121,6 +121,13 @@ export function hasPassed(date: string, end: number, today: string, minuteNow: n
   return date < today || (date === today && end <= minuteNow)
 }
 
+/** How much of something on `date` from `start` to `end` is over, 0 to 1: a running block is part over, up to the now line. */
+export function passedShare(date: string, start: number, end: number, today: string, minuteNow: number): number {
+  if (date !== today) return date < today ? 1 : 0
+  if (end <= start) return minuteNow >= end ? 1 : 0
+  return Math.min(1, Math.max(0, (minuteNow - start) / (end - start)))
+}
+
 /**
  * The minute a class was ticked done, when that was before its planned end; null when it isn't done or was done on time.
  * Ticked on an earlier day or before it began, it's freed from its start.

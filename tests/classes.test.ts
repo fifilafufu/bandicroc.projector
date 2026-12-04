@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { doneEarlyAt, minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, moveFrom, scheduleText, hasPassed, isWebLink, setTopics } from '../shared/classes'
+import { doneEarlyAt, minutesLeft, addDays, changeClass, classDates, classesFrom, classesInWeek, moveClass, moveFrom, scheduleText, hasPassed, passedShare, isWebLink, setTopics } from '../shared/classes'
 import { dayKey } from '../shared/lessons'
 import type { BlockSchedule, ClassRecord, TimeBlock } from '../shared/types'
 import { weekDays, weekdayOf } from '../shared/week'
@@ -310,5 +310,17 @@ describe('time until a block starts', () => {
     expect(untilText(25)).toBe('25 min')
     expect(untilText(200)).toBe('3h 20 min')
     expect(untilText(2 * 1440 + 300)).toBe('2 days 5h')
+  })
+})
+
+describe('passedShare', () => {
+  it('is all over on an earlier day and none on a later one', () => {
+    expect(passedShare('2026-11-04', 600, 690, '2026-11-05', 0)).toBe(1)
+    expect(passedShare('2026-11-06', 600, 690, '2026-11-05', 1400)).toBe(0)
+  })
+  it('runs with the now line today', () => {
+    expect(passedShare('2026-11-05', 600, 690, '2026-11-05', 645)).toBe(0.5)
+    expect(passedShare('2026-11-05', 600, 690, '2026-11-05', 500)).toBe(0)
+    expect(passedShare('2026-11-05', 600, 690, '2026-11-05', 700)).toBe(1)
   })
 })
