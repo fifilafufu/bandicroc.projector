@@ -48,12 +48,18 @@ export interface TimeRow {
 const at = instantAt
 const MINUTE = 60_000
 
-/** Minutes of a class ticked done: from started (or the planned start when both ticks came within a minute) to done, without its breaks. */
+/**
+ * Minutes of a class ticked done: from started to done, without its breaks. When both ticks came within a minute it
+ * counts from the planned start, and never past the planned end, so a block ticked done the next day (Done in the
+ * viewer, say) counts as planned rather than all night.
+ */
 export function actualMinutes(c: Pick<CalendarClass, 'block' | 'shownOn' | 'start' | 'end' | 'startedAt' | 'doneAt'>): number {
   if (!c.doneAt) return 0
-  const done = Date.parse(c.doneAt)
+  const ticked = Date.parse(c.doneAt)
   const started = c.startedAt ? Date.parse(c.startedAt) : NaN
-  const from = Number.isFinite(started) && done - started >= MINUTE ? started : at(c.shownOn, c.start)
+  const timed = Number.isFinite(started) && ticked - started >= MINUTE
+  const from = timed ? started : at(c.shownOn, c.start)
+  const done = timed ? ticked : Math.min(ticked, at(c.shownOn, c.end))
   if (!(done > from)) return 0
   const paused = breaksIn(c.block.breaks, c.start, c.end).reduce((sum, b) => sum + Math.max(0, Math.min(done, at(c.shownOn, b.end)) - Math.max(from, at(c.shownOn, b.start))), 0)
   return Math.round((done - from - paused) / MINUTE)

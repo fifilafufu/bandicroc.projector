@@ -48,6 +48,11 @@ describe('time spent', () => {
     expect(actualMinutes({ block: maths, shownOn: '2026-11-16', start: 600, end: 690, startedAt: tick, doneAt: tick })).toBe(80)
   })
 
+  it('never counts a quick tick past the planned end, even ticked the next day', () => {
+    const tick = local('2026-11-17', 8, 42)
+    expect(actualMinutes({ block: maths, shownOn: '2026-11-16', start: 600, end: 690, startedAt: tick, doneAt: tick })).toBe(90)
+  })
+
   it('leaves breaks out of actual time', () => {
     expect(actualMinutes({ block: work, shownOn: '2026-11-16', start: 480, end: 960, startedAt: local('2026-11-16', 8), doneAt: local('2026-11-16', 16) })).toBe(450)
   })
