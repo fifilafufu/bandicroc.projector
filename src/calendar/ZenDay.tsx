@@ -28,7 +28,7 @@ import { blockName, classTitle } from './blockText'
 import { BreakBands, breaksText, type InsideBlock } from './BreakBands'
 import { BlockTitle } from './BlockTitle'
 import { DoneEarlyTail } from './DoneEarlyTail'
-import { PassedPart } from './PassedPart'
+import { PassedPart, passedMinute } from './PassedPart'
 import { useNow } from '../app/dayClock'
 import type { TimeRange } from '../../shared/week'
 import { TestClock } from './TestClock'
@@ -192,6 +192,7 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
     const note = item.cancelled ? 'cancelled' : block.date ? 'once' : null
     const circle = !item.cancelled && countsAsLesson(block, presets)
     const early = item.cancelled ? null : doneEarlyAt(item)
+    const share = passedShare(item.shownOn, item.start, item.end, today, minuteNow)
     return (
       <div
         key={item.key}
@@ -204,9 +205,9 @@ export function ZenDay({ hides, range, beginsOn, daysOff, palette, zen, glossy =
         onDoubleClick={() => opener.double(item)}
         onKeyDown={(e) => e.key === 'Enter' && setDetails(item)}
       >
-        <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} />
+        {!item.cancelled && <PassedPart share={share} />}
+        <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={bandsIn(item)} nowAt={item.cancelled ? undefined : passedMinute(share, item.start, item.end)} />
         <DoneEarlyTail from={early} start={item.start} end={item.end} />
-        {!item.cancelled && <PassedPart share={passedShare(item.shownOn, item.start, item.end, today, minuteNow)} />}
         <BlockBody>
           <BlockTitle block={block} topic={shownTopic(item)} />
           <span className="block-time">

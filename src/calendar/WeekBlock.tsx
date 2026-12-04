@@ -9,7 +9,7 @@ import { DoneEarlyTail } from './DoneEarlyTail'
 import { ProgressCircle } from './ProgressCircle'
 import type { Drag } from './useWeekDrag'
 import { BlockBody } from './BlockBody'
-import { PassedPart } from './PassedPart'
+import { PassedPart, passedMinute } from './PassedPart'
 
 /** One class on the week grid. In Edit calendar it moves and resizes; otherwise a click opens it to read. */
 export function WeekBlock({
@@ -77,9 +77,9 @@ export function WeekBlock({
     >
       {resizable && <span className="block-edge block-edge-start" onPointerDown={(e) => onPress(e, 'resize-start')} />}
       {/* A cancelled block hides its own breaks but keeps the blocks shown as a break inside it, which still happen. */}
-      <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={inside} />
-      <DoneEarlyTail from={early} start={item.start} end={item.end} />
       {!item.cancelled && <PassedPart share={passedShare} />}
+      <BreakBands breaks={item.cancelled ? undefined : block.breaks} start={item.start} end={item.end} inside={inside} nowAt={item.cancelled ? undefined : passedMinute(passedShare, item.start, item.end)} />
+      <DoneEarlyTail from={early} start={item.start} end={item.end} />
       <BlockBody>
         <BlockTitle block={block} topic={topic} />
         <span className="block-time">

@@ -3604,7 +3604,11 @@ button.class-state.done:hover {
   overflow: hidden;
   margin-top: 1px;
   color: var(--break-ink, var(--block-ink));
-  background: var(--break-color, var(--block-color));
+  /* Over down to the now line (--passed, BreakBands.tsx): the passed colour of its own colour, like its block. */
+  background: linear-gradient(
+    color-mix(in srgb, var(--break-color, var(--block-color)) 22%, var(--surface-2)) var(--passed, 0%),
+    var(--break-color, var(--block-color)) var(--passed, 0%)
+  );
   /* Cut edges: a dashed line along the top and bottom in the block's edge colour, which only breaks have. */
   border-block: 1.5px dashed var(--block-edge, var(--block-ink));
   box-sizing: border-box;
@@ -3727,7 +3731,7 @@ button.class-state.done:hover {
     display: none;
   }
 }
-/* Over: the break's name greys with its block (its colour is drained by .block-passed). */
+/* Over: the break's name greys with its block. */
 .block.past .block-break {
   color: var(--text-2);
 }
@@ -3834,9 +3838,12 @@ button.class-state.done:hover {
     border-bottom: 0;
   }
 }
-/* Over: the part above the now line (all of it once it has ended) is drained to grey and washed toward the panel,
-   breaks and all; only the coloured left edge keeps its hue (PassedPart.tsx). Inside the block's own isolation, so the
-   blend only reaches the block, and under its name and time (z-index 1). */
+/* Over: the part above the now line (all of it once it has ended) takes the passed colour, a trace of the block's
+   colour on the theme's panel, so it fits every theme; only the coloured left edge keeps the full hue (PassedPart.tsx).
+   Under the breaks, which grey down to the same line themselves (--passed, BreakBands.tsx). */
+.block {
+  --past-fill: color-mix(in srgb, var(--block-color) 22%, var(--surface-2));
+}
 .block-passed {
   position: absolute;
   top: 0;
@@ -3844,12 +3851,7 @@ button.class-state.done:hover {
   right: 0;
   z-index: 0;
   pointer-events: none;
-  background: grey;
-  mix-blend-mode: saturation;
-}
-.block-passed.wash {
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  mix-blend-mode: normal;
+  background: var(--past-fill);
 }
 .block.past {
   color: var(--text-2);

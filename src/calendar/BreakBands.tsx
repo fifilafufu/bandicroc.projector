@@ -27,18 +27,34 @@ export interface InsideBlock {
  * The breaks inside a block, as bands in a shade of its colour at their place in it, with their name and time when
  * there's room; blocks shown as a break inside it (`inside`) the same, with their emoji instead of the pause mark.
  */
-export function BreakBands({ breaks, start, end, inside = [] }: { breaks?: BlockBreak[]; start: number; end: number; inside?: InsideBlock[] }) {
+export function BreakBands({
+  breaks,
+  start,
+  end,
+  inside = [],
+  nowAt
+}: {
+  breaks?: BlockBreak[]
+  start: number
+  end: number
+  inside?: InsideBlock[]
+  /** The now line's minute while the block is part over (Infinity once it has ended): each band greys down to it. */
+  nowAt?: number
+}) {
   const shown = breaksIn(breaks, start, end)
   if (shown.length === 0 && inside.length === 0) return null
   const length = end - start
-  const place = (from: number, to: number) => ({ top: `${((from - start) / length) * 100}%`, height: `calc(${((to - from) / length) * 100}% - 2px)` })
+  // How far down a band is over, as --passed (0% to 100%), so it greys with its block (.block-break in components.css).
+  const passed = (from: number, to: number) => (nowAt === undefined || nowAt <= from ? 0 : to <= from || nowAt >= to ? 100 : ((nowAt - from) / (to - from)) * 100)
+  const place = (from: number, to: number) =>
+    ({ top: `${((from - start) / length) * 100}%`, height: `calc(${((to - from) / length) * 100}% - 2px)`, '--passed': `${passed(from, to)}%` }) as React.CSSProperties
   return (
     <>
       {shown.map((b) => (
         <span
           key={`${b.start}-${b.title}`}
           className="block-break"
-          style={{ top: `${((b.start - start) / length) * 100}%`, height: `calc(${((b.end - b.start) / length) * 100}% - 2px)` }}
+          style={place(b.start, b.end)}
           title={`${b.title || 'Break'}, ${timeLabel(b.start)}–${timeLabel(b.end)}`}
         >
           <span className="block-break-label">

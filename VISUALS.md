@@ -46,7 +46,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Themed scrollbars: thin, muted at 60%, no arrows
 
 ## Screens in short
-- Calendar: blocks in full palette colour with a deeper left edge and dark ink text ≥ 4.5:1 (light only where dark can't read), or the panel colour with that switch on; 8 hues × 5 values per hue (`shared/colors.ts`), only the middle three pickable; passed time hatched and the passed part of each block greyed down to the now line (coloured edge kept), today lightest, now line in the text colour (details in docs/visuals-screens.md); nothing on a block grey except text
+- Calendar: blocks in full palette colour with a deeper left edge and dark ink text ≥ 4.5:1 (light only where dark can't read), or the panel colour with that switch on; 8 hues × 5 values per hue (`shared/colors.ts`), only the middle three pickable; passed time hatched and the passed part of each block and its breaks faded to its colour 22% on surface-2 down to the now line (coloured edge kept), today lightest, now line in the text colour (details in docs/visuals-screens.md); nothing on a block grey except text
 - Zen: pixel scenes coloured by time of day, not by theme (on Aero only: smooth glossy scenes, `docs/zen-scenes.md`); text on a plate kept ≥ 7:1
 - Viewer: floating toolbar that fades when idle; pages white, rounded, framed (Aero: glass pane)
 - Reduced motion in Windows stops every animation and crossfade
