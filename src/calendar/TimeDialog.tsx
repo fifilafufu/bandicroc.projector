@@ -26,22 +26,29 @@ function periodLabel(period: TimePeriod, dates: string[]): string {
   return first.getMonth() === last.getMonth() ? `${first.getDate()} – ${end}` : `${first.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} – ${end}`
 }
 
+/** Past this many tickable blocks in a period, a card says "N of M done" instead of a dot per block. */
+const MOST_DOTS = 14
+
 /**
- * How much time each block takes: planned (every block that isn't cancelled, without its breaks) and, for tickable
- * ones, actual time from ticked started to ticked done. By day, week or month, with the daily average for longer periods.
+ * How much time went to each block, done first: tiles for time done, blocks done and planned (all blocks, or only the
+ * tickable ones), then a card per tickable block with its time done and a dot per block (filled when done), then the
+ * blocks without a tick circle on one quiet Routine line. By day, week or month, with the daily average for longer periods.
  */
 export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsOn, today, onClose }: { blocks: TimeBlock[]; records: ClassRecord[]; daysOff: number[]; presets: BlockPreset[]; palette: string; beginsOn: string | null; today: string; onClose: () => void }) {
   const [period, setPeriod] = useState<TimePeriod>('day')
   const [anchor, setAnchor] = useState(today)
+  const [plannedOf, setPlannedOf] = useState<'all' | 'tickable'>('tickable')
   const all = periodDates(period, anchor)
   const dates = all.filter((d) => !beginsOn || d >= beginsOn)
   const rows = timeSpent(blocks, records, daysOff, presets, dates)
+  const tickable = rows.filter((r) => r.tickable).sort((a, b) => b.actual - a.actual || b.planned - a.planned || a.title.localeCompare(b.title))
+  const routine = rows.filter((r) => !r.tickable)
   const days = all.length
-  const planned = rows.reduce((sum, r) => sum + r.planned, 0)
-  const actual = rows.reduce((sum, r) => sum + r.actual, 0)
-  const anyTickable = rows.some((r) => r.tickable)
+  const planned = (plannedOf === 'all' ? rows : tickable).reduce((sum, r) => sum + r.planned, 0)
+  const actual = tickable.reduce((sum, r) => sum + r.actual, 0)
+  const done = tickable.reduce((sum, r) => sum + r.done, 0)
   const isNow = periodDates(period, today)[0] === all[0]
-  const perDay = (minutes: number) => (period === 'day' ? null : <span className="time-avg">{minutesText(minutes / days)} a day</span>)
+  const perDay = (minutes: number) => (period === 'day' ? null : `${minutesText(minutes / days)} a day`)
 
   return (
     <Dialog title="Time" onClose={onClose} className="dialog-time">
@@ -71,53 +78,75 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
       {rows.length === 0 ? (
         <p className="helper">No blocks in this {period}.</p>
       ) : (
-        <div className="time-table" role="table" aria-label="Time per block">
-          <div className="time-row time-header" role="row">
-            <span role="columnheader">Block</span>
-            <span role="columnheader">Planned</span>
-            <span role="columnheader">Actual</span>
-          </div>
-          {/* The sum first, so it shows without scrolling. */}
-          <div className="time-row time-total" role="row">
-            <span role="cell">All blocks</span>
-            <span className="time-num" role="cell">
-              {minutesText(planned)}
-              {perDay(planned)}
-            </span>
-            <span className="time-num" role="cell">
-              {anyTickable ? minutesText(actual) : '—'}
-              {anyTickable && perDay(actual)}
-            </span>
-          </div>
-          {rows.map((r) => (
-            <div key={r.title} className="time-row" role="row">
-              <span className="time-name" role="cell">
-                <span className="time-dot" style={blockVars(blockShades(r.color, palette))} aria-hidden="true" />
-                {r.emoji && <span aria-hidden="true">{r.emoji}</span>}
-                {r.title}
-              </span>
-              <span className="time-num" role="cell">
-                {minutesText(r.planned)}
-                {perDay(r.planned)}
-              </span>
-              <span className="time-num" role="cell">
-                {r.tickable ? (
-                  <>
-                    {minutesText(r.actual)}
-                    <span className="time-avg">
-                      {r.done} of {r.count} done
-                    </span>
-                    {r.done > 0 && perDay(r.actual)}
-                  </>
-                ) : (
-                  <span className="time-avg">no tick circle</span>
-                )}
-              </span>
+        <div className="time-body">
+          <div className="time-tiles" aria-label="Totals">
+            <div className="stat-tile">
+              <span className="stat-number">{minutesText(actual)}</span>
+              <span className="stat-label">Time done</span>
+              {actual > 0 && perDay(actual) && <span className="stat-note">{perDay(actual)}</span>}
             </div>
-          ))}
+            <div className="stat-tile">
+              <span className="stat-number">{done}</span>
+              <span className="stat-label">Blocks done</span>
+              {done > 0 && <span className="stat-note">ticked done</span>}
+            </div>
+            <div className="stat-tile">
+              <span className="stat-number">{minutesText(planned)}</span>
+              <span className="stat-label">Planned</span>
+              <div className="segmented time-planned-of" role="group" aria-label="Planned for">
+                {(['all', 'tickable'] as const).map((k) => (
+                  <button key={k} type="button" className={plannedOf === k ? 'active' : ''} aria-pressed={plannedOf === k} onClick={() => setPlannedOf(k)} title={k === 'all' ? 'Every block, routines too' : 'Only blocks with a tick circle'}>
+                    {k === 'all' ? 'All' : 'Tickable'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          {tickable.length > 0 && (
+            <div className="time-cards">
+              {tickable.map((r) => {
+                const all = r.count > 0 && r.done === r.count
+                return (
+                  <div key={r.title} className="time-card" style={blockVars(blockShades(r.color, palette))}>
+                    <span className="time-name">
+                      {r.emoji && <span aria-hidden="true">{r.emoji}</span>}
+                      {r.title}
+                    </span>
+                    <span className="time-done">{minutesText(r.actual)}</span>
+                    {r.count <= MOST_DOTS ? (
+                      <span className="time-dots" role="img" aria-label={`${r.done} of ${r.count} done`} title={`${r.done} of ${r.count} done`}>
+                        {Array.from({ length: r.count }, (_, i) => (
+                          <span key={i} className={i < r.done ? 'done' : ''} />
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="time-avg">
+                        {r.done} of {r.count} done
+                      </span>
+                    )}
+                    <span className="time-avg">
+                      of {minutesText(r.planned)} planned{period !== 'day' && r.done > 0 ? ` · ${perDay(r.actual)}` : ''}
+                    </span>
+                    {all && <span className="time-chip">{r.count === 1 ? 'done' : `all ${r.count} done`}</span>}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          {routine.length > 0 && (
+            <p className="time-routine">
+              <span className="time-routine-label">Routine</span>
+              {routine.map((r) => (
+                <span key={r.title} className="time-routine-item">
+                  {r.emoji && <span aria-hidden="true">{r.emoji} </span>}
+                  {r.title} {minutesText(r.planned)}
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       )}
-      <p className="helper">Planned leaves out cancelled blocks and breaks. Actual counts blocks with a tick circle that were ticked done, from started to done (from the planned start when both were ticked at once), without breaks.</p>
+      <p className="helper">Time done counts blocks with a tick circle that were ticked done, from started to done (from the planned start when both were ticked at once), without breaks. Planned leaves out cancelled blocks and breaks. Routine is the blocks without a tick circle.</p>
     </Dialog>
   )
 }
