@@ -7,7 +7,7 @@ import { cleanOwnerName } from '../shared/docx'
 import { cleanPartWord } from '../shared/answerSheet'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
-import { DEFAULT_SETTINGS, FILE_SORTS, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type Rotation, ROTATIONS, type SavedScreen, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, FILE_SORTS, NOTES_BAR_PLACES, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type Rotation, ROTATIONS, type SavedScreen, type Settings } from '../shared/types'
 import { WEEK_SHIFT_HIDES, ZEN_SHIFT_HIDES } from '../shared/focus'
 import { cleanWindowState } from '../shared/windowState'
 import { isTimeZone, TIME_FORMATS, WEEK_STARTS } from '../shared/clock'
@@ -166,6 +166,7 @@ async function readSettings(): Promise<Settings> {
   if (!sort || !FILE_SORTS.includes(sort.by!) || typeof sort.desc !== 'boolean') settings.fileSort = DEFAULT_SETTINGS.fileSort
   if (typeof settings.fillGrows !== 'boolean') settings.fillGrows = DEFAULT_SETTINGS.fillGrows
   if (typeof settings.pdfOnePage !== 'boolean') settings.pdfOnePage = DEFAULT_SETTINGS.pdfOnePage
+  if (!NOTES_BAR_PLACES.includes(settings.notesBar)) settings.notesBar = DEFAULT_SETTINGS.notesBar
   settings.answerWord = cleanPartWord(settings.answerWord)
   if (typeof settings.devMode !== 'boolean') settings.devMode = DEFAULT_SETTINGS.devMode
   if (typeof settings.docTheme !== 'boolean') settings.docTheme = DEFAULT_SETTINGS.docTheme

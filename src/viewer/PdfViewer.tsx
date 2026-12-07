@@ -5,7 +5,7 @@ import type { ShortcutId } from '../../shared/shortcuts'
 import type { FileEntry } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
-import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import { NotesEyeButton, TestModeButton, TestToolbar, type NotesBar } from '../annotate/TestToolbar'
 import { mergeLineRects } from '../annotate/model'
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
@@ -52,6 +52,7 @@ interface Props {
   /** One page at a time (remembered in settings): each page fits the window; wheel and arrows go a whole page. */
   onePage?: boolean
   onOnePageChange?: (on: boolean) => void
+  notesBar?: NotesBar
   annotations: Annotations
   session: ViewerSession
   /** Reopening at the same place, and Done at the end. */
@@ -62,7 +63,7 @@ interface Props {
  * PDF viewer: pages in one scrolling column, drawn only near the screen. Wheel scrolls, Ctrl+wheel or +/− zooms
  * (25–400%), text can be selected and copied. Optional sidebar with page thumbnails.
  */
-export function PdfViewer({ file, sidebar, onSidebarChange, onePage = false, onOnePageChange, annotations: a, session, resume = {} }: Props) {
+export function PdfViewer({ file, sidebar, onSidebarChange, onePage = false, onOnePageChange, annotations: a, notesBar, session, resume = {} }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -584,7 +585,7 @@ export function PdfViewer({ file, sidebar, onSidebarChange, onePage = false, onO
         )}
         <SaveStatus copy={copy} />
         {ready && <Tour id="viewer" />}
-        {ready && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+        {ready && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} bar={notesBar} />}
         {ready && (
           <div className={`viewer-toolbar overlay${idle ? ' idle' : ''}`} onPointerEnter={wake} data-tour="viewer-toolbar">
             <TestModeButton on={a.testMode} onChange={a.setTestMode} />

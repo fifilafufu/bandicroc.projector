@@ -62,6 +62,9 @@ export interface Popout extends OpenTab {
   bounds?: { x: number; y: number; width: number; height: number }
 }
 
+export type NotesBarPlace = 'bottom' | 'left'
+export const NOTES_BAR_PLACES: NotesBarPlace[] = ['bottom', 'left']
+
 export interface Settings {
   /** The folders whose subfolders show on Home, in order. Empty until the first is picked. */
   mainFolders: string[]
@@ -78,6 +81,8 @@ export interface Settings {
   pdfSidebar: boolean
   /** One page at a time in the PDF viewer: each page fills the window, the arrows and wheel go a whole page. */
   pdfOnePage: boolean
+  /** Where the notes-mode toolbar sits: along the bottom, above the viewer toolbar, or upright on the left. */
+  notesBar: NotesBarPlace
   /** The word a new answer sheet's headings start with ("Question 1" or "Zadanie 1"); the last one picked on a sheet. */
   answerWord: PartWord
   /** Fill in: a worksheet's answer boxes grow with each new line; off, a new line uses the empty lines below instead. */
@@ -188,6 +193,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fileSort: { by: 'name', desc: false },
   pdfSidebar: true,
   pdfOnePage: false,
+  notesBar: 'bottom',
   answerWord: 'Question',
   fillGrows: false,
   devMode: false,

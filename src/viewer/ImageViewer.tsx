@@ -5,7 +5,7 @@ import { fileUrl, type FileEntry, type Rotation } from '../../shared/types'
 import { pressed, tip } from '../app/shortcuts'
 import { dialogOpen, isTyping, useWindowKeys } from '../app/keys'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
-import { NotesEyeButton, TestModeButton, TestToolbar } from '../annotate/TestToolbar'
+import { NotesEyeButton, TestModeButton, TestToolbar, type NotesBar } from '../annotate/TestToolbar'
 import type { Annotations } from '../annotate/useAnnotations'
 import { SaveStatus } from '../annotate/SaveStatus'
 import { useSaveCopy, type ViewerSession } from '../annotate/useSaveCopy'
@@ -24,6 +24,8 @@ const LINE_PX = 16
 interface Props {
   file: FileEntry
   annotations: Annotations
+  /** Where the notes-mode toolbar sits, and moving it. */
+  notesBar?: NotesBar
   session: ViewerSession
   /** Done (an image has no end to scroll to: it sits on the toolbar). */
   resume?: Resume
@@ -37,7 +39,7 @@ interface Props {
  * it a quarter to the right. Zoom and pan work on the turned size; the picture and its marks turn together, and marks
  * stay in the picture's own units, so saved notes and exported copies don't depend on the turn.
  */
-export function ImageViewer({ file, annotations: a, session, resume = {}, rotation = 0, onRotate }: Props) {
+export function ImageViewer({ file, annotations: a, notesBar, session, resume = {}, rotation = 0, onRotate }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
   // The picture's own size, and its size on screen once turned (what zoom and pan work with).
   const [natural, setImage] = useState<Size | null>(null)
@@ -240,7 +242,7 @@ export function ImageViewer({ file, annotations: a, session, resume = {}, rotati
       <SaveStatus copy={copy} />
       {exported && <Toast text={exported.text} error={exported.error} />}
       {image && <Tour id="viewer" />}
-      {image && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} />}
+      {image && a.testMode && !a.marksHidden && <TestToolbar state={a.tools} onChange={a.setTools} steps={a.steps} selection={a.selection} onRecolor={(color) => a.selection && a.edits.update(a.selection.page, a.selection.mark.id, { color })} onSave={() => copy.save()} saving={copy.saving} onClose={() => a.setTestMode(false)} bar={notesBar} />}
       {image && (
         <div className={`viewer-toolbar overlay${idle && !dragging ? ' idle' : ''}`} onPointerEnter={wake} data-tour="viewer-toolbar">
           <TestModeButton on={a.testMode} onChange={a.setTestMode} />

@@ -24,6 +24,26 @@ export function CloseIcon() {
   )
 }
 
+/** A window with a bar along its left side: move a toolbar to the left. */
+export function DockLeftIcon() {
+  return (
+    <Icon>
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M9 5v14" />
+    </Icon>
+  )
+}
+
+/** A window with a bar along its bottom: move a toolbar to the bottom. */
+export function DockBottomIcon() {
+  return (
+    <Icon>
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M4 14h16" />
+    </Icon>
+  )
+}
+
 export function BackIcon() {
   return (
     <Icon>

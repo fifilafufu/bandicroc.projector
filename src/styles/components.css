@@ -1622,12 +1622,10 @@ button.card {
   }
 }
 
-/* Test-mode toolbar: floats at the top of the document; fades and slides up when idle. */
+/* Notes-mode toolbar: along the bottom above the viewer toolbar (18px + its 48px + 8px), or upright on the left.
+   Fades and slides toward its edge when idle. */
 .test-toolbar {
   position: absolute;
-  left: 50%;
-  top: 14px;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 2px;
@@ -1640,14 +1638,42 @@ button.card {
     opacity 0.25s ease,
     transform 0.25s ease;
 }
-.test-toolbar.idle {
-  opacity: 0;
-  transform: translate(-50%, -8px);
+.test-toolbar.bottom {
+  left: 50%;
+  bottom: 74px;
+  transform: translateX(-50%);
 }
-.test-toolbar.idle:hover,
-.test-toolbar:focus-within {
+.test-toolbar.bottom.idle {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+.test-toolbar.bottom.idle:hover,
+.test-toolbar.bottom:focus-within {
   opacity: 1;
   transform: translateX(-50%);
+}
+.test-toolbar.left {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  /* A short window gets a second column instead of buttons cut off. */
+  flex-wrap: wrap;
+  max-height: calc(100% - 28px);
+}
+.test-toolbar.left .overlay-sep {
+  width: 20px;
+  height: 1px;
+  margin: 4px 0;
+}
+.test-toolbar.left.idle {
+  opacity: 0;
+  transform: translate(-8px, -50%);
+}
+.test-toolbar.left.idle:hover,
+.test-toolbar.left:focus-within {
+  opacity: 1;
+  transform: translateY(-50%);
 }
 .test-toolbar-label {
   padding: 0 8px 0 10px;
@@ -4800,7 +4826,12 @@ button.class-state.done:hover {
 }
 .tour-open .test-toolbar.idle {
   opacity: 1;
+}
+.tour-open .test-toolbar.bottom.idle {
   transform: translateX(-50%);
+}
+.tour-open .test-toolbar.left.idle {
+  transform: translateY(-50%);
 }
 @media (prefers-reduced-motion: reduce) {
   .tour-spot {

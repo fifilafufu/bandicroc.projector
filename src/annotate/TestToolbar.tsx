@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { tip } from '../app/shortcuts'
-import { CloseIcon, CursorIcon, EraserIcon, EyeIcon, EyeOffIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, SelectIcon, TextIcon, UndoIcon } from '../components/icons'
+import { CloseIcon, CursorIcon, DockBottomIcon, DockLeftIcon, EraserIcon, EyeIcon, EyeOffIcon, HighlighterIcon, PenIcon, PencilIcon, RedoIcon, SaveIcon, SelectIcon, TextIcon, UndoIcon } from '../components/icons'
 import { useIdle } from '../viewer/useIdle'
 import type { Annotations, Selection, Steps } from './useAnnotations'
+import type { NotesBarPlace } from '../../shared/types'
 import { ERASER_SIZES, HIGHLIGHT_COLORS, HIGHLIGHT_SIZES, PEN_COLORS, PEN_SIZES, TEXT_SIZES, type Tool } from './model'
 import { Tour } from '../tour/Tour'
 
@@ -19,10 +20,12 @@ export interface DrawSettings {
   size: number
 }
 
-/**
- * Floating test-mode toolbar at the top of the document. Fades and slides away after a few seconds without mouse
- * movement anywhere in the window, and comes back on the next move. Tools are added to it step by step (PLAN.md 2.2+).
- */
+/** Where the notes-mode toolbar sits, and moving it; remembered in settings (`notesBar`). */
+export interface NotesBar {
+  place: NotesBarPlace
+  onChange: (place: NotesBarPlace) => void
+}
+
 export interface ToolState {
   tool: Tool
   pen: DrawSettings
@@ -44,9 +47,16 @@ interface Props {
   onSave: () => void
   saving: boolean
   onClose: () => void
+  bar?: NotesBar
 }
 
-export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSave, saving, onClose }: Props) {
+/**
+ * Floating notes-mode toolbar: along the bottom of the document above the viewer toolbar, or upright on the left
+ * (the move button switches). Fades after a few seconds without mouse movement anywhere in the window, and comes
+ * back on the next move.
+ */
+export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSave, saving, onClose, bar }: Props) {
+  const place = bar?.place ?? 'bottom'
   const [idle, wake] = useIdle(IDLE_MS)
 
   useEffect(() => {
@@ -83,14 +93,19 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
     <>
     <Tour id="testMode" />
     <div
-      className={`test-toolbar overlay${idle ? ' idle' : ''}`}
+      className={`test-toolbar overlay ${place}${idle ? ' idle' : ''}`}
+      aria-orientation={place === 'left' ? 'vertical' : 'horizontal'}
       role="toolbar"
       aria-label="Notes mode"
       // Clicking the toolbar must not take the focus away from a text box being typed in.
       onPointerDown={(e) => e.preventDefault()}
     >
-      <span className="test-toolbar-label">Notes mode</span>
-      <span className="overlay-sep" />
+      {place === 'bottom' && (
+        <>
+          <span className="test-toolbar-label">Notes mode</span>
+          <span className="overlay-sep" />
+        </>
+      )}
       {toolButton('hand', 'Scroll and select (no drawing)', <CursorIcon />)}
       {toolButton('pen', 'Pen (hold Space to move the page)', <PenIcon />)}
       {toolButton('highlighter', 'Highlighter: select text on a PDF, or draw on images and scans (hold Space to move the page)', <HighlighterIcon />)}
@@ -149,6 +164,16 @@ export function TestToolbar({ state, onChange, steps, selection, onRecolor, onSa
         <SaveIcon />
       </button>
       <span className="overlay-sep" />
+      {bar && (
+        <button
+          className="overlay-btn"
+          onClick={() => bar.onChange(place === 'left' ? 'bottom' : 'left')}
+          title={place === 'left' ? 'Move this toolbar to the bottom' : 'Move this toolbar to the left side'}
+          aria-label={place === 'left' ? 'Move toolbar to the bottom' : 'Move toolbar to the left'}
+        >
+          {place === 'left' ? <DockBottomIcon /> : <DockLeftIcon />}
+        </button>
+      )}
       <button className="overlay-btn" onClick={onClose} title="Leave notes mode" aria-label="Leave notes mode" data-tour="test-leave">
         <CloseIcon />
       </button>

@@ -3,6 +3,7 @@ import type { PartWord } from '../../shared/answerSheet'
 import type { FileEntry, NotesOpened, Rotation } from '../../shared/types'
 import type { PageMarks } from '../annotate/model'
 import { useAnnotations } from '../annotate/useAnnotations'
+import type { NotesBar } from '../annotate/TestToolbar'
 import type { LeaveGuard, ViewerSession } from '../annotate/useSaveCopy'
 import { AnswerSheetViewer } from '../viewer/AnswerSheetViewer'
 import { DocxViewer } from '../viewer/DocxViewer'
@@ -24,6 +25,8 @@ interface Props {
   /** One page at a time in a PDF (remembered in settings). */
   pdfOnePage?: boolean
   onPdfOnePageChange?: (on: boolean) => void
+  /** Where the notes-mode toolbar sits, and moving it (remembered in settings). */
+  notesBar?: NotesBar
   /** An answer sheet's word was picked (Question or Zadanie): new sheets start with it. */
   onAnswerWord?: (word: PartWord) => void
   onPdfSidebarChange: (shown: boolean) => void
@@ -113,10 +116,11 @@ function FileViewer({
   resume,
   rotation,
   onRotate,
-  onNotesSaved
+  onNotesSaved,
+  notesBar
 }: Props & { original: string; opened: ViewerSession['opened']; initialMarks?: PageMarks }) {
   const annotations = useAnnotations(initialMarks)
   const session = { opened, original, leaveGuard, onNotesSaved }
-  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} resume={resume} rotation={rotation} onRotate={onRotate} />
-  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} onePage={pdfOnePage} onOnePageChange={onPdfOnePageChange} annotations={annotations} session={session} resume={resume} />
+  if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} notesBar={notesBar} session={session} resume={resume} rotation={rotation} onRotate={onRotate} />
+  return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} onePage={pdfOnePage} onOnePageChange={onPdfOnePageChange} annotations={annotations} notesBar={notesBar} session={session} resume={resume} />
 }
