@@ -57,6 +57,10 @@ Asked for before the homework steps; full notes in `docs/in-progress.md`.
 ## Homework: answer sheets and snips
 - [x] **H.1–H.5 Snips and answer sheets** A snip key over any program saves a box to Screenshots, copies it and shows a pop-up to drag it onto an upload page (`electron/snip.ts`); answer sheets typed in the app (`shared/answerSheet.ts`) with a camera per part; Sign my work (`signWork`).
 
+## Homework: checking tests
+Full notes in `docs/in-progress.md`.
+- [ ] **C.1 Check mode** A test opens beside its answer key, each Zadanie scored with 0–N buttons into a total, kept with past tries.
+
 ## Architecture: data safety and growth
 Fixes for the bottlenecks in `ARCHITECTURE.md`; notes in `docs/in-progress.md`.
 - [ ] **D.1 Main process owns calendar data** One copy in main, windows send patches of changed records (`calendarStore.ts`, `shared/calendarPatch.ts`).
