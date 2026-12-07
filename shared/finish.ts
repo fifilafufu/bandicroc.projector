@@ -103,7 +103,8 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .card.zen{box-shadow:0 0 0 4px ${hi(dark ? 10 : 45)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)}}`,
     // The viewer: the area around a document is a glass pane inset from the window, in the overlay's colour, so the
     // sky shows around it and there is no hard edge under the top bar; the pages sit in the same light frame as cards.
-    `html:root .stage{margin:2px 14px 14px;border-radius:var(--radius-lg);overflow:hidden;background:${[
+    // 12px under the top bar: the pane's 5px light frame reaches out past its edge and would touch the Back orb.
+    `html:root .stage{margin:12px 14px 14px;border-radius:var(--radius-lg);overflow:hidden;background:${[
       `linear-gradient(180deg, ${hi(dark ? 10 : 30)} 0, transparent 40px)`,
       `color-mix(in srgb, var(--stage-bg) 82%, transparent)`
     ].join(',')};backdrop-filter:blur(18px) saturate(1.6);border:1px solid ${hi(dark ? 20 : 70)};box-shadow:inset 0 1px 0 ${hi(dark ? 30 : 85)},0 0 0 4px ${hi(dark ? 10 : 40)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)};--page-frame:0 0 0 3px ${hi(dark ? 22 : 60)},0 0 0 4px ${tint('var(--accent)', 45)},0 8px 24px rgba(0,0,0,.3)}`,
