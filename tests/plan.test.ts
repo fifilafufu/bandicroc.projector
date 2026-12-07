@@ -26,6 +26,11 @@ describe('plan file', () => {
   it('ignores other settings put in the file', () => {
     expect(readPlan(text({ settings: { ...plan.settings, mainFolder: 'D:\\Other' } }))?.settings).toEqual(plan.settings)
   })
+  it('keeps a topic set by weekday and drops bad days', () => {
+    const topic = { text: '', from: '2026-11-02', byDay: { 0: 'Pencil art', 9: 'Nope', 2: '' } }
+    const read = readPlan(text({ calendar: { ...plan.calendar, blocks: [{ ...calendar.blocks[0], topic }] } }))
+    expect(read?.calendar.blocks[0].topic).toEqual({ text: '', from: '2026-11-02', byDay: { 0: 'Pencil art' } })
+  })
   it('takes an empty calendar', () => {
     const empty = makePlan({ blocks: [], presets: [] }, [], [], DEFAULT_SETTINGS)
     expect(readPlan(JSON.stringify(empty))).toEqual(empty)

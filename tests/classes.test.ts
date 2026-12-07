@@ -324,3 +324,26 @@ describe('passedShare', () => {
     expect(passedShare('2026-11-05', 600, 690, '2026-11-05', 700)).toBe(1)
   })
 })
+
+describe('Every block topic by weekday', () => {
+  const art = block({ weekday: 0, schedule: { kind: 'weekdays', weekdays: [0, 1, 2, 3, 4] }, topic: { text: 'Painting', from: MONDAY, byDay: { 0: 'Pencil art', 2: 'Pencil art', 4: 'Pencil art' } } })
+  it('shows the weekday own topic, else the block one', () => {
+    const topics = classesInWeek([art], [], WEEKENDS, THIS_WEEK).map((c) => [weekdayOf(c.date), c.topic, c.topicFromBlock])
+    expect(topics).toEqual([
+      [0, 'Pencil art', true],
+      [1, 'Painting', true],
+      [2, 'Pencil art', true],
+      [3, 'Painting', true],
+      [4, 'Pencil art', true]
+    ])
+  })
+  it('leaves the other days bare when only some weekdays have one', () => {
+    const some = { ...art, topic: { text: '', from: MONDAY, byDay: { 2: 'Pencil art' } } }
+    const topics = classesInWeek([some], [], WEEKENDS, THIS_WEEK).map((c) => c.topic)
+    expect(topics).toEqual([undefined, undefined, 'Pencil art', undefined, undefined])
+  })
+  it('lets a class own topic win', () => {
+    const records: ClassRecord[] = [{ blockId: 'b', date: MONDAY, topic: 'Mini test' }]
+    expect(classesInWeek([art], records, WEEKENDS, THIS_WEEK)[0].topic).toBe('Mini test')
+  })
+})

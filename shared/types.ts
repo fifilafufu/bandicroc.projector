@@ -358,8 +358,11 @@ export interface BlockLink extends ClassLink {
 }
 
 export interface BlockTopic {
+  /** Shown on every class; empty when only some weekdays have a topic. */
   text: string
   from: string
+  /** "Different on some weekdays": a weekday (0 for Monday, as a key) whose classes show this topic instead of `text`. */
+  byDay?: Record<string, string>
 }
 
 /** What's set on one class of a block. `date` is the date the schedule gave it. */

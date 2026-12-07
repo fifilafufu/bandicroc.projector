@@ -89,7 +89,12 @@ export function BlockDialog({
 }) {
   const [block, setBlock] = useState(draft)
   const [asPreset, setAsPreset] = useState(false)
-  const [topic, setTopic] = useState(item?.topic ?? '')
+  // With "Every block" on for the clicked block, the field holds the block's own topic, not that weekday's.
+  const startTopic = item?.topicFromBlock && draft.topic ? draft.topic.text : (item?.topic ?? '')
+  const [topic, setTopic] = useState(startTopic)
+  // "Different on some weekdays": a topic per weekday (0 for Monday) that replaces the block's one on that day.
+  const [topicDays, setTopicDays] = useState<Record<string, string>>(item?.topicFromBlock ? (draft.topic?.byDay ?? {}) : {})
+  const [byWeekday, setByWeekday] = useState(Object.keys(topicDays).length > 0)
   const [following, setFollowing] = useState(run.following)
   const [numbered, setNumbered] = useState(run.numbered)
   const [linkFollowing, setLinkFollowing] = useState(run.link)
@@ -309,7 +314,7 @@ export function BlockDialog({
   }
 
   const linkNow = linkUrl.trim() ? { label: linkLabel.trim(), url: linkUrl.trim() } : null
-  const topicChanged = topic.trim() !== (item?.topic ?? '')
+  const topicChanged = topic.trim() !== startTopic
   const linkChanged = (linkNow?.label ?? '') !== (item?.link?.label ?? '') || (linkNow?.url ?? '') !== (item?.link?.url ?? '')
   /** "Every block" was on for the clicked block and is turned off here with another link typed: only this block (and its Repeat for) gets that one. */
   const linkOverride = !linkEvery && item?.linkFromBlock === true && linkNow !== null && linkChanged
@@ -324,16 +329,27 @@ export function BlockDialog({
   function everyTopic(): { topic?: BlockTopic } {
     if (!item || block.date || repeat === 'once') return block.topic && repeat !== 'once' ? { topic: block.topic } : {}
     if (topicEvery) {
-      if (!topic.trim()) return {}
+      const days = dayTopics()
+      if (!topic.trim() && !days) return {}
       const from = block.topic && block.topic.from < everyFrom ? block.topic.from : everyFrom
-      return { topic: { text: topic.trim(), from } }
+      return { topic: { text: topic.trim(), from, ...(days && { byDay: days }) } }
     }
     if (item.topicFromBlock && !topicOverride) return {}
     return block.topic ? { topic: block.topic } : {}
   }
 
+  /** The weekdays a topic can be set for: the block's own days when it repeats on weekdays, else all seven. */
+  const topicWeekdays = repeat === 'weekly' ? [...weekdays].sort((a, b) => a - b) : [0, 1, 2, 3, 4, 5, 6]
+  /** The weekday topics typed here, for the block's days only; none when "Different on some weekdays" is off. */
+  function dayTopics(): Record<string, string> | undefined {
+    if (!byWeekday) return undefined
+    const days = Object.fromEntries(topicWeekdays.map((d) => [String(d), topicDays[d]?.trim() ?? '']).filter(([, text]) => text !== ''))
+    return Object.keys(days).length > 0 ? days : undefined
+  }
+
   /** What "Every block" does to the topic, said beside it; empty when it has nothing to say. */
   function everyTopicText(): string {
+    if (topicEvery && repeat !== 'once' && dayTopics()) return `From ${dayLabel(everyFrom, clockNow())} on, with no end, each weekday shows its own topic${topic.trim() ? `, and the other days “${topic.trim()}”` : '; the other days have none'}. A block with a topic or files of its own keeps them.`
     if (topicEvery && repeat !== 'once') return topic.trim() ? `“${topic.trim()}” shows on every block from ${dayLabel(everyFrom, clockNow())} on, with no end. A block with a topic or files of its own keeps them.` : 'Type a topic to put on every block.'
     if (!item?.topicFromBlock || !item.topic) return ''
     if (!topic.trim()) return `“${item.topic}” comes off every block.`
@@ -820,7 +836,7 @@ export function BlockDialog({
               {showDay && (
                 <div className="wide-two">
                   <label className="lesson-field">
-                    <span className="field-label">Topic of this block</span>
+                    <span className="field-label">{topicEvery && repeat !== 'once' ? (byWeekday ? 'Topic on other days' : 'Topic of every block') : 'Topic of this block'}</span>
                     <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Such as Mini test" />
                   </label>
                   <label className="lesson-field">
@@ -838,6 +854,23 @@ export function BlockDialog({
                   Every block from now on
                   {everyTopicText() && <Help>{everyTopicText()}</Help>}
                 </label>
+              )}
+              {showDay && repeat !== 'once' && topicEvery && (
+                <label className="check-row check-row-sub">
+                  <input type="checkbox" checked={byWeekday} onChange={(e) => setByWeekday(e.target.checked)} />
+                  Different on some weekdays
+                  <Help>Type a topic for the weekdays that differ (Pencil art on Monday, Wednesday and Friday, say). The days left empty show the topic above.</Help>
+                </label>
+              )}
+              {showDay && repeat !== 'once' && topicEvery && byWeekday && (
+                <div className="topic-days">
+                  {topicWeekdays.map((d) => (
+                    <label key={d} className="topic-day">
+                      <span className="field-label">{WEEKDAYS[d]}</span>
+                      <input className="input" value={topicDays[d] ?? ''} onChange={(e) => setTopicDays((all) => ({ ...all, [d]: e.target.value }))} placeholder={topic.trim() || 'No topic'} aria-label={`Topic on ${WEEKDAYS[d]}`} />
+                    </label>
+                  ))}
+                </div>
               )}
               {showDay && !(topicEvery && repeat !== 'once') && (following > 0 || run.following > 0) && (
                 <label className="check-row">

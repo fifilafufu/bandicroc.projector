@@ -171,9 +171,10 @@ export function blockLinkOn(block: TimeBlock, date: string): ClassLink | undefin
   return block.link && date >= block.link.from ? { label: block.link.label, url: block.link.url } : undefined
 }
 
-/** The block's "Every block" topic, if the class on `date` has it. */
+/** The block's "Every block" topic, if the class on `date` has it: that weekday's own one, else the block's. */
 export function blockTopicOn(block: TimeBlock, date: string): string | undefined {
-  return block.topic && date >= block.topic.from ? block.topic.text : undefined
+  if (!block.topic || date < block.topic.from) return undefined
+  return block.topic.byDay?.[weekdayOf(date)] || block.topic.text || undefined
 }
 
 /** Every class to show in a week, with cancelled and moved ones as they were set. */

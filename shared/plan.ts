@@ -54,8 +54,12 @@ function withSafeBlockLink(block: TimeBlock): TimeBlock {
   const ok = isFields(link) && typeof link.label === 'string' && typeof link.url === 'string' && isWebLink(link.url) && isDate(link.from)
   const safe: TimeBlock = ok ? { ...rest, link: { label: link.label, url: link.url.trim(), from: link.from } } : rest
   const { topic, ...others } = safe
-  const topicOk = isFields(topic) && typeof topic.text === 'string' && topic.text.trim() !== '' && isDate(topic.from)
-  return topicOk ? { ...others, topic: { text: topic.text, from: topic.from } } : others
+  const byDay = isFields(topic) && isFields(topic.byDay)
+    ? Object.fromEntries(Object.entries(topic.byDay).filter(([day, text]) => /^[0-6]$/.test(day) && typeof text === 'string' && text.trim() !== ''))
+    : {}
+  const hasDays = Object.keys(byDay).length > 0
+  const topicOk = isFields(topic) && typeof topic.text === 'string' && (topic.text.trim() !== '' || hasDays) && isDate(topic.from)
+  return topicOk ? { ...others, topic: { text: topic.text, from: topic.from, ...(hasDays && { byDay: byDay as Record<string, string> }) } } : others
 }
 
 /** Only the settings of a plan, whatever else the file has in it. Null if one can't be used. */

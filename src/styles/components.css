@@ -4321,6 +4321,17 @@ button.class-state.done:hover {
 .check-row.check-row-sub {
   padding-left: 24px;
 }
+/* "Different on some weekdays": one row per weekday of the block, its name then its topic, set in under the option. */
+.topic-days {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 10px;
+  align-items: center;
+  padding-left: 24px;
+}
+.topic-day {
+  display: contents;
+}
 .weekday-row {
   display: flex;
   flex-wrap: wrap;
