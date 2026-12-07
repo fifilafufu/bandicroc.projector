@@ -4,6 +4,7 @@ import { markBounds, movedBy, strokePath, touchesMark, touchesRect, type Mark, t
 // Loads the bundled text box font.
 import './textFont'
 import type { MarkEdits } from './useAnnotations'
+import { plainBaseSize, textBoxSize } from './textSize'
 
 interface Props {
   /** Page index the marks belong to (0 for a PNG/JPG). */
@@ -20,6 +21,8 @@ interface Props {
   selectedId: string | null
   /** The page is turned on screen this far clockwise (an image); drags are turned back into page directions. */
   rotation?: number
+  /** The body text size near a page point, in page units (PDF pages with text); text boxes match it. */
+  textSizeAt?: (y: number) => number | undefined
 }
 
 type Live = Omit<PenMark, 'id'>
@@ -27,6 +30,8 @@ type Live = Omit<PenMark, 'id'>
 /** A text box being typed in: a new one (not in the marks yet) or a copy of an existing one. */
 interface Draft extends TextMark {
   isNew: boolean
+  /** The page-unit size the toolbar's middle size stands for here; a size picked while typing steps from it. */
+  base: number
 }
 
 /**
@@ -35,7 +40,7 @@ interface Draft extends TextMark {
  * overlapping highlights don't add up to darker patches. Pen strokes go in the SVG above, which also takes the mouse
  * while drawing or placing text. Text boxes are HTML on top of both.
  */
-export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits, selectedId, rotation = 0 }: Props) {
+export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale, marks, pen, edits, selectedId, rotation = 0, textSizeAt }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [live, setLive] = useState<Live | null>(null)
   const liveRef = useRef(live)
@@ -58,7 +63,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
   useEffect(() => {
     if (!textStyle || textStyle === lastTextStyle.current) return
     lastTextStyle.current = textStyle
-    setDraft((d) => d && { ...d, color: pen!.color, size: pen!.size / scale })
+    setDraft((d) => d && { ...d, color: pen!.color, size: textBoxSize(d.base, pen!.size) })
     // Only a toolbar change should restyle the box, not a zoom change.
   }, [textStyle])
 
@@ -89,9 +94,11 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     if (pen.kind === 'text') {
       // With the text tool that click only closes it; the next click places a new one.
       if (typing) return
-      const fontSize = pen.size * unit
+      // Sized in page units, not screen px, so the box is the same size on the page at every zoom.
+      const base = baseAt(y)
+      const fontSize = textBoxSize(base, pen.size)
       // Put the click at the middle of the first line.
-      setDraft({ id: crypto.randomUUID(), kind: 'text', isNew: true, x, y: y - fontSize * 0.6, text: '', color: pen.color, size: fontSize })
+      setDraft({ id: crypto.randomUUID(), kind: 'text', isNew: true, base, x, y: y - fontSize * 0.6, text: '', color: pen.color, size: fontSize })
       return
     }
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -195,6 +202,11 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     edits.add(page, { id: crypto.randomUUID(), ...current })
   }
 
+  /** The size the toolbar's middle size stands for at this height of the page, in page units. */
+  function baseAt(y: number) {
+    return textSizeAt?.(y) ?? plainBaseSize(size.width)
+  }
+
   /** Saves the text box being typed in. An emptied box is removed. */
   function finishTyping() {
     const d = draftRef.current
@@ -202,7 +214,8 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
     // Cleared now, so a blur arriving before the next render can't save it twice.
     draftRef.current = null
     setDraft(null)
-    const { isNew, ...mark } = d
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { isNew, base, ...mark } = d
     const text = mark.text.replace(/\s+$/, '')
     if (isNew) {
       if (text.trim()) edits.add(page, { ...mark, text })
@@ -256,7 +269,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
           e.stopPropagation()
           if (selected?.kind !== 'text') return
           edits.select(page, null)
-          setDraft({ ...selected, isNew: false })
+          setDraft({ ...selected, isNew: false, base: baseAt(selected.y) })
         }}
       >
         {strokes.map(draw)}
@@ -278,7 +291,7 @@ export const AnnotationLayer = memo(function AnnotationLayer({ page, size, scale
               onMove={(x, y) => edits.update(page, m.id, { x, y })}
               onEdit={() => {
                 finishTyping()
-                setDraft({ ...m, isNew: false })
+                setDraft({ ...m, isNew: false, base: baseAt(m.y) })
               }}
             />
           ))}

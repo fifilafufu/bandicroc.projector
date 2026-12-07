@@ -1,9 +1,10 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { TextLayer, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist'
 import { AnnotationLayer } from '../annotate/AnnotationLayer'
 import { pdfLinks, type PdfLink } from './pdfLinks'
 import type { PageFind } from './pdfFind'
-import { pageText } from './pdfText'
+import { pageText, textItems } from './pdfText'
+import { bodyTextSize, type TextRun } from '../annotate/textSize'
 import type { SelectedBox } from './pdfSelection'
 import type { Mark, Pen } from '../annotate/model'
 import type { MarkEdits } from '../annotate/useAnnotations'
@@ -62,6 +63,28 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
   const [findBoxes, setFindBoxes] = useState<FindBox[]>([])
   const scale = zoom * CSS_UNITS
   const pixelRatio = usePixelRatio()
+  // The page's text runs in PDF points, so a text box can match the size of the question text near it.
+  const runs = useRef<TextRun[]>([])
+  useEffect(() => {
+    if (!active) return
+    let cancelled = false
+    Promise.all([doc.getPage(index + 1), pageText(doc, index)])
+      .then(([page, text]) => {
+        if (cancelled) return
+        const viewport = page.getViewport({ scale: 1 })
+        runs.current = textItems(text).map((item) => {
+          const [, , c, d, e, f] = item.transform
+          const size = Math.hypot(c, d)
+          const [, baseline] = viewport.convertToViewportPoint(e, f)
+          return { y: baseline - size / 2, size, letters: item.str.trim().length }
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [doc, index, active])
+  const textSizeAt = useCallback((y: number) => bodyTextSize(runs.current, y), [])
 
   // Draw the canvas (again after each zoom change, and when the interface size changes the screen resolution).
   useEffect(() => {
@@ -258,7 +281,7 @@ export const PdfPage = memo(function PdfPage({ doc, index, box, left, zoom, acti
           ))}
         </div>
       )}
-      {(active || marks) && <AnnotationLayer page={index} size={size} scale={scale} marks={marks} pen={drawPen} edits={edits} selectedId={selectedId} />}
+      {(active || marks) && <AnnotationLayer page={index} size={size} scale={scale} marks={marks} pen={drawPen} edits={edits} selectedId={selectedId} textSizeAt={textSizeAt} />}
       {failed && <p className="pdf-page-error">This page could not be shown.</p>}
     </div>
   )
