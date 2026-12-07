@@ -62,6 +62,7 @@ const api: Api = {
   popoutList: () => ipcRenderer.invoke('popout:list'),
   popoutInfo: () => ipcRenderer.invoke('popout:info'),
   popoutPlace: (at) => ipcRenderer.invoke('popout:place', at),
+  popoutNotesSaved: () => ipcRenderer.invoke('popout:notesSaved'),
   popoutPin: (pinned) => ipcRenderer.invoke('popout:pin', pinned),
   popoutDock: () => ipcRenderer.invoke('popout:dock'),
   onPopoutsChanged: (listener) => {

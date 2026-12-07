@@ -42,6 +42,8 @@ interface Props {
   /** An image: how far it is turned on screen, and turning it (remembered for the file). */
   rotation?: Rotation
   onRotate?: (rotation: Rotation) => void
+  /** Marks were saved in My notes: when reopened, the tab opens on its notes, not the clean original. */
+  onNotesSaved?: () => void
 }
 
 export function Viewer(props: Props) {
@@ -110,10 +112,11 @@ function FileViewer({
   onPdfOnePageChange,
   resume,
   rotation,
-  onRotate
+  onRotate,
+  onNotesSaved
 }: Props & { original: string; opened: ViewerSession['opened']; initialMarks?: PageMarks }) {
   const annotations = useAnnotations(initialMarks)
-  const session = { opened, original, leaveGuard }
+  const session = { opened, original, leaveGuard, onNotesSaved }
   if (file.type === 'image') return <ImageViewer file={file} annotations={annotations} session={session} resume={resume} rotation={rotation} onRotate={onRotate} />
   return <PdfViewer file={file} sidebar={pdfSidebar} onSidebarChange={onPdfSidebarChange} onePage={pdfOnePage} onOnePageChange={onPdfOnePageChange} annotations={annotations} session={session} resume={resume} />
 }

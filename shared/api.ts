@@ -111,6 +111,8 @@ export interface Api {
   popoutInfo(): Promise<Popout | null>
   /** In a pulled-out window: how far down it is read, to open there again. */
   popoutPlace(at: number): Promise<void>
+  /** Marks were saved in this window from the original: it opens on its notes next time. */
+  popoutNotesSaved(): Promise<void>
   /** In a pulled-out window: on top of every other window, or not. */
   popoutPin(pinned: boolean): Promise<void>
   /** In a pulled-out window: back into the main window's tabs. */

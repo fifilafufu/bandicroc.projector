@@ -54,6 +54,8 @@ interface Tab {
   fill?: boolean
   classOf?: ClassRef
   startAt?: number
+  /** Marks were saved from this tab of the original: it reopens (and pops out) on its notes. */
+  notesSaved?: boolean
 }
 
 /** `folder`: a folder inside the category, when the screen is deeper than the category itself. The viewer shows one tab. */
@@ -323,7 +325,7 @@ export function App() {
       const tab = tabsRef.current.find((t) => t.id === id)
       if (!tab) return
       const go = () => {
-        void window.api.popOut({ path: tab.file.path, notes: tab.notes, from: tab.from, classOf: tab.classOf, at: positions.current.get(id) ?? tab.startAt ?? 0 }, at)
+        void window.api.popOut({ path: tab.file.path, notes: tab.notes || !!tab.notesSaved, from: tab.from, classOf: tab.classOf, at: positions.current.get(id) ?? tab.startAt ?? 0 }, at)
         removeTab(id, 'empty')
       }
       if (perTab.current.get(id)?.guard.current?.(go)) {
@@ -654,7 +656,7 @@ export function App() {
     const list = tabsRef.current
     const s = screenRef.current
     const active = s.name === 'viewer' ? list.findIndex((t) => t.id === s.tab) : -1
-    void saveSettings({ openTabs: { tabs: list.map((t) => ({ path: t.file.path, notes: t.notes, from: t.from, classOf: t.classOf, at: positions.current.get(t.id) ?? 0 })), active: active >= 0 ? active : null } })
+    void saveSettings({ openTabs: { tabs: list.map((t) => ({ path: t.file.path, notes: t.notes || !!t.notesSaved, from: t.from, classOf: t.classOf, at: positions.current.get(t.id) ?? 0 })), active: active >= 0 ? active : null } })
   }
   const shownId = shownTab?.id ?? null
   useEffect(() => persistTabs.current(), [tabs, shownId, restored])
@@ -821,7 +823,7 @@ export function App() {
               const doneRef = doneRefs[tab.id]
               return (
                 <TabPane key={tab.id} active={tab.id === view?.id} onReveal={() => showTab(tab.id)}>
-                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} pdfOnePage={settings.pdfOnePage} onPdfOnePageChange={(pdfOnePage) => void saveSettings({ pdfOnePage })} onAnswerWord={(answerWord) => void saveSettings({ answerWord })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), marks the file done, closes the tab and goes back.` : 'Marks the file done, closes the tab and goes back.', onDone: () => onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} signWork={settings.signWork} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} />
+                  <Viewer file={tab.file} notes={tab.notes} fill={tab.fill} leaveGuard={hooks.guard} pdfSidebar={settings.pdfSidebar} onPdfSidebarChange={(pdfSidebar) => void saveSettings({ pdfSidebar })} pdfOnePage={settings.pdfOnePage} onPdfOnePageChange={(pdfOnePage) => void saveSettings({ pdfOnePage })} onAnswerWord={(answerWord) => void saveSettings({ answerWord })} fillGrows={settings.fillGrows} onFillGrowsChange={(fillGrows) => void saveSettings({ fillGrows })} onColors={settings.docTheme ? hooks.onColors : undefined} resume={{ startAt: tab.startAt, onPosition: hooks.onPosition, done: { note: doneRef ? `Ticks it done on the calendar (${dayLabel(doneRef.date, clockNow())}), marks the file done, closes the tab and goes back.` : 'Marks the file done, closes the tab and goes back.', onDone: () => onDone(tab.id) } }} ownerName={settings.ownerName} onOwnerName={(ownerName) => saveSettings({ ownerName })} signWork={settings.signWork} rotation={settings.imageRotation[tab.file.path.toLowerCase()]} onRotate={(turn) => void saveSettings({ imageRotation: turned(settings.imageRotation, tab.file.path, turn) })} onNotesSaved={tab.notes || tab.notesSaved ? undefined : () => setTabs((list) => list.map((t) => (t.id === tab.id ? { ...t, notesSaved: true } : t)))} />
                 </TabPane>
               )
             })}

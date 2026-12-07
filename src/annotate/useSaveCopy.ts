@@ -15,6 +15,8 @@ export interface ViewerSession {
   /** Path of the file the marks belong to; `file.path` differs from it when an older copy is the base page. */
   original: string
   leaveGuard: React.RefObject<LeaveGuard | null>
+  /** The marks were saved: the tab reopens on its notes from now on. */
+  onNotesSaved?: () => void
 }
 
 export interface SaveCopy {
@@ -60,6 +62,7 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
         await window.api.saveNotes(session.original, a.marks, session.opened === 'notes')
         a.markSaved(a.marks)
         setReplaces(false)
+        session.onNotesSaved?.()
         setToast({ text: 'Saved to My notes', error: false })
         return true
       } catch (e) {
@@ -72,7 +75,7 @@ export function useSaveCopy(file: FileEntry, a: Annotations, session: ViewerSess
         setSaving(false)
       }
     },
-    [session.original, session.opened]
+    [session.original, session.opened, session.onNotesSaved]
   )
 
   // The save key (Ctrl+S unless changed) saves, also while typing in a text box (caught before the box keeps the key to itself). Only in the tab on screen.

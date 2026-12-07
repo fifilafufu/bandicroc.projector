@@ -13,7 +13,7 @@ const SIZE = { width: 900, height: 1000 }
 let mainWin: BrowserWindow | null = null
 let icon = ''
 /** The open windows, by web contents id. */
-const open = new Map<number, { win: BrowserWindow; rec: Popout }>()
+const open = new Map<number, { win: BrowserWindow; rec: Popout; notesSaved?: boolean }>()
 /** The main window is closing: windows closed now stay on the list, to open again next time. */
 let quitting = false
 
@@ -24,7 +24,9 @@ export function popoutFileOf(win: BrowserWindow): string | null {
 }
 
 const listNow = (): Popout[] => [...open.values()].map((o) => o.rec)
-const save = (): Promise<unknown> => updateSettings({ popouts: listNow() }).catch(() => undefined)
+/** As saved for next time: a window whose marks were saved from the original opens on its notes. */
+const listSaved = (): Popout[] => [...open.values()].map((o) => (o.notesSaved ? { ...o.rec, notes: true } : o.rec))
+const save = (): Promise<unknown> => updateSettings({ popouts: listSaved() }).catch(() => undefined)
 const tellMain = (): void => {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('popouts:changed', listNow().map(({ path, notes }) => ({ path, notes })))
 }
@@ -183,7 +185,8 @@ function showGhost(look: GhostLook): void {
 function dock(id: number): void {
   const entry = open.get(id)
   if (!entry || !mainWin || mainWin.isDestroyed()) return
-  const { path, notes, from, classOf, at } = entry.rec
+  const { path, from, classOf, at } = entry.rec
+  const notes = entry.rec.notes || !!entry.notesSaved
   mainWin.webContents.send('tab:dock', { path, notes, from, classOf, at } satisfies OpenTab)
   entry.win.close()
   if (mainWin.isMinimized()) mainWin.restore()
@@ -230,6 +233,12 @@ export function registerPopoutIpc(): void {
     const entry = open.get(e.sender.id)
     if (!entry || !Number.isFinite(at)) return
     entry.rec = { ...entry.rec, at }
+    void save()
+  })
+  ipcMain.handle('popout:notesSaved', (e) => {
+    const entry = open.get(e.sender.id)
+    if (!entry || entry.rec.notes) return
+    entry.notesSaved = true
     void save()
   })
   ipcMain.handle('popout:pin', (e, pinned: boolean) => {
