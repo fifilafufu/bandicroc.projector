@@ -88,7 +88,11 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 100% -4%, ${hi(dark ? 6 : 20)} 0deg 3deg, transparent 3deg 9deg);mask-image:radial-gradient(ellipse 70% 80% at 100% -4%, black, transparent 75%)}`,
     // Text straight on the sky (the title, a screen's heading) is white with a deep blue glow, readable on any part of it.
     `html:root .topbar .app-title,html:root .topbar:not(.topbar-file) .app-title,html:root .screen-heading{color:white;text-shadow:0 1px 2px ${sky(0.4)},0 0 14px ${sky(0.3)}}`
-    ] : []),
+    ] : [
+    // Without the sky the window is the theme's flat background: what scrolls fades out under the top bar instead of being cut
+    // off in a hard line through the glass cards. (Not in the viewer, whose pane sits still.)
+    `html:root .screen:not(:has(.stage))::before{content:'';display:block;position:sticky;top:0;z-index:5;height:18px;margin-bottom:-18px;pointer-events:none;background:linear-gradient(var(--bg), transparent)}`
+    ]),
     // Glass: see-through panels with a strong blur, a diagonal shine streak, a bright top edge and water glow below.
     `html:root .card:not(.zen),html:root .dialog{background:${[
       // The shine fades out softly: a hard edge reads as a big triangle on a tall dialog.
@@ -129,6 +133,19 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .zen-bar{background-image:linear-gradient(100deg, ${hi(dark ? 10 : 30)} 0, ${hi(dark ? 3 : 8)} 160px, transparent 340px);border-bottom-color:${hi(dark ? 20 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)}}`,
     // The zen text plate keeps its fill (its text is checked at 7:1 on it) and gets the glass edge and shine.
     `html:root .zen-hero{background-image:linear-gradient(115deg, ${hi(dark ? 10 : 28)} 0%, ${hi(dark ? 3 : 8)} 40%, transparent 40.3%);backdrop-filter:blur(10px) saturate(1.4);border:1px solid ${hi(dark ? 22 : 60)};box-shadow:inset 0 1px 0 ${hi(dark ? 35 : 80)},0 10px 28px rgba(0,0,0,.2)}`,
+    // File rows as glass tinted by the accent, not a neutral grey slab (grey reads warm, even pinkish, beside a green or blue
+    // glass card); their type badges are clear glass with an accent rim.
+    `html:root .file-row{background:${tint('var(--accent)', dark ? 12 : 8)};box-shadow:inset 0 1px 0 ${hi(dark ? 14 : 75)},inset 0 0 0 1px ${hi(dark ? 8 : 45)}}`,
+    `html:root .file-row:hover{border-color:${tint('var(--accent)', 55)}}`,
+    `html:root .file-badge:not(.big){background:${hi(dark ? 10 : 60)};box-shadow:inset 0 0 0 1px ${tint('var(--accent)', 22)}}`,
+    // Tiles inside a card (Home's category tiles, folder tiles) are glass like Aero's own: clear, a crisp gloss over the top
+    // half ending in a soft horizon, a thin bright rim and a small shadow. No inner glow or water glow: on a small tile those
+    // bloom, and in the dark they read as a lit-up, inverted tile.
+    `html:root .card .card:not(.zen){background:${[
+      `linear-gradient(180deg, ${hi(dark ? 9 : 55)} 0, ${hi(dark ? 4 : 22)} 46%, transparent 50%)`,
+      tint('var(--surface)', dark ? 55 : 60)
+    ].join(',')};border-color:${hi(dark ? 14 : 75)};box-shadow:inset 0 1px 0 ${hi(dark ? 20 : 95)},0 2px 8px ${dark ? 'rgba(0,0,0,.35)' : tint('oklch(from var(--accent) calc(l - 0.3) c h)', 14)}}`,
+    `html:root .card .card-clickable:not(.zen):hover{border-color:${tint('var(--accent)', dark ? 60 : 55)};box-shadow:inset 0 1px 0 ${hi(dark ? 26 : 100)},0 0 0 1px var(--aero-glow),0 4px 14px var(--aero-glow)}`,
     // Settings rows as clear glass, not a grey slab: a light tint with a bright top edge and a thin light rim.
     `html:root .dialog-settings-bands{--setting-row:${dark ? 'rgba(0,0,0,.22)' : tint('var(--text)', 6)}}`,
     `html:root .setting-line,html:root .dialog-settings-bands .wide-section>.check-row,html:root .dialog-settings-bands .setting-folder{box-shadow:inset 0 1px 0 ${hi(dark ? 14 : 75)},inset 0 0 0 1px ${hi(dark ? 8 : 45)}}`,
