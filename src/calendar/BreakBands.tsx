@@ -46,8 +46,11 @@ export function BreakBands({
   const length = end - start
   // How far down a band is over, as --passed (0% to 100%), so it greys with its block (.block-break in components.css).
   const passed = (from: number, to: number) => (nowAt === undefined || nowAt <= from ? 0 : to <= from || nowAt >= to ? 100 : ((nowAt - from) / (to - from)) * 100)
+  // The block is 2px shorter than its time (the gap to the next block), so its full time is 100% + 2px: a band takes its
+  // own minutes of that, less the same 2px, and so is as tall as a block of its length would be, in a short block or a long one.
+  const share = (minutes: number) => `${(minutes / length) * 100}% + ${(minutes / length) * 2}px`
   const place = (from: number, to: number) =>
-    ({ top: `${((from - start) / length) * 100}%`, height: `calc(${((to - from) / length) * 100}% - 2px)`, '--passed': `${passed(from, to)}%` }) as React.CSSProperties
+    ({ top: `calc(${share(from - start)})`, height: `calc(${share(to - from)} - 2px)`, '--passed': `${passed(from, to)}%` }) as React.CSSProperties
   return (
     <>
       {shown.map((b) => (
