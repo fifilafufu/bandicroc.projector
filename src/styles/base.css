@@ -73,14 +73,14 @@ code {
   font-family: var(--font-mono);
 }
 
-/* Thin rounded scrollbars in the theme's muted colour, no arrow buttons. (No standard scrollbar-color: where it is set,
+/* Thin rounded scrollbars in the theme's own colours (accent toward the border), no arrow buttons. (No standard scrollbar-color: where it is set,
    Chromium ignores these and draws its own wide bar with arrows.) */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 45%, var(--border)) 80%, transparent);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -93,7 +93,7 @@ code {
   display: none;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in srgb, var(--muted) 85%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 75%, var(--border));
 }
 
 /* Layout: fixed top bar, the screen below it scrolls (or holds the viewer). */

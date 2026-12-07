@@ -43,7 +43,7 @@ Colour values live in code: presets in `shared/theme.ts` (`PRESET_THEMES`), pale
 - Help: explanations are a small ? (18px round, `Help`) that shows the text in a popover on hover or click; only warnings and errors stay as text on the page
 - Lists: rows on surface-2, radius-sm, 4–6px gap; key lists striped
 - Settings-style sections: heading with actions on the right, rows split by 1px lines, label left, control right
-- Themed scrollbars: thin, muted at 60%, no arrows
+- Themed scrollbars: thin, no arrows, accent 45% toward border (accent 75% on hover); Aero: faint accent glass with a light rim
 
 ## Screens in short
 - Calendar: blocks in full palette colour with a deeper left edge and dark ink text ≥ 4.5:1 (light only where dark can't read), or the panel colour with that switch on; 8 hues × 5 values per hue (`shared/colors.ts`), only the middle three pickable; passed time hatched and the passed part of each block and its breaks faded to its colour 22% on surface-2 down to the now line (coloured edge kept), today lightest, now line in the text colour (details in docs/visuals-screens.md); nothing on a block grey except text

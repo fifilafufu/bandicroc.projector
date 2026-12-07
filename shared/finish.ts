@@ -108,6 +108,9 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
       `linear-gradient(180deg, ${hi(dark ? 10 : 30)} 0, transparent 40px)`,
       `color-mix(in srgb, var(--stage-bg) 82%, transparent)`
     ].join(',')};backdrop-filter:blur(18px) saturate(1.6);border:1px solid ${hi(dark ? 20 : 70)};box-shadow:inset 0 1px 0 ${hi(dark ? 30 : 85)},0 0 0 4px ${hi(dark ? 10 : 40)},0 0 0 5px ${tint('var(--accent)', dark ? 40 : 45)},0 12px 32px ${tint('oklch(from var(--accent) calc(l - 0.25) c h)', dark ? 45 : 28)};--page-frame:0 0 0 3px ${hi(dark ? 22 : 60)},0 0 0 4px ${tint('var(--accent)', 45)},0 8px 24px rgba(0,0,0,.3)}`,
+    // Scrollbars melt into the glass: a faint accent tint with a light rim, firmer only under the mouse.
+    `html:root ::-webkit-scrollbar-thumb{background-color:${tint('var(--accent)', dark ? 30 : 28)};box-shadow:inset 0 0 0 1px ${hi(dark ? 14 : 55)}}`,
+    `html:root ::-webkit-scrollbar-thumb:hover{background-color:${tint('var(--accent)', dark ? 50 : 50)}}`,
     `html:root .pdf-thumbs{background:color-mix(in srgb, var(--overlay-bg) 50%, transparent)}`,
     // Floating toolbars over a document are glass too: a shine on top, a light rim and a soft blur.
     `html:root .overlay{background:linear-gradient(180deg, ${hi(dark ? 14 : 40)} 0, transparent 55%),var(--overlay-bg);border-color:${hi(dark ? 22 : 75)};backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 ${hi(dark ? 30 : 90)},0 0 0 1px ${tint('var(--accent)', 35)},0 8px 24px rgba(0,0,0,.3)}`,
