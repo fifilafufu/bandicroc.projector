@@ -137,6 +137,8 @@ export interface Api {
   setTabShown(shown: boolean): Promise<void>
   /** Ctrl+W or Ctrl+F4 was pressed with a file tab on screen: close it. */
   onCloseTab(listener: () => void): () => void
+  /** Shows a sample notification of one kind now, with the chime when "Play a sound" is on. */
+  previewNotification(kind: 'block' | 'break'): Promise<void>
   /** A notification just went out with the app's own chime on: play it. */
   onChime(listener: () => void): () => void
   /** Full path of a file or folder dropped onto the window. */

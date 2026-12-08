@@ -14,7 +14,7 @@ import { applyPlan, exportGoals, exportPlan, exportPresets, pickGoals, pickPlan,
 import { forgetNote, saveMoveReport, loadNotesIndex, loadSettings, loadThemes, migrateOldDataDir, recordNote, saveThemes, testDataDir, updateSettings } from './store'
 import { changeCalendar, getBlocks, getClasses, getGoals } from './calendarStore'
 import { isCalendarPatch } from '../shared/calendarPatch'
-import { startReminders } from './reminders'
+import { showPreview, startReminders } from './reminders'
 import { exportTheme, importTheme } from './themes'
 import { hardReset } from './reset'
 import { applyBackup, exportBackup, pickBackup } from './backup'
@@ -235,6 +235,7 @@ function registerIpc(): void {
   ipcMain.handle('app:is-dev', () => !app.isPackaged)
   ipcMain.handle('app:reset', (_e, remove: ResetFolders) => hardReset({ notes: remove?.notes === true, notesIo: remove?.notesIo === true, settingsIo: remove?.settingsIo === true }))
   ipcMain.handle('settings:get', () => loadSettings())
+  ipcMain.handle('reminder:preview', (_e, kind: unknown) => (kind === 'block' || kind === 'break' ? showPreview(kind) : undefined))
   ipcMain.handle('settings:update', async (e, patch: Partial<Settings>) => {
     const settings = await updateSettings(patch)
     if (patch.uiScale !== undefined) for (const win of BrowserWindow.getAllWindows()) win.webContents.setZoomFactor(clampUiScale(settings.uiScale))

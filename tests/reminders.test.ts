@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEGACY_PRESETS } from '../shared/blocks'
 import { changeClass } from '../shared/classes'
-import { dueBreakReminders, dueReminders } from '../shared/reminders'
+import { dueBreakReminders, dueReminders, previewReminder } from '../shared/reminders'
 import type { ClassRecord, TimeBlock } from '../shared/types'
 
 // Thursday 5 November 2026.
@@ -87,5 +87,14 @@ describe('dueBreakReminders', () => {
   })
   it('keeps the same key, so it goes out once', () => {
     expect(due([art], at(14, 0))[0].key).toBe(due([art], at(14, 1))[0].key)
+  })
+})
+
+describe('previewReminder', () => {
+  it('words a sample block notification like a real one, 5 minutes ahead', () => {
+    expect(previewReminder('block', at(9, 0))).toEqual({ title: 'Get ready for Example block', body: 'Starts at 09:05' })
+  })
+  it('words a sample break notification like a real one, wrapping past midnight', () => {
+    expect(previewReminder('break', at(23, 55))).toEqual({ title: 'Break, 23:55–00:05', body: 'A break in Example block' })
   })
 })

@@ -1,7 +1,7 @@
 import { BrowserWindow, Notification } from 'electron'
 import { applyClock, clockNow } from '../shared/clock'
 import { followGoal } from '../shared/goals'
-import { dueBreakReminders, dueReminders } from '../shared/reminders'
+import { dueBreakReminders, dueReminders, previewReminder, type ReminderKind } from '../shared/reminders'
 import { loadSettings } from './store'
 import { getCalendar } from './calendarStore'
 
@@ -49,6 +49,15 @@ async function check(): Promise<void> {
     sent.add(key)
     show(title, body, notificationSound !== false)
   }
+}
+
+/** Shows a sample of one kind of notification now, as a real one would look, with the chime when "Play a sound" is on. */
+export async function showPreview(kind: ReminderKind): Promise<void> {
+  const settings = await loadSettings()
+  applyClock(settings)
+  if (!Notification.isSupported()) return
+  const { title, body } = previewReminder(kind, clockNow())
+  show(title, body, settings.notificationSound !== false)
 }
 
 /** Runs only while the app is open: nothing is left behind when it closes. */

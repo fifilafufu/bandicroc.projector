@@ -12,6 +12,7 @@ import { ShortcutsEditor } from './ShortcutsEditor'
 import { errorText } from '../app/errorText'
 import { clockNow, TIME_FORMATS, WEEK_STARTS, type ClockSettings } from '../../shared/clock'
 import { ZonePicker } from '../components/ZonePicker'
+import { playChime } from '../app/chime'
 
 /** A long path as its last two folders, so the part that tells folders apart shows: "…\lekcje\Maths". */
 export function shortPath(path: string): string {
@@ -477,17 +478,37 @@ function CalendarSettings({
         <input type="checkbox" checked={notifications} onChange={(e) => onNotificationsChange(e.target.checked)} />
         Notifications
         <Help>5 minutes before a block with a tick circle, while the app is open.</Help>
+        <PreviewButton label="Show a sample notification" onClick={() => void window.api.previewNotification('block')} />
       </label>
       <label className="check-row">
         <input type="checkbox" checked={breakNotifications} onChange={(e) => onBreakNotificationsChange(e.target.checked)} />
         Break notifications
         <Help>When a break inside a block starts and when it ends, while the app is open.</Help>
+        <PreviewButton label="Show a sample break notification" onClick={() => void window.api.previewNotification('break')} />
       </label>
       <label className="check-row">
         <input type="checkbox" checked={notificationSound} disabled={!notifications && !breakNotifications} onChange={(e) => onNotificationSoundChange(e.target.checked)} />
         Play a sound
         <Help>The app chimes with each notification. You hear it even in a full-screen game, where Windows Focus assist hides notifications and keeps them quiet (they wait in the Action Center).</Help>
+        <PreviewButton label="Play the chime" onClick={playChime} />
       </label>
     </section>
+  )
+}
+
+/** A small Preview button at the end of a setting row; it never ticks the row's box. */
+function PreviewButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="btn btn-small check-row-preview"
+      title={label}
+      onClick={(e) => {
+        e.preventDefault()
+        onClick()
+      }}
+    >
+      Preview
+    </button>
   )
 }

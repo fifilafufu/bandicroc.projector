@@ -4343,6 +4343,10 @@ button.class-state.done:hover {
   font-size: 12.5px;
   color: var(--text-2);
 }
+/* A Preview button at the right end of a setting row (notifications and their sound). */
+.check-row .check-row-preview {
+  margin-left: auto;
+}
 /* An option that belongs to the one above it ("Just a guide" under "Shows as a break"). */
 .check-row.check-row-sub {
   padding-left: 24px;

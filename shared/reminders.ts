@@ -34,6 +34,15 @@ export function dueReminders(blocks: TimeBlock[], presets: BlockPreset[], record
     }))
 }
 
+export type ReminderKind = 'block' | 'break'
+
+/** A made-up notification of one kind, worded like the real ones, for the Preview buttons in Settings. */
+export function previewReminder(kind: ReminderKind, now: Date): Omit<Reminder, 'key'> {
+  const minute = now.getHours() * 60 + now.getMinutes()
+  if (kind === 'block') return { title: 'Get ready for Example block', body: `Starts at ${timeLabel((minute + REMINDER_MINUTES) % DAY_MINUTES)}` }
+  return { title: `Break, ${timeLabel(minute)}–${timeLabel((minute + 10) % DAY_MINUTES)}`, body: 'A break in Example block' }
+}
+
 /** How late a break's notification may still go out: a check runs every 20 seconds, and a PC waking up shouldn't announce a break long gone. */
 const BREAK_LATE_MINUTES = 2
 

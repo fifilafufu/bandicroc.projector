@@ -104,6 +104,7 @@ const api: Api = {
     ipcRenderer.on('tab:close', handler)
     return () => ipcRenderer.removeListener('tab:close', handler)
   },
+  previewNotification: (kind) => ipcRenderer.invoke('reminder:preview', kind),
   onChime: (listener) => {
     const handler = () => listener()
     ipcRenderer.on('reminder:chime', handler)
