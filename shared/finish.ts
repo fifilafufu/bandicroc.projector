@@ -169,8 +169,10 @@ export function finishCss(finish: Finish | undefined, scheme: 'dark' | 'light', 
     `html:root .dialog-backdrop{background:color-mix(in srgb, var(--accent) 18%, rgba(0,0,0,.4));backdrop-filter:blur(4px)}`,
     // One glass orb for buttons, pills, icon buttons (round, as in the Aero players) and the active segment.
     `html:root .btn:not(.btn-ghost),html:root .pill,html:root .segmented button.active,html:root .icon-btn:not(:disabled){${orb(plain, plainRim)}}`,
-    // Round orbs at the usual roundness, squarer as Corner roundness goes down, square glass tiles at 0.
-    `html:root .icon-btn,html:root .icon-btn:hover{border-radius:min(50%, calc(var(--radius) * 2))}`,
+    // Round orbs at the usual roundness, squarer as Corner roundness goes down, square glass tiles at 0. A length, not a
+    // percentage: the browser shrinks a too-big one evenly to half the height, so a button that widens (Back with its
+    // name) is a pill with round ends, never stretched into an oval.
+    `html:root .icon-btn,html:root .icon-btn:hover{border-radius:calc(var(--radius) * 2)}`,
     `html:root .btn.btn-selected{${orb(picked, strongRim)};color:var(--text)}`,
     // The tab on screen is the picked orb, the one under the mouse a plain one; the others stay flat names.
     `html:root .file-tab.shown{${orb(picked, strongRim)};color:var(--text)}`,
