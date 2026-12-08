@@ -7,6 +7,7 @@ import { cleanOwnerName } from '../shared/docx'
 import { cleanPartWord } from '../shared/answerSheet'
 import { cleanThemes, type Theme } from '../shared/theme'
 import { cleanToursSeen } from '../shared/tours'
+import { dayKey } from '../shared/lessons'
 import { DEFAULT_SETTINGS, FILE_SORTS, NOTES_BAR_PLACES, ZEN_NIGHTS, ZEN_SCENES, EXPORT_KINDS, type CalendarBlocks, type ClassRecord, type ExportKind, type Goal, type OpenTab, type Popout, type Rotation, ROTATIONS, type SavedScreen, type Settings } from '../shared/types'
 import { WEEK_SHIFT_HIDES, ZEN_SHIFT_HIDES } from '../shared/focus'
 import { cleanWindowState } from '../shared/windowState'
@@ -196,8 +197,12 @@ async function readSettings(): Promise<Settings> {
   if (typeof settings.screenshotFolder !== 'string' || settings.screenshotFolder === '') settings.screenshotFolder = null
   if (typeof settings.notesNames !== 'object' || settings.notesNames === null || Array.isArray(settings.notesNames)) settings.notesNames = {}
   settings.toursSeen = cleanToursSeen(saved.toursSeen, oldMainFolder ?? settings.mainFolders[0])
-  // Create the file on first start so it's there to inspect.
-  if (Object.keys(saved).length === 0) await writeJson('settings.json', settings)
+  // First start (a new install, or after Reset everything): the calendar starts on this day, and the file is created
+  // so it's there to inspect.
+  if (Object.keys(saved).length === 0) {
+    settings.calendarBeginsOn = dayKey(new Date())
+    await writeJson('settings.json', settings)
+  }
   return settings
 }
 
