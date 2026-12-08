@@ -28,14 +28,14 @@ function pdfjsAssets(): Plugin {
 
 export default defineConfig({
   main: {
-    build: { rollupOptions: { input: resolve(__dirname, 'electron/main.ts') } }
+    build: { minify: true, rollupOptions: { input: resolve(__dirname, 'electron/main.ts') } }
   },
   preload: {
-    build: { rollupOptions: { input: { preload: resolve(__dirname, 'electron/preload.ts'), snipPreload: resolve(__dirname, 'electron/snipPreload.ts') } } }
+    build: { minify: true, rollupOptions: { input: { preload: resolve(__dirname, 'electron/preload.ts'), snipPreload: resolve(__dirname, 'electron/snipPreload.ts') } } }
   },
   renderer: {
     root: 'src',
-    build: { rollupOptions: { input: resolve(__dirname, 'src/index.html') } },
+    build: { minify: true, rollupOptions: { input: resolve(__dirname, 'src/index.html') } },
     plugins: [react(), pdfjsAssets()]
   }
 })
