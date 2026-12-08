@@ -4500,8 +4500,9 @@ button.class-state.done:hover {
 .dialog.dialog-settings {
   max-width: 600px;
 }
+/* Wide enough for four block cards in a row; it grows with what it shows instead of scrolling inside. */
 .dialog.dialog-time {
-  max-width: 620px;
+  max-width: 820px;
 }
 .time-head {
   display: flex;
@@ -4524,14 +4525,18 @@ button.class-state.done:hover {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 60vh;
-  overflow-y: auto;
 }
-/* Time done, blocks done, planned: stat tiles (VISUALS.md), three in a row. */
+/* Planned, time done, blocks done: stat tiles (VISUALS.md), three in a row, read left to right. */
 .time-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+/* Every label as tall as its ? button, so labels with and without one line up. */
+.time-tiles .stat-label {
+  display: flex;
+  align-items: center;
+  min-height: 18px;
 }
 .time-planned-of {
   align-self: flex-start;
@@ -4559,9 +4564,10 @@ button.class-state.done:hover {
   border-left: 3px solid var(--block-edge);
   border-radius: var(--radius-sm);
 }
+/* The emoji stays beside the first line when a long name wraps. */
 .time-name {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -4597,6 +4603,16 @@ button.class-state.done:hover {
   border: var(--pill-edge, 2px) solid var(--block-edge);
   border-radius: 999px;
 }
+/* "of 12 h 30 min planned" and "· 1 h 40 min a day" each stay whole; a narrow card breaks between them. */
+.time-avg-parts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  max-width: 100%;
+}
+.time-avg-part {
+  white-space: nowrap;
+}
 .time-avg {
   font-size: 11.5px;
   font-weight: 400;
@@ -4615,6 +4631,8 @@ button.class-state.done:hover {
   border-top: 1px dashed var(--border);
 }
 .time-routine-label {
+  display: inline-flex;
+  align-items: center;
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.06em;

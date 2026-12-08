@@ -3,6 +3,7 @@ import { blockShades, blockVars } from '../../shared/colors'
 import { minutesText, periodDates, stepPeriod, timeSpent, type TimePeriod } from '../../shared/timeSpent'
 import type { BlockPreset, ClassRecord, TimeBlock } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
+import { Help } from '../components/Help'
 import { BackIcon, ForwardIcon } from '../components/icons'
 
 const PERIODS: { period: TimePeriod; name: string }[] = [
@@ -81,18 +82,10 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
         <div className="time-body">
           <div className="time-tiles" aria-label="Totals">
             <div className="stat-tile">
-              <span className="stat-number">{minutesText(actual)}</span>
-              <span className="stat-label">Time done</span>
-              {actual > 0 && perDay(actual) && <span className="stat-note">{perDay(actual)}</span>}
-            </div>
-            <div className="stat-tile">
-              <span className="stat-number">{done}</span>
-              <span className="stat-label">Blocks done</span>
-              {done > 0 && <span className="stat-note">ticked done</span>}
-            </div>
-            <div className="stat-tile">
               <span className="stat-number">{minutesText(planned)}</span>
-              <span className="stat-label">Planned</span>
+              <span className="stat-label">
+                Planned<Help>The time of the blocks planned in this {period}, without cancelled blocks and breaks. All counts every block, routines too; Tickable only the blocks with a tick circle.</Help>
+              </span>
               <div className="segmented time-planned-of" role="group" aria-label="Planned for">
                 {(['all', 'tickable'] as const).map((k) => (
                   <button key={k} type="button" className={plannedOf === k ? 'active' : ''} aria-pressed={plannedOf === k} onClick={() => setPlannedOf(k)} title={k === 'all' ? 'Every block, routines too' : 'Only blocks with a tick circle'}>
@@ -100,6 +93,18 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-number">{minutesText(actual)}</span>
+              <span className="stat-label">
+                Time done<Help>Blocks with a tick circle that were ticked done, from started to done (from the planned start when both were ticked at once), without breaks.</Help>
+              </span>
+              {actual > 0 && perDay(actual) && <span className="stat-note">{perDay(actual)}</span>}
+            </div>
+            <div className="stat-tile">
+              <span className="stat-number">{done}</span>
+              <span className="stat-label">Blocks done</span>
+              {done > 0 && <span className="stat-note">ticked done</span>}
             </div>
           </div>
           {tickable.length > 0 && (
@@ -124,8 +129,9 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
                         {r.done} of {r.count} done
                       </span>
                     )}
-                    <span className="time-avg">
-                      of {minutesText(r.planned)} planned{period !== 'day' && r.done > 0 ? ` · ${perDay(r.actual)}` : ''}
+                    <span className="time-avg time-avg-parts">
+                      <span className="time-avg-part">of {minutesText(r.planned)} planned</span>
+                      {period !== 'day' && r.done > 0 && <span className="time-avg-part">· {perDay(r.actual)}</span>}
                     </span>
                     {all && <span className="time-chip">{r.count === 1 ? 'done' : `all ${r.count} done`}</span>}
                   </div>
@@ -135,7 +141,9 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
           )}
           {routine.length > 0 && (
             <p className="time-routine">
-              <span className="time-routine-label">Routine</span>
+              <span className="time-routine-label">
+                Routine<Help>The blocks without a tick circle, with the time planned for them.</Help>
+              </span>
               {routine.map((r) => (
                 <span key={r.title} className="time-routine-item">
                   {r.emoji && <span aria-hidden="true">{r.emoji} </span>}
@@ -146,7 +154,6 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
           )}
         </div>
       )}
-      <p className="helper">Time done counts blocks with a tick circle that were ticked done, from started to done (from the planned start when both were ticked at once), without breaks. Planned leaves out cancelled blocks and breaks. Routine is the blocks without a tick circle.</p>
     </Dialog>
   )
 }
