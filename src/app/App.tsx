@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { classKey, diffList } from '../../shared/calendarPatch'
-import type { TourId } from '../../shared/tours'
+import { TOUR_IDS, type TourId } from '../../shared/tours'
 import { applyClock, clockNow } from '../../shared/clock'
 import { applyInkPanel, applyThemePalette } from '../../shared/colors'
 import { TourContext } from '../tour/Tour'
@@ -137,7 +137,9 @@ export function App() {
     toursSeen.current = next
     void saveSettings({ toursSeen: next })
   }, [saveSettings])
-  const tours = useMemo(() => ({ seen: settings?.toursSeen ?? [], onSeen: onTourSeen }), [settings?.toursSeen, onTourSeen])
+  // With tours off, every tour counts as seen, so none starts.
+  const toursOff = settings?.toursOn === false
+  const tours = useMemo(() => ({ seen: toursOff ? [...TOUR_IDS] : (settings?.toursSeen ?? []), onSeen: onTourSeen }), [toursOff, settings?.toursSeen, onTourSeen])
 
   const [themes, setThemes] = useState<Theme[] | null>(null)
   // Unsaved edits from the Appearance dialog, shown live.
@@ -888,7 +890,7 @@ export function App() {
           </div>
           )}
         </div>
-        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} signWork={settings.signWork} onSignWorkChange={(signWork) => void saveSettings({ signWork })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} notificationSound={settings.notificationSound} onNotificationSoundChange={(notificationSound) => void saveSettings({ notificationSound })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} onDevModeChange={(on) => void saveSettings({ devMode: on })} clock={{ timeFormat: settings.timeFormat, timeZone: settings.timeZone, weekStart: settings.weekStart }} onClockChange={(patch) => void saveSettings(patch)} onClose={closeSettings} />}
+        {settingsOpen && <SettingsDialog ownerName={settings.ownerName} onOwnerNameChange={(ownerName) => void saveSettings({ ownerName })} signWork={settings.signWork} onSignWorkChange={(signWork) => void saveSettings({ signWork })} mainFolders={settings.mainFolders} notifications={settings.notifications} breakNotifications={settings.breakNotifications} onBreakNotificationsChange={(breakNotifications) => void saveSettings({ breakNotifications })} notificationSound={settings.notificationSound} onNotificationSoundChange={(notificationSound) => void saveSettings({ notificationSound })} latitude={cleanLatitude(settings.latitude)} onLatitudeChange={(latitude) => void saveSettings({ latitude })} nights={settings.zenNights} onNightsChange={(zenNights) => void saveSettings({ zenNights })} shortcuts={shortcuts} onAddFolder={() => void addFolder()} onRemoveFolder={removeFolder} onNotificationsChange={(notifications) => void saveSettings({ notifications })} onShortcutsChange={(shortcuts) => void saveSettings({ shortcuts })} onOpenAppearance={() => (setSettingsOpen(false), setAppearanceOpen(true))} toursSeen={settings.toursSeen.length > 0} onShowTours={() => void saveSettings({ toursSeen: [] })} toursOn={settings.toursOn} onToursOnChange={(toursOn) => void saveSettings({ toursOn })} onDevModeChange={(on) => void saveSettings({ devMode: on })} clock={{ timeFormat: settings.timeFormat, timeZone: settings.timeZone, weekStart: settings.weekStart }} onClockChange={(patch) => void saveSettings(patch)} onClose={closeSettings} />}
         {savingDocTheme && view && docColors && themes && themeId && (
           <SaveDocThemeDialog
             colors={docColors}

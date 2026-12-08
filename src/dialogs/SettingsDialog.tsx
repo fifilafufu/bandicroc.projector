@@ -50,6 +50,8 @@ export function SettingsDialog({
   onShortcutsChange,
   onOpenAppearance,
   toursSeen,
+  toursOn,
+  onToursOnChange,
   onShowTours,
   onDevModeChange,
   clock,
@@ -81,6 +83,8 @@ export function SettingsDialog({
   onOpenAppearance: () => void
   /** Some tour was seen already, so there is something to show again. */
   toursSeen: boolean
+  toursOn: boolean
+  onToursOnChange: (on: boolean) => void
   onShowTours: () => void
   /** The hidden dev mode switch, typed in Settings. */
   onDevModeChange: (on: boolean) => void
@@ -174,14 +178,28 @@ export function SettingsDialog({
                 Change…
               </button>
             </div>
-            <div className="setting-line">
-              <span className="field-label">
-                Tours<Help>{toursSeen ? 'Each screen shows its short tour again the next time it opens.' : 'Each screen shows its tour the next time it opens.'}</Help>
-              </span>
-              <button className="btn btn-small" onClick={onShowTours} disabled={!toursSeen}>
+            <label className="check-row">
+              <input type="checkbox" checked={toursOn} onChange={(e) => onToursOnChange(e.target.checked)} />
+              Tours
+              <Help>
+                {!toursOn
+                  ? 'Off: no screen shows its tour. Turn on to see them again where they were left.'
+                  : toursSeen
+                    ? 'A short tour the first time each screen opens. Show again shows every tour the next time its screen opens.'
+                    : 'A short tour the first time each screen opens.'}
+              </Help>
+              <button
+                type="button"
+                className="btn btn-small check-row-preview"
+                disabled={!toursOn || !toursSeen}
+                onClick={(e) => {
+                  e.preventDefault()
+                  onShowTours()
+                }}
+              >
                 Show again
               </button>
-            </div>
+            </label>
           </section>
           <CalendarSettings
             latitude={latitude}

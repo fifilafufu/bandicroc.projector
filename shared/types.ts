@@ -149,6 +149,8 @@ export interface Settings {
   shortcuts: Record<string, string>
   /** The first-use tours already shown (shared/tours.ts). */
   toursSeen: TourId[]
+  /** False turns every tour off: no screen shows one, whatever was seen. */
+  toursOn: boolean
   /** My name, for Sign my work. */
   ownerName: string
   /** Sign my work: my name in the file names of Word copies and snips, and on Word copies, answer sheets, exported PDFs and answer pictures. Off: nowhere. */
@@ -229,6 +231,7 @@ export const DEFAULT_SETTINGS: Settings = {
   latitude: 50,
   shortcuts: {},
   toursSeen: [],
+  toursOn: true,
   ownerName: '',
   signWork: false,
   hideDaysOff: false,

@@ -17,7 +17,7 @@ The user is a person who likes organisation, whose materials come as one folder 
 - Zen view: the Calendar beside a pixel-art scene (Forest, Mountains, Koi; smooth glossy Aero scenes on the Aero theme) following the real time of day, with clock, what's next, a calm line and box breathing; right-click picks what the second Shift hides
 - Answer sheets: a Word file typed in the app as numbered parts (pasted question, answer), headed Question or Zadanie, saved by itself 2 seconds after typing stops, on Ctrl+S and on tab close; a camera per part saves it as a snip
 - Snips: a key over any program while the app is open; a dragged box is saved in Screenshots and copied with its path
-- Tours: a short spotlight tour on each screen's first open, only on a new install
+- Tours: a short spotlight tour on each screen's first open, only on a new install; a Tours switch in Settings turns them all off
 - Settings: Appearance, Calendar (12- or 24-hour time, my time zone, week starts on any day, latitude, zen nights, notifications), Keyboard shortcuts, Tours, My name and Put my name on my work (off: my name is nowhere; also in the snip pop-up), Main folders, App folder (open, Change… moves it), All settings (one file to export, and import whole or by part), Reset everything
 - Appearance: theme cards, Mode (System, Light, Dark) for every theme that has a dark and a light look, live edits of colours, fonts, roundness and overlay, time of day, theme follows the zen scene, theme follows the document (in the viewer, the open file's colours, which can be saved as my own theme), Aero glass and gloss on every theme (not its sky), Aero zen scenes on or off, theme import/export
 

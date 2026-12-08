@@ -23,7 +23,7 @@ const PART_SETTINGS: Record<Exclude<BackupPart, 'calendar' | 'goals'>, (keyof Se
   appearance: ['themeMode', 'themeId', 'uiScale', 'categoryView', 'fileSort', 'pdfSidebar', 'pdfOnePage', 'notesBar', 'fillGrows', 'answerWord', 'calendarView', 'zenScene', 'zenZoom', 'zenNights', 'zenFlip', 'zenShiftHides', 'weekShiftHides', 'zenTheme', 'docTheme', 'blockTextPanel', 'aeroGloss', 'aeroZen', 'breath', 'latitude', 'hideDaysOff', 'timeFormat', 'timeZone', 'weekStart'],
   shortcuts: ['shortcuts'],
   folders: ['mainFolders', 'mainFolderNames', 'folderNames', 'hiddenNames', 'appFolder', 'screenshotFolder', 'notesNames'],
-  other: ['ownerName', 'signWork', 'notifications', 'breakNotifications', 'notificationSound', 'toursSeen']
+  other: ['ownerName', 'signWork', 'notifications', 'breakNotifications', 'notificationSound', 'toursSeen', 'toursOn']
 }
 const SAVED_KEYS = Object.values(PART_SETTINGS).flat()
 
