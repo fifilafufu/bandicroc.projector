@@ -263,3 +263,13 @@ export function readPresetsFile(text: string): BlockPreset[] | null {
   if (kind !== KIND || version !== VERSION || !Array.isArray(presets) || !presets.every(isPreset)) return null
   return presets.map((p) => ({ id: p.id, title: p.title.trim(), emoji: p.emoji ?? '', color: p.color, minutes: p.minutes, ...(p.countsAsLesson === false ? { countsAsLesson: false } : {}), ...(p.asBreak === true ? { asBreak: true } : {}) }))
 }
+
+/** Old name to new name of each of my presets renamed in Starter sets (`mineHere`: mine as they were, by the id they have there). */
+export function renamedHere(chosen: BlockPreset[], mineHere: Map<string, BlockPreset>): Map<string, string> {
+  const renamed = new Map<string, string>()
+  for (const p of chosen) {
+    const was = mineHere.get(p.id)
+    if (was && was.title !== p.title) renamed.set(was.title, p.title)
+  }
+  return renamed
+}

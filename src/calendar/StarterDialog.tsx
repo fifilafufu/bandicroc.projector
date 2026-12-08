@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addedByAdd, sameName, STARTER_SETS, type StarterSet } from '../../shared/presets'
+import { addedByAdd, renamedHere, sameName, STARTER_SETS, type StarterSet } from '../../shared/presets'
 import type { BlockPreset } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { Help } from '../components/Help'
@@ -26,9 +26,11 @@ const OWN_GROUP = 'Your own'
  * set picked first comes with its suggested ones ticked, and only while I have no presets yet: once I have some, mine
  * are what is ticked (a set's preset with my name for it shows as mine, the rest under Your own).
  */
-export function StarterDialog({ mine, palette, onApply, onClose }: { mine: BlockPreset[]; palette: string; onApply: (presets: BlockPreset[], mode: Mode) => void; onClose: () => void }) {
+export function StarterDialog({ mine, palette, onApply, onClose }: { mine: BlockPreset[]; palette: string; onApply: (presets: BlockPreset[], mode: Mode, renamed: Map<string, string>) => void; onClose: () => void }) {
   const hasPresets = mine.length > 0
   const [start0] = useState(() => fromMine(mine))
+  // My presets as they were when the dialog opened, by the id they have here, so a renamed one takes its blocks along.
+  const [mineHere] = useState(() => new Map<string, BlockPreset>([...start0.changed, ...start0.own.map((p) => [p.id, p] as const)]))
   const [set, setSet] = useState<StarterSet | null>(null)
   // Presets as changed here, by id (the same preset in two sets is one), and the ones made here.
   const [changed, setChanged] = useState<Map<string, BlockPreset>>(start0.changed)
@@ -194,12 +196,12 @@ export function StarterDialog({ mine, palette, onApply, onClose }: { mine: Block
         <div className="dialog-actions" data-tour="starter-apply">
           <span className="dialog-action-left starter-chosen">
             {chosen.length === 0 ? 'Nothing ticked yet' : `${count} ticked, from every set`}
-            {hasPresets && <Help>Your presets come ticked. What is ticked when you save becomes your presets: tick more to add them, untick one to take it off. Blocks on the calendar stay either way.</Help>}
+            {hasPresets && <Help>Your presets come ticked. What is ticked when you save becomes your presets: tick more to add them, untick one to take it off. Blocks on the calendar stay either way, and follow a preset renamed here.</Help>}
           </span>
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn btn-primary" onClick={() => onApply(chosen, 'replace')}>
+          <button className="btn btn-primary" onClick={() => onApply(chosen, 'replace', renamedHere(chosen, mineHere))}>
             {chosen.length === 0 ? (hasPresets ? 'Remove all presets' : 'Start empty') : hasPresets ? `Save ${count}` : `Use ${count}`}
           </button>
         </div>

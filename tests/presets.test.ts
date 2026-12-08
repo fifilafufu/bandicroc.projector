@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { tagOf } from '../shared/colors'
 import { makePlan } from '../shared/plan'
-import { keepColors, makePresetsFile, mergePresets, newPresets, planWithMyPresets, readPresetsFile, STARTER_SETS } from '../shared/presets'
+import { keepColors, makePresetsFile, mergePresets, newPresets, planWithMyPresets, readPresetsFile, renamedHere, STARTER_SETS } from '../shared/presets'
 import { DEFAULT_SETTINGS, type BlockPreset, type TimeBlock } from '../shared/types'
 
 const preset = (title: string, color = 'blue-mid'): BlockPreset => ({ id: `p:${title}`, title, emoji: '', color, minutes: 60 })
@@ -101,5 +101,14 @@ describe('importing a plan', () => {
     const none = planWithMyPresets(plan, mine, [])
     expect(none.calendar.presets).toEqual(mine)
     expect(none.calendar.blocks.map((b) => b.title)).toEqual(['Maths', 'Loose'])
+  })
+})
+
+describe('presets renamed in Starter sets', () => {
+  it('pairs the old name with the new one, only for my presets whose name changed', () => {
+    const mine = (id: string, title: string) => ({ id, title, emoji: '', color: 'blue-mid', minutes: 60 })
+    const mineHere = new Map([['a', mine('a', 'vibecoding class')], ['b', mine('b', 'Art')]])
+    const chosen = [mine('a', 'Vibecoding Class'), mine('b', 'Art'), mine('c', 'New one')]
+    expect([...renamedHere(chosen, mineHere)]).toEqual([['vibecoding class', 'Vibecoding Class']])
   })
 })

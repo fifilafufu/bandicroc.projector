@@ -402,8 +402,8 @@ export function WeekGrid({
     }
   }, [data])
 
-  function applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add') {
-    edits!.applyPresets(incoming, replaceOrAdd)
+  function applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add', renamed?: Map<string, string>) {
+    edits!.applyPresets(incoming, replaceOrAdd, renamed)
     setPicked(null)
   }
 
@@ -1049,8 +1049,8 @@ export function WeekGrid({
         <StarterDialog
           mine={data.presets}
           palette={palette}
-          onApply={(chosen, replaceOrAdd) => {
-            applyPresets(chosen, replaceOrAdd)
+          onApply={(chosen, replaceOrAdd, renamed) => {
+            applyPresets(chosen, replaceOrAdd, renamed)
             setChoosingStarter(false)
           }}
           onClose={() => setChoosingStarter(false)}

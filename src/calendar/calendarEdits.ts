@@ -234,10 +234,19 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
       else change({ ...data, blocks: data.blocks.map((b) => (b.title === tag.title ? { ...b, color } : b)) })
     },
 
-    /** Presets from a starter set or a file, in place of mine or added to them. Blocks of a preset that goes keep its colour. */
-    applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add') {
+    /**
+     * Presets from a starter set or a file, in place of mine or added to them. Blocks of a preset renamed in Starter sets
+     * (`renamed`, old name to new) take the new name; blocks of a preset that goes keep its colour.
+     */
+    applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add', renamed: Map<string, string> = new Map()) {
       const next = mergePresets(data.presets, incoming, replaceOrAdd)
-      change({ blocks: followPresetChanges(keepColors(data.blocks, data.presets, next), data.presets, next), presets: next, presetsReady: true })
+      const before = data.presets.map((p) => (renamed.has(p.title) ? { ...p, title: renamed.get(p.title)! } : p))
+      let blocks = data.blocks
+      for (const [from, to] of renamed) {
+        const preset = next.find((p) => p.title === to)
+        if (preset) blocks = followPreset(blocks, from, preset)
+      }
+      change({ blocks: followPresetChanges(keepColors(blocks, before, next), before, next), presets: next, presetsReady: true })
     },
 
     /** The same length, colour or lesson setting for several presets. */

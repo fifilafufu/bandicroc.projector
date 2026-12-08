@@ -38,8 +38,8 @@ export function PresetDialog({ preset, palette, starter = false, onClose, onSave
               {preset && (
                 <Help>
                   {starter
-                    ? 'Only changes it here, before it is added. You can edit it again later in Presets.'
-                    : `Blocks named ${preset.title} change with it. The length and “Has a tick circle” only apply to blocks you place from now on; “Shows as a break” applies to all of them, except blocks where you set it yourself.`}
+                    ? 'Changes it here, and when you save, the blocks of one of your presets follow it. You can edit it again later in Presets.'
+                    : `Blocks named ${preset.title} change with it, “Has a tick circle” too. The length only applies to blocks you place from now on; “Shows as a break” applies to all of them, except blocks where you set it yourself.`}
                 </Help>
               )}
             </span>
