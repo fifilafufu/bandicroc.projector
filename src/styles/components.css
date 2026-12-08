@@ -4511,14 +4511,20 @@ button.class-state.done:hover {
   justify-content: space-between;
   gap: 8px;
 }
+/* Wide enough for "This month", so switching Day, Week and Month doesn't shift the arrows. */
+.time-now {
+  min-width: 8em;
+}
 .time-nav {
   display: flex;
   align-items: center;
   gap: 4px;
 }
+/* As wide as the longest period name ("Wednesday 30 September", "30 September – 6 October"), so the arrows stay put. */
 .time-label {
-  min-width: 150px;
+  width: 13.5em;
   text-align: center;
+  white-space: nowrap;
   font-weight: 600;
 }
 .time-body {

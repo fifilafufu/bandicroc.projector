@@ -52,7 +52,7 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
   const perDay = (minutes: number) => (period === 'day' ? null : `${minutesText(minutes / days)} a day`)
 
   return (
-    <Dialog title="Time" onClose={onClose} className="dialog-time">
+    <Dialog title="Time" onClose={onClose} className="dialog-time" steady="top">
       <div className="time-head">
         <div className="segmented" role="group" aria-label="Period">
           {PERIODS.map((p) => (
@@ -69,11 +69,10 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
           <button className="icon-btn" onClick={() => setAnchor(stepPeriod(period, anchor, 1))} title={`Next ${period}`} aria-label={`Next ${period}`}>
             <ForwardIcon />
           </button>
-          {!isNow && (
-            <button className="btn btn-small" onClick={() => setAnchor(today)}>
-              {period === 'day' ? 'Today' : `This ${period}`}
-            </button>
-          )}
+          {/* Kept in place, only hidden, on the period of today, so the arrows never move. */}
+          <button className="btn btn-small time-now" onClick={() => setAnchor(today)} style={isNow ? { visibility: 'hidden' } : undefined} tabIndex={isNow ? -1 : undefined} aria-hidden={isNow || undefined}>
+            {period === 'day' ? 'Today' : `This ${period}`}
+          </button>
         </div>
       </div>
       {rows.length === 0 ? (
