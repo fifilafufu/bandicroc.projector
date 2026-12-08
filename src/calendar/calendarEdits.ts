@@ -1,5 +1,5 @@
 import { tickStamp } from '../app/dayClock'
-import { followPreset, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
+import { followPreset, followPresetChanges, renumberGroups, withPreset, withSides, withDayTimes, THIS_TIME, type DayTime } from '../../shared/blocks'
 import { advanceClass, applyMove, lateClass, type LateChoice, changeClass, classesInWeek, moveClass, sameSeries, sharedDetails, joinNamed, setTopics, withLongGap, type CalendarClass, type MoveMode, type TopicEdit } from '../../shared/classes'
 import { applyLayout, clearFiles, slideFiles, type FolderLayout } from '../../shared/folders'
 import { followGoal, mergeGoals, releaseGoal, withGoal } from '../../shared/goals'
@@ -50,9 +50,12 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     changeClasses(classes.filter((c) => !gone.has(c.blockId)))
   }
 
-  /** Saves a preset, and the blocks that had its old name follow it. */
+  /** Saves a preset, and the blocks that had its old name follow it: name, emoji and tick circle. */
   function savePreset(preset: BlockPreset, oldTitle: string) {
-    change({ ...data, blocks: followPreset(data.blocks, oldTitle, preset), presets: withPreset(data.presets, preset) })
+    const old = data.presets.find((p) => p.id === preset.id)
+    const renamed = followPreset(data.blocks, oldTitle, preset)
+    const blocks = old ? followPresetChanges(renamed, [{ ...old, title: preset.title }], [preset]) : renamed
+    change({ ...data, blocks, presets: withPreset(data.presets, preset) })
   }
 
   return {
@@ -234,13 +237,14 @@ export function calendarEdits({ data, change, classes, changeClasses, goals, cha
     /** Presets from a starter set or a file, in place of mine or added to them. Blocks of a preset that goes keep its colour. */
     applyPresets(incoming: BlockPreset[], replaceOrAdd: 'replace' | 'add') {
       const next = mergePresets(data.presets, incoming, replaceOrAdd)
-      change({ blocks: keepColors(data.blocks, data.presets, next), presets: next, presetsReady: true })
+      change({ blocks: followPresetChanges(keepColors(data.blocks, data.presets, next), data.presets, next), presets: next, presetsReady: true })
     },
 
     /** The same length, colour or lesson setting for several presets. */
     changePresets(chosen: BlockPreset[], changes: PresetChange) {
       const ids = new Set(chosen.map((p) => p.id))
-      change({ ...data, presets: data.presets.map((p) => (ids.has(p.id) ? applyChange(p, changes) : p)) })
+      const presets = data.presets.map((p) => (ids.has(p.id) ? applyChange(p, changes) : p))
+      change({ ...data, blocks: followPresetChanges(data.blocks, data.presets, presets), presets })
     },
 
     /** Deletes presets; their blocks keep the colour the preset gave them. */

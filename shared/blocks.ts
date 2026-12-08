@@ -66,6 +66,24 @@ export function followPreset(blocks: TimeBlock[], oldTitle: string, { title, emo
   return blocks.map((b) => (b.title === oldTitle ? { ...b, title, emoji, ...(b.part !== undefined && { part: renamed(b.part) }) } : b))
 }
 
+/**
+ * Blocks of each preset take on what changed in it: its emoji, and whether it has a tick circle (each block keeps its
+ * own copy of that from when it was placed). Matched by name, as `before` and `after` name them; colour needs nothing,
+ * as blocks look it up by name.
+ */
+export function followPresetChanges(blocks: TimeBlock[], before: BlockPreset[], after: BlockPreset[]): TimeBlock[] {
+  return blocks.map((b) => {
+    const now = after.find((p) => p.title === b.title)
+    const was = before.find((p) => p.title === b.title)
+    if (!now || !was) return b
+    let next = b
+    if (now.emoji !== was.emoji) next = { ...next, emoji: now.emoji }
+    const lesson = now.countsAsLesson !== false
+    if (lesson !== (was.countsAsLesson !== false)) next = { ...next, countsAsLesson: lesson }
+    return next
+  })
+}
+
 /** The name a block shows: its own name in a group of several a day (Meal 2), else its title. */
 export const shownTitle = (block: { title: string; part?: string }): string => block.part?.trim() || block.title
 

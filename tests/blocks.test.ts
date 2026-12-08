@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { durationLabel, withLegacyPresets, LEGACY_PRESETS, clamp, followPreset, withPreset, firstCharacter, coveredCancelled, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
+import { durationLabel, withLegacyPresets, LEGACY_PRESETS, clamp, followPreset, followPresetChanges, withPreset, firstCharacter, coveredCancelled, layoutDay, parseTime, shiftInside, snapMinutes, timeLabel } from '../shared/blocks'
 
 describe('presets', () => {
   it('has the 13 presets, each with its own id', () => {
@@ -27,6 +27,13 @@ describe('editing presets', () => {
     const block = (title: string) => ({ id: title, title, emoji: 'a', color: 'red-mid', weekday: 0, start: 0, end: 60 })
     const blocks = followPreset([block('Maths'), block('Art')], 'Maths', { ...changed, emoji: '🧮' })
     expect(blocks.map((b) => b.title + b.emoji)).toEqual(['Algebra🧮', 'Arta'])
+  })
+  it('gives the blocks of a changed preset its new emoji and tick circle, and leaves the rest alone', () => {
+    const block = (title: string, countsAsLesson: boolean) => ({ id: title, title, emoji: 'a', color: 'red-mid', weekday: 0, start: 0, end: 60, countsAsLesson })
+    const before = [{ ...own, title: 'Maths', emoji: 'a', countsAsLesson: false }, { ...own, id: 'y', title: 'Art', emoji: 'a' }]
+    const after = [{ ...before[0], emoji: '🧮', countsAsLesson: true }, before[1]]
+    const blocks = followPresetChanges([block('Maths', false), block('Art', false), block('Loose', false)], before, after)
+    expect(blocks.map((b) => [b.title, b.emoji, b.countsAsLesson])).toEqual([['Maths', '🧮', true], ['Art', 'a', false], ['Loose', 'a', false]])
   })
 })
 
