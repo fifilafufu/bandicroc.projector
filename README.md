@@ -2,7 +2,7 @@
 
 A Windows 10 and Windows 11 desktop app that shows your folders of PDFs, images (PNG, JPG) and Word worksheets (.docx) as clear categories, opens them in a built-in viewer where you can take notes or fill in worksheets, and plans your week in blocks on a calendar. It's made for finding and working on your materials faster than in Windows Explorer and the browser.
 
-Version 1.4.1. Everything in the plan is built.
+Version 1.4.2. Everything in the plan is built.
 
 ## Features
 
