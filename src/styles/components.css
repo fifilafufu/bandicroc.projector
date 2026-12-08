@@ -3124,8 +3124,14 @@ button.class-state.done:hover {
   gap: 8px;
   margin-left: auto;
 }
-.week-days-off {
+/* With labelled boxes in the row (Edit calendar), everything sits on their bottom line: buttons and the Show group alike. */
+.week-days-off,
+.week-range > .segmented {
   align-self: flex-end;
+}
+/* The labelled boxes (Calendar starts, From, To) are as tall as the buttons beside them. */
+.week-range .lesson-field .input {
+  height: 34px;
 }
 /* The arrows, the groups and Edit calendar all 34px tall (as Back and the gear above), on every finish. */
 .week-head .segmented {
