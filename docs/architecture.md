@@ -15,7 +15,7 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
 | Drawing | HTML canvas per page, strokes stored as vector data (in page coordinates) | Marks stay sharp and aligned at every zoom level; undo/redo is just a list. |
 | Data storage | JSON files in `%APPDATA%\BandicrocProjector\` | Data is tiny (settings, blocks, goals, index). Readable, easy to back up. No database. |
 | Tests | **Vitest** (logic: theme maths, dates, index) + **Playwright for Electron** (a few click-through tests) | |
-| Installer | **electron-builder** (NSIS `.exe` installer) | Start-menu shortcut, normal uninstall. |
+| Installer | **electron-builder** (NSIS `.exe` installer) | Start-menu shortcut and a desktop shortcut put back on every install or update, normal uninstall. |
 | Build output | Minified (`minify: true` for main, preload and renderer in `electron.vite.config.ts`); main and preload bundle their npm libraries (`externalizeDeps: false`) | Only the built files in `out/` are minified; source files are untouched. Makes the code harder to read if the installer is unpacked. The installer ships no `node_modules`, so every library the main process uses (such as `jszip`) must be bundled into `out/`, or the installed app fails to start. |
 | Licence | Proprietary, all rights reserved (`LICENSE`; `"license": "UNLICENSED"` in `package.json`) | Testing-only use for people who got the app from the author. `NOTICE` and `THIRD-PARTY-LICENSES.txt` list the bundled libraries' own licences and must keep shipping with the installer. |
 | Fonts | `@fontsource/*` woff2 files copied into the app | Bundled locally, works offline. All are OFL-licensed. |

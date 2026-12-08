@@ -42,7 +42,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Bandicroc Projector",
       "deleteAppDataOnUninstall": false,
