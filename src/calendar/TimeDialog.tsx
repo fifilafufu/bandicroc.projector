@@ -27,6 +27,9 @@ function periodLabel(period: TimePeriod, dates: string[]): string {
   return first.getMonth() === last.getMonth() ? `${first.getDate()} – ${end}` : `${first.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} – ${end}`
 }
 
+/** The Time dialog stays where one this tall (a month with three rows of cards) is centred, so it never moves. */
+const CENTRED_FOR = 700
+
 /** Past this many tickable blocks in a period, a card says "N of M done" instead of a dot per block. */
 const MOST_DOTS = 14
 
@@ -52,7 +55,7 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
   const perDay = (minutes: number) => (period === 'day' ? null : `${minutesText(minutes / days)} a day`)
 
   return (
-    <Dialog title="Time" onClose={onClose} className="dialog-time" steady="top">
+    <Dialog title="Time" onClose={onClose} className="dialog-time" steady={CENTRED_FOR}>
       <div className="time-head">
         <div className="segmented" role="group" aria-label="Period">
           {PERIODS.map((p) => (
