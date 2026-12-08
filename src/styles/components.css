@@ -4600,6 +4600,10 @@ button.class-state.done:hover {
 .time-dots > span.done {
   background: var(--block-color);
 }
+/* Started but not done: half filled, as the calendar's tick circle shows it. */
+.time-dots > span.started {
+  background: linear-gradient(90deg, var(--block-color) 50%, transparent 50%);
+}
 .time-chip {
   padding: 2px 9px;
   font-size: 11.5px;

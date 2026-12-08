@@ -40,7 +40,7 @@ describe('time spent', () => {
       { blockId: 'm', date: '2026-11-18', startedAt: local('2026-11-18', 10, 0) }
     ]
     const [row] = timeSpent([maths], records, [], presets, periodDates('week', '2026-11-16'))
-    expect(row).toMatchObject({ tickable: true, count: 2, done: 1, actual: 55 })
+    expect(row).toMatchObject({ tickable: true, count: 2, done: 1, started: 1, actual: 55 })
   })
 
   it('uses the planned start when started and done were ticked together', () => {

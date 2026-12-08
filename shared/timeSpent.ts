@@ -39,9 +39,10 @@ export interface TimeRow {
   tickable: boolean
   /** Actual: from ticked started to ticked done, without the breaks in between; only blocks ticked done count. */
   actual: number
-  /** Tickable blocks in the period, and how many of them are ticked done. */
+  /** Tickable blocks in the period, how many of them are ticked done, and how many are started but not yet done. */
   count: number
   done: number
+  started: number
 }
 
 /** The instant of a minute of a date, on the app's clock (its time zone). */
@@ -103,7 +104,7 @@ export function timeRows(classes: CalendarClass[], presets: BlockPreset[]): Time
   const rows = new Map<string, TimeRow>()
   for (const c of classes) {
     const preset = presets.find((p) => p.title === c.block.title)
-    const row = rows.get(c.block.title) ?? { title: c.block.title, emoji: preset?.emoji ?? c.block.emoji, color: preset?.color ?? c.block.color, planned: 0, tickable: false, actual: 0, count: 0, done: 0 }
+    const row = rows.get(c.block.title) ?? { title: c.block.title, emoji: preset?.emoji ?? c.block.emoji, color: preset?.color ?? c.block.color, planned: 0, tickable: false, actual: 0, count: 0, done: 0, started: 0 }
     row.planned += plannedMinutes(c)
     if (countsAsLesson(c.block, presets)) {
       row.tickable = true
@@ -111,7 +112,7 @@ export function timeRows(classes: CalendarClass[], presets: BlockPreset[]): Time
       if (c.doneAt) {
         row.done++
         row.actual += actualMinutes(c)
-      }
+      } else if (c.startedAt) row.started++
     }
     rows.set(c.block.title, row)
   }

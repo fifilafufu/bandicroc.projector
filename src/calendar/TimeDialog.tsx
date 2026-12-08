@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { blockShades, blockVars } from '../../shared/colors'
-import { minutesText, periodDates, stepPeriod, timeSpent, type TimePeriod } from '../../shared/timeSpent'
+import { minutesText, periodDates, stepPeriod, timeSpent, type TimePeriod, type TimeRow } from '../../shared/timeSpent'
 import type { BlockPreset, ClassRecord, TimeBlock } from '../../shared/types'
 import { Dialog } from '../components/Dialog'
 import { Help } from '../components/Help'
@@ -31,7 +31,10 @@ function periodLabel(period: TimePeriod, dates: string[]): string {
 const CENTRED_FOR = 700
 
 /** Past this many tickable blocks in a period, a card says "N of M done" instead of a dot per block. */
-const MOST_DOTS = 14
+const MOST_DOTS = 33
+
+/** "6 of 23 done", with ", 1 started" when some are started but not yet done. */
+const doneText = (r: TimeRow): string => `${r.done} of ${r.count} done${r.started ? `, ${r.started} started` : ''}`
 
 /**
  * How much time went to each block, done first: tiles for time done, blocks done and planned (all blocks, or only the
@@ -121,15 +124,13 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
                     </span>
                     <span className="time-done">{minutesText(r.actual)}</span>
                     {r.count <= MOST_DOTS ? (
-                      <span className="time-dots" role="img" aria-label={`${r.done} of ${r.count} done`} title={`${r.done} of ${r.count} done`}>
+                      <span className="time-dots" role="img" aria-label={doneText(r)} title={doneText(r)}>
                         {Array.from({ length: r.count }, (_, i) => (
-                          <span key={i} className={i < r.done ? 'done' : ''} />
+                          <span key={i} className={i < r.done ? 'done' : i < r.done + r.started ? 'started' : ''} />
                         ))}
                       </span>
                     ) : (
-                      <span className="time-avg">
-                        {r.done} of {r.count} done
-                      </span>
+                      <span className="time-avg">{doneText(r)}</span>
                     )}
                     <span className="time-avg time-avg-parts">
                       <span className="time-avg-part">of {minutesText(r.planned)} planned</span>
