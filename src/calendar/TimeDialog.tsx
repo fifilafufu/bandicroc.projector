@@ -123,6 +123,10 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
                       {r.title}
                     </span>
                     <span className="time-done">{minutesText(r.actual)}</span>
+                    <span className="time-avg time-avg-parts">
+                      <span className="time-avg-part">of {minutesText(r.planned)} planned</span>
+                      {period !== 'day' && r.done > 0 && <span className="time-avg-part">· {perDay(r.actual)}</span>}
+                    </span>
                     {r.count <= MOST_DOTS ? (
                       <span className="time-dots" role="img" aria-label={doneText(r)} title={doneText(r)}>
                         {Array.from({ length: r.count }, (_, i) => (
@@ -132,10 +136,6 @@ export function TimeDialog({ blocks, records, daysOff, presets, palette, beginsO
                     ) : (
                       <span className="time-avg">{doneText(r)}</span>
                     )}
-                    <span className="time-avg time-avg-parts">
-                      <span className="time-avg-part">of {minutesText(r.planned)} planned</span>
-                      {period !== 'day' && r.done > 0 && <span className="time-avg-part">· {perDay(r.actual)}</span>}
-                    </span>
                     {all && <span className="time-chip">{r.count === 1 ? 'done' : `all ${r.count} done`}</span>}
                   </div>
                 )
