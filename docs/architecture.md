@@ -16,6 +16,8 @@ Tech stack, code layout and the exact data file formats. Read when adding a modu
 | Data storage | JSON files in `%APPDATA%\BandicrocProjector\` | Data is tiny (settings, blocks, goals, index). Readable, easy to back up. No database. |
 | Tests | **Vitest** (logic: theme maths, dates, index) + **Playwright for Electron** (a few click-through tests) | |
 | Installer | **electron-builder** (NSIS `.exe` installer) | Start-menu shortcut, normal uninstall. |
+| Build output | Minified (`minify: true` for main, preload and renderer in `electron.vite.config.ts`) | Only the built files in `out/` are minified; source files are untouched. Makes the code harder to read if the installer is unpacked. |
+| Licence | Proprietary, all rights reserved (`LICENSE`; `"license": "UNLICENSED"` in `package.json`) | Testing-only use for people who got the app from the author. `NOTICE` and `THIRD-PARTY-LICENSES.txt` list the bundled libraries' own licences and must keep shipping with the installer. |
 | Fonts | `@fontsource/*` woff2 files copied into the app | Bundled locally, works offline. All are OFL-licensed. |
 
 ## App structure

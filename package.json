@@ -17,6 +17,7 @@
     "postinstall": "install-electron"
   },
   "author": "fifilafufu",
+  "license": "UNLICENSED",
   "build": {
     "appId": "com.fifilafufu.bandicrocprojector",
     "productName": "Bandicroc Projector",

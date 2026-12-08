@@ -435,7 +435,7 @@ bandicroc.projector/
   package.json              Scripts and dependencies
   SPEC.md, VISUALS.md       What the app does, and its visual rules
   PLAN.md                   Build steps and their status
-  LICENSE, NOTICE           Apache License 2.0, copyright and attribution
+  LICENSE, NOTICE           Proprietary licence (all rights reserved), copyright
   THIRD-PARTY-LICENSES.txt  Licences of the bundled libraries and fonts
 ```
 
@@ -462,4 +462,4 @@ Open an issue at [github.com/fifilafufu/bandicroc.projector/issues](https://gith
 
 ## License
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled libraries and fonts keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+Copyright (c) 2026 fifilafufu. All rights reserved. This is proprietary software, not open source: it may be installed and used for testing only by people who received it directly from the author, and may not be copied, modified, redistributed or sold. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled libraries and fonts keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
