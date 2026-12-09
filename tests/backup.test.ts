@@ -36,6 +36,14 @@ describe('all-settings file', () => {
     expect('doneFiles' in backupChanges(back, ['appearance'], mine).settings).toBe(false)
   })
 
+  it('carries turned images with Folders, dropping turns that are not a quarter', () => {
+    const turned = { 'c:\school\map.png': 90, 'c:\school\bad.png': 45 } as unknown as Settings['imageRotation']
+    const back = readBackup(JSON.stringify(makeBackup({ ...settings, imageRotation: turned }, [], { blocks: [], presets: [] }, [], [])))!
+    expect(back.settings.imageRotation).toEqual({ 'c:\school\map.png': 90 })
+    expect(backupChanges(back, ['folders'], mine).settings.imageRotation).toEqual({ 'c:\school\map.png': 90 })
+    expect('imageRotation' in backupChanges(back, ['appearance'], mine).settings).toBe(false)
+  })
+
   it('everything brings in all settings, themes, calendar and goals', () => {
     const c = backupChanges(file(), ['appearance', 'shortcuts', 'calendar', 'goals', 'folders', 'other'], mine)
     expect(c.settings).toMatchObject({ themeId: 'midnight', shortcuts: { zen: 'Z' }, mainFolders: ['C:\\School'], ownerName: 'Me', calendarStart: 8 })
