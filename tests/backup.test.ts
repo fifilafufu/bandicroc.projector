@@ -28,6 +28,14 @@ describe('all-settings file', () => {
     expect(bad.settings.ownerName).toBe('Me')
   })
 
+  it('carries files marked done with Folders, dropping entries that are not a day', () => {
+    const done = { 'c:\school\maths.pdf': '2026-12-01', 'c:\school\bad.pdf': 'soon' }
+    const back = readBackup(JSON.stringify(makeBackup({ ...settings, doneFiles: done }, [], { blocks: [], presets: [] }, [], [])))!
+    expect(back.settings.doneFiles).toEqual({ 'c:\school\maths.pdf': '2026-12-01' })
+    expect(backupChanges(back, ['folders'], mine).settings.doneFiles).toEqual({ 'c:\school\maths.pdf': '2026-12-01' })
+    expect('doneFiles' in backupChanges(back, ['appearance'], mine).settings).toBe(false)
+  })
+
   it('everything brings in all settings, themes, calendar and goals', () => {
     const c = backupChanges(file(), ['appearance', 'shortcuts', 'calendar', 'goals', 'folders', 'other'], mine)
     expect(c.settings).toMatchObject({ themeId: 'midnight', shortcuts: { zen: 'Z' }, mainFolders: ['C:\\School'], ownerName: 'Me', calendarStart: 8 })

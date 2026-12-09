@@ -14,7 +14,7 @@ export const BACKUP_PARTS: { part: BackupPart; name: string; holds: string }[] =
   { part: 'shortcuts', name: 'Keyboard shortcuts', holds: 'your own keys' },
   { part: 'calendar', name: 'Calendar', holds: 'blocks, presets, topics, links, done marks, colours, days off and time range' },
   { part: 'goals', name: 'Key dates', holds: 'every key date with its date and file' },
-  { part: 'folders', name: 'Folders', holds: 'main folders and their names, tile names and eyes, where the app folder is' },
+  { part: 'folders', name: 'Folders', holds: 'main folders and their names, tile names and eyes, files marked done, where the app folder is' },
   { part: 'other', name: 'Other', holds: 'my name, notifications and the tours already seen' }
 ]
 
@@ -22,7 +22,7 @@ export const BACKUP_PARTS: { part: BackupPart; name: string; holds: string }[] =
 const PART_SETTINGS: Record<Exclude<BackupPart, 'calendar' | 'goals'>, (keyof Settings)[]> = {
   appearance: ['themeMode', 'themeId', 'uiScale', 'categoryView', 'fileSort', 'pdfSidebar', 'pdfOnePage', 'notesBar', 'fillGrows', 'answerWord', 'calendarView', 'zenScene', 'zenZoom', 'zenNights', 'zenFlip', 'zenShiftHides', 'weekShiftHides', 'zenTheme', 'docTheme', 'blockTextPanel', 'aeroGloss', 'aeroZen', 'breath', 'latitude', 'hideDaysOff', 'timeFormat', 'timeZone', 'weekStart'],
   shortcuts: ['shortcuts'],
-  folders: ['mainFolders', 'mainFolderNames', 'folderNames', 'hiddenNames', 'appFolder', 'screenshotFolder', 'notesNames'],
+  folders: ['mainFolders', 'mainFolderNames', 'folderNames', 'hiddenNames', 'doneFiles', 'appFolder', 'screenshotFolder', 'notesNames'],
   other: ['ownerName', 'signWork', 'notifications', 'breakNotifications', 'notificationSound', 'toursSeen', 'toursOn']
 }
 const SAVED_KEYS = Object.values(PART_SETTINGS).flat()
@@ -65,6 +65,8 @@ export function readBackup(text: string): BackupFile | null {
   if (!plan) return null
   const raw = file.settings
   const settings = Object.fromEntries(SAVED_KEYS.filter((key) => key in raw && sameShape(key, raw[key])).map((key) => [key, raw[key]])) as Partial<Settings>
+  // Files marked done: a path and the day it was done, nothing else.
+  if (settings.doneFiles) settings.doneFiles = Object.fromEntries(Object.entries(settings.doneFiles).filter(([, day]) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)))
   return { kind: KIND, version: VERSION, settings, themes: cleanThemes(file.themes), plan }
 }
 
