@@ -1030,13 +1030,12 @@ export function BlockDialog({
                           aria-label="Add a file from the folder"
                         >
                           <option value="">Add from the folder…</option>
-                          {folderList
-                            .filter((f) => !classFiles.includes(f))
-                            .map((f) => (
-                              <option key={f} value={f}>
-                                {fileName(f)}
-                              </option>
-                            ))}
+                          {/* Files already on the block stay in their place, ticked, so the list has no silent gaps. */}
+                          {folderList.map((f) => (
+                            <option key={f} value={f} disabled={classFiles.includes(f)}>
+                              {classFiles.includes(f) ? `✓ ${fileName(f)} (on this block)` : fileName(f)}
+                            </option>
+                          ))}
                         </select>
                       </div>
                     )}
