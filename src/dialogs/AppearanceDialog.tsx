@@ -128,6 +128,9 @@ export function AppearanceDialog({
   const hasSavedEdit = builtIn && themes.some((t) => t.id === current.id)
   // As it's shown right now: Classic's version, or a light theme's night version when Mode asks for it.
   const shownNow = (theme: Theme) => withPaletteAccent(isClassic ? themeAt(theme, minute, scene, nights) : shownTheme(theme, minute, wantsNight(mode, scheme === 'dark'), scene, nights), palette)
+  // The cards follow Mode at once, whichever theme is picked: Dark and Light by themselves, System by what Windows is set to.
+  const previewScheme = mode === 'system' ? scheme : mode
+  const previewNight = wantsNight(mode, scheme === 'dark')
   const { adjusted } = deriveTheme(shownNow(current))
   // Only light themes can follow the time of day or take Mode: dark ones already are night themes.
   const lightTheme = !isClassic && !isDarkTheme(current)
@@ -253,8 +256,8 @@ export function AppearanceDialog({
             </h3>
             <div className="theme-grid" role="listbox" aria-label="Themes" data-tour="theme-grid">
               {themeCards(themes).map((card) => {
-                const shown = themeFor(card.id, themes, scheme)
-                const look = deriveTheme(shownNow(draft && draft.id === shown.id ? draft : shown)).tokens
+                const shown = themeFor(card.id, themes, previewScheme)
+                const look = deriveTheme(withPaletteAccent(shownTheme(draft && draft.id === shown.id ? draft : shown, minute, previewNight, scene, nights), palette)).tokens
                 const picked = card.id === themeId || (card.id === CLASSIC && isClassic)
                 return (
                   <div key={card.id} className={`theme-card${picked ? ' picked' : ''}`}>
