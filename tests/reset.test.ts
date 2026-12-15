@@ -52,10 +52,11 @@ describe('which app folders Reset everything takes, as ticked', () => {
   const io = join(APP, 'Import-export notes')
   const settings = join(APP, 'Import-export settings')
   const old = p('school', 'My notes')
+  const answers = join(APP, 'Answer sheets')
   const take = (notes: boolean, notesIo: boolean, settingsIo: boolean) => resetFoldersToRemove(APP, [p('school', 'Materials')], [], [], { notes, notesIo, settingsIo })
 
   it('takes My notes and Import-export notes but keeps Import-export settings by default', () => {
-    expect(take(true, true, false)).toEqual([notes, io, old])
+    expect(take(true, true, false)).toEqual([notes, io, old, answers])
   })
   it('takes only what is ticked', () => {
     expect(take(false, false, true)).toEqual([settings])
@@ -63,7 +64,15 @@ describe('which app folders Reset everything takes, as ticked', () => {
     expect(take(false, false, false)).toEqual([])
   })
   it('takes all three when all are ticked', () => {
-    expect(take(true, true, true)).toEqual([notes, io, old, settings])
+    expect(take(true, true, true)).toEqual([notes, io, old, answers, settings])
+  })
+  it('takes the answer sheets with My notes, whichever main folder is chosen, and not without it', () => {
+    expect(take(true, false, false)).toContain(answers)
+    expect(take(false, true, true)).not.toContain(answers)
+    expect(resetFoldersToRemove(APP, [p('other', 'Anything')], [], [], { notes: true, notesIo: false, settingsIo: false })).toContain(answers)
+  })
+  it('never takes the answer sheets when a main folder is around or inside them', () => {
+    expect(resetFoldersToRemove(APP, [join(answers, 'Materials')], [], [], { notes: true, notesIo: false, settingsIo: false })).not.toContain(answers)
   })
   it('never takes Import-export settings when a main folder is inside it', () => {
     expect(resetFoldersToRemove(APP, [join(settings, 'Materials')], [], [], { notes: false, notesIo: false, settingsIo: true })).toEqual([])

@@ -7,7 +7,7 @@ import { calendarSettled, forgetCalendar } from './calendarStore'
 import { dataDir, forgetOldDataDir, loadNotesIndex, loadSettings, stopSaving } from './store'
 
 /**
- * Hard reset: the ticked app folders (My notes with any older "My notes" folders, Import-export notes, Import-export
+ * Hard reset: the ticked app folders (My notes with any older "My notes" folders and the Answer sheets folder, Import-export notes, Import-export
  * settings) go to the Recycle Bin, then all app data is deleted and the app starts again as a new install. With all
  * three ticked, the emptied app folder goes too. The main folders and their files are never touched. If a folder
  * can't be moved (a file in it is open somewhere), it stops there and nothing else is deleted.

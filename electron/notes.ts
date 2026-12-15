@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs'
 import { basename, dirname, join, parse, relative, resolve } from 'node:path'
 import type { FileEntry, FileSection, NotesOpened, ResetFolders } from '../shared/types'
 import { cleanOwnerName, ownerFileName } from '../shared/docx'
+import { ANSWER_SHEETS_FOLDER } from '../shared/answerSheet'
 import { isInside, isSupportedFile } from './files'
 
 /** The app folder ("Bandicroc Projector") and the folders in it. */
@@ -138,7 +139,7 @@ export async function withNotes(roots: NotesRoots, mainFolder: string, sections:
 }
 
 /**
- * What Reset everything moves to the Recycle Bin, as ticked: My notes (with old "My notes" folders), Import-export
+ * What Reset everything moves to the Recycle Bin, as ticked: My notes (with old "My notes" folders, and the Answer sheets folder), Import-export
  * notes and Import-export settings. The same safety as notesFoldersToRemove: never a main folder, around one or inside one.
  */
 export function resetFoldersToRemove(appFolder: string, mainFolders: string[], copies: string[], originals: string[], remove: ResetFolders): string[] {
@@ -146,7 +147,10 @@ export function resetFoldersToRemove(appFolder: string, mainFolders: string[], c
   const settingsIo = resolve(join(appFolder, SETTINGS_IO_FOLDER))
   const kept = [...mainFolders, ...originals].map((p) => resolve(p))
   const settingsSafe = remove.settingsIo && kept.every((p) => !isInside(settingsIo, p) && !isInside(p, settingsIo))
-  return settingsSafe ? [...notes, settingsIo] : notes
+  // The answer sheets I typed belong to no main folder, and are kept with my notes: ticking My notes takes them too.
+  const answers = resolve(join(appFolder, ANSWER_SHEETS_FOLDER))
+  const answersSafe = remove.notes && kept.every((p) => !isInside(answers, p) && !isInside(p, answers))
+  return [...notes, ...(answersSafe ? [answers] : []), ...(settingsSafe ? [settingsIo] : [])]
 }
 
 /** Short form for messages: the path from the app folder on, such as "My notes\Materials\Art\Oils.pdf". */

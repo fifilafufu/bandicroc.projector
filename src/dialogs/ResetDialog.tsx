@@ -5,7 +5,7 @@ import type { ResetFolders } from '../../shared/types'
 const WORD = 'RESET'
 
 const FOLDERS: { key: keyof ResetFolders; name: string; holds: string }[] = [
-  { key: 'notes', name: 'My notes', holds: 'your marks and filled-in worksheets' },
+  { key: 'notes', name: 'My notes', holds: 'your marks, filled-in worksheets and answer sheets' },
   { key: 'notesIo', name: 'Import-export notes', holds: 'exported copies with their notes' },
   { key: 'settingsIo', name: 'Import-export settings', holds: 'plan, presets, key dates and theme files you exported' },
 ]
