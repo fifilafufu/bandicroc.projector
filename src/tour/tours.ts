@@ -38,11 +38,15 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'back', title: 'Back', text: 'Back, or Esc, takes you to the screen before.' }
   ],
   viewer: [
+    { target: 'file-tabs', first: true, title: 'Tabs', text: 'Every file you open gets a tab along the top, as in a browser, and keeps its place and unsaved work. Ctrl+Tab goes to the next tab, a + opens another file, and a tab dragged down off the row becomes a window of its own, pinned on top.' },
     { target: 'test-mode', title: 'Notes mode', text: 'Write on the file: pen, highlighter, text boxes and an eraser. Your marks are saved as notes, never into the file itself.' },
     { target: 'notes-eye', title: 'Hide your notes', text: 'Hides your marks to see the clean page, and shows them again.' },
     { target: 'thumbnails', title: 'Pages', text: 'Shows or hides the page thumbnails. Click one to jump to that page.' },
     { target: 'zoom', title: 'Zoom', text: 'Zoom out and in, fit the page to the window, or show it at 100%. Ctrl and the mouse wheel zoom where the mouse is.', tryIt: 'Give the buttons a try.' },
-    { target: 'page-number', title: 'Go to a page', text: 'Type a page number and press Enter.' },
+    { target: 'page-number', title: 'Go to a page', text: 'Type a page number and press Enter. Ctrl+F finds words in a PDF. At the end of a file, Done ticks its block on the calendar and marks the file done, with Undo.' },
+    { target: 'one-page', title: '1 page', text: 'Shows one whole page at a time: the wheel and the arrow keys go a page. Press it again, or P, for the long scroll.', tryIt: 'Give it a try.' },
+    { target: 'rotate', title: 'Turn the image', text: 'Turns the picture a quarter to the right. The file stays as it is, and the turn is remembered.' },
+    { target: 'fill-in', title: 'Fill in', text: 'On a Word worksheet: type your answers, highlight and colour text. They are saved in your own copy in “My notes”, and the original stays as it was.' },
     { target: 'viewer-toolbar', title: 'This toolbar', text: 'It fades when the mouse stands still. Move the mouse to bring it back.' }
   ],
   testMode: [
@@ -57,6 +61,9 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'goal-pills', title: 'Key date countdowns', text: 'Days left to your nearest and your high-priority key dates. Click one to see them all.' },
     { target: 'block', first: true, title: 'Blocks', text: 'Click a block for its details and topic. A block with a tick circle can be ticked off: click the circle once for started, again for done.' },
     { target: 'zen-button', title: 'Zen', text: 'One quiet day beside a pixel-art scene that follows the real time of day, with a clock, what’s next and a breathing circle.' },
+    { target: 'calendar-views', title: 'Month and Year', text: 'Month shows the weeks as rows of days with their blocks and key dates; Year shows the whole year as rows of months, each block a coloured dash. Click a day in either to open its week.' },
+    { target: 'calendar-show', title: 'Hide days off and Time', text: 'Hide days off leaves the days off out of the week. Time shows how long each block took, planned and actual, by day, week or month.' },
+    { target: 'week-nav', title: 'Keys', text: 'Shift on its own hides the buttons, then more, step by step; T hides the top bar; Z switches between Week and Zen. Right-click the week’s head to pick what the second Shift hides.' },
     { target: 'edit-calendar', title: 'Edit calendar', text: 'The calendar opens read-only, so nothing moves by accident. Everything that changes it is in here.' }
   ],
   calendarEdit: [
@@ -70,9 +77,10 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'edit-calendar', title: 'Done editing', text: 'Back to the read-only calendar.' }
   ],
   appearance: [
-    { target: 'theme-grid', title: 'Themes', text: 'Pick a look for the whole app. Koi, Forest and Mountains match the zen scenes. Themes you make yourself show here too, with × to delete them.', tryIt: 'Click a few and see which one you like. Each shows straight away.' },
+    { target: 'theme-grid', title: 'Themes', text: 'Pick a look for the whole app. Koi, Forest and Mountains match the zen scenes, and Aero is glass and gloss. Themes you make yourself show here too, with × to delete them.', tryIt: 'Click a few and see which one you like. Each shows straight away.' },
     { target: 'theme-mode', title: 'Mode', text: 'Dark, Light, or System to follow Windows. Classic picks its dark or light version; light themes like Sage or Koi show their night version on Dark. Dark themes like Midnight stay dark.' },
-    { target: 'theme-follow', title: 'Time of day and zen', text: 'Light themes like Sage, Koi or Preppy pink can dim in the evening and turn dark around sunset. Classic (it has Mode), dark themes like Midnight, and any theme while Mode is Dark can’t, so the switch is off for them. With the zen switch on, the zen view wears the theme of its scene.', tryIt: 'Tick a switch to try it. You can untick it again.' },
+    { target: 'theme-follow', title: 'Follows', text: 'Light themes like Sage, Koi or Preppy pink can dim in the evening and turn dark around sunset. Classic (it has Mode), dark themes like Midnight, and any theme while Mode is Dark can’t, so the switch is off for them. With the zen switch on, the zen view wears the theme of its scene; with the document switch on, an open PDF, image or Word file gives the app its colours.', tryIt: 'Tick a switch to try it. You can untick it again.' },
+    { target: 'theme-look', title: 'Block text and Aero', text: 'Block text in the panel colour turns the calendar’s block text light or dark with the theme. Aero glass and gloss gives any theme the glass panels and glossy buttons of Aero, and Aero zen scenes swaps the pixel scenes for smooth glossy ones.', tryIt: 'Tick Aero glass to see it, and untick it again.' },
     { target: 'theme-colours', title: 'Colours', text: 'Background, panels, text and accent. Every other colour is worked out from these four. The accent can also come from the Calendar’s palette.' },
     { target: 'theme-shape', title: 'Text and shape', text: 'Fonts for text and headings, how round the corners are, and whether the toolbars over documents are dark or light.' },
     { target: 'theme-adjusted', title: 'Kept readable', text: 'When a colour would make text hard to read, it is nudged until it’s clear again, and listed here.' },
@@ -89,12 +97,12 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { target: 'block-class', title: 'This block only', text: 'Opened from a block on the calendar, the top part is about that one day’s block: cancel it or move it. Under Details you can give it a topic such as “Mini test”: Repeat for puts the same topic on that many blocks after it, and Number them counts them: Mini test 1, 2, 3. Opened again, it shows how many still have it.' },
     { target: 'block-class-files', title: 'Files of this block', text: 'The files from the pinned folder that go with this block. × takes one off (it won’t come back by itself), and Add from the folder… puts another one on. The other blocks stay as they are.' },
     { target: 'block-link', title: 'A link for this block', text: 'Paste a meeting link (Zoom, Teams, Meet…) and the words its button shows. Repeat for copies it to the next few blocks (separately from the topic); Every block from now on puts it on all later ones. It opens only when you click its button in the block’s details.' },
-    { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. With a preset, they come from the preset: double-click it above the calendar to change them for every block.' },
+    { target: 'block-name', title: 'Name and emoji', text: 'What the block is called. Changing the name, emoji or colour here changes every block of that name, and its preset if it has one.' },
     { target: 'block-repeat', title: 'When it repeats', text: 'Every day in one click, weekly on chosen days, every few working days, every few weeks, one time, or Custom: pick any dates in a month calendar, all at the same time. Starts and Ends limit it to a period, or it can end at one of your key dates.' },
     { target: 'block-time', title: 'Time', text: 'From and To, or How long: pick one or type your own, such as 40 or 2h 40m. Times a day sets up several of the same block in one go, like five meals, each with its own time and length.' },
-    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click the block, its topic, and whether you can tick it off.', tryIt: 'Type a note to try it.' },
+    { target: 'block-details', title: 'Details', text: 'A note such as the room or the teacher, shown when you click the block, and its topic.', tryIt: 'Type a note to try it.' },
     { target: 'block-folder', title: 'Pinned folder', text: 'Pin a folder from your materials and its files go on the next blocks, so a block opens its files with one click. Starts on and Files per block are right under it; Files… lets you leave files out, drag them into your own order and put several on one block.' },
-    { target: 'block-lesson', title: 'Has a tick circle', text: 'Gives the block a circle in the calendar, so you can tick it off: click once for started, again for done.' },
+    { target: 'block-options', title: 'Options', text: 'Has a tick circle lets you tick the block off: once for started, again for done. Shows as a break puts a short block (a meal) as a band inside a longer one, and Just a guide only labels what goes on then. Same note, topic, link and folder for every block of this name shares them with all blocks of that name. You can also save the block as a preset here.' },
     { target: 'block-save', title: 'Save', text: 'Nothing changes until you press Save. Delete removes the block from every day it repeats on.' }
   ],
   zen: [

@@ -438,7 +438,7 @@ export function BlockDialog({
 
   // Options sit at the bottom of the right column, so Time (which grows with custom dates or several times) has the left one to itself.
   const options = (
-    <section className="wide-section">
+    <section className="wide-section" data-tour="block-options">
       <h3 className="wide-label">Options</h3>
       <label className="check-row" data-tour="block-lesson">
         <input type="checkbox" checked={block.countsAsLesson === true} onChange={(e) => set({ countsAsLesson: e.target.checked })} />

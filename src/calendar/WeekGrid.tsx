@@ -603,7 +603,7 @@ export function WeekGrid({
             </>
           )}
           {!editMode && (
-            <div className="segmented" role="group" aria-label="Calendar view">
+            <div className="segmented" role="group" aria-label="Calendar view" data-tour="calendar-views">
               <button type="button" className="active" aria-pressed="true" title="The week, hour by hour">
                 Week
               </button>
@@ -618,7 +618,7 @@ export function WeekGrid({
               </button>
             </div>
           )}
-          <div className="segmented" role="group" aria-label="Show">
+          <div className="segmented" role="group" aria-label="Show" data-tour="calendar-show">
             <button
               type="button"
               className={hideDaysOff ? 'active' : undefined}

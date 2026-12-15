@@ -377,9 +377,9 @@ export function AppearanceDialog({
               </div>
             </div>
           </section>
-          <section className="wide-section" data-tour="theme-follow">
+          <section className="wide-section">
             <h3 className="wide-label">Follows</h3>
-            <label className="check-row">
+            <label className="check-row" data-tour="theme-follow">
               <input type="checkbox" disabled={!canFollowDay} checked={canFollowDay && current.followDay === true} onChange={(e) => onDraftChange({ ...current, followDay: e.target.checked })} />
               Follows the time of day
               <Help>
@@ -394,27 +394,27 @@ export function AppearanceDialog({
                       : `Only for light themes like Sage or Koi. ${current.name} is always dark.`}
               </Help>
             </label>
-            <label className="check-row">
+            <label className="check-row" data-tour="theme-follow">
               <input type="checkbox" checked={zenTheme} onChange={(e) => onZenThemeChange(e.target.checked)} />
               Theme follows the zen scene
               <Help>In zen, the app wears the Koi, Forest or Mountains theme of the scene. Everywhere else it goes back to the theme picked above.</Help>
             </label>
-            <label className="check-row">
+            <label className="check-row" data-tour="theme-follow">
               <input type="checkbox" checked={docTheme} onChange={(e) => onDocThemeChange(e.target.checked)} />
               Theme follows the document
               <Help>While a PDF, image or Word file is open, the app takes its colours (light or dark, as the file is), keeping this theme’s fonts and shape. A black-and-white file gives a black-and-white look. Everywhere else it goes back to the theme picked above.</Help>
             </label>
-            <label className="check-row">
+            <label className="check-row" data-tour="theme-look">
               <input type="checkbox" checked={blockTextPanel} onChange={(e) => onBlockTextPanelChange(e.target.checked)} />
               Block text in the panel colour
               <Help>Every block on the calendar takes the colour of the panels as its text: white on a light theme, dark on a dark one, following the time of day. On pale blocks it can be hard to read. Off, every block has dark text in a shade of its own colour.</Help>
             </label>
-            <label className="check-row">
+            <label className="check-row" data-tour="theme-look">
               <input type="checkbox" checked={aeroGloss} onChange={(e) => onAeroGlossChange(e.target.checked)} />
               Aero glass and gloss on every theme
               <Help>Gives whichever theme is picked the Aero glass panels and glossy buttons, in its own colours and over its own background. The blue sky stays Aero’s own.</Help>
             </label>
-            <label className="check-row">
+            <label className="check-row" data-tour="theme-look">
               <input type="checkbox" checked={aeroZen} onChange={(e) => onAeroZenChange(e.target.checked)} />
               Aero zen scenes
               <Help>With the Aero look, zen shows its smooth glossy scenes. Off, it shows the pixel-art scenes as on every other theme.</Help>
