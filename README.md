@@ -2,7 +2,7 @@
 
 A Windows 10 and Windows 11 desktop app that shows your folders of PDFs, images (PNG, JPG) and Word worksheets (.docx) as clear categories, opens them in a built-in viewer where you can take notes or fill in worksheets, and plans your week in blocks on a calendar. It's made for finding and working on your materials faster than in Windows Explorer and the browser.
 
-Version 1.4.3. Everything in the plan is built.
+Version 1.5.0. Everything in the plan is built.
 
 ## Features
 
@@ -17,6 +17,8 @@ Version 1.4.3. Everything in the plan is built.
 - Sort files by name, date added, date modified, type or size, either way round. Numbers in names count as numbers, so "photo 2" comes before "photo 10".
 - Only PDF, PNG, JPG (`.jpg`, `.jpeg`) and Word (`.docx`) files are shown. The lists update by themselves when you add, remove or rename files.
 - Any file opens in two clicks from Home.
+- **Answer sheets:** a card on Home for Word files you type your homework answers in, as numbered parts of a pasted question and your answer. They save by themselves, and a camera on each part saves it as a picture.
+- **Snips:** a key over any program saves a dragged box of the screen to a Screenshots folder, copies it with its file path, and shows a pop-up to drag it onto an upload page.
 
 ### Viewer
 
@@ -222,6 +224,10 @@ Each main folder is a card with its subfolders as category tiles, under the big 
 
 Click **Edit** on a card to change or remove its folder, give a tile a name of your own with the pencil, or hide a tile's name with the eye. Removing a folder only takes it off Home; nothing on disk changes.
 
+**Answer sheets** is a card of its own: **New answer sheet** starts a Word file where each part is a pasted question and your answer, headed Question or Zadanie (your choice in Settings). It saves 2 seconds after you stop typing, on Ctrl+S and when you close its tab, and the camera on a part saves it as a picture in Screenshots. The files live in `Answer sheets` in the app folder, and Word opens them too.
+
+**Snips:** press the snip key (Ctrl+Shift+S, editable) over any program while the app is open, drag a box and let go. It's saved in `Screenshots` in the app folder and copied together with its file path, so Paint pastes the picture and an upload window's File name box pastes the path. A pop-up in the corner lets you drag the file onto an upload page, rename it or open its folder. Esc cancels.
+
 The days-left pill beside the settings gear counts down to your nearest key date. Click it to open the Calendar, or the key date's file when it has one.
 
 ### Browse a category
@@ -301,13 +307,13 @@ Beside the scene are the clock, what's next, a calm line for the day and **Breat
 Click the gear icon at the top right.
 
 - **Appearance:** pick a theme card and its Mode (System, Light, Dark), change its colours, fonts, corner roundness and document overlay, and see it live. Switches for following the time of day, the zen scene's theme, the document's colours, block text in the panel colour, Aero glass and gloss, and Aero zen scenes. **Import** and **Export** load or save a theme file. Interface size is here too.
-- **My name:** starts the file name of your filled-in worksheets.
+- **My name** and **Put my name on my work** (off by default): on, your name starts the file name of filled-in worksheets and snips and heads answer sheets and exported PDFs; off, it's nowhere.
 - **Keyboard shortcuts:** click an action and press the new key. If another action has it, the app offers **Swap**.
 - **Tours:** **Show again** brings back every screen's tour.
 - **Calendar:** 12- or 24-hour time, your time zone, the day weeks start on, your latitude (for sunrise and sunset), Zen nights (**Crisp** or **Balmy**), notifications, break notifications and the chime.
 - **Folders:** your main folders (**Add a folder…**, **Remove**), and the app folder with **Open** and **Change…**, which moves it with everything in it.
 - **All settings:** **Export…** saves everything in one file; **Import…** brings it back whole or by part, then restarts.
-- **Reset everything:** tick which app folders go to the Recycle Bin, type RESET, and the app restarts as a new install. Your original files are never touched.
+- **Reset everything:** tick which app folders go to the Recycle Bin (My notes, which also takes your answer sheets, Import-export notes, Import-export settings), type RESET, and the app restarts as a new install. Your original files are never touched.
 
 ### Notifications
 
@@ -379,6 +385,8 @@ The app folder (`Documents\Bandicroc Projector` until you move it in Settings) h
 - **My notes:** per main folder, mirroring its folders: your marks as `<file name>.marks.json` files, and your filled-in Word worksheets.
 - **Import-export notes:** exported copies merged with their notes.
 - **Import-export settings:** where plan, presets, key dates, theme and all-settings files go by default.
+- **Answer sheets:** the Word files you typed in the app.
+- **Screenshots:** your snips.
 
 The app folder is never inside or around a main folder. The app never changes, moves or deletes your original files; it only reads the PDF, PNG, JPG and Word files inside your main folders.
 
