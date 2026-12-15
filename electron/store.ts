@@ -56,8 +56,19 @@ async function readJson<T>(name: string, fallback: T): Promise<T> {
   }
 }
 
+/** Set by a hard reset: from then on nothing is written, so a late save (the window position when it closes, a change still in flight) can't bring the old data back. */
+let wiped = false
+
+/** For a hard reset: waits for the saves in flight, then stops all saving and forgets the kept settings. Call before deleting the data folder. */
+export async function stopSaving(): Promise<void> {
+  await lastWrite.catch(() => undefined)
+  wiped = true
+  settingsNow = null
+}
+
 // Write to a temp file and rename, so a crash mid-write never leaves a half-written file.
 async function writeJson(name: string, value: unknown): Promise<void> {
+  if (wiped) return
   await fs.mkdir(dataDir(), { recursive: true })
   const target = join(dataDir(), name)
   const temp = `${target}.tmp`

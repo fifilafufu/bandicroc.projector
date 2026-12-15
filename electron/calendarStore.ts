@@ -70,6 +70,9 @@ export function changeCalendar(patch: CalendarPatch, from: string | null = null)
   return run
 }
 
+/** Resolves when every change sent so far has been applied and saved. */
+export const calendarSettled = (): Promise<void> => lastChange.then(() => undefined, () => undefined)
+
 /** Forgets the kept copy, after the data files were removed (Reset everything), so the next read starts fresh. */
 export function forgetCalendar(): void {
   state = null

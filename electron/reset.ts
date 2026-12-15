@@ -3,7 +3,8 @@ import { promises as fs } from 'node:fs'
 import type { ResetFolders } from '../shared/types'
 import { appFolder } from './appFolder'
 import { resetFoldersToRemove } from './notes'
-import { dataDir, forgetOldDataDir, loadNotesIndex, loadSettings } from './store'
+import { calendarSettled, forgetCalendar } from './calendarStore'
+import { dataDir, forgetOldDataDir, loadNotesIndex, loadSettings, stopSaving } from './store'
 
 /**
  * Hard reset: the ticked app folders (My notes with any older "My notes" folders, Import-export notes, Import-export
@@ -22,6 +23,10 @@ export async function hardReset(remove: ResetFolders): Promise<void> {
   }
   // Only when it is empty, so nothing else I put in it is lost.
   if (remove.notes && remove.notesIo && remove.settingsIo) await fs.rmdir(folder).catch(() => {})
+  // Calendar changes still being saved finish first; after that nothing can write the old data back.
+  await calendarSettled()
+  await stopSaving()
+  forgetCalendar()
   await forgetOldDataDir()
   await fs.rm(dataDir(), { recursive: true, force: true })
   await session.defaultSession.clearStorageData().catch(() => {})
