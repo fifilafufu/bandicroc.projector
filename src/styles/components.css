@@ -3701,6 +3701,23 @@ button.class-state.done:hover {
 .block-break-block .block-break-head::before {
   display: none;
 }
+/* A block shown as a break is a block like any other, so its text is as big as a block's (12px name, 11px time), and
+   only goes smaller when even that no longer fits. Its two 1.5px dashed edges are inside its height, so a short one
+   has 3px less room than the block it is made from. */
+.block-break-block .block-break-label {
+  font-size: 12px;
+}
+.block-break-block .block-break-time {
+  font-size: 11px;
+}
+@container (max-height: 13.9px) {
+  .block-break-block .block-break-label {
+    font-size: 9.5px;
+  }
+  .block-break-block .block-break-time {
+    font-size: 9.5px;
+  }
+}
 .block-break-block:hover,
 .block-break-block:focus-visible {
   filter: brightness(1.05);
